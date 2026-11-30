@@ -1,7 +1,7 @@
 #import "uYouPlus.h"
 #import "uYouPlusSettings.h"
 
-NSArray *NSUserDefaultsCopyKeys = @[
+static NSArray * const UYETweakSettingKeys = @[
     kReplaceCopyandPasteButtons, kAppTheme, kOLEDKeyboard,
     kPortraitFullscreen, kFullscreenToTheRight, kSlideToSeek,
     kYTTapToSeek, kDoubleTapToSeek, kSnapToChapter, kPinchToZoom,
@@ -39,32 +39,60 @@ NSArray *NSUserDefaultsCopyKeys = @[
     kHideChannelHeaderLinks, kiPhoneLayout, kBigYTMiniPlayer,
     kAutoHideHomeBar, kHideSubscriptionsNotificationBadge,
     kNewSettingsUI, kFlex, kGoogleSigninFix,
+    @"showedWelcomeVC",
+];
 
-    @"showedWelcomeVC", @"hideShortsTab", @"hideCreateTab",
-    @"hideCastButton", @"relatedVideosAtTheEndOfYTVideos",
+static NSArray * const uYouTweakSettingKeys = @[
+    @"hideShortsTab", @"hideCreateTab", @"hideCastButton",
+    @"relatedVideosAtTheEndOfYTVideos",
     @"removeYouTubeAds", @"backgroundPlayback", @"disableAgeRestriction",
     @"iPadLayout", @"noSuggestedVideoAtEnd", @"shortsProgressBar",
     @"hideShortsCells", @"removeShortsCell", @"startupPage",
+];
 
+static NSArray * const YouPiPTweakSettingKeys = @[
+    @"YouPiPPosition", @"CompatibilityModeKey", @"PiPActivationMethodKey",
+    @"PiPActivationMethod2Key", @"NoMiniPlayerPiPKey", @"NonBackgroundableKey",
+];
+
+static NSArray * const DEMCTweakSettingKeys = @[
     @"DEMC_enabled", @"DEMC_colorViewsEnabled", @"DEMC_safeAreaConstant",
     @"DEMC_disableAmbientMode", @"DEMC_limitZoomToFill",
     @"DEMC_enableForAllVideos",
+];
 
+static NSArray * const RYDTweakSettingKeys = @[
     @"RYD-ENABLED", @"RYD-VOTE-SUBMISSION", @"RYD-EXACT-LIKE-NUMBER",
     @"RYD-EXACT-NUMBER",
+];
 
+static NSArray * const YTVideoOverlayTweakSettingKeys = @[
     @"YTVideoOverlay-YouLoop-Enabled", @"YTVideoOverlay-YouTimeStamp-Enabled",
     @"YTVideoOverlay-YouMute-Enabled", @"YTVideoOverlay-YouQuality-Enabled",
     @"YTVideoOverlay-YouLoop-Position", @"YTVideoOverlay-YouTimeStamp-Position",
     @"YTVideoOverlay-YouMute-Position", @"YTVideoOverlay-YouQuality-Position",
+];
 
-    @"YouPiPPosition", @"CompatibilityModeKey", @"PiPActivationMethodKey",
-    @"PiPActivationMethod2Key", @"NoMiniPlayerPiPKey", @"NonBackgroundableKey",
-
+static NSArray * const YTUHDTweakSettingKeys = @[
     @"EnableVP9", @"AllVP9",
+];
 
+static NSArray * const UYTMiscSettingKeys = @[
     @"inline_muted_playback_enabled",
 ];
+
+static NSArray *UYTAllSettingKeys(void) {
+    NSMutableArray *keys = [NSMutableArray array];
+    [keys addObjectsFromArray:UYETweakSettingKeys];
+    [keys addObjectsFromArray:uYouTweakSettingKeys];
+    [keys addObjectsFromArray:YouPiPTweakSettingKeys];
+    [keys addObjectsFromArray:DEMCTweakSettingKeys];
+    [keys addObjectsFromArray:RYDTweakSettingKeys];
+    [keys addObjectsFromArray:YTVideoOverlayTweakSettingKeys];
+    [keys addObjectsFromArray:YTUHDTweakSettingKeys];
+    [keys addObjectsFromArray:UYTMiscSettingKeys];
+    return keys.copy;
+}
 
 NSDictionary *NSUserDefaultsCopyKeysDefaults = @{
     @"fixCasting_enabled": @1,

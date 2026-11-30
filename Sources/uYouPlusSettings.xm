@@ -72,6 +72,40 @@ static int appVersionSpoofer() {
 static int getNotificationIconStyle() {
     return [[NSUserDefaults standardUserDefaults] integerForKey:@"notificationIconStyle"];
 }
+static NSString * const UYTEnhancedKeyPrefix = @"Enhanced.";
+static NSString * const UYTuYouKeyPrefix = @"uYou.";
+static NSString * const UYTYouPiPKeyPrefix = @"YouPiP.";
+
+static NSString *UYTExportedKey(NSString *key) {
+    if ([UYETweakSettingKeys containsObject:key]) {
+        return [UYTEnhancedKeyPrefix stringByAppendingString:key];
+    }
+    if ([uYouTweakSettingKeys containsObject:key]) {
+        return [UYTuYouKeyPrefix stringByAppendingString:key];
+    }
+    if ([YouPiPTweakSettingKeys containsObject:key]) {
+        return [UYTYouPiPKeyPrefix stringByAppendingString:key];
+    }
+    return key;
+}
+
+static NSString *UYTImportedKey(NSString *key) {
+    NSDictionary *prefixes = @{
+        UYTEnhancedKeyPrefix: UYETweakSettingKeys,
+        UYTuYouKeyPrefix: uYouTweakSettingKeys,
+        UYTYouPiPKeyPrefix: YouPiPTweakSettingKeys,
+    };
+    for (NSString *prefix in prefixes) {
+        if ([key hasPrefix:prefix]) {
+            NSString *bareKey = [key substringFromIndex:prefix.length];
+            if ([prefixes[prefix] containsObject:bareKey]) {
+                return bareKey;
+            }
+        }
+    }
+    return key;
+}
+
 static const NSInteger uYouPlusSection = 500;
 
 @interface YTSettingsSectionItemManager (uYouPlus)
@@ -173,10 +207,10 @@ extern NSBundle *uYouPlusBundle();
             if (IS_ENABLED(kReplaceCopyandPasteButtons)) {
                 NSURL *tempFileURL = [NSURL fileURLWithPath:[NSTemporaryDirectory() stringByAppendingPathComponent:@"uYouEnhancedSettings.txt"]];
                 NSMutableString *settingsString = [NSMutableString string];
-                for (NSString *key in NSUserDefaultsCopyKeys) {
+                for (NSString *key in UYTAllSettingKeys()) {
                     id value = [[NSUserDefaults standardUserDefaults] objectForKey:key];
                     if (value) {
-                        [settingsString appendFormat:@"%@: %@\n", key, value];
+                        [settingsString appendFormat:@"%@: %@\n", UYTExportedKey(key), value];
                     }
                 }
                 [settingsString writeToURL:tempFileURL atomically:YES encoding:NSUTF8StringEncoding error:nil];
@@ -186,12 +220,12 @@ extern NSBundle *uYouPlusBundle();
             } else {
                 NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
                 NSMutableString *settingsString = [NSMutableString string];
-                for (NSString *key in NSUserDefaultsCopyKeys) {
+                for (NSString *key in UYTAllSettingKeys()) {
                     id value = [userDefaults objectForKey:key];
                     id defaultValue = NSUserDefaultsCopyKeysDefaults[key];
 
                     if (value && (!defaultValue || ![value isEqual:defaultValue])) {
-                        [settingsString appendFormat:@"%@: %@\n", key, value];
+                        [settingsString appendFormat:@"%@: %@\n", UYTExportedKey(key), value];
                     }
                 }
                 [[UIPasteboard generalPasteboard] setString:settingsString];
@@ -228,10 +262,10 @@ extern NSBundle *uYouPlusBundle();
                     if (settingsString.length > 0) {
                         NSArray *lines = [settingsString componentsSeparatedByString:@"\n"];
                         for (NSString *line in lines) {
-                            NSArray *components = [line componentsSeparatedByString:@": "];
-                            if (components.count == 2) {
-                                NSString *key = components[0];
-                                NSString *value = components[1];
+                            NSRange separator = [line rangeOfString:@": "];
+                            if (separator.location != NSNotFound) {
+                                NSString *key = UYTImportedKey([line substringToIndex:separator.location]);
+                                NSString *value = [line substringFromIndex:NSMaxRange(separator)];
                                 [[NSUserDefaults standardUserDefaults] setObject:value forKey:key];
                             }
                         }
@@ -1034,10 +1068,10 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
         }
         NSArray *lines = [settingsString componentsSeparatedByString:@"\n"];
         for (NSString *line in lines) {
-            NSArray *components = [line componentsSeparatedByString:@": "];
-            if (components.count == 2) {
-                NSString *key = components[0];
-                NSString *value = components[1];
+            NSRange separator = [line rangeOfString:@": "];
+            if (separator.location != NSNotFound) {
+                NSString *key = UYTImportedKey([line substringToIndex:separator.location]);
+                NSString *value = [line substringFromIndex:NSMaxRange(separator)];
                 [[NSUserDefaults standardUserDefaults] setObject:value forKey:key];
             }
         }
