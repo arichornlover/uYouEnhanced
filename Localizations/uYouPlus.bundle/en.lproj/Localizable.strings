@@ -46,6 +46,9 @@
 "SNAP_TO_CHAPTER" = "Disable snap to chapter";
 "SNAP_TO_CHAPTER_DESC" = "Disables auto snap to chapter when seeking through videos";
 
+"FORCE_ORIGINAL_AUDIO_TRACK" = "Force original audio track";
+"FORCE_ORIGINAL_AUDIO_TRACK_DESC" = "Uses the original audio track when a video offers multiple audio tracks";
+
 "PINCH_TO_ZOOM" = "Disable pinch to zoom";
 "PINCH_TO_ZOOM_DESC" = "";
 

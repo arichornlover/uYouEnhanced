@@ -4,7 +4,7 @@
 static NSArray * const UYETweakSettingKeys = @[
     kReplaceCopyandPasteButtons, kAppTheme, kOLEDKeyboard,
     kPortraitFullscreen, kFullscreenToTheRight, kSlideToSeek,
-    kYTTapToSeek, kDoubleTapToSeek, kSnapToChapter, kPinchToZoom,
+    kYTTapToSeek, kDoubleTapToSeek, kSnapToChapter, kForceOriginalAudioTrack, kPinchToZoom,
     kYTMiniPlayer, kStockVolumeHUD, kReplaceYTDownloadWithuYou,
     kDisablePullToFull, kDisableChapterSkip, kAlwaysShowRemainingTime,
     kDisableRemainingTime, kEnableShareButton, kEnableSaveToButton,
