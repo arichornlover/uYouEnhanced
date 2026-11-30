@@ -1,5 +1,3 @@
-// Theme/color overrides split out of uYouPlus.xm during the QOL 3 refactor.
-// Keeps dark/OLED/custom palette handling together.
 #import "uYouPlus.h"
 
 #define IS_DARK_APPEARANCE_ENABLED ([[NSUserDefaults standardUserDefaults] integerForKey:@"page_style"] == 1)

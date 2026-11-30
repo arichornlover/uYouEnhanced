@@ -1,5 +1,3 @@
-// YTPlayerOverlayManager + NSFileManager fixes moved here from uYouPlus.xm.
-// Also holds the app-identity/now-playing patches shared by the tweak.
 #import "uYouPlusPatches.h"
 #import <fcntl.h>
 #import <unistd.h>

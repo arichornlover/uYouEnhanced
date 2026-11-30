@@ -1,5 +1,3 @@
-// Owns the gShowNotificationsTab group and its badge/icon rendering.
-// uYouPlus.xm keeps only a constructor reference to this group.
 #import "uYouPlus.h"
 #import "UYTLog.h"
 
