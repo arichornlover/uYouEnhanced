@@ -1022,7 +1022,7 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 // YTNoSuggestedVideo - https://github.com/bhackel/YTNoSuggestedVideo
 %hook YTMainAppVideoPlayerOverlayViewController
 - (bool)shouldShowAutonavEndscreen {
-    if (IS_ENABLED(@"noSuggestedVideo_enabled")) {
+    if (UYTHideSuggestedVideoEnabled()) {
         return false;
     }
     return %orig;
@@ -1234,6 +1234,15 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 }
 - (YTQTMButton *)buttonWithImage:(UIImage *)image accessibilityLabel:(NSString *)accessibilityLabel verticalContentPadding:(CGFloat)verticalContentPadding {
     YTQTMButton *button = %orig;
+    // #1014: the old setAutoplaySwitchButtonRenderer: selector is gone on
+    // modern builds; hide the switch at creation time instead.
+    if (IS_ENABLED(kHideAutoplaySwitch) && button) {
+        NSString *ident = button.accessibilityIdentifier.lowercaseString ?: @"";
+        NSString *lbl = accessibilityLabel.lowercaseString ?: @"";
+        if ([ident containsString:@"autoplay"] || [lbl containsString:@"autoplay"]) {
+            button.hidden = YES;
+        }
+    }
     if (IS_ENABLED(kEnableSaveToButton) && button) {
         NSString *ident = button.accessibilityIdentifier.lowercaseString ?: @"";
         NSString *lbl = accessibilityLabel.lowercaseString ?: @"";

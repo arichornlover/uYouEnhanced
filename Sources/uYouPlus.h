@@ -184,6 +184,13 @@ static NSString *const kNewSettingsUI = @"newSettingsUI_enabled";
 static NSString *const kFlex = @"flex_enabled";
 static NSString *const kGoogleSigninFix = @"googleSigninFix_enabled";
 
+// The settings toggle writes kHideSuggestedVideo, while older hooks/migrations
+// used noSuggestedVideo_enabled. Accept both so existing configs keep working.
+static inline BOOL UYTHideSuggestedVideoEnabled(void) {
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    return [defaults boolForKey:kHideSuggestedVideo] || [defaults boolForKey:@"noSuggestedVideo_enabled"];
+}
+
 @interface YouModMigrationManager : NSObject
 + (instancetype)sharedManager;
 - (void)migrateToYouModWithReset:(BOOL)shouldReset;

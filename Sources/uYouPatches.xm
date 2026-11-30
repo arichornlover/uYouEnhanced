@@ -901,7 +901,7 @@ static float uYouSavedPlaybackRate = 0.0f;
 - (BOOL)isEnabled {
     // When noSuggestedVideo is enabled, completely disable the overlay
     // so it never appears and can't block swipe-to-dismiss
-    if (IS_ENABLED(@"noSuggestedVideo_enabled")) {
+    if (UYTHideSuggestedVideoEnabled()) {
         return NO;
     }
 
@@ -915,7 +915,7 @@ static float uYouSavedPlaybackRate = 0.0f;
 %hook YTFullScreenEngagementOverlayView
 - (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
     // If noSuggestedVideo is enabled, pass touches through (don't consume them)
-    if (IS_ENABLED(@"noSuggestedVideo_enabled")) {
+    if (UYTHideSuggestedVideoEnabled()) {
         [self.nextResponder touchesBegan:touches withEvent:event];
         return;
     }
@@ -923,7 +923,7 @@ static float uYouSavedPlaybackRate = 0.0f;
 }
 
 - (void)touchesMoved:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
-    if (IS_ENABLED(@"noSuggestedVideo_enabled")) {
+    if (UYTHideSuggestedVideoEnabled()) {
         [self.nextResponder touchesMoved:touches withEvent:event];
         return;
     }
@@ -931,7 +931,7 @@ static float uYouSavedPlaybackRate = 0.0f;
 }
 
 - (void)touchesEnded:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
-    if (IS_ENABLED(@"noSuggestedVideo_enabled")) {
+    if (UYTHideSuggestedVideoEnabled()) {
         [self.nextResponder touchesEnded:touches withEvent:event];
         return;
     }
@@ -939,7 +939,7 @@ static float uYouSavedPlaybackRate = 0.0f;
 }
 
 - (void)touchesCancelled:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
-    if (IS_ENABLED(@"noSuggestedVideo_enabled")) {
+    if (UYTHideSuggestedVideoEnabled()) {
         [self.nextResponder touchesCancelled:touches withEvent:event];
         return;
     }
