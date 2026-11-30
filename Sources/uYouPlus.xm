@@ -1538,40 +1538,80 @@ static BOOL YouSliderIsEnabled(void) {
 - (BOOL)shouldEnablePlayerBarOnlyOnPause { return NO; }
 %end
 
-// Hide Shorts Cells - legacy YTUnShorts-style filter for uYou 3.0.4+ (PoomSmart/YTUnShorts)
+// Hide Shorts Cells - YTUnShorts-style filter, extended for standalone Shorts cards
+static BOOL containsShortsMarker(NSString *string) {
+    if (!string.length) return NO;
+    static NSArray<NSString *> *markers;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        markers = @[
+            @"shorts_shelf", @"shorts_video_cell", @"shorts_lockup", @"shortsLockup",
+            @"shorts_card", @"shorts.eml", @"reel_item_renderer", @"reelItemRenderer",
+            @"reelWatchEndpoint", @"YTIReelWatchEndpoint"
+        ];
+    });
+    for (NSString *marker in markers) {
+        if ([string rangeOfString:marker options:NSCaseInsensitiveSearch].location != NSNotFound) return YES;
+    }
+    return NO;
+}
+
+static NSString *printableStringFromData(NSData *data) {
+    if (!data.length) return nil;
+    const unsigned char *bytes = data.bytes;
+    NSMutableString *result = [NSMutableString stringWithCapacity:data.length];
+    for (NSUInteger i = 0; i < data.length; i++) {
+        unsigned char byte = bytes[i];
+        [result appendFormat:@"%c", (byte >= 0x20 && byte < 0x7F) ? byte : ' '];
+    }
+    return result;
+}
+
+static BOOL isShortsRenderer(id renderer) {
+    if (!renderer) return NO;
+    if ([renderer isKindOfClass:%c(YTIReelWatchEndpoint)]) return YES;
+    if (containsShortsMarker([renderer description])) return YES;
+    if ([renderer isKindOfClass:%c(YTIElementRenderer)] &&
+        containsShortsMarker(printableStringFromData(((YTIElementRenderer *)renderer).elementData))) return YES;
+    return NO;
+}
+
+static void removeShortsItemsFromArray(NSMutableArray *items) {
+    if (!items.count) return;
+    NSMutableIndexSet *indexes = [NSMutableIndexSet indexSet];
+    [items enumerateObjectsUsingBlock:^(id item, NSUInteger idx, BOOL *stop) {
+        if (isShortsRenderer(item)) [indexes addIndex:idx];
+    }];
+    [items removeObjectsAtIndexes:indexes];
+}
+
 static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <YTIItemSectionRenderer *> *array) {
-// Check if hideShortsCells is enabled
     if (![[NSUserDefaults standardUserDefaults] boolForKey:@"hideShortsCells"] || !array) {
         return [array mutableCopy];
     }
-    NSMutableArray <YTIItemSectionRenderer *> *newArray = [array mutableCopy];
-    NSIndexSet *removeIndexes = [newArray indexesOfObjectsPassingTest:^BOOL(YTIItemSectionRenderer *sectionRenderer, NSUInteger idx, BOOL *stop) {
+    NSMutableArray *newArray = [array mutableCopy];
+    NSMutableIndexSet *removeIndexes = [NSMutableIndexSet indexSet];
+    [newArray enumerateObjectsUsingBlock:^(id sectionRenderer, NSUInteger idx, BOOL *stop) {
         if ([sectionRenderer isKindOfClass:%c(YTIShelfRenderer)]) {
+            if ([[sectionRenderer description] rangeOfString:@"shorts_shelf" options:NSCaseInsensitiveSearch].location != NSNotFound) {
+                [removeIndexes addIndex:idx];
+                return;
+            }
             YTIShelfSupportedRenderers *content = ((YTIShelfRenderer *)sectionRenderer).content;
-            YTIHorizontalListRenderer *horizontalListRenderer = content.horizontalListRenderer;
-            NSMutableArray <YTIHorizontalListSupportedRenderers *> *itemsArray = horizontalListRenderer.itemsArray;
-            NSIndexSet *removeItemsArrayIndexes = [itemsArray indexesOfObjectsPassingTest:^BOOL(YTIHorizontalListSupportedRenderers *horizontalListSupportedRenderers, NSUInteger idx2, BOOL *stop2) {
-                YTIElementRenderer *elementRenderer = horizontalListSupportedRenderers.elementRenderer;
-                NSString *description = [elementRenderer description];
-                BOOL hasShorts = [description containsString:@"shorts_video_cell"] || [description containsString:@"shorts_shelf"];
-                if (hasShorts) *stop2 = YES;
-                return hasShorts;
-            }];
-            return removeItemsArrayIndexes.count > 0;
+            removeShortsItemsFromArray(content.horizontalListRenderer.itemsArray);
+            return;
         }
         if ([sectionRenderer isKindOfClass:%c(YTIItemSectionRenderer)]) {
-            NSString *description = [sectionRenderer description];
-            if ([description containsString:@"shorts_shelf.eml"] || [description containsString:@"shorts_shelf"])
-                return YES;
-            NSMutableArray <YTIItemSectionSupportedRenderers *> *contentsArray = sectionRenderer.contentsArray;
-            for (YTIItemSectionSupportedRenderers *supported in contentsArray) {
-                NSString *elDesc = [supported.elementRenderer description];
-                if ([elDesc containsString:@"shorts_shelf"] || [elDesc containsString:@"shorts_video_cell"]) {
-                    return YES;
-                }
+            if ([[sectionRenderer description] rangeOfString:@"shorts_shelf" options:NSCaseInsensitiveSearch].location != NSNotFound) {
+                [removeIndexes addIndex:idx];
+                return;
             }
+            NSMutableArray *contents = ((YTIItemSectionRenderer *)sectionRenderer).contentsArray;
+            removeShortsItemsFromArray(contents);
+            if (contents && contents.count == 0) [removeIndexes addIndex:idx];
+            return;
         }
-        return NO;
+        if (isShortsRenderer(sectionRenderer)) [removeIndexes addIndex:idx];
     }];
     [newArray removeObjectsAtIndexes:removeIndexes];
     return newArray;
