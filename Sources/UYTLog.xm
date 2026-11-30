@@ -1,3 +1,5 @@
+// Central debug logger used by the split tweak sources.
+// Writes UYTDebugInfo/Warn/Err through one shared destination.
 
 #import <Foundation/Foundation.h>
 #import "UYTFileSize.h"

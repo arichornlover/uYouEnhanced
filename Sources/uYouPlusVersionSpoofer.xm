@@ -1,3 +1,5 @@
+// Version map for the app-spoofing option.
+// The newest entry should track the current YouTube release.
 #import "uYouPlus.h"
 
 typedef struct {

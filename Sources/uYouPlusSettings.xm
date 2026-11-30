@@ -1,3 +1,5 @@
+// Settings UI split out of uYouPlus.xm during the QOL 3 refactor.
+// Owns the grouped root menu and per-section option controllers.
 #import "UYTFileSize.h"
 #import "uYouPlusSettings.h"
 #import "RootOptionsController.h"

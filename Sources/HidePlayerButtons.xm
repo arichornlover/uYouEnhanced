@@ -1,3 +1,5 @@
+// Split out of uYouPlus.xm during the QOL 3 refactor.
+// Maps YouTube element identifiers/accessibility labels to hide-preference keys.
 #import "uYouPlus.h"
 #import "UYTLog.h"
 
