@@ -872,6 +872,34 @@ static NSString *UYTURLItag(NSURL *url) {
     return nil;
 }
 
+// Map a failing media URL back to its video so a googlevideo 403/zero-byte
+// response can invalidate the cached URL and trigger exactly one re-resolve.
+static NSString *UYTVideoIDForMediaURL(NSURL *url) {
+    if (!url.absoluteString.length) return nil;
+    UYTEnsureResolvedStoreLock();
+    @synchronized(UYTResolvedStoreLock) {
+        for (NSString *vid in UYTResolvedStore) {
+            NSDictionary *entry = UYTResolvedStore[vid];
+            for (NSString *key in @[@"remote", @"muxed", @"audio", @"video"]) {
+                id value = entry[key];
+                if ([value isKindOfClass:NSString.class] && [value isEqualToString:url.absoluteString]) return vid;
+            }
+        }
+    }
+    return nil;
+}
+
+static void UYTClearResolvedURLsForVideo(NSString *vid) {
+    if (!vid.length) return;
+    UYTEnsureResolvedStoreLock();
+    @synchronized(UYTResolvedStoreLock) {
+        NSMutableDictionary *entry = UYTResolvedStore[vid];
+        for (NSString *key in @[@"remote", @"muxed", @"audio", @"video", @"audioMime"]) {
+            [entry removeObjectForKey:key];
+        }
+    }
+}
+
 // Where uYou's own bytes land (or fail): AF reports every task outcome here.
 // Without this the tweak could not tell "task failed" from "task still going".
 %hook AFURLSessionManagerTaskDelegate
@@ -890,6 +918,28 @@ static NSString *UYTURLItag(NSURL *url) {
                             UYTURLItag(url), (long)status,
                             (long)(error ? error.code : 0),
                             error.localizedDescription ?: @"no NSError", got, expected);
+                // #1024: a media-host 403/0-byte response invalidates the
+                // resolved URL. Drop it and re-resolve once per cooldown window
+                // instead of letting uYou report a false "Completed".
+                NSString *vid = UYTVideoIDForMediaURL(url);
+                if (vid.length) {
+                    static NSMutableDictionary<NSString *, NSDate *> *lastFailure;
+                    static dispatch_once_t onceToken;
+                    dispatch_once(&onceToken, ^{ lastFailure = [NSMutableDictionary dictionary]; });
+                    BOOL shouldRefresh = NO;
+                    @synchronized (lastFailure) {
+                        NSDate *last = lastFailure[vid];
+                        if (!last || -last.timeIntervalSinceNow > 30.0) {
+                            lastFailure[vid] = [NSDate date];
+                            shouldRefresh = YES;
+                        }
+                    }
+                    if (shouldRefresh) {
+                        UYTClearResolvedURLsForVideo(vid);
+                        UYTDebugInfo(@"[UYTPipeline] re-resolving %@ after media-host failure", vid);
+                        UYTRefreshResolvedURLsForVideo(vid);
+                    }
+                }
             } else {
                 UYTDebugInfo(@"[UYTPipeline] task done itag=%@ status=%ld (got %lld/%lld)",
                              UYTURLItag(url), (long)status, got, expected);

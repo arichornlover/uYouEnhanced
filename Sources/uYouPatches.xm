@@ -339,6 +339,19 @@ static BOOL UYTAudioStillWebm(id item) {
     }
 }
 
+// A completion candidate must be a real, non-empty, natively playable file.
+// Zero-byte legs and raw WebM must never be presented as a finished download
+// (#997/#1024: "Completed" with null audio / 0-byte media).
+static BOOL UYTUsableFinalFile(NSString *path) {
+    if (!path.length) return NO;
+    NSFileManager *fm = [NSFileManager defaultManager];
+    BOOL isDirectory = NO;
+    if (![fm fileExistsAtPath:path isDirectory:&isDirectory] || isDirectory) return NO;
+    NSDictionary *attrs = [fm attributesOfItemAtPath:path error:nil];
+    if (!attrs || [attrs fileSize] <= 0) return NO;
+    return !UYTFileLooksLikeWebm(path);
+}
+
 // Finish the download gracefully instead of hanging. Prefers our pipeline's
 // muxed mp4 (video+audio) when available; otherwise falls back to uYou's
 // cached video-only stream.
@@ -380,13 +393,19 @@ static void UYTFallbackToVideoOnly(id item) {
             }
         } @catch (NSException *e) {}
 
-        if (src) {
+        if (src && UYTUsableFinalFile(src)) {
             if ([fm fileExistsAtPath:filePath]) [fm removeItemAtPath:filePath error:nil];
             NSError *err = nil;
             BOOL ok = [fm moveItemAtPath:src toPath:filePath error:&err];
             if (!ok) ok = [fm copyItemAtPath:src toPath:filePath error:&err];
-            UYTPatchWarn(@"[uYouPatches] Completed without merge (%@): %@",
-                         usedMuxed ? @"muxed pipeline file" : @"video-only stream", filePath);
+            if (ok && UYTUsableFinalFile(filePath)) {
+                UYTPatchWarn(@"[uYouPatches] Completed without merge (%@): %@",
+                             usedMuxed ? @"muxed pipeline file" : @"video-only stream", filePath);
+            } else {
+                UYTPatchErr(@"[uYouPatches] no-merge fallback produced an unusable file: %@", filePath);
+            }
+        } else {
+            UYTPatchErr(@"[uYouPatches] no-merge fallback found no usable candidate for %@", vid ?: @"unknown video");
         }
     } @catch (NSException *e) {
         UYTPatchWarn(@"[uYouPatches] no-merge fallback failed: %@", e);
@@ -446,12 +465,12 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
             } @catch (NSException *e) {}
 
             for (NSString *cand in candidates) {
-                if (![fm fileExistsAtPath:cand]) continue;
+                if (!UYTUsableFinalFile(cand)) continue;
                 if ([fm fileExistsAtPath:filePath]) [fm removeItemAtPath:filePath error:nil];
                 NSError *err = nil;
                 BOOL ok = [fm moveItemAtPath:cand toPath:filePath error:&err];
                 if (!ok) ok = [fm copyItemAtPath:cand toPath:filePath error:&err];
-                if (ok) {
+                if (ok && UYTUsableFinalFile(filePath)) {
                     UYTPatchWarn(@"[uYouPatches] forced completion via %@", cand);
                     // Mimic uYou's native completion: it posts download/conversion
                     // notifications so cells + lists refresh. Object = the item.
@@ -464,6 +483,11 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
                     return;
                 }
             }
+            // No playable candidate: never report success (#997/#1024).
+            UYTPatchErr(@"[uYouPatches] stalled download has no usable file - refusing to mark Completed: %@", filePath);
+            dispatch_async(dispatch_get_main_queue(), ^{
+                [[NSNotificationCenter defaultCenter] postNotificationName:@"uYouDownloadMetadataFailed" object:strongItem];
+            });
         } @catch (NSException *e) {}
     });
 }
