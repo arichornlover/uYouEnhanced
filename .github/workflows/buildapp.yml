@@ -1,5 +1,9 @@
 # Original idea by @ISnackable. Thanks to him for handling the hardest parts!
 # https://github.com/ISnackable/YTCubePlus/blob/main/.github/workflows/Build.yml
+#
+# Hosted macOS arm64 runners can be unavailable or fail before any step runs.
+# Keep the build on Intel macOS by default and let forks override the label
+# with the macos_runner input or the MACOS_RUNNER repository variable.
 
 name: Build and Release uYouEnhanced
 
@@ -61,6 +65,11 @@ on:
         default: false
         required: false
         type: boolean
+      macos_runner:
+        description: "macOS runner label override (blank uses MACOS_RUNNER repo variable, then macos-26-intel)"
+        default: ""
+        required: false
+        type: string
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -69,9 +78,11 @@ concurrency:
 jobs:
   build:
     name: Build uYouEnhanced
-    runs-on: macos-latest
+    runs-on: ${{ inputs.macos_runner || vars.MACOS_RUNNER || 'macos-26-intel' }}
     permissions:
       contents: write
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
 
     steps:
       - name: Checkout Main
@@ -80,6 +91,15 @@ jobs:
           path: main
           ref: ${{ github.event.inputs.commit_id || github.ref }}
           submodules: recursive
+
+      - name: Report selected macOS runner
+        env:
+          SELECTED_RUNNER: ${{ inputs.macos_runner || vars.MACOS_RUNNER || 'macos-26-intel' }}
+        run: |
+          echo "Selected runner label: $SELECTED_RUNNER"
+          sw_vers
+          uname -m
+          xcodebuild -version || true
 
       - name: Install Dependencies
         run: |
@@ -173,7 +193,7 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: main/modules/ffmpeg
-          key: ffmpegkit-${{ runner.os }}-${{ hashFiles('main/tools/fetch-ffmpegkit.sh') }}
+          key: ffmpegkit-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('main/tools/fetch-ffmpegkit.sh') }}
 
       - name: Build FFmpegKit from source
         if: ${{ inputs.build_ffmpeg && steps.ffmpeg_cache.outputs.cache-hit != 'true' }}
