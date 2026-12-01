@@ -175,7 +175,7 @@ static id UYEMakeNotificationsItem(NSArray *items) {
         [itemBar setPivotIdentifier:@"FEnotifications_inbox"];
         [itemBar setIcon:UYENotificationsIcon()];
         [itemBar setNavigationEndpoint:command];
-        [itemBar setTitle:[%c(YTIFormattedString) formattedStringWithString:title]];
+        UYESet(itemBar, @"setTitle:", [%c(YTIFormattedString) formattedStringWithString:title]);
 
         supported = [[%c(YTIPivotBarSupportedRenderers) alloc] init];
         [supported setPivotBarItemRenderer:itemBar];
