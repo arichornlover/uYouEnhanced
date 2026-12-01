@@ -986,6 +986,7 @@ static float uYouSavedPlaybackRate = 0.0f;
 
 static int const UYUPivotUYouIconType = 999;
 static NSString * const UYUPivotUYouIdentifier = @"uYou";
+static NSString * const UYUPivotUYouLegacyIdentifier = @"com.miro.uyou";
 
 static id UYUPivotGet(id obj, NSString *name) {
     if (!obj || !name.length) return nil;
@@ -1085,9 +1086,16 @@ static BOOL UYUUsesIconOnlyPivotItems(NSArray *items) {
     return iconOnlyCount > fullCount;
 }
 
+static BOOL UYUIsUYouIdentifier(NSString *identifier) {
+    NSString *token = identifier.lowercaseString;
+    if (!token.length) return NO;
+    return [token isEqualToString:UYUPivotUYouIdentifier.lowercaseString]
+        || [token isEqualToString:UYUPivotUYouLegacyIdentifier.lowercaseString];
+}
+
 static BOOL UYUHasUYouPivotItem(NSArray *items) {
     for (id item in items) {
-        if ([[UYUPivotToken(item, 0) lowercaseString] isEqualToString:@"uyou"]) return YES;
+        if (UYUIsUYouIdentifier(UYUPivotToken(item, 0))) return YES;
     }
     return NO;
 }
@@ -1107,8 +1115,7 @@ static NSUInteger UYUUYouInsertIndex(NSArray *items) {
         } else if ([value isKindOfClass:NSDictionary.class]) {
             identifier = value[@"id"] ?: value[@"value"] ?: value[@"identifier"];
         }
-        if ([identifier isKindOfClass:NSString.class] &&
-            [identifier.lowercaseString isEqualToString:@"uyou"]) {
+        if ([identifier isKindOfClass:NSString.class] && UYUIsUYouIdentifier(identifier)) {
             return MIN(i, items.count);
         }
     }
@@ -1196,6 +1203,20 @@ static id UYUMakeUYouPivotItem(NSArray *items) {
         UYUPivotSet(nested, @"setIcon:", icon);
     }
     UYUPivotSetInt(icon, @"setIconType:", UYUPivotUYouIconType);
+
+    // Some modern Pivot Bar builds attach behavior through the item's
+    // navigation endpoint instead of the old uYou selector hooks.
+    if (nested && !UYUPivotGet(nested, @"navigationEndpoint") && !UYUPivotGet(nested, @"navEndpoint")) {
+        Class endpointClass = %c(YTIBrowseEndpoint);
+        Class commandClass = %c(YTICommand);
+        if (endpointClass && commandClass) {
+            id endpoint = [[endpointClass alloc] init];
+            UYUPivotSet(endpoint, @"setBrowseId:", UYUPivotUYouIdentifier);
+            id command = [[commandClass alloc] init];
+            UYUPivotSet(command, @"setBrowseEndpoint:", endpoint);
+            UYUPivotSet(nested, @"setNavigationEndpoint:", command);
+        }
+    }
     return supported;
 }
 
@@ -1229,6 +1250,10 @@ static void UYUApplyUYouPivotItem(id bar, id renderer) {
 %group gUYouPivotBarIcon
 %hook YTAppPivotBarItemStyle
 - (UIImage *)pivotBarItemIconImageWithIconType:(int)type color:(UIColor *)color useNewIcons:(BOOL)isNew selected:(BOOL)isSelected {
+    if (type == UYUPivotUYouIconType) return UYUUYouPivotIcon();
+    return %orig;
+}
+- (UIImage *)pivotBarItemIconImageWithIconType:(int)type color:(UIColor *)color {
     if (type == UYUPivotUYouIconType) return UYUUYouPivotIcon();
     return %orig;
 }
