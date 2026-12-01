@@ -25,6 +25,12 @@ $(TWEAK_NAME)_FRAMEWORKS = UIKit Foundation AVFoundation AVKit Photos Accelerate
 $(TWEAK_NAME)_LIBRARIES = bz2 c++ iconv z sqlite3
 $(TWEAK_NAME)_CFLAGS = -fobjc-arc -Wno-deprecated-declarations -Wno-unused-but-set-variable -Wno-nullability-completeness -DTWEAK_VERSION=\"$(PACKAGE_VERSION)\"
 
+ifeq ($(SPONSORBLOCK_ENABLED),1)
+$(TWEAK_NAME)_CFLAGS += -DSPONSORBLOCK_ENABLED=1
+else
+$(TWEAK_NAME)_CFLAGS += -DSPONSORBLOCK_ENABLED=0
+endif
+
 export libcolorpicker_ARCHS = arm64
 export libFLEX_ARCHS = arm64
 export Alderis_XCODEOPTS = LD_DYLIB_INSTALL_NAME=@rpath/Alderis.framework/Alderis

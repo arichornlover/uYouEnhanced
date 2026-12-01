@@ -1068,15 +1068,30 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 %hook YTRightNavigationButtons
 - (void)layoutSubviews {
     %orig;
+
     if (IS_ENABLED(@"hideNotificationButton_enabled")) {
         self.notificationButton.hidden = YES;
-
-// iSponsorBlock integration temporarily disabled for stability.
-// if (IS_ENABLED(kHideiSponsorBlockButton) && [self respondsToSelector:@selector(sponsorBlockButton)]) {
-//     self.sponsorBlockButton.hidden = YES;
-//     self.sponsorBlockButton.frame = CGRectZero;
-// }
     }
+
+#if SPONSORBLOCK_ENABLED
+    if (IS_ENABLED(kHideiSponsorBlockButton)) {
+        YTQTMButton *sponsorBlockButton = nil;
+        @try {
+            NSMapTable *buttons = [self valueForKey:@"_buttons"];
+            NSUInteger isbIndex = 'ispb';
+            sponsorBlockButton = [buttons objectForKey:@(isbIndex)];
+        } @catch (__unused NSException *exception) {
+            sponsorBlockButton = nil;
+        }
+
+        if (!sponsorBlockButton && [self respondsToSelector:@selector(sponsorBlockButton)]) {
+            sponsorBlockButton = self.sponsorBlockButton;
+        }
+
+        sponsorBlockButton.hidden = YES;
+        sponsorBlockButton.frame = CGRectZero;
+    }
+#endif
 }
 %end
 
