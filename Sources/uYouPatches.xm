@@ -3,6 +3,7 @@
 #import "UYTMediaKit.h"
 #import "DownloadPipeline.h"
 #import <AVFoundation/AVFoundation.h>
+#import <objc/message.h>
 
 // ---------------------------------------------------------------------------
 // UYTLog compat
@@ -976,6 +977,272 @@ static float uYouSavedPlaybackRate = 0.0f;
 %end
 %end
 
+// --- uYou Tab modern Pivot Bar support --------------------------------------
+// uYou's own tab predates the icon-only/floating Pivot Bar. Add the same
+// `uYou` pivot item to those renderers so MiRO92's selection hooks still fire.
+@interface YTFloatingPivotBarView : UIView
+- (void)setRenderer:(id)renderer;
+@end
+
+static int const UYUPivotUYouIconType = 999;
+static NSString * const UYUPivotUYouIdentifier = @"uYou";
+
+static id UYUPivotGet(id obj, NSString *name) {
+    if (!obj || !name.length) return nil;
+    SEL sel = NSSelectorFromString(name);
+    if (![obj respondsToSelector:sel]) return nil;
+    return ((id (*)(id, SEL))objc_msgSend)(obj, sel);
+}
+
+static void UYUPivotSet(id obj, NSString *name, id value) {
+    if (!obj || !name.length) return;
+    SEL sel = NSSelectorFromString(name);
+    if ([obj respondsToSelector:sel]) {
+        ((void (*)(id, SEL, id))objc_msgSend)(obj, sel, value);
+        return;
+    }
+    NSString *key = name;
+    if ([key hasPrefix:@"set"] && key.length > 4) {
+        key = [key substringWithIndex:3];
+        if ([key hasSuffix:@":"]) key = [key substringToIndex:key.length - 1];
+        key = [[key substringToIndex:1].lowercaseString stringByAppendingString:[key substringFromIndex:1]];
+    }
+    @try {
+        [obj setValue:value forKey:key];
+    } @catch (NSException *exception) {}
+}
+
+static void UYUPivotSetInt(id obj, NSString *name, int value) {
+    if (!obj || !name.length) return;
+    SEL sel = NSSelectorFromString(name);
+    if ([obj respondsToSelector:sel]) {
+        ((void (*)(id, SEL, int))objc_msgSend)(obj, sel, value);
+        return;
+    }
+    NSString *key = name;
+    if ([key hasPrefix:@"set"] && key.length > 4) {
+        key = [key substringWithIndex:3];
+        if ([key hasSuffix:@":"]) key = [key substringToIndex:key.length - 1];
+        key = [[key substringToIndex:1].lowercaseString stringByAppendingString:[key substringFromIndex:1]];
+    }
+    @try {
+        [obj setValue:@(value) forKey:key];
+    } @catch (NSException *exception) {}
+}
+
+static NSArray *UYUPivotItems(id renderer, NSString **setterName) {
+    static NSArray *getters;
+    static NSArray *setters;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        getters = @[@"itemsArray", @"items", @"pivotBarItemsArray", @"pivotBarItems"];
+        setters = @[@"setItemsArray:", @"setItems:", @"setPivotBarItemsArray:", @"setPivotBarItems:"];
+    });
+    for (NSUInteger i = 0; i < getters.count; i++) {
+        id value = UYUPivotGet(renderer, getters[i]);
+        if ([value isKindOfClass:NSArray.class]) {
+            if (setterName) *setterName = setters[i];
+            return value;
+        }
+    }
+    return nil;
+}
+
+static NSString *UYUPivotToken(id item, NSUInteger depth) {
+    if (!item || depth > 3) return @"";
+
+    for (NSString *key in @[@"pivotIdentifier", @"tabIdentifier", @"browseId"]) {
+        id value = UYUPivotGet(item, key);
+        if ([value isKindOfClass:NSString.class] && [value length]) {
+            return ((NSString *)value).lowercaseString;
+        }
+    }
+
+    for (NSString *key in @[@"pivotBarItemRenderer", @"pivotBarIconOnlyItemRenderer", @"renderer", @"item", @"supportedRenderer"]) {
+        id nested = UYUPivotGet(item, key);
+        if (nested && nested != item) {
+            NSString *token = UYUPivotToken(nested, depth + 1);
+            if (token.length) return token;
+        }
+    }
+
+    id endpoint = UYUPivotGet(item, @"navigationEndpoint") ?: UYUPivotGet(item, @"navEndpoint") ?: UYUPivotGet(item, @"_navEndpoint");
+    id browse = UYUPivotGet(endpoint, @"browseEndpoint") ?: endpoint;
+    id browseId = UYUPivotGet(browse, @"browseId");
+    if ([browseId isKindOfClass:NSString.class] && [browseId length]) {
+        return ((NSString *)browseId).lowercaseString;
+    }
+    return @"";
+}
+
+static BOOL UYUUsesIconOnlyPivotItems(NSArray *items) {
+    NSUInteger iconOnlyCount = 0;
+    NSUInteger fullCount = 0;
+    for (id item in items) {
+        if (UYUPivotGet(item, @"pivotBarIconOnlyItemRenderer")) iconOnlyCount++;
+        else if (UYUPivotGet(item, @"pivotBarItemRenderer")) fullCount++;
+    }
+    return iconOnlyCount > fullCount;
+}
+
+static BOOL UYUHasUYouPivotItem(NSArray *items) {
+    for (id item in items) {
+        if ([[UYUPivotToken(item, 0) lowercaseString] isEqualToString:@"uyou"]) return YES;
+    }
+    return NO;
+}
+
+static BOOL UYUUYouTabHidden(void) {
+    id value = [[NSUserDefaults standardUserDefaults] objectForKey:@"hideUYouTab"];
+    return [value respondsToSelector:@selector(boolValue)] && [value boolValue];
+}
+
+static NSUInteger UYUUYouInsertIndex(NSArray *items) {
+    NSArray *order = [[NSUserDefaults standardUserDefaults] arrayForKey:@"reorderedTabs"];
+    for (NSUInteger i = 0; i < order.count; i++) {
+        id value = order[i];
+        NSString *identifier = nil;
+        if ([value isKindOfClass:NSString.class]) {
+            identifier = value;
+        } else if ([value isKindOfClass:NSDictionary.class]) {
+            identifier = value[@"id"] ?: value[@"value"] ?: value[@"identifier"];
+        }
+        if ([identifier isKindOfClass:NSString.class] &&
+            [identifier.lowercaseString isEqualToString:@"uyou"]) {
+            return MIN(i, items.count);
+        }
+    }
+    return items.count;
+}
+
+static UIImage *UYUUYouPivotIcon(void) {
+    NSString *bundlePath = [[NSBundle mainBundle] pathForResource:@"uYouBundle" ofType:@"bundle"]
+        ?: rootlessPath(@"/Library/Application Support/uYouBundle.bundle");
+    NSBundle *bundle = [NSBundle bundleWithPath:bundlePath];
+    NSString *iconPath = [bundle pathForResource:@"icon_clipped" ofType:@"png"];
+    UIImage *icon = [UIImage imageWithContentsOfFile:iconPath];
+    if (!icon) return nil;
+
+    CGSize size = CGSizeMake(24, 24);
+    UIGraphicsBeginImageContextWithOptions(size, NO, 0.0);
+    [icon drawInRect:CGRectMake(0, 0, size.width, size.height)];
+    UIImage *resized = UIGraphicsGetImageFromCurrentImageContext();
+    UIGraphicsEndImageContext();
+    return resized ?: icon;
+}
+
+static id UYUMakeUYouPivotItem(NSArray *items) {
+    id supported = nil;
+
+    if (UYUUsesIconOnlyPivotItems(items)) {
+        id itemBar = [[%c(YTIPivotBarIconOnlyItemRenderer) alloc] init];
+        UYUPivotSet(itemBar, @"setPivotIdentifier:", UYUPivotUYouIdentifier);
+        id icon = [[%c(YTIIcon) alloc] init];
+        UYUPivotSetInt(icon, @"setIconType:", UYUPivotUYouIconType);
+        UYUPivotSet(itemBar, @"setIcon:", icon);
+        supported = [[%c(YTIPivotBarSupportedRenderers) alloc] init];
+        UYUPivotSet(supported, @"setPivotBarIconOnlyItemRenderer:", itemBar);
+    }
+
+    if (!supported) {
+        Class rendererClass = %c(YTIPivotBarRenderer);
+        SEL factory = @selector(pivotSupportedRenderersWithBrowseId:title:iconType:);
+        if (rendererClass && [rendererClass respondsToSelector:factory]) {
+            supported = ((id (*)(id, SEL, id, id, int))objc_msgSend)(
+                rendererClass,
+                factory,
+                UYUPivotUYouIdentifier,
+                @"uYou",
+                UYUPivotUYouIconType
+            );
+        }
+    }
+
+    if (!supported) {
+        id endpoint = [[%c(YTIBrowseEndpoint) alloc] init];
+        UYUPivotSet(endpoint, @"setBrowseId:", UYUPivotUYouIdentifier);
+        id command = [[%c(YTICommand) alloc] init];
+        UYUPivotSet(command, @"setBrowseEndpoint:", endpoint);
+
+        id itemBar = [[%c(YTIPivotBarItemRenderer) alloc] init];
+        UYUPivotSet(itemBar, @"setPivotIdentifier:", UYUPivotUYouIdentifier);
+        id icon = [[%c(YTIIcon) alloc] init];
+        UYUPivotSetInt(icon, @"setIconType:", UYUPivotUYouIconType);
+        UYUPivotSet(itemBar, @"setIcon:", icon);
+        UYUPivotSet(itemBar, @"setNavigationEndpoint:", command);
+        id formattedTitle = [%c(YTIFormattedString) formattedStringWithString:@"uYou"];
+        UYUPivotSet(itemBar, @"setTitle:", formattedTitle);
+        supported = [[%c(YTIPivotBarSupportedRenderers) alloc] init];
+        UYUPivotSet(supported, @"setPivotBarItemRenderer:", itemBar);
+    }
+
+    id nested = UYUPivotGet(supported, @"pivotBarItemRenderer")
+        ?: UYUPivotGet(supported, @"pivotBarIconOnlyItemRenderer");
+    UYUPivotSet(nested, @"setPivotIdentifier:", UYUPivotUYouIdentifier);
+    id icon = UYUPivotGet(nested, @"icon");
+    if (!icon) {
+        icon = [[%c(YTIIcon) alloc] init];
+        UYUPivotSetInt(icon, @"setIconType:", UYUPivotUYouIconType);
+        UYUPivotSet(nested, @"setIcon:", icon);
+    }
+    UYUPivotSetInt(icon, @"setIconType:", UYUPivotUYouIconType);
+    return supported;
+}
+
+static void UYUApplyUYouPivotItem(id bar, id renderer) {
+    @try {
+        if (UYUUYouTabHidden()) return;
+
+        NSString *setterName = nil;
+        NSArray *items = UYUPivotItems(renderer, &setterName);
+        if (!items || UYUHasUYouPivotItem(items)) return;
+
+        NSMutableArray *mutableItems = [items isKindOfClass:NSMutableArray.class]
+            ? (NSMutableArray *)items
+            : [items mutableCopy];
+        id uYouItem = UYUMakeUYouPivotItem(items);
+        if (!uYouItem) return;
+
+        NSUInteger insertIndex = UYUUYouInsertIndex(items);
+        if (insertIndex > mutableItems.count) insertIndex = mutableItems.count;
+        [mutableItems insertObject:uYouItem atIndex:insertIndex];
+
+        if (mutableItems != items && setterName) {
+            UYUPivotSet(renderer, setterName, mutableItems);
+        }
+    } @catch (NSException *exception) {
+        UYTPatchWarn(@"[uYouPatches] modern uYou tab injection failed on %@: %@",
+                     NSStringFromClass([bar class]), exception.reason);
+    }
+}
+
+%group gUYouPivotBarIcon
+%hook YTAppPivotBarItemStyle
+- (UIImage *)pivotBarItemIconImageWithIconType:(int)type color:(UIColor *)color useNewIcons:(BOOL)isNew selected:(BOOL)isSelected {
+    if (type == UYUPivotUYouIconType) return UYUUYouPivotIcon();
+    return %orig;
+}
+%end
+%end
+
+%group gUYouPivotBarSupport
+%hook YTPivotBarView
+- (void)setRenderer:(YTIPivotBarRenderer *)renderer {
+    UYUApplyUYouPivotItem(self, renderer);
+    %orig(renderer);
+}
+%end
+%end
+
+%group gUYouFloatingPivotBar
+%hook YTFloatingPivotBarView
+- (void)setRenderer:(id)renderer {
+    UYUApplyUYouPivotItem(self, renderer);
+    %orig(renderer);
+}
+%end
+%end
+
 %ctor {
     // Load saved playback rate
     float savedRate = [[NSUserDefaults standardUserDefaults] floatForKey:@"uYouSavedPlaybackRate"];
@@ -989,6 +1256,21 @@ static float uYouSavedPlaybackRate = 0.0f;
     // Notifications row in uYou's Reorder Tabs table
     if (%c(settingsReorderTable)) {
         %init(gReorderTabsIntegration);
+    }
+
+    // Inject uYou's own tab into modern/floating Pivot Bar renderers.
+    Class pivotBarClass = %c(YTPivotBarView);
+    if (pivotBarClass && %c(YTIPivotBarRenderer) &&
+        [pivotBarClass instancesRespondToSelector:@selector(setRenderer:)]) {
+        %init(gUYouPivotBarSupport);
+    }
+    Class pivotStyleClass = %c(YTAppPivotBarItemStyle);
+    if (pivotStyleClass && [pivotStyleClass instancesRespondToSelector:
+        @selector(pivotBarItemIconImageWithIconType:color:useNewIcons:selected:)]) {
+        %init(gUYouPivotBarIcon);
+    }
+    if (%c(YTFloatingPivotBarView) != Nil) {
+        %init(gUYouFloatingPivotBar);
     }
 
     // Varispeed fallback: only when YTPlayerViewController really implements
