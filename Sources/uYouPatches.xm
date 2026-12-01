@@ -1003,7 +1003,7 @@ static void UYUPivotSet(id obj, NSString *name, id value) {
     }
     NSString *key = name;
     if ([key hasPrefix:@"set"] && key.length > 4) {
-        key = [key substringWithIndex:3];
+        key = [key substringFromIndex:3];
         if ([key hasSuffix:@":"]) key = [key substringToIndex:key.length - 1];
         key = [[key substringToIndex:1].lowercaseString stringByAppendingString:[key substringFromIndex:1]];
     }
@@ -1021,7 +1021,7 @@ static void UYUPivotSetInt(id obj, NSString *name, int value) {
     }
     NSString *key = name;
     if ([key hasPrefix:@"set"] && key.length > 4) {
-        key = [key substringWithIndex:3];
+        key = [key substringFromIndex:3];
         if ([key hasSuffix:@":"]) key = [key substringToIndex:key.length - 1];
         key = [[key substringToIndex:1].lowercaseString stringByAppendingString:[key substringFromIndex:1]];
     }
@@ -1116,8 +1116,18 @@ static NSUInteger UYUUYouInsertIndex(NSArray *items) {
 }
 
 static UIImage *UYUUYouPivotIcon(void) {
-    NSString *bundlePath = [[NSBundle mainBundle] pathForResource:@"uYouBundle" ofType:@"bundle"]
-        ?: rootlessPath(@"/Library/Application Support/uYouBundle.bundle");
+    NSString *bundlePath = [[NSBundle mainBundle] pathForResource:@"uYouBundle" ofType:@"bundle"];
+    if (!bundlePath.length) {
+        for (NSString *candidate in @[@"/var/jb/Library/Application Support/uYouBundle.bundle",
+                                      @"/Library/Application Support/uYouBundle.bundle"]) {
+            if ([[NSFileManager defaultManager] fileExistsAtPath:candidate]) {
+                bundlePath = candidate;
+                break;
+            }
+        }
+    }
+    if (!bundlePath.length) return nil;
+
     NSBundle *bundle = [NSBundle bundleWithPath:bundlePath];
     NSString *iconPath = [bundle pathForResource:@"icon_clipped" ofType:@"png"];
     UIImage *icon = [UIImage imageWithContentsOfFile:iconPath];
