@@ -40,6 +40,7 @@ static NSArray * const UYETweakSettingKeys = @[
     kAutoHideHomeBar, kHideSubscriptionsNotificationBadge,
     kNewSettingsUI, kFlex, kGoogleSigninFix,
     kHideWatchMoreShorts,
+    kHideUpcomingStreams,
     @"showedWelcomeVC",
 ];
 

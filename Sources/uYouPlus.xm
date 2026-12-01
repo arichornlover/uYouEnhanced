@@ -1632,6 +1632,8 @@ static void removeShortsItemsFromArray(NSMutableArray *items) {
     [items removeObjectsAtIndexes:indexes];
 }
 
+static NSMutableArray <YTIItemSectionRenderer *> *filteredUpcomingStreamArray(NSArray <YTIItemSectionRenderer *> *array);
+
 static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <YTIItemSectionRenderer *> *array) {
     if (![[NSUserDefaults standardUserDefaults] boolForKey:@"hideShortsCells"] || !array) {
         return [array mutableCopy];
@@ -1669,25 +1671,92 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <Y
 
 %hook YTInnerTubeCollectionViewController
 - (void)displaySectionsWithReloadingSectionControllerByRenderer:(id)renderer {
-    if ([[NSUserDefaults standardUserDefaults] boolForKey:@"hideShortsCells"]) {
+    if ([[NSUserDefaults standardUserDefaults] boolForKey:@"hideShortsCells"] || IS_ENABLED(kHideUpcomingStreams)) {
         NSMutableArray *sectionRenderers = [self valueForKey:@"_sectionRenderers"];
         if (sectionRenderers && [sectionRenderers isKindOfClass:[NSArray class]]) {
-            [self setValue:filteredShortsArray(sectionRenderers) forKey:@"_sectionRenderers"];
+            NSArray *filtered = filteredShortsArray(sectionRenderers);
+            filtered = filteredUpcomingStreamArray(filtered);
+            [self setValue:[filtered mutableCopy] forKey:@"_sectionRenderers"];
         }
     }
     %orig;
 }
 
 - (void)addSectionsFromArray:(NSArray <YTIItemSectionRenderer *> *)array {
-    if ([[NSUserDefaults standardUserDefaults] boolForKey:@"hideShortsCells"] && array) {
-        %orig(
-            filteredShortsArray(array)
-        );
+    NSArray *filtered = array;
+    if ([[NSUserDefaults standardUserDefaults] boolForKey:@"hideShortsCells"] && filtered) {
+        filtered = filteredShortsArray(filtered);
+    }
+    if (IS_ENABLED(kHideUpcomingStreams) && filtered) {
+        filtered = filteredUpcomingStreamArray(filtered);
+    }
+    if (filtered != array && filtered) {
+        %orig(filtered);
     } else {
         %orig;
     }
 }
 %end
+
+// Hide Upcoming Streams (#479)
+static BOOL containsUpcomingStreamMarker(NSString *string) {
+    if (!IS_ENABLED(kHideUpcomingStreams) || !string.length) return NO;
+    static NSArray<NSString *> *markers;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        markers = @[
+            @"upcomingEventData", @"upcoming_event_data", @"isUpcoming", @"is_upcoming",
+            @"upcomingEvent", @"upcoming_event", @"scheduledStartTime", @"scheduled_start_time"
+        ];
+    });
+    for (NSString *marker in markers) {
+        if ([string rangeOfString:marker options:NSCaseInsensitiveSearch].location != NSNotFound) return YES;
+    }
+    return NO;
+}
+
+static BOOL isUpcomingStreamRenderer(id renderer) {
+    if (!IS_ENABLED(kHideUpcomingStreams) || !renderer) return NO;
+    NSString *description = [renderer description];
+    if (containsUpcomingStreamMarker(description)) return YES;
+    if ([renderer isKindOfClass:%c(YTIElementRenderer)]) {
+        NSString *printable = printableStringFromData(((YTIElementRenderer *)renderer).elementData);
+        if (containsUpcomingStreamMarker(printable)) return YES;
+    }
+    return NO;
+}
+
+static void removeUpcomingStreamItemsFromArray(NSMutableArray *items) {
+    if (!IS_ENABLED(kHideUpcomingStreams) || !items.count) return;
+    NSMutableIndexSet *indexes = [NSMutableIndexSet indexSet];
+    [items enumerateObjectsUsingBlock:^(id item, NSUInteger idx, BOOL *stop) {
+        if (isUpcomingStreamRenderer(item)) [indexes addIndex:idx];
+    }];
+    [items removeObjectsAtIndexes:indexes];
+}
+
+static NSMutableArray <YTIItemSectionRenderer *> *filteredUpcomingStreamArray(NSArray <YTIItemSectionRenderer *> *array) {
+    if (!IS_ENABLED(kHideUpcomingStreams) || !array) return [array mutableCopy];
+    NSMutableArray *newArray = [array mutableCopy];
+    NSMutableIndexSet *removeIndexes = [NSMutableIndexSet indexSet];
+    [newArray enumerateObjectsUsingBlock:^(id sectionRenderer, NSUInteger idx, BOOL *stop) {
+        if ([sectionRenderer isKindOfClass:%c(YTIShelfRenderer)]) {
+            YTIShelfSupportedRenderers *content = ((YTIShelfRenderer *)sectionRenderer).content;
+            removeUpcomingStreamItemsFromArray(content.horizontalListRenderer.itemsArray);
+            if (isUpcomingStreamRenderer(sectionRenderer)) [removeIndexes addIndex:idx];
+            return;
+        }
+        if ([sectionRenderer isKindOfClass:%c(YTIItemSectionRenderer)]) {
+            NSMutableArray *contents = ((YTIItemSectionRenderer *)sectionRenderer).contentsArray;
+            removeUpcomingStreamItemsFromArray(contents);
+            if (isUpcomingStreamRenderer(sectionRenderer) || (contents && contents.count == 0)) [removeIndexes addIndex:idx];
+            return;
+        }
+        if (isUpcomingStreamRenderer(sectionRenderer)) [removeIndexes addIndex:idx];
+    }];
+    [newArray removeObjectsAtIndexes:removeIndexes];
+    return newArray;
+}
 
 // Shorts Controls Overlay Options
 %hook _ASDisplayView
