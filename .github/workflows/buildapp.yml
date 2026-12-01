@@ -18,7 +18,7 @@ on:
         type: string
       uyou_version:
         description: "uYou Version"
-        default: "3.0.4"
+        default: "3.0.6"
         required: true
         type: string
       decrypted_youtube_url:
@@ -200,6 +200,7 @@ jobs:
 
         env:
           THEOS: ${{ github.workspace }}/theos
+          UYOU_BASE_VERSION: "3.0.4"
           UYOU_VERSION: ${{ inputs.uyou_version }}
 
       - name: Clone Open in YouTube (Safari Extension)
@@ -303,12 +304,14 @@ jobs:
           cd .. && rm -rf iconwork
           echo "Alternate icons registered into $(basename "$IPA")"
 
-      - name: Rebrand IPA Filename (3.0.4 -> 3.0.5)
+      - name: Rebrand IPA Filename (3.0.4 -> ${{ inputs.uyou_version }})
+        env:
+          UYOU_VERSION: ${{ inputs.uyou_version }}
         run: |
           set -euo pipefail
           cd main/packages
           OLD="${{ steps.strip_ipa.outputs.final_ipa }}"
-          NEW="${OLD//3.0.4/3.0.5}"
+          NEW="${OLD//3.0.4/$UYOU_VERSION}"
           if [ "$OLD" != "$NEW" ] && [ -f "$OLD" ]; then
             mv "$OLD" "$NEW"
             echo "Renamed: $OLD -> $NEW"
