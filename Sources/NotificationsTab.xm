@@ -9,9 +9,6 @@
 - (void)setRenderer:(id)renderer;
 @end
 
-@interface YTFloatingPivotBarItemView : UIView
-@end
-
 UIImage *resizeImage(UIImage *image, CGSize newSize) {
     UIGraphicsBeginImageContextWithOptions(newSize, NO, 0.0);
     [image drawInRect:CGRectMake(0, 0, newSize.width, newSize.height)];
@@ -138,6 +135,18 @@ static YTIIcon *UYENotificationsIcon(void) {
     return icon;
 }
 
+static id UYEMakeNotificationsBrowseCommand(void) {
+    Class endpointClass = %c(YTIBrowseEndpoint);
+    Class commandClass = %c(YTICommand);
+    if (!endpointClass || !commandClass) return nil;
+
+    YTIBrowseEndpoint *endPoint = [[endpointClass alloc] init];
+    [endPoint setBrowseId:@"FEnotifications_inbox"];
+    YTICommand *command = [[commandClass alloc] init];
+    [command setBrowseEndpoint:endPoint];
+    return command;
+}
+
 static id UYEMakeNotificationsItem(NSArray *items) {
     NSString *title = getNotificationIconStyle() == 3 ? @"Inbox" : @"Notifications";
 
@@ -145,9 +154,12 @@ static id UYEMakeNotificationsItem(NSArray *items) {
         YTIPivotBarIconOnlyItemRenderer *itemBar = [[%c(YTIPivotBarIconOnlyItemRenderer) alloc] init];
         [itemBar setPivotIdentifier:@"FEnotifications_inbox"];
         [itemBar setIcon:UYENotificationsIcon()];
+        id command = UYEMakeNotificationsBrowseCommand();
+        if (command) UYESet(itemBar, @"setNavigationEndpoint:", command);
 
         YTIPivotBarSupportedRenderers *supported = [[%c(YTIPivotBarSupportedRenderers) alloc] init];
         [supported setPivotBarIconOnlyItemRenderer:itemBar];
+        UYTDebugInfo(@"NotificationsTab: built icon-only item with browseId FEnotifications_inbox");
         return supported;
     }
 
@@ -165,16 +177,11 @@ static id UYEMakeNotificationsItem(NSArray *items) {
     }
 
     if (!supported) {
-        YTIBrowseEndpoint *endPoint = [[%c(YTIBrowseEndpoint) alloc] init];
-        [endPoint setBrowseId:@"FEnotifications_inbox"];
-
-        YTICommand *command = [[%c(YTICommand) alloc] init];
-        [command setBrowseEndpoint:endPoint];
-
         YTIPivotBarItemRenderer *itemBar = [[%c(YTIPivotBarItemRenderer) alloc] init];
         [itemBar setPivotIdentifier:@"FEnotifications_inbox"];
         [itemBar setIcon:UYENotificationsIcon()];
-        [itemBar setNavigationEndpoint:command];
+        id command = UYEMakeNotificationsBrowseCommand();
+        if (command) [itemBar setNavigationEndpoint:command];
         UYESet(itemBar, @"setTitle:", [%c(YTIFormattedString) formattedStringWithString:title]);
 
         supported = [[%c(YTIPivotBarSupportedRenderers) alloc] init];
@@ -192,6 +199,10 @@ static id UYEMakeNotificationsItem(NSArray *items) {
     SEL setIconType = NSSelectorFromString(@"setIconType:");
     if (icon && [icon respondsToSelector:setIconType]) {
         ((void (*)(id, SEL, int))objc_msgSend)(icon, setIconType, (int)YT_NOTIFICATIONS);
+    }
+    if (nested && !UYEGet(nested, @"navigationEndpoint") && !UYEGet(nested, @"navEndpoint")) {
+        id command = UYEMakeNotificationsBrowseCommand();
+        if (command) UYESet(nested, @"setNavigationEndpoint:", command);
     }
     return supported;
 }
@@ -222,7 +233,11 @@ static void UYEApplyNotificationsTab(id bar, id renderer) {
         }
 
         UYEUpdateBadgeCount(items);
-        if (UYEHasNotificationsTab(items)) return;
+        if (UYEHasNotificationsTab(items)) {
+            UYTDebugInfo(@"NotificationsTab: already present on %@ (%lu items)",
+                         NSStringFromClass([bar class]), (unsigned long)items.count);
+            return;
+        }
 
         NSMutableArray *mutableItems = [items isKindOfClass:NSMutableArray.class]
             ? (NSMutableArray *)items
@@ -236,6 +251,9 @@ static void UYEApplyNotificationsTab(id bar, id renderer) {
             insertIndex = (NSUInteger)preferred;
         }
         [mutableItems insertObject:notificationItem atIndex:insertIndex];
+        UYTDebugInfo(@"NotificationsTab: injected at %lu on %@ via %@ (%lu items)",
+                     (unsigned long)insertIndex, NSStringFromClass([bar class]),
+                     setterName ?: @"in-place", (unsigned long)mutableItems.count);
 
         if (mutableItems != items && setterName) {
             UYESet(renderer, setterName, mutableItems);
@@ -338,7 +356,7 @@ static void UYELayoutNotificationsBadge(UIView *view) {
     CGSize newSize = CGSizeMake(24, 24);
     image = resizeImage(image, newSize);
     image = [%c(QTMIcon) tintImage:image color:iconColor];
-    return (type == YT_NOTIFICATIONS || type == YT_NOTIFICATIONS_NONE) ? image : %orig;
+    return type == YT_NOTIFICATIONS ? image : %orig;
 }
 %end
 
@@ -346,37 +364,6 @@ static void UYELayoutNotificationsBadge(UIView *view) {
 - (void)setRenderer:(YTIPivotBarRenderer *)renderer {
     UYEApplyNotificationsTab(self, renderer);
     %orig(renderer);
-}
-%end
-
-%hook YTBrowseViewController
-- (void)viewDidLoad {
-    %orig;
-    if ([self.view viewWithTag:9998]) return;
-
-    YTICommand *navEndpoint = nil;
-    for (NSString *key in @[@"navigationEndpoint", @"navEndpoint", @"_navEndpoint"]) {
-        @try {
-            id value = [self valueForKey:key];
-            if ([value isKindOfClass:[%c(YTICommand) class]]) {
-                navEndpoint = value;
-                break;
-            }
-        } @catch (NSException *exception) {}
-    }
-    if ([navEndpoint.browseEndpoint.browseId isEqualToString:@"FEnotifications_inbox"]) {
-        @try {
-            UIViewController *notificationsViewController = [[UIViewController alloc] init];
-            notificationsViewController.view.tag = 9998;
-            [self addChildViewController:notificationsViewController];
-            [notificationsViewController.view setFrame:CGRectMake(0.0f, 0.0f, self.view.frame.size.width, self.view.frame.size.height)];
-            [self.view addSubview:notificationsViewController.view];
-            [self.view endEditing:YES];
-            [notificationsViewController didMoveToParentViewController:self];
-        } @catch (NSException *exception) {
-            UYTDebugErr(@"NotificationsTab cannot show notifications view controller: %@", exception.reason);
-        }
-    }
 }
 %end
 
@@ -397,20 +384,14 @@ static void UYELayoutNotificationsBadge(UIView *view) {
 %end
 %end
 
-%group gFloatingPivotBarBadge
-%hook YTFloatingPivotBarItemView
-- (void)layoutSubviews {
-    %orig;
-    UYELayoutNotificationsBadge(self);
-}
-%end
-%end
-
 // The pill/floating Pivot Bar is server/config-driven, not iOS 18-gated.
 %ctor {
     if (IS_ENABLED(kShowNotificationsTab)) {
         %init(gShowNotificationsTab);
         if (%c(YTFloatingPivotBarView) != Nil) %init(gFloatingPivotBar);
-        if (%c(YTFloatingPivotBarItemView) != Nil) %init(gFloatingPivotBarBadge);
+        UYTDebugInfo(@"NotificationsTab: legacy hooks on, floating=%d, native notifications route kept",
+                     (int)(%c(YTFloatingPivotBarView) != Nil));
+    } else {
+        UYTDebugInfo(@"NotificationsTab: disabled by kShowNotificationsTab");
     }
 }
