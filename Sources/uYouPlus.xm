@@ -1582,7 +1582,7 @@ static BOOL containsShortsMarker(NSString *string) {
 
 static NSString *printableStringFromData(NSData *data) {
     if (!data.length) return nil;
-    const unsigned char *bytes = data.bytes;
+    const unsigned char *bytes = (const unsigned char *)data.bytes;
     NSMutableString *result = [NSMutableString stringWithCapacity:data.length];
     for (NSUInteger i = 0; i < data.length; i++) {
         unsigned char byte = bytes[i];
