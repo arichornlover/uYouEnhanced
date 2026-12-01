@@ -593,6 +593,17 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
     return IS_ENABLED(@"newSettingsUI_enabled");
 }
 
+// Floaty Pivot Bar: enable both A/B flags for users stuck on the old bar.
+- (BOOL)mainAppCoreClientIosEnablePositionedFloatyBars {
+    if (IS_ENABLED(kFloatyPivotBar)) return YES;
+    return %orig;
+}
+
+- (BOOL)mainAppCoreClientIosHideLabelsOnFloatyBars {
+    if (IS_ENABLED(kFloatyPivotBar)) return YES;
+    return %orig;
+}
+
 %end
 %end
 

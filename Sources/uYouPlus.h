@@ -186,6 +186,7 @@ static NSString *const kFlex = @"flex_enabled";
 static NSString *const kGoogleSigninFix = @"googleSigninFix_enabled";
 static NSString *const kHideWatchMoreShorts = @"hideWatchMoreShorts_enabled";
 static NSString *const kHideUpcomingStreams = @"hideUpcomingStreams_enabled";
+static NSString *const kFloatyPivotBar = @"floatyPivotBar_enabled";
 
 // The settings toggle writes kHideSuggestedVideo, while older hooks/migrations
 // used noSuggestedVideo_enabled. Accept both so existing configs keep working.

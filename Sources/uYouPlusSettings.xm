@@ -942,6 +942,7 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
     SWITCH(LOC(@"HIDE_ISPONSORBLOCK"), nil, kHideiSponsorBlockButton);
 #endif
     SWITCH2(LOC(@"SHOW_NOTIFICATIONS_TAB"), LOC(@"SHOW_NOTIFICATIONS_TAB_DESC"), kShowNotificationsTab);
+    SWITCH2(LOC(@"FLOATY_PIVOT_BAR"), LOC(@"FLOATY_PIVOT_BAR_DESC"), kFloatyPivotBar);
     YTSettingsSectionItem *notificationIconStyle = [%c(YTSettingsSectionItem)
         itemWithTitle:LOC(@"NOTIFICATIONS_TAB_CUSTOMIZATION")
         accessibilityIdentifier:nil

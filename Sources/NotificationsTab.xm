@@ -149,12 +149,12 @@ static id UYEMakeNotificationsBrowseCommand(void) {
 
 static id UYEMakeNotificationsItem(NSArray *items) {
     NSString *title = getNotificationIconStyle() == 3 ? @"Inbox" : @"Notifications";
+    id command = UYEMakeNotificationsBrowseCommand();
 
     if (UYEUsesIconOnlyPivotItems(items)) {
         YTIPivotBarIconOnlyItemRenderer *itemBar = [[%c(YTIPivotBarIconOnlyItemRenderer) alloc] init];
         [itemBar setPivotIdentifier:@"FEnotifications_inbox"];
         [itemBar setIcon:UYENotificationsIcon()];
-        id command = UYEMakeNotificationsBrowseCommand();
         if (command) UYESet(itemBar, @"setNavigationEndpoint:", command);
 
         YTIPivotBarSupportedRenderers *supported = [[%c(YTIPivotBarSupportedRenderers) alloc] init];
@@ -163,53 +163,35 @@ static id UYEMakeNotificationsItem(NSArray *items) {
         return supported;
     }
 
-    id supported = nil;
-    Class rendererClass = %c(YTIPivotBarRenderer);
-    SEL factory = @selector(pivotSupportedRenderersWithBrowseId:title:iconType:);
-    if (rendererClass && [rendererClass respondsToSelector:factory]) {
-        supported = ((id (*)(id, SEL, id, id, int))objc_msgSend)(
-            rendererClass,
-            factory,
-            @"FEnotifications_inbox",
-            title,
-            (int)YT_NOTIFICATIONS
-        );
+    // Keep upstream's legacy renderer shape: reuse the renderer's own icon and
+    // only assign the custom icon type, instead of replacing it with a new icon.
+    YTIPivotBarItemRenderer *itemBar = [[%c(YTIPivotBarItemRenderer) alloc] init];
+    [itemBar setPivotIdentifier:@"FEnotifications_inbox"];
+    YTIIcon *icon = [itemBar icon];
+    if (icon) {
+        @try {
+            [icon setIconType:YT_NOTIFICATIONS];
+        } @catch (NSException *exception) {}
+    } else {
+        UYESet(itemBar, @"setIcon:", UYENotificationsIcon());
     }
+    if (command) UYESet(itemBar, @"setNavigationEndpoint:", command);
+    UYESet(itemBar, @"setTitle:", [%c(YTIFormattedString) formattedStringWithString:title]);
 
-    if (!supported) {
-        YTIPivotBarItemRenderer *itemBar = [[%c(YTIPivotBarItemRenderer) alloc] init];
-        [itemBar setPivotIdentifier:@"FEnotifications_inbox"];
-        [itemBar setIcon:UYENotificationsIcon()];
-        id command = UYEMakeNotificationsBrowseCommand();
-        if (command) [itemBar setNavigationEndpoint:command];
-        UYESet(itemBar, @"setTitle:", [%c(YTIFormattedString) formattedStringWithString:title]);
-
-        supported = [[%c(YTIPivotBarSupportedRenderers) alloc] init];
-        [supported setPivotBarItemRenderer:itemBar];
-    }
-
-    id nested = UYEGet(supported, @"pivotBarItemRenderer") ?: UYEGet(supported, @"pivotBarIconOnlyItemRenderer");
-    UYESet(nested, @"setPivotIdentifier:", @"FEnotifications_inbox");
-
-    id icon = UYEGet(nested, @"icon");
-    if (!icon) {
-        icon = UYENotificationsIcon();
-        UYESet(nested, @"setIcon:", icon);
-    }
-    SEL setIconType = NSSelectorFromString(@"setIconType:");
-    if (icon && [icon respondsToSelector:setIconType]) {
-        ((void (*)(id, SEL, int))objc_msgSend)(icon, setIconType, (int)YT_NOTIFICATIONS);
-    }
-    if (nested && !UYEGet(nested, @"navigationEndpoint") && !UYEGet(nested, @"navEndpoint")) {
-        id command = UYEMakeNotificationsBrowseCommand();
-        if (command) UYESet(nested, @"setNavigationEndpoint:", command);
-    }
+    YTIPivotBarSupportedRenderers *supported = [[%c(YTIPivotBarSupportedRenderers) alloc] init];
+    [supported setPivotBarItemRenderer:itemBar];
     return supported;
 }
 
 static void UYEUpdateBadgeCount(NSArray *items) {
     @try {
         for (id item in items) {
+            NSString *token = UYEPivotToken(item, 0);
+            if (![token containsString:@"fenotifications_inbox"] &&
+                ![token containsString:@"notifications_inbox"]) {
+                continue;
+            }
+
             id nested = UYEGet(item, @"pivotBarItemRenderer") ?: UYEGet(item, @"pivotBarIconOnlyItemRenderer") ?: item;
             id badgeData = UYEKVValue(nested, @"notificationCount") ?: UYEKVValue(nested, @"badgeCount");
             if (!badgeData && nested != item) {
