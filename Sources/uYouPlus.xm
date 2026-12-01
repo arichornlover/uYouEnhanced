@@ -1580,6 +1580,26 @@ static BOOL containsShortsMarker(NSString *string) {
     return NO;
 }
 
+static BOOL shouldHideWatchMoreShorts(void) {
+    return IS_ENABLED(kHideWatchMoreShorts);
+}
+
+static BOOL containsWatchMoreShortsMarker(NSString *string) {
+    if (!shouldHideWatchMoreShorts() || !string.length) return NO;
+    static NSArray<NSString *> *markers;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        markers = @[
+            @"watch_more_shorts", @"watchMoreShorts", @"watchmoresho",
+            @"more_shorts", @"moreShorts", @"watch_more_reels"
+        ];
+    });
+    for (NSString *marker in markers) {
+        if ([string rangeOfString:marker options:NSCaseInsensitiveSearch].location != NSNotFound) return YES;
+    }
+    return NO;
+}
+
 static NSString *printableStringFromData(NSData *data) {
     if (!data.length) return nil;
     const unsigned char *bytes = (const unsigned char *)data.bytes;
@@ -1594,9 +1614,12 @@ static NSString *printableStringFromData(NSData *data) {
 static BOOL isShortsRenderer(id renderer) {
     if (!renderer) return NO;
     if ([renderer isKindOfClass:%c(YTIReelWatchEndpoint)]) return YES;
-    if (containsShortsMarker([renderer description])) return YES;
-    if ([renderer isKindOfClass:%c(YTIElementRenderer)] &&
-        containsShortsMarker(printableStringFromData(((YTIElementRenderer *)renderer).elementData))) return YES;
+    NSString *description = [renderer description];
+    if (containsShortsMarker(description) || containsWatchMoreShortsMarker(description)) return YES;
+    if ([renderer isKindOfClass:%c(YTIElementRenderer)]) {
+        NSString *printable = printableStringFromData(((YTIElementRenderer *)renderer).elementData);
+        if (containsShortsMarker(printable) || containsWatchMoreShortsMarker(printable)) return YES;
+    }
     return NO;
 }
 
@@ -1616,8 +1639,10 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <Y
     NSMutableArray *newArray = [array mutableCopy];
     NSMutableIndexSet *removeIndexes = [NSMutableIndexSet indexSet];
     [newArray enumerateObjectsUsingBlock:^(id sectionRenderer, NSUInteger idx, BOOL *stop) {
+        NSString *sectionDescription = [sectionRenderer description];
         if ([sectionRenderer isKindOfClass:%c(YTIShelfRenderer)]) {
-            if ([[sectionRenderer description] rangeOfString:@"shorts_shelf" options:NSCaseInsensitiveSearch].location != NSNotFound) {
+            if ([sectionDescription rangeOfString:@"shorts_shelf" options:NSCaseInsensitiveSearch].location != NSNotFound ||
+                containsWatchMoreShortsMarker(sectionDescription)) {
                 [removeIndexes addIndex:idx];
                 return;
             }
@@ -1626,7 +1651,8 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <Y
             return;
         }
         if ([sectionRenderer isKindOfClass:%c(YTIItemSectionRenderer)]) {
-            if ([[sectionRenderer description] rangeOfString:@"shorts_shelf" options:NSCaseInsensitiveSearch].location != NSNotFound) {
+            if ([sectionDescription rangeOfString:@"shorts_shelf" options:NSCaseInsensitiveSearch].location != NSNotFound ||
+                containsWatchMoreShortsMarker(sectionDescription)) {
                 [removeIndexes addIndex:idx];
                 return;
             }

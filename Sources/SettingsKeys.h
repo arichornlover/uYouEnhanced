@@ -39,6 +39,7 @@ static NSArray * const UYETweakSettingKeys = @[
     kHideChannelHeaderLinks, kiPhoneLayout, kBigYTMiniPlayer,
     kAutoHideHomeBar, kHideSubscriptionsNotificationBadge,
     kNewSettingsUI, kFlex, kGoogleSigninFix,
+    kHideWatchMoreShorts,
     @"showedWelcomeVC",
 ];
 
