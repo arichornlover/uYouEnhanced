@@ -13,6 +13,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, copy) NSString *qualityLabel;
 @property (nonatomic, assign) NSInteger containerRank; // cached
 @property (nonatomic, assign) NSInteger codecRank;     // cached
+@property (nonatomic, assign) BOOL isOriginalAudio;    // original-language track (not auto-dubbed)
+@property (nonatomic, assign) BOOL isDRCAudio;         // loudness-compressed ("stable volume") variant
 @end
 
 @interface UYTDownloadPipeline : NSObject
