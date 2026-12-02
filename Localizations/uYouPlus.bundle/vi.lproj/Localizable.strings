@@ -117,6 +117,8 @@
 
 "HIDE_UYOU" = "Hide uYou tab";
 "HIDE_ISPONSORBLOCK" = "Hide iSponsorBlock button";
+"HIDE_MESSAGES_BUTTON" = "Hide Messages button";
+"HIDE_MESSAGES_BUTTON_DESC" = "Hides the Messages (DMs/connections) button in the top navigation bar.";
 
 "CAST_CONFIRM" = "Xác nhận trước khi cast video (YTCastConfirm)";
 "CAST_CONFIRM_DESC" = "Hiện hộp thoại xác nhận trước khi cast video sang TV để tránh vô tình chiếm quyền điều khiển TV.";

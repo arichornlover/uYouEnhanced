@@ -1084,6 +1084,24 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
         self.notificationButton.hidden = YES;
     }
 
+    if (IS_ENABLED(kHideMessagesButton)) {
+        id messagesButton = nil;
+        if ([self respondsToSelector:@selector(connectionsInboxButton)]) {
+            messagesButton = self.connectionsInboxButton;
+        }
+        if (!messagesButton) {
+            for (id button in self.visibleButtons) {
+                NSString *identifier = [button respondsToSelector:@selector(accessibilityIdentifier)]
+                    ? [button accessibilityIdentifier] : nil;
+                if ([identifier isEqualToString:@"id.connections.inbox.button"]) {
+                    messagesButton = button;
+                    break;
+                }
+            }
+        }
+        if (messagesButton) [messagesButton setHidden:YES];
+    }
+
 #if SPONSORBLOCK_ENABLED
     if (IS_ENABLED(kHideiSponsorBlockButton)) {
         YTQTMButton *sponsorBlockButton = nil;

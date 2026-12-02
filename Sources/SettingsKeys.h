@@ -34,7 +34,7 @@ static NSArray * const UYETweakSettingKeys = @[
     kShortsProgressBar,
     kYTPremiumLogo, kDisableAnimatedYouTubeLogo, kCenterYouTubeLogo,
     kHideYouTubeLogo, kYTStartupAnimation, kDisableHints,
-    kStickNavigationBar, kHideiSponsorBlockButton, kHideChipBar,
+    kStickNavigationBar, kHideiSponsorBlockButton, kHideMessagesButton, kHideChipBar,
     kShowNotificationsTab, kHidePlayNextInQueue, kHideCommunityPosts,
     kHideChannelHeaderLinks, kiPhoneLayout, kBigYTMiniPlayer,
     kAutoHideHomeBar, kHideSubscriptionsNotificationBadge,

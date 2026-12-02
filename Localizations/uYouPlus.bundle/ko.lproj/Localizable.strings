@@ -117,6 +117,8 @@
 
 "HIDE_UYOU" = "uYou 탭 숨기기";
 "HIDE_ISPONSORBLOCK" = "iSponsorBlock 버튼 숨기기";
+"HIDE_MESSAGES_BUTTON" = "Hide Messages button";
+"HIDE_MESSAGES_BUTTON_DESC" = "Hides the Messages (DMs/connections) button in the top navigation bar.";
 
 "CAST_CONFIRM" = "장치 전송 알림 (YTCastConfirm)";
 "CAST_CONFIRM_DESC" = "의도치 않게 다른 장치로 영상을 전송하지 않도록 보내기 전에 확인 메시지를 표시합니다.";

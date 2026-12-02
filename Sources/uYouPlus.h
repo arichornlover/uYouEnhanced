@@ -171,6 +171,7 @@ static NSString *const kYTStartupAnimation = @"ytStartupAnimation_enabled";
 static NSString *const kDisableHints = @"disableHints_enabled";
 static NSString *const kStickNavigationBar = @"stickNavigationBar_enabled";
 static NSString *const kHideiSponsorBlockButton = @"hideiSponsorBlockButton_enabled";
+static NSString *const kHideMessagesButton = @"hideMessagesButton_enabled";
 static NSString *const kHideChipBar = @"hideChipBar_enabled";
 static NSString *const kShowNotificationsTab = @"showNotificationsTab_enabled";
 static NSString *const kHidePlayNextInQueue = @"hidePlayNextInQueue_enabled";
@@ -292,6 +293,7 @@ static inline BOOL UYTHideSuggestedVideoEnabled(void) {
 @property (readonly, nonatomic) NSArray *buttons;
 @property (readonly, nonatomic) YTQTMButton *searchButton;
 @property (readonly, nonatomic) YTQTMButton *notificationButton;
+@property (readonly, nonatomic) YTQTMButton *connectionsInboxButton;
 @property (strong, nonatomic) YTQTMButton *sponsorBlockButton;
 @property (strong, nonatomic) YTQTMButton *settingsButton;
 - (void)setDynamicButtons:(NSArray *)buttons;
