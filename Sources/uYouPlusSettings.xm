@@ -106,6 +106,29 @@ static NSString *UYTImportedKey(NSString *key) {
     return key;
 }
 
+// #809: shared importer for paste and document-picker paths. Returns the
+// number of settings applied so callers can report an empty/invalid file.
+static NSUInteger UYTApplySettingsString(NSString *settingsString) {
+    if (settingsString.length == 0) return 0;
+    NSUInteger applied = 0;
+    NSArray *lines = [settingsString componentsSeparatedByCharactersInSet:
+        [NSCharacterSet newlineCharacterSet]];
+    for (NSString *rawLine in lines) {
+        NSString *line = [rawLine stringByTrimmingCharactersInSet:
+            [NSCharacterSet whitespaceCharacterSet]];
+        if (line.length == 0 || [line hasPrefix:@"#"]) continue;
+        NSRange separator = [line rangeOfString:@": "];
+        if (separator.location == NSNotFound) continue;
+        NSString *key = UYTImportedKey([line substringToIndex:separator.location]);
+        NSString *value = [line substringFromIndex:NSMaxRange(separator)];
+        if (key.length == 0) continue;
+        [[NSUserDefaults standardUserDefaults] setObject:value forKey:key];
+        applied++;
+    }
+    [[NSUserDefaults standardUserDefaults] synchronize];
+    return applied;
+}
+
 static const NSInteger uYouPlusSection = 500;
 
 @interface YTSettingsSectionItemManager (uYouPlus)
@@ -259,16 +282,8 @@ extern NSBundle *uYouPlusBundle();
                 [confirmPasteAlert addAction:[UIAlertAction actionWithTitle:LOC(@"MSG_CANCEL") style:UIAlertActionStyleCancel handler:nil]];
                 [confirmPasteAlert addAction:[UIAlertAction actionWithTitle:LOC(@"MSG_CONFIRM") style:UIAlertActionStyleDefault handler:^(UIAlertAction * _Nonnull action) {
                     NSString *settingsString = [[UIPasteboard generalPasteboard] string];
-                    if (settingsString.length > 0) {
-                        NSArray *lines = [settingsString componentsSeparatedByString:@"\n"];
-                        for (NSString *line in lines) {
-                            NSRange separator = [line rangeOfString:@": "];
-                            if (separator.location != NSNotFound) {
-                                NSString *key = UYTImportedKey([line substringToIndex:separator.location]);
-                                NSString *value = [line substringFromIndex:NSMaxRange(separator)];
-                                [[NSUserDefaults standardUserDefaults] setObject:value forKey:key];
-                            }
-                        }
+                    NSUInteger applied = UYTApplySettingsString(settingsString);
+                    if (applied > 0) {
                         [settingsViewController reloadData];
                         [[%c(GOOHUDManagerInternal) sharedInstance] showMessageMainThread:[%c(YTHUDMessage) messageWithText:@"Settings applied"]];
                         SHOW_RELAUNCH_YT_SNACKBAR;
@@ -1063,27 +1078,48 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
 }
 
 - (void)documentPicker:(UIDocumentPickerViewController *)controller didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls {
-    if (urls.count > 0) {
-        NSURL *url = urls.firstObject;
-        NSError *error = nil;
-        NSString *settingsString = [NSString stringWithContentsOfURL:url encoding:NSUTF8StringEncoding error:&error];
-        if (error) {
-            UYTDebugErr(@"uYouPlusSettings error reading file: %@", error.localizedDescription);
-            UIAlertController *errorAlert = [UIAlertController alertControllerWithTitle:@"Error" message:@"Failed to read the settings file." preferredStyle:UIAlertControllerStyleAlert];
-            [errorAlert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
-            return;
-        }
-        NSArray *lines = [settingsString componentsSeparatedByString:@"\n"];
-        for (NSString *line in lines) {
-            NSRange separator = [line rangeOfString:@": "];
-            if (separator.location != NSNotFound) {
-                NSString *key = UYTImportedKey([line substringToIndex:separator.location]);
-                NSString *value = [line substringFromIndex:NSMaxRange(separator)];
-                [[NSUserDefaults standardUserDefaults] setObject:value forKey:key];
-            }
-        }
-        [[%c(GOOHUDManagerInternal) sharedInstance] showMessageMainThread:[%c(YTHUDMessage) messageWithText:@"Settings imported"]];
+    if (urls.count == 0) return;
+
+    NSURL *url = urls.firstObject;
+    // #809: files returned by the document picker are security-scoped. Read
+    // them while access is held, otherwise the import silently fails.
+    BOOL scoped = [url startAccessingSecurityScopedResource];
+    NSError *error = nil;
+    NSString *settingsString = [NSString stringWithContentsOfURL:url
+                                                       encoding:NSUTF8StringEncoding
+                                                          error:&error];
+    if (scoped) [url stopAccessingSecurityScopedResource];
+
+    YTSettingsViewController *settingsVC = [self valueForKey:@"_settingsViewControllerDelegate"];
+    UIViewController *presenter = settingsVC ?: controller;
+    if (error || settingsString.length == 0) {
+        UYTDebugErr(@"uYouPlusSettings error reading file: %@", error.localizedDescription ?: @"empty file");
+        UIAlertController *errorAlert = [UIAlertController alertControllerWithTitle:@"Error"
+                                                                            message:@"Failed to read the settings file."
+                                                                     preferredStyle:UIAlertControllerStyleAlert];
+        [errorAlert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [presenter presentViewController:errorAlert animated:YES completion:nil];
+        });
+        return;
     }
+
+    NSUInteger applied = UYTApplySettingsString(settingsString);
+    if (applied == 0) {
+        UYTDebugWarn(@"[uYouSettings] import file contained no settings");
+        UIAlertController *errorAlert = [UIAlertController alertControllerWithTitle:@"Error"
+                                                                            message:@"No uYouEnhanced settings were found in that file."
+                                                                     preferredStyle:UIAlertControllerStyleAlert];
+        [errorAlert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [presenter presentViewController:errorAlert animated:YES completion:nil];
+        });
+        return;
+    }
+
+    [settingsVC reloadData];
+    [[%c(GOOHUDManagerInternal) sharedInstance] showMessageMainThread:[%c(YTHUDMessage) messageWithText:@"Settings imported"]];
+    SHOW_RELAUNCH_YT_SNACKBAR;
 }
 
 - (void)documentPickerWasCancelled:(UIDocumentPickerViewController *)controller {
