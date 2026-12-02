@@ -1622,9 +1622,30 @@ static NSString *printableStringFromData(NSData *data) {
     return result;
 }
 
+// #1017: standalone Shorts cards can be ordinary feed entries rather than a
+// shorts_shelf. Detect the renderer class, class name, and reel endpoint keys
+// before falling back to the printable protobuf data.
+static BOOL rendererHasShortsEndpoint(id renderer) {
+    if (!renderer) return NO;
+    @try {
+        for (NSString *key in @[@"reelWatchEndpoint", @"reelItemRenderer", @"shortsLockupViewModel"]) {
+            if ([renderer valueForKey:key]) return YES;
+        }
+    } @catch (__unused NSException *exception) {
+        return NO;
+    }
+    return NO;
+}
+
 static BOOL isShortsRenderer(id renderer) {
     if (!renderer) return NO;
     if ([renderer isKindOfClass:%c(YTIReelWatchEndpoint)]) return YES;
+
+    Class reelItemRendererClass = objc_getClass("YTIReelItemRenderer");
+    if (reelItemRendererClass && [renderer isKindOfClass:reelItemRendererClass]) return YES;
+    if (containsShortsMarker(NSStringFromClass([renderer class]))) return YES;
+    if (rendererHasShortsEndpoint(renderer)) return YES;
+
     NSString *description = [renderer description];
     if (containsShortsMarker(description) || containsWatchMoreShortsMarker(description)) return YES;
     if ([renderer isKindOfClass:%c(YTIElementRenderer)]) {
