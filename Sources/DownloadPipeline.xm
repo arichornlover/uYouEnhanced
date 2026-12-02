@@ -524,17 +524,44 @@ static NSArray<NSNumber *> *UYTClientOrder(void) {
     return best;
 }
 
+// #973: preferred quality may include an FPS suffix that YouTube omits from
+// qualityLabel (for example 1440p60 requested on a 1440p50-only video).
+static NSString *UYTRequestedResolution(NSString *qualityLabel) {
+    if (!qualityLabel.length) return nil;
+    static NSRegularExpression *regex;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        regex = [NSRegularExpression regularExpressionWithPattern:@"([0-9]{3,4})p"
+                                                          options:NSRegularExpressionCaseInsensitive
+                                                            error:nil];
+    });
+    NSTextCheckingResult *match = [regex firstMatchInString:qualityLabel
+                                                    options:0
+                                                      range:NSMakeRange(0, qualityLabel.length)];
+    if (!match || match.numberOfRanges < 2) return nil;
+    return [qualityLabel substringWithRange:[match rangeAtIndex:1]];
+}
+
 + (UYTStreamFormat *)bestVideoFormat:(NSArray<UYTStreamFormat *> *)formats
                        qualityLabel:(NSString *)qualityLabel {
     if (!qualityLabel.length) return [self bestVideoFormat:formats];
-    UYTStreamFormat *best = nil;
+    UYTStreamFormat *exact = nil;
+    UYTStreamFormat *sameResolution = nil;
+    NSString *wantedResolution = UYTRequestedResolution(qualityLabel);
     for (UYTStreamFormat *f in formats) {
         if (!f.hasVideo || f.hasAudio) continue;
         NSString *ql = f.qualityLabel.length ? f.qualityLabel
             : [NSString stringWithFormat:@"%ldp", (long)f.itag];
-        if ([ql isEqualToString:qualityLabel] && UYTFormatIsBetter(f, best)) best = f;
+        if ([ql isEqualToString:qualityLabel]) {
+            if (UYTFormatIsBetter(f, exact)) exact = f;
+        }
+        NSString *candidateResolution = UYTRequestedResolution(ql);
+        if (wantedResolution.length && [candidateResolution isEqualToString:wantedResolution] &&
+            UYTFormatIsBetter(f, sameResolution)) {
+            sameResolution = f;
+        }
     }
-    return best ?: [self bestVideoFormat:formats];
+    return exact ?: sameResolution ?: [self bestVideoFormat:formats];
 }
 
 // mp4 (avc1+mp4a) is stream-copyable; webm forces a transcode that kept
