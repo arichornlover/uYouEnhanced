@@ -892,6 +892,21 @@ static float uYouSavedPlaybackRate = 0.0f;
 
 %end // gYouSpeedFixes
 
+// #956: the native gear-menu speed picker goes through the varispeed
+// delegate instead of the overlay/player-rate hooks, so persist that choice.
+%group gVarispeedPersistence
+%hook YTPlayerViewController
+- (void)varispeedSwitchController:(id)controller didSelectRate:(float)rate {
+    %orig;
+    if (rate > 0.0f && rate != 1.0f) {
+        uYouSavedPlaybackRate = rate;
+        [[NSUserDefaults standardUserDefaults] setFloat:rate forKey:@"uYouSavedPlaybackRate"];
+        [[NSUserDefaults standardUserDefaults] synchronize];
+    }
+}
+%end
+%end // gVarispeedPersistence
+
 %group gYouFullscreenFixes
 
 // --- Fix Swipe-to-Exit Fullscreen When Related Videos Disabled (#57) ---
@@ -1396,6 +1411,10 @@ static void UYUApplyUYouPivotItem(id bar, id renderer) {
     Class playerVCClass = %c(YTPlayerViewController);
     if (playerVCClass && [playerVCClass instancesRespondToSelector:@selector(varispeedController)]) {
         %init(gVarispeedFallbackFix);
+    }
+    if (playerVCClass && [playerVCClass instancesRespondToSelector:
+        @selector(varispeedSwitchController:didSelectRate:)]) {
+        %init(gVarispeedPersistence);
     }
 
     // Always on: downloads flow through these hooks regardless of the
