@@ -907,6 +907,21 @@ static float uYouSavedPlaybackRate = 0.0f;
 %end
 %end // gVarispeedPersistence
 
+// #956: current YouTube builds can route the same picker through the
+// overlay manager's varispeed delegate, so persist that path too.
+%group gVarispeedOverlayPersistence
+%hook YTPlayerOverlayManager
+- (void)varispeedSwitchController:(id)controller didSelectRate:(float)rate {
+    %orig;
+    if (rate > 0.0f && rate != 1.0f) {
+        uYouSavedPlaybackRate = rate;
+        [[NSUserDefaults standardUserDefaults] setFloat:rate forKey:@"uYouSavedPlaybackRate"];
+        [[NSUserDefaults standardUserDefaults] synchronize];
+    }
+}
+%end
+%end // gVarispeedOverlayPersistence
+
 %group gYouFullscreenFixes
 
 // --- Fix Swipe-to-Exit Fullscreen When Related Videos Disabled (#57) ---
@@ -1415,6 +1430,11 @@ static void UYUApplyUYouPivotItem(id bar, id renderer) {
     if (playerVCClass && [playerVCClass instancesRespondToSelector:
         @selector(varispeedSwitchController:didSelectRate:)]) {
         %init(gVarispeedPersistence);
+    }
+    Class overlayManagerClass = objc_getClass("YTPlayerOverlayManager");
+    if (overlayManagerClass && [overlayManagerClass instancesRespondToSelector:
+        @selector(varispeedSwitchController:didSelectRate:)]) {
+        %init(gVarispeedOverlayPersistence);
     }
 
     // Always on: downloads flow through these hooks regardless of the
