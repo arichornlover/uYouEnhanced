@@ -1011,7 +1011,9 @@ static float uYouSavedPlaybackRate = 0.0f;
 - (void)setRenderer:(id)renderer;
 @end
 
-static int const UYUPivotUYouIconType = 999;
+// Private type for the item we inject. Keep uYou's historical 999 renderer
+// alone so the legacy bar keeps whatever artwork uYou itself supplies.
+static int const UYUPivotUYouIconType = 996;
 static NSString * const UYUPivotUYouIdentifier = @"com.miro.uyou";
 static NSString * const UYUPivotUYouLegacyIdentifier = @"uYou";
 static NSString * const UYUPivotUYouTitle = @"uYou";
@@ -1132,7 +1134,14 @@ static NSString *UYUPivotTokenKey(NSString *token) {
     if ([value containsString:@"fesubscriptions"] || [value isEqualToString:@"subscriptions"]) return @"fesubscriptions";
     if ([value containsString:@"feaccount"] || [value containsString:@"library"] || [value isEqualToString:@"you"]) return @"feaccount";
     if ([value containsString:@"fetrending"] || [value isEqualToString:@"trending"]) return @"fetrending";
-    if ([value containsString:@"fetopmost"] || [value isEqualToString:@"home"]) return @"fetopmost";
+    // uYou stores Home as FEwhat_to_watch. Missing this mapping made every
+    // unlisted item (including Home) fall through to the end of the bar after
+    // the Floaty Pivot Bar compatibility reorder.
+    NSString *compact = [value stringByReplacingOccurrencesOfString:@"_" withString:@""];
+    if ([value containsString:@"fewhat_to_watch"] || [compact containsString:@"fewhattowatch"] ||
+        [value containsString:@"fetopmost"] || [value isEqualToString:@"home"]) {
+        return @"fetopmost";
+    }
     return nil;
 }
 
@@ -1234,7 +1243,7 @@ static BOOL UYUUYouTabHidden(void) {
     return UYUIsPivotTabHidden(@"uyou");
 }
 
-static UIImage *UYUUYouPivotIcon(void) {
+static UIImage *UYUUYouPivotIcon(UIColor *color) {
     NSString *bundlePath = [[NSBundle mainBundle] pathForResource:@"uYouBundle" ofType:@"bundle"];
     if (!bundlePath.length) {
         for (NSString *candidate in @[@"/var/jb/Library/Application Support/uYouBundle.bundle",
@@ -1248,8 +1257,13 @@ static UIImage *UYUUYouPivotIcon(void) {
     if (!bundlePath.length) return nil;
 
     NSBundle *bundle = [NSBundle bundleWithPath:bundlePath];
-    NSString *iconPath = [bundle pathForResource:@"icon_clipped" ofType:@"png"];
-    UIImage *icon = [UIImage imageWithContentsOfFile:iconPath];
+    // Keep the outlined uYou mark in both states. icon_clipped is almost fully
+    // opaque, so the Floaty Pivot Bar's selected tint turned it into a solid
+    // blob; the outline stays recognizable while the bar draws selection.
+    UIImage *icon = [UIImage imageWithContentsOfFile:[bundle pathForResource:@"glyph" ofType:@"png"]];
+    if (!icon) {
+        icon = [UIImage imageWithContentsOfFile:[bundle pathForResource:@"icon_clipped" ofType:@"png"]];
+    }
     if (!icon) return nil;
 
     CGSize size = CGSizeMake(24, 24);
@@ -1257,7 +1271,14 @@ static UIImage *UYUUYouPivotIcon(void) {
     [icon drawInRect:CGRectMake(0, 0, size.width, size.height)];
     UIImage *resized = UIGraphicsGetImageFromCurrentImageContext();
     UIGraphicsEndImageContext();
-    return resized ?: icon;
+    UIImage *base = resized ?: icon;
+    if (color) {
+        if ([base respondsToSelector:@selector(imageWithTintColor:renderingMode:)]) {
+            return [base imageWithTintColor:color renderingMode:UIImageRenderingModeAlwaysOriginal];
+        }
+        return [%c(QTMIcon) tintImage:base color:color] ?: [base imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
+    }
+    return [base imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
 }
 
 static id UYUMakeUYouPivotItem(NSArray *items) {
@@ -1363,25 +1384,20 @@ static void UYUApplyUYouPivotItem(id bar, id renderer) {
 %group gUYouPivotBarIcon
 %hook YTAppPivotBarItemStyle
 - (UIImage *)pivotBarItemIconImageWithIconType:(int)type color:(UIColor *)color useNewIcons:(BOOL)isNew selected:(BOOL)isSelected {
-    if (type == UYUPivotUYouIconType) return UYUUYouPivotIcon();
+    if (type == UYUPivotUYouIconType) return UYUUYouPivotIcon(color);
     return %orig;
 }
 - (UIImage *)pivotBarItemIconImageWithIconType:(int)type color:(UIColor *)color {
-    if (type == UYUPivotUYouIconType) return UYUUYouPivotIcon();
+    if (type == UYUPivotUYouIconType) return UYUUYouPivotIcon(color);
     return %orig;
 }
 %end
 %end
 
-%group gUYouPivotBarSupport
-%hook YTPivotBarView
-- (void)setRenderer:(YTIPivotBarRenderer *)renderer {
-    UYUApplyUYouPivotItem(self, renderer);
-    %orig(renderer);
-}
-%end
-%end
-
+// Only the Floaty Pivot Bar needs this compatibility pass. uYou itself already
+// handles YTPivotBarView (tab injection, hide/reorder, and its own icon
+// variants); hooking that class here replaced its behavior and broke Home
+// placement on the legacy bar.
 %group gUYouFloatingPivotBar
 %hook YTFloatingPivotBarView
 - (void)setRenderer:(id)renderer {
@@ -1406,12 +1422,8 @@ static void UYUApplyUYouPivotItem(id bar, id renderer) {
         %init(gReorderTabsIntegration);
     }
 
-    // Inject uYou's own tab into modern/floating Pivot Bar renderers.
-    Class pivotBarClass = %c(YTPivotBarView);
-    if (pivotBarClass && %c(YTIPivotBarRenderer) &&
-        [pivotBarClass instancesRespondToSelector:@selector(setRenderer:)]) {
-        %init(gUYouPivotBarSupport);
-    }
+    // Inject uYou's own tab into the Floaty Pivot Bar. The legacy bar is left
+    // entirely to uYou's own implementation.
     Class pivotStyleClass = %c(YTAppPivotBarItemStyle);
     if (pivotStyleClass && [pivotStyleClass instancesRespondToSelector:
         @selector(pivotBarItemIconImageWithIconType:color:useNewIcons:selected:)]) {

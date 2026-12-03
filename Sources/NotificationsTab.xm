@@ -21,6 +21,12 @@ static int getNotificationIconStyle() {
     return [[NSUserDefaults standardUserDefaults] integerForKey:@"notificationIconStyle"];
 }
 
+// Floaty Pivot Bar items should not look like YouTube's own notifications
+// icon (type 264 carries notification-specific decoration on newer bars).
+// Use a private type so the style hook can supply the same custom artwork
+// without the stock circle/background treatment.
+static int const UYENotificationsFloatyIconType = 998;
+
 static NSInteger _notificationsBadgeCount = 0;
 
 static id UYEGet(id obj, NSString *name) {
@@ -127,12 +133,46 @@ static BOOL UYEUsesIconOnlyPivotItems(NSArray *items) {
     return iconOnlyCount > fullCount;
 }
 
-static YTIIcon *UYENotificationsIcon(void) {
+static YTIIcon *UYENotificationsIcon(BOOL floaty) {
     YTIIcon *icon = [[%c(YTIIcon) alloc] init];
     @try {
-        [icon setIconType:YT_NOTIFICATIONS];
+        [icon setIconType:floaty ? UYENotificationsFloatyIconType : YT_NOTIFICATIONS];
     } @catch (NSException *exception) {}
     return icon;
+}
+
+static UIImage *UYENotificationsImage(BOOL isSelected, UIColor *floatyColor) {
+    NSString *imageName;
+    UIColor *iconColor;
+    switch (getNotificationIconStyle()) {
+        case 1:
+            imageName = isSelected ? @"notifications_selected" : @"notifications_unselected";
+            iconColor = [%c(YTColor) white1];
+            break;
+        case 2:
+            imageName = isSelected ? @"notifications_selected" : @"notifications_24pt";
+            iconColor = [%c(YTColor) white1];
+            break;
+        case 3:
+            imageName = @"notifications_selected";
+            iconColor = isSelected ? [%c(YTColor) white1] : [UIColor grayColor];
+            break;
+        case 4:
+            imageName = @"inbox_selected";
+            iconColor = isSelected ? [%c(YTColor) white1] : [UIColor grayColor];
+            break;
+        default:
+            imageName = isSelected ? @"notifications_selected_2025" : @"notifications_unselected_2025";
+            iconColor = [%c(YTColor) white1];
+            break;
+    }
+    // The Floaty bar owns its selected/unselected tint; use it so the injected
+    // icon matches its neighbours instead of staying hard-coded white.
+    if (floatyColor) iconColor = floatyColor;
+    NSString *imagePath = [tweakBundle pathForResource:imageName ofType:@"png" inDirectory:@"UI"];
+    UIImage *image = [UIImage imageWithContentsOfFile:imagePath];
+    image = resizeImage(image, CGSizeMake(24, 24));
+    return [%c(QTMIcon) tintImage:image color:iconColor];
 }
 
 static id UYEMakeNotificationsBrowseCommand(void) {
@@ -147,14 +187,14 @@ static id UYEMakeNotificationsBrowseCommand(void) {
     return command;
 }
 
-static id UYEMakeNotificationsItem(NSArray *items) {
+static id UYEMakeNotificationsItem(NSArray *items, BOOL floaty) {
     NSString *title = getNotificationIconStyle() == 3 ? @"Inbox" : @"Notifications";
     id command = UYEMakeNotificationsBrowseCommand();
 
     if (UYEUsesIconOnlyPivotItems(items)) {
         YTIPivotBarIconOnlyItemRenderer *itemBar = [[%c(YTIPivotBarIconOnlyItemRenderer) alloc] init];
         [itemBar setPivotIdentifier:@"FEnotifications_inbox"];
-        [itemBar setIcon:UYENotificationsIcon()];
+        [itemBar setIcon:UYENotificationsIcon(floaty)];
         if (command) UYESet(itemBar, @"setNavigationEndpoint:", command);
 
         YTIPivotBarSupportedRenderers *supported = [[%c(YTIPivotBarSupportedRenderers) alloc] init];
@@ -170,10 +210,10 @@ static id UYEMakeNotificationsItem(NSArray *items) {
     YTIIcon *icon = [itemBar icon];
     if (icon) {
         @try {
-            [icon setIconType:YT_NOTIFICATIONS];
+            [icon setIconType:floaty ? UYENotificationsFloatyIconType : YT_NOTIFICATIONS];
         } @catch (NSException *exception) {}
     } else {
-        UYESet(itemBar, @"setIcon:", UYENotificationsIcon());
+        UYESet(itemBar, @"setIcon:", UYENotificationsIcon(floaty));
     }
     if (command) UYESet(itemBar, @"setNavigationEndpoint:", command);
     UYESet(itemBar, @"setTitle:", [%c(YTIFormattedString) formattedStringWithString:title]);
@@ -205,7 +245,7 @@ static void UYEUpdateBadgeCount(NSArray *items) {
     } @catch (NSException *exception) {}
 }
 
-static void UYEApplyNotificationsTab(id bar, id renderer) {
+static void UYEApplyNotificationsTab(id bar, id renderer, BOOL floaty) {
     @try {
         NSString *setterName = nil;
         NSArray *items = UYEPivotItems(renderer, &setterName);
@@ -224,7 +264,7 @@ static void UYEApplyNotificationsTab(id bar, id renderer) {
         NSMutableArray *mutableItems = [items isKindOfClass:NSMutableArray.class]
             ? (NSMutableArray *)items
             : [items mutableCopy];
-        id notificationItem = UYEMakeNotificationsItem(items);
+        id notificationItem = UYEMakeNotificationsItem(items, floaty);
         if (!notificationItem) return;
 
         NSInteger preferred = [[NSUserDefaults standardUserDefaults] integerForKey:@"FENotificationsTabIndex"];
@@ -309,42 +349,16 @@ static void UYELayoutNotificationsBadge(UIView *view) {
 %group gShowNotificationsTab
 %hook YTAppPivotBarItemStyle
 - (UIImage *)pivotBarItemIconImageWithIconType:(int)type color:(UIColor *)color useNewIcons:(BOOL)isNew selected:(BOOL)isSelected {
-    NSString *imageName;
-    UIColor *iconColor;
-    switch (getNotificationIconStyle()) {
-        case 1:
-            imageName = isSelected ? @"notifications_selected" : @"notifications_unselected";
-            iconColor = [%c(YTColor) white1];
-            break;
-        case 2:
-            imageName = isSelected ? @"notifications_selected" : @"notifications_24pt";
-            iconColor = [%c(YTColor) white1];
-            break;
-        case 3:
-            imageName = @"notifications_selected";
-            iconColor = isSelected ? [%c(YTColor) white1] : [UIColor grayColor];
-            break;
-        case 4:
-            imageName = @"inbox_selected";
-            iconColor = isSelected ? [%c(YTColor) white1] : [UIColor grayColor];
-            break;
-        default:
-            imageName = isSelected ? @"notifications_selected_2025" : @"notifications_unselected_2025";
-            iconColor = [%c(YTColor) white1];
-            break;
-    }
-    NSString *imagePath = [tweakBundle pathForResource:imageName ofType:@"png" inDirectory:@"UI"];
-    UIImage *image = [UIImage imageWithContentsOfFile:imagePath];
-    CGSize newSize = CGSizeMake(24, 24);
-    image = resizeImage(image, newSize);
-    image = [%c(QTMIcon) tintImage:image color:iconColor];
-    return type == YT_NOTIFICATIONS ? image : %orig;
+    if (type == YT_NOTIFICATIONS) return UYENotificationsImage(isSelected, nil);
+    if (type == UYENotificationsFloatyIconType) return UYENotificationsImage(isSelected, color);
+    return %orig;
 }
 %end
 
+// Legacy bars keep the original renderer shape, type, and badge behavior.
 %hook YTPivotBarView
 - (void)setRenderer:(YTIPivotBarRenderer *)renderer {
-    UYEApplyNotificationsTab(self, renderer);
+    UYEApplyNotificationsTab(self, renderer, NO);
     %orig(renderer);
 }
 %end
@@ -360,7 +374,7 @@ static void UYELayoutNotificationsBadge(UIView *view) {
 %group gFloatingPivotBar
 %hook YTFloatingPivotBarView
 - (void)setRenderer:(id)renderer {
-    UYEApplyNotificationsTab(self, renderer);
+    UYEApplyNotificationsTab(self, renderer, YES);
     %orig(renderer);
 }
 %end
