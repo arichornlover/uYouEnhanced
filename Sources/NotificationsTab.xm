@@ -68,6 +68,16 @@ static void UYESet(id obj, NSString *name, id value) {
     }
 }
 
+// setIconType: is typed as YTIcon in the headers, while our private Floaty
+// icon types are plain ints. Go through objc_msgSend like the legacy code did
+// so CI can compile both values without a cast-to-enum mismatch.
+static void UYESetIconType(id icon, int type) {
+    if (!icon) return;
+    SEL sel = @selector(setIconType:);
+    if (![icon respondsToSelector:sel]) return;
+    ((void (*)(id, SEL, int))objc_msgSend)(icon, sel, type);
+}
+
 static NSArray *UYEPivotItems(id renderer, NSString **setterName) {
     static NSArray *getters;
     static NSArray *setters;
@@ -135,9 +145,7 @@ static BOOL UYEUsesIconOnlyPivotItems(NSArray *items) {
 
 static YTIIcon *UYENotificationsIcon(BOOL floaty) {
     YTIIcon *icon = [[%c(YTIIcon) alloc] init];
-    @try {
-        [icon setIconType:floaty ? UYENotificationsFloatyIconType : YT_NOTIFICATIONS];
-    } @catch (NSException *exception) {}
+    UYESetIconType(icon, floaty ? UYENotificationsFloatyIconType : (int)YT_NOTIFICATIONS);
     return icon;
 }
 
@@ -191,27 +199,27 @@ static id UYEMakeNotificationsItem(NSArray *items, BOOL floaty) {
     NSString *title = getNotificationIconStyle() == 3 ? @"Inbox" : @"Notifications";
     id command = UYEMakeNotificationsBrowseCommand();
 
-    if (UYEUsesIconOnlyPivotItems(items)) {
+    // Only the Floaty bar gets the icon-only renderer. The legacy pre-Floaty
+    // bar needs the full renderer so its "Notifications" label is drawn.
+    if (floaty && UYEUsesIconOnlyPivotItems(items)) {
         YTIPivotBarIconOnlyItemRenderer *itemBar = [[%c(YTIPivotBarIconOnlyItemRenderer) alloc] init];
         [itemBar setPivotIdentifier:@"FEnotifications_inbox"];
-        [itemBar setIcon:UYENotificationsIcon(floaty)];
+        [itemBar setIcon:UYENotificationsIcon(YES)];
         if (command) UYESet(itemBar, @"setNavigationEndpoint:", command);
 
         YTIPivotBarSupportedRenderers *supported = [[%c(YTIPivotBarSupportedRenderers) alloc] init];
         [supported setPivotBarIconOnlyItemRenderer:itemBar];
-        UYTDebugInfo(@"NotificationsTab: built icon-only item with browseId FEnotifications_inbox");
+        UYTDebugInfo(@"NotificationsTab: built Floaty icon-only item with browseId FEnotifications_inbox");
         return supported;
     }
 
-    // Keep upstream's legacy renderer shape: reuse the renderer's own icon and
-    // only assign the custom icon type, instead of replacing it with a new icon.
+    // Keep the upstream legacy renderer shape so the old bar keeps its label
+    // and native routing. Only the private Floaty type needs replacing.
     YTIPivotBarItemRenderer *itemBar = [[%c(YTIPivotBarItemRenderer) alloc] init];
     [itemBar setPivotIdentifier:@"FEnotifications_inbox"];
     YTIIcon *icon = [itemBar icon];
     if (icon) {
-        @try {
-            [icon setIconType:floaty ? UYENotificationsFloatyIconType : YT_NOTIFICATIONS];
-        } @catch (NSException *exception) {}
+        UYESetIconType(icon, floaty ? UYENotificationsFloatyIconType : (int)YT_NOTIFICATIONS);
     } else {
         UYESet(itemBar, @"setIcon:", UYENotificationsIcon(floaty));
     }
