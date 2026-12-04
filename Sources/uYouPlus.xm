@@ -1102,7 +1102,9 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
         if (messagesButton) [messagesButton setHidden:YES];
     }
 
-#if SPONSORBLOCK_ENABLED
+    // Not guarded by SPONSORBLOCK_ENABLED: several sideload setups inject
+    // iSponsorBlock as a separate dylib, so the button can exist even in a
+    // build where the optional tweak was not compiled in (#1028/#1036).
     if (IS_ENABLED(kHideiSponsorBlockButton)) {
         YTQTMButton *sponsorBlockButton = nil;
         @try {
@@ -1120,7 +1122,6 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
         sponsorBlockButton.hidden = YES;
         sponsorBlockButton.frame = CGRectZero;
     }
-#endif
 }
 %end
 

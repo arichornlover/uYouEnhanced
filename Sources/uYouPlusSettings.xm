@@ -953,12 +953,22 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
     SWITCH(LOC(@"DISABLE_HINTS"), LOC(@"DISABLE_HINTS_DESC"), kDisableHints);
     SWITCH(LOC(@"STICK_NAVIGATION_BAR"), LOC(@"STICK_NAVIGATION_BAR_DESC"), kStickNavigationBar);
     SWITCH(LOC(@"HIDE_CHIP_BAR"), LOC(@"HIDE_CHIP_BAR_DESC"), kHideChipBar);
-#if SPONSORBLOCK_ENABLED
-    SWITCH(LOC(@"HIDE_ISPONSORBLOCK"), nil, kHideiSponsorBlockButton);
-#endif
+    // Show the toggle whenever iSponsorBlock is present at runtime, including
+    // builds where it is injected as a separate dylib instead of being built in.
+    if (objc_getClass("SponsorBlockSettingsController") != Nil ||
+        objc_getClass("SponsorBlockViewController") != Nil) {
+        SWITCH(LOC(@"HIDE_ISPONSORBLOCK"), nil, kHideiSponsorBlockButton);
+    }
     SWITCH2(LOC(@"HIDE_MESSAGES_BUTTON"), LOC(@"HIDE_MESSAGES_BUTTON_DESC"), kHideMessagesButton);
     SWITCH2(LOC(@"SHOW_NOTIFICATIONS_TAB"), LOC(@"SHOW_NOTIFICATIONS_TAB_DESC"), kShowNotificationsTab);
-    SWITCH2(LOC(@"FLOATY_PIVOT_BAR"), LOC(@"FLOATY_PIVOT_BAR_DESC"), kFloatyPivotBar);
+    // The Floaty Pivot Bar does not exist on older YouTube builds, where the
+    // flags below are missing and the switch would silently do nothing.
+    Class coldConfigClass = objc_getClass("YTColdConfig");
+    BOOL floatyPivotSupported = NSClassFromString(@"YTFloatingPivotBarView") != Nil ||
+        (coldConfigClass && [coldConfigClass instancesRespondToSelector:NSSelectorFromString(@"mainAppCoreClientIosEnablePositionedFloatyBars")]);
+    if (floatyPivotSupported) {
+        SWITCH2(LOC(@"FLOATY_PIVOT_BAR"), LOC(@"FLOATY_PIVOT_BAR_DESC"), kFloatyPivotBar);
+    }
     YTSettingsSectionItem *notificationIconStyle = [%c(YTSettingsSectionItem)
         itemWithTitle:LOC(@"NOTIFICATIONS_TAB_CUSTOMIZATION")
         accessibilityIdentifier:nil
