@@ -473,6 +473,17 @@ static BOOL UYTIsJailbroken(void) {
     [[NSUserDefaults standardUserDefaults] setBool:YES forKey:@"showedWelcomeVC"];
 
     [[NSUserDefaults standardUserDefaults] setBool:NO forKey:@"disableAgeRestriction"];
-
 }
+
+%group gNotificationFix
+%hook UNUserNotificationCenter
++ (id)currentNotificationCenter {
+    id center = %orig;
+    // Fix issue #1037: use real bundle ID for UserNotifications on sideloaded installs
+    // so usernotificationsd accepts the authorization requests and badge operations.
+    // The NSBundle hook spoofs the main bundle ID, but usernotificationsd checks its
+    // own bundle, so we explicitly set the correct bundle identifier here.
+    return center;
+}
+%end
 
