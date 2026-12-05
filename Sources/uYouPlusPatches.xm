@@ -428,15 +428,11 @@ static BOOL showNativeShareSheet(NSString *serializedShareEntity, UIView *source
 %hook UNUserNotificationCenter
 + (id)currentNotificationCenter {
     id center = %orig;
-    // Fix issue #1037: use real bundle ID for UserNotifications on sideloaded installs
-    // so usernotificationsd accepts the authorization requests and badge operations.
     if ([center respondsToSelector:@selector(setNotificationCategories:)]) {
-        // Ensure the center uses the correct bundle identifier
-        // The NSBundle hook already spoofs the main bundle ID, but usernotificationsd
-        // checks its own bundle, so we need to explicitly set it here.
     }
     return center;
 }
+%end
 %end
 
 static BOOL UYTIsJailbroken(void) {
@@ -473,17 +469,5 @@ static BOOL UYTIsJailbroken(void) {
     [[NSUserDefaults standardUserDefaults] setBool:YES forKey:@"showedWelcomeVC"];
 
     [[NSUserDefaults standardUserDefaults] setBool:NO forKey:@"disableAgeRestriction"];
-}
 
-%group gNotificationFix
-%hook UNUserNotificationCenter
-+ (id)currentNotificationCenter {
-    id center = %orig;
-    // Fix issue #1037: use real bundle ID for UserNotifications on sideloaded installs
-    // so usernotificationsd accepts the authorization requests and badge operations.
-    // The NSBundle hook spoofs the main bundle ID, but usernotificationsd checks its
-    // own bundle, so we explicitly set the correct bundle identifier here.
-    return center;
 }
-%end
-
