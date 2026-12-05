@@ -354,12 +354,15 @@ static void UYELayoutNotificationsBadge(UIView *view) {
     UYEApplyNotificationsTab(self, renderer, NO);
     %orig(renderer);
 }
+%end // Close %hook YTPivotBarView
+
 
 %hook YTPivotBarItemView
 - (void)layoutSubviews {
     %orig;
     UYELayoutNotificationsBadge(self);
 }
+%end // Close %hook YTPivotBarItemView
 
 %group gFloatingPivotBar
 %hook YTFloatingPivotBarView
