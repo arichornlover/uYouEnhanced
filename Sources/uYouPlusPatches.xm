@@ -450,6 +450,7 @@ static BOOL UYTIsJailbroken(void) {
     %init;
     %init(gPatches);
     %init(gSideloadingPatches);
+    %init(gNotificationFix);
     BOOL diFixEnabled = [[NSUserDefaults standardUserDefaults] boolForKey:kEnableDynamicIslandFix];
     if (!UYTIsJailbroken() && diFixEnabled) {
         %init(gDynamicIslandFix);
