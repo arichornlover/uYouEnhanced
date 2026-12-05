@@ -356,6 +356,44 @@ UIColor *customHexColor;
 - (UIColor *)generalBackgroundA {
     return themePageStyleIsDark(self) ? customHexColor : %orig;
 }
+// #1025: modern comment sheets/ELM panels use the newer palette selectors,
+// not the legacy ones above. Override both so comments follow the custom color.
+- (UIColor *)background1 {
+    return themePageStyleIsDark(self) ? customHexColor : %orig;
+}
+- (UIColor *)background2 {
+    return themePageStyleIsDark(self) ? customHexColor : %orig;
+}
+- (UIColor *)background3 {
+    return themePageStyleIsDark(self) ? customHexColor : %orig;
+}
+- (UIColor *)generalBackgroundB {
+    return themePageStyleIsDark(self) ? customHexColor : %orig;
+}
+- (UIColor *)generalBackgroundC {
+    return themePageStyleIsDark(self) ? customHexColor : %orig;
+}
+- (UIColor *)menuBackground {
+    return themePageStyleIsDark(self) ? customHexColor : %orig;
+}
+- (UIColor *)overlayBackgroundSolid {
+    return themePageStyleIsDark(self) ? customHexColor : %orig;
+}
+- (UIColor *)overlayBackgroundHeavy {
+    return themePageStyleIsDark(self) ? customHexColor : %orig;
+}
+- (UIColor *)overlayBackgroundMedium {
+    return themePageStyleIsDark(self) ? customHexColor : %orig;
+}
+- (UIColor *)overlayBackgroundMediumLight {
+    return themePageStyleIsDark(self) ? customHexColor : %orig;
+}
+- (UIColor *)overlayBackgroundLight {
+    return themePageStyleIsDark(self) ? customHexColor : %orig;
+}
+- (UIColor *)themedOverlayBackground {
+    return themePageStyleIsDark(self) ? customHexColor : %orig;
+}
 %end
 
 %hook settingsReorderTable

@@ -4,6 +4,7 @@
 
 #pragma mark - Localization Bundle
 
+// Tweak's bundle for Localizations support - @PoomSmart - https://github.com/PoomSmart/YouPiP/commit/aea2473f64c75d73cab713e1e2d5d0a77675024f
 NSBundle *uYouPlusBundle() {
     static NSBundle *bundle = nil;
     static dispatch_once_t onceToken;
@@ -214,6 +215,8 @@ static BOOL UYTSelectorIsOurs(NSString *selName) {
 
 %group gAlwaysOn
 
+// Hide Player Buttons - moved to Sources/HidePlayerButtons.xm
+// Replace YouTube's download with uYou's - v19.30.2+ (still valid on current 21.x builds)
 YTMainAppControlsOverlayView *controlsOverlayView;
 %hook YTMainAppControlsOverlayView
 - (id)initWithDelegate:(id)arg1 {
@@ -322,6 +325,7 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 
 # pragma mark - Other hooks
 
+// Activate FLEX
 %hook YTAppDelegate
 - (BOOL)application:(UIApplication *)application
     didFinishLaunchingWithOptions:(NSDictionary<UIApplicationLaunchOptionsKey, id> *)launchOptions {
@@ -344,10 +348,13 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 }
 %end
 
+// YTPlayerOverlayManager + NSFileManager fix - moved to Sources/uYouPlusPatches.xm
+// Remove App Rating Prompt in YouTube (for Sideloaded - iOS 14+) - @arichornlover
 %hook SKStoreReviewController
 + (void)requestReview { }
 %end
 
+// Enable Alternate Icons - @arichornlover
 %hook UIApplication
 - (BOOL)supportsAlternateIcons {
     return YES;
@@ -405,6 +412,8 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 
 #pragma mark - [3] Feature Groups
 
+// Ad Blocking - moved to Sources/AdBlocking.xm
+// Hide YouTube Logo - @dayanch96
 %group gHideYouTubeLogo
 
 %hook YTHeaderLogoController
@@ -429,6 +438,7 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 %end
 %end
 
+// Center YouTube Logo - @arichornlover
 %group gCenterYouTubeLogo
 
 %hook YTNavigationBarTitleView
@@ -466,6 +476,7 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 
 %group gMisc1
 
+// YTMiniPlayerEnabler: https://github.com/level3tjg/YTMiniplayerEnabler/
 %hook YTWatchMiniBarViewController
 
 - (void)updateMiniBarPlayerStateFromRenderer {
@@ -488,6 +499,7 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 
 %end
 
+// Disable snap to chapter
 %hook YTSegmentableInlinePlayerBarView
 
 - (void)didMoveToWindow {
@@ -500,6 +512,7 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 
 %end
 
+// YTNoHoverCards: https://github.com/level3tjg/YTNoHoverCards
 %hook YTCreatorEndscreenView
 
 - (void)setHidden:(BOOL)hidden {
@@ -512,6 +525,15 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 
 %end
 
+// YTClassicVideoQuality: https://github.com/PoomSmart/YTClassicVideoQuality
+
+// Legacy hook retained for reference (YouTubeHeader classes changed in 21.x):
+// %hook YTVideoQualitySwitchControllerFactory
+// - (id)videoQualitySwitchControllerWithParentResponder:(id)responder {
+//     Class originalClass = %c(YTVideoQualitySwitchOriginalController);
+//     return originalClass ? [[originalClass alloc] initWithParentResponder:responder] : %orig;
+// }
+// %end
 %hook YTIMediaQualitySettingsHotConfig
 
 %new(B@:)
@@ -540,24 +562,46 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 %end
 %end
 
+// A/B flags (floating miniplayer flags are handled elsewhere in current builds)
 %group gMisc1b
+
+%hook YTGlobalConfig
+- (BOOL)iosEnableBackstageFullscreenImageViewer {
+    return YES;
+}
+%end
 
 %hook YTColdConfig
 
+// YouRememberCaption compatibility - deprecated flag; kept for older builds.
 - (BOOL)respectDeviceCaptionSetting {
     return NO;
 }
 
+// Swipe right to dismiss the right panel in fullscreen - deprecated flag.
 - (BOOL)isLandscapeEngagementPanelSwipeRightToDismissEnabled {
     return YES;
 }
 
+// Fixes some iSponsorBlock problems.
 - (BOOL)enableModularPlayerBarController {
     return NO;
 }
 
+// New grouped settings UI.
 - (BOOL)mainAppCoreClientEnableCairoSettings {
     return IS_ENABLED(@"newSettingsUI_enabled");
+}
+
+// Floaty Pivot Bar: enable both A/B flags for users stuck on the old bar.
+- (BOOL)mainAppCoreClientIosEnablePositionedFloatyBars {
+    if (IS_ENABLED(kFloatyPivotBar)) return YES;
+    return %orig;
+}
+
+- (BOOL)mainAppCoreClientIosHideLabelsOnFloatyBars {
+    if (IS_ENABLED(kFloatyPivotBar)) return YES;
+    return %orig;
 }
 
 %end
@@ -567,6 +611,7 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 
 %hook YTColdConfig
 
+// Restore Pinch-to-fullscreen (Classic Video Player).
 - (BOOL)isPinchToEnterFullscreenEnabled {
     if (IS_ENABLED(kClassicVideoPlayer)) {
         return YES;
@@ -575,6 +620,7 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
     return %orig;
 }
 
+// Restore Pinch-to-fullscreen (Classic Video Player).
 - (BOOL)deprecateTabletPinchFullscreenGestures {
     if (IS_ENABLED(kClassicVideoPlayer)) {
         return NO;
@@ -647,6 +693,7 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
     return %orig;
 }
 
+// Disable Pinch to zoom.
 - (BOOL)videoZoomFreeZoomEnabledGlobalConfig {
     if (IS_ENABLED(kPinchToZoom)) {
         return NO;
@@ -655,6 +702,7 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
     return %orig;
 }
 
+// Use stock iOS volume HUD (YTColdConfig path).
 - (BOOL)iosUseSystemVolumeControlInFullscreen {
     if (IS_ENABLED(kStockVolumeHUD)) {
         return YES;
@@ -671,6 +719,9 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
     return %orig;
 }
 
+// Hide Channel Watermark.
+// YTHUDMessageView / YTAnnotationsViewController no longer exist in YouTube 21.x
+// per PoomSmart/YouTubeHeader, so this cold-config flag is the active path.
 - (BOOL)iosEnableFeaturedChannelWatermarkOverlayFix {
     if (IS_ENABLED(kHideChannelWatermark)) {
         return NO;
@@ -679,6 +730,7 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
     return %orig;
 }
 
+// Hide previous and next buttons in all videos - @bhackel
 - (BOOL)removeNextPaddleForAllVideos {
     if (IS_ENABLED(kHidePreviousAndNextButton)) {
         return YES;
@@ -695,6 +747,7 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
     return %orig;
 }
 
+// Disable the right panel in fullscreen mode.
 - (BOOL)isLandscapeEngagementPanelEnabled {
     if (IS_ENABLED(kHideRightPanel)) {
         return NO;
@@ -719,6 +772,7 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
     return %orig;
 }
 
+// YT startup animation.
 - (BOOL)mainAppCoreClientIosEnableStartupAnimation {
     if (IS_ENABLED(kYTStartupAnimation)) {
         return YES;
@@ -731,6 +785,7 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 
 %end
 
+// NOYTPremium - https://github.com/PoomSmart/NoYTPremium/
 %group gMisc2
 
 %hook YTCommerceEventGroupHandler
@@ -775,21 +830,42 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 
 %end
 
+// Restore Settings Button in Navigation Bar - @arichornlover & @bhackel - issue #178
+// Historical hook (disabled): compared appVersion against 18.35.4; revalidate before re-enabling.
+// WILL RESULT IN LOSING THE SETTINGS BUTTON!
+// %hook YTRightNavigationButtons
+// - (id)visibleButtons {
+//     Class YTVersionUtilsClass = %c(YTVersionUtils);
+//     NSString *appVersion = [YTVersionUtilsClass performSelector:@selector(appVersion)];
+//     NSComparisonResult result = [appVersion compare:@"18.35.4" options:NSNumericSearch];
+//     if (result == NSOrderedAscending) {
+//         return %orig;
+//     }
+//     return [self dynamicButtons];
+// }
+// %end
+
+// Hide "Get YouTube Premium" in "You" tab - @bhackel
 %group gHidePremiumPromos
 %hook YTAppCollectionViewController
 - (void)loadWithModel:(YTISectionListRenderer *)model {
     NSMutableArray <YTISectionListSupportedRenderers *> *overallContentsArray = model.contentsArray;
     YTISectionListSupportedRenderers *supportedRenderers;
+// Check each item in the overall array - this represents the whole You page
     for (supportedRenderers in overallContentsArray) {
         YTIItemSectionRenderer *itemSectionRenderer = supportedRenderers.itemSectionRenderer;
+// Check each subobject - this would be visible as a cell in the You page
         NSMutableArray <YTIItemSectionSupportedRenderers *> *subContentsArray = itemSectionRenderer.contentsArray;
         bool found = NO;
         YTIItemSectionSupportedRenderers *itemSectionSupportedRenderers;
         for (itemSectionSupportedRenderers in subContentsArray) {
+// Check for a link cell
             if ([itemSectionSupportedRenderers hasCompactLinkRenderer]) {
                 YTICompactLinkRenderer *compactLinkRenderer = [itemSectionSupportedRenderers compactLinkRenderer];
+// Check for an icon in this cell
                 if ([compactLinkRenderer hasIcon]) {
                     YTIIcon *icon = [compactLinkRenderer icon];
+// Check if the icon is for the premium promo
                     if ([icon hasIconType] && icon.iconType == 117) {
                         found = YES;
                         break;
@@ -797,6 +873,7 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
                 }
             }
         }
+// Remove object from array - perform outside of loop to avoid error
         if (found) {
             [subContentsArray removeObject:itemSectionSupportedRenderers];
             break;
@@ -809,12 +886,14 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 
 %group gMisc3
 
+// YouTube Premium logo - @bhackel & @Tonwalter888
 %hook YTHeaderLogoController
 - (void)setTopbarLogoRenderer:(YTITopbarLogoRenderer *)renderer {
     if (!IS_ENABLED(kYTPremiumLogo)) {
         %orig;
         return;
     }
+// Modify the type of the icon before setting the renderer
     YTIIcon *icon = renderer.iconImage;
     if (icon) {
         @try {
@@ -827,6 +906,7 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
         renderer
     );
 }
+// Legacy path for YouTube versions before 18.34.5
 - (void)setPremiumLogo:(BOOL)arg {
     if (IS_ENABLED(kYTPremiumLogo)) {
         %orig(
@@ -850,6 +930,7 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
         %orig;
         return;
     }
+// Modify the type of the icon before setting the renderer
     YTIIcon *icon = renderer.iconImage;
     if (icon) {
         @try {
@@ -862,6 +943,7 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
         renderer
     );
 }
+// Legacy path for YouTube versions before 18.34.5
 - (void)setPremiumLogo:(BOOL)arg {
     if (IS_ENABLED(kYTPremiumLogo)) {
         %orig(
@@ -879,6 +961,7 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 }
 %end
 
+// Disable animated YouTube Logo - @bhackel
 %hook YTHeaderLogoControllerImpl
 - (void)configureYoodleNitrateController {
     if (IS_ENABLED(kDisableAnimatedYouTubeLogo)) {
@@ -888,6 +971,7 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 }
 %end
 
+// YTNoPaidPromo: https://github.com/PoomSmart/YTNoPaidPromo
 %hook YTMainAppVideoPlayerOverlayViewController
 - (void)setPaidContentWithPlayerData:(id)data {
     if (!IS_ENABLED(kHidePaidPromotionCard)) {
@@ -910,12 +994,15 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 
 %end
 
+// Classic Video Player (restores the v16.x video player functionality) - @arichornlover
+// To-do: disabling "Precise Video Scrubbing" https://9to5google.com/2022/06/29/youtube-precise-video-scrubbing/
 %group gClassicVideoPlayer
 %hook YTHotConfig
 - (BOOL)isTabletFullscreenSwipeGesturesEnabled { return NO; }
 %end
 %end
 
+// Disable Ambient Mode in Fullscreen - v21.10.2+ (still valid on current 21.x builds) - @arichornlover
 %group gDisableAmbientMode
 %hook YTCinematicContainerView
 - (BOOL)watchFullScreenCinematicSupported {
@@ -927,6 +1014,7 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 %end
 %end
 
+// Hide YouTube Heatwaves in Video Player - v20.02.3+ (still valid on current 21.x builds) - @arichornlover
 %group gHideHeatwaves
 %hook YTInlinePlayerBarContainerView
 - (BOOL)canShowHeatwave { return NO; }
@@ -942,9 +1030,10 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 
 %group gSection5
 
+// YTNoSuggestedVideo - https://github.com/bhackel/YTNoSuggestedVideo
 %hook YTMainAppVideoPlayerOverlayViewController
 - (bool)shouldShowAutonavEndscreen {
-    if (IS_ENABLED(@"noSuggestedVideo_enabled")) {
+    if (UYTHideSuggestedVideoEnabled()) {
         return false;
     }
     return %orig;
@@ -953,24 +1042,35 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 
 %end
 
+// YTTapToSeek - https://github.com/bhackel/YTTapToSeek
 %group gYTTapToSeek
     %hook YTInlinePlayerBarContainerView
     - (void)didPressScrubber:(id)arg1 {
         %orig;
+// Get access to the seekToTime method
         YTMainAppVideoPlayerOverlayViewController *mainAppController = [self.delegate valueForKey:@"_delegate"];
         YTPlayerViewController *playerViewController = [mainAppController valueForKey:@"parentViewController"];
+// Get the X position of this tap from arg1
         UIGestureRecognizer *gestureRecognizer = (UIGestureRecognizer *)arg1;
         CGPoint location = [gestureRecognizer locationInView:self];
         CGFloat x = location.x;
+// Get the associated proportion of time using scrubRangeForScrubX
         double timestampFraction = [self scrubRangeForScrubX:x];
+// Get the timestamp from the fraction
         double timestamp = [mainAppController totalTime] * timestampFraction;
+// Jump to the timestamp
         [playerViewController seekToTime:timestamp];
     }
     %end
 %end
 
+// Fix uYou Repeat - @bhackel
+// When uYou repeat is enabled, and Suggested Video Popup is disabled,
+// the endscreen view with multiple suggestions is overlayed when it
+// should not be.
 %hook YTFullscreenEngagementOverlayController
 - (BOOL)isEnabled {
+// repeatVideo is the key for uYou Repeat
     return IS_ENABLED(@"repeatVideo") ? NO : %orig;
 }
 %end
@@ -979,12 +1079,53 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 %hook YTRightNavigationButtons
 - (void)layoutSubviews {
     %orig;
+
     if (IS_ENABLED(@"hideNotificationButton_enabled")) {
         self.notificationButton.hidden = YES;
+    }
+
+    if (IS_ENABLED(kHideMessagesButton)) {
+        id messagesButton = nil;
+        if ([self respondsToSelector:@selector(connectionsInboxButton)]) {
+            messagesButton = self.connectionsInboxButton;
+        }
+        if (!messagesButton) {
+            for (id button in self.visibleButtons) {
+                NSString *identifier = [button respondsToSelector:@selector(accessibilityIdentifier)]
+                    ? [button accessibilityIdentifier] : nil;
+                if ([identifier isEqualToString:@"id.connections.inbox.button"]) {
+                    messagesButton = button;
+                    break;
+                }
+            }
+        }
+        if (messagesButton) [messagesButton setHidden:YES];
+    }
+
+    // Not guarded by SPONSORBLOCK_ENABLED: several sideload setups inject
+    // iSponsorBlock as a separate dylib, so the button can exist even in a
+    // build where the optional tweak was not compiled in (#1028/#1036).
+    if (IS_ENABLED(kHideiSponsorBlockButton)) {
+        YTQTMButton *sponsorBlockButton = nil;
+        @try {
+            NSMapTable *buttons = [self valueForKey:@"_buttons"];
+            NSUInteger isbIndex = 'ispb';
+            sponsorBlockButton = [buttons objectForKey:@(isbIndex)];
+        } @catch (__unused NSException *exception) {
+            sponsorBlockButton = nil;
+        }
+
+        if (!sponsorBlockButton && [self respondsToSelector:@selector(sponsorBlockButton)]) {
+            sponsorBlockButton = self.sponsorBlockButton;
+        }
+
+        sponsorBlockButton.hidden = YES;
+        sponsorBlockButton.frame = CGRectZero;
     }
 }
 %end
 
+// Hide Fullscreen Actions buttons - @bhackel & @arichornlover
 %group hideFullscreenActions
 %hook YTMainAppVideoPlayerOverlayViewController
 - (BOOL)isFullscreenActionsEnabled {
@@ -996,6 +1137,7 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
     return NO;
 }
 - (void)layoutSubviews {
+// Check if already removed from superview
     if (self.superview) {
         [self removeFromSuperview];
     }
@@ -1010,12 +1152,15 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 
 %group gSection6
 
+// Video Player Options
+// Skips content warning before playing *some videos - @PoomSmart
 %hook YTPlayabilityResolutionUserActionUIController
 - (void)showConfirmAlert { [self confirmAlertDidPressConfirm]; }
 %end
 
 %end
 
+// Portrait Fullscreen - @Dayanch96
 %group gPortraitFullscreen
 %hook YTWatchViewController
 - (unsigned long long)allowedFullScreenOrientations {
@@ -1024,6 +1169,8 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 %end
 %end
 
+// Fullscreen to the Right (iPhone-exclusive) - @arichornlover & @bhackel
+// WARNING: Turn off "Portrait Fullscreen" and "iPad Layout" while this option is enabled.
 %group gFullscreenToTheRight
 %hook YTWatchViewController
 - (UIInterfaceOrientationMask)supportedInterfaceOrientations {
@@ -1037,6 +1184,7 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 
 %group gSection7
 
+// Disable Double tap to skip chapter - @bhackel
 %hook YTDoubleTapToSeekController
 - (void)didTwoFingerDoubleTap:(id)arg1 {
     if (IS_ENABLED(kDisableChapterSkip)) {
@@ -1048,6 +1196,8 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 
 %end
 
+// Use stock iOS volume HUD
+// YTColdConfig path: https://x.com/PoomSmart/status/1756904290445332653
 %group gStockVolumeHUD
 %hook UIApplication
 - (void)setSystemVolumeHUDEnabled:(BOOL)arg1 forAudioCategory:(id)arg2 {
@@ -1061,6 +1211,7 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 
 %group gSection8
 
+// Disable double tap to seek
 %hook YTDoubleTapToSeekController
 - (void)enableDoubleTapToSeek:(BOOL)arg1 {
     if (IS_ENABLED(kDoubleTapToSeek)) {
@@ -1075,11 +1226,15 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 
 %end
 
+// Disable pull to enter vertical/portrait fullscreen gesture - @bhackel
+// Introduced in YouTube 19.x; only applies to landscape videos.
 %group gDisablePullToFull
 %hook YTWatchPullToFullController
 - (BOOL)shouldRecognizeOverscrollEventsFromWatchOverscrollController:(id)arg1 {
+// Get the current player orientation
     YTWatchViewController *watchViewController = (YTWatchViewController *)self.playerViewSource;
     NSUInteger allowedFullScreenOrientations = [watchViewController allowedFullScreenOrientations];
+// Check if the current player orientation is portrait
     if (allowedFullScreenOrientations == UIInterfaceOrientationMaskAllButUpsideDown
             || allowedFullScreenOrientations == UIInterfaceOrientationMaskPortrait
             || allowedFullScreenOrientations == UIInterfaceOrientationMaskPortraitUpsideDown) {
@@ -1097,6 +1252,8 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 
 %group gSection9
 
+// Video Controls Overlay Options
+// Hide CC / Hide Autoplay switch / Hide YTMusic Button / Enable Share Button / Enable Save to Playlist Button
 %hook YTMainAppControlsOverlayView
 %new - (void)uyt_attachSaveRerouteToSubviews:(UIView *)view depth:(NSInteger)depth {
     if (!view || depth > 8) return;
@@ -1122,6 +1279,15 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 }
 - (YTQTMButton *)buttonWithImage:(UIImage *)image accessibilityLabel:(NSString *)accessibilityLabel verticalContentPadding:(CGFloat)verticalContentPadding {
     YTQTMButton *button = %orig;
+    // #1014: the old setAutoplaySwitchButtonRenderer: selector is gone on
+    // modern builds; hide the switch at creation time instead.
+    if (IS_ENABLED(kHideAutoplaySwitch) && button) {
+        NSString *ident = button.accessibilityIdentifier.lowercaseString ?: @"";
+        NSString *lbl = accessibilityLabel.lowercaseString ?: @"";
+        if ([ident containsString:@"autoplay"] || [lbl containsString:@"autoplay"]) {
+            button.hidden = YES;
+        }
+    }
     if (IS_ENABLED(kEnableSaveToButton) && button) {
         NSString *ident = button.accessibilityIdentifier.lowercaseString ?: @"";
         NSString *lbl = accessibilityLabel.lowercaseString ?: @"";
@@ -1140,6 +1306,7 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
     }
     return button;
 }
+// Hide CC button
 - (void)setClosedCaptionsOrSubtitlesButtonAvailable:(BOOL)arg1 {
     if (IS_ENABLED(kHideCC)) {
         %orig(
@@ -1149,6 +1316,7 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
         %orig;
     }
 }
+// Hide Autoplay switch
 - (void)setAutoplaySwitchButtonRenderer:(id)arg1 {
     if (!IS_ENABLED(kHideAutoplaySwitch)) {
         %orig;
@@ -1187,6 +1355,7 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 }
 %end
 
+// Hide Video Player Collapse Button - @arichornlover
 %hook YTMainAppControlsOverlayView
 - (void)layoutSubviews {
     %orig;
@@ -1215,6 +1384,7 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 
 %end
 
+// Hide Fullscreen Button - @arichornlover
 %group gHideFullscreenButton
 %hook YTInlinePlayerBarContainerView
 - (BOOL)fullscreenButtonDisabled { return YES; }
@@ -1222,6 +1392,7 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 - (BOOL)canShowFullscreenButtonExperimental { return NO; }
 - (void)layoutSubviews {
     %orig;
+// - (void)setFullscreenButtonDisabled:(BOOL) - might be useful later - @arichornlover
     if (self.exitFullscreenButton && !self.exitFullscreenButton.hidden) {
         self.exitFullscreenButton.hidden = YES;
     }
@@ -1234,21 +1405,27 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 
 %group gSection10
 
+// Always use remaining time in the video player - @bhackel
+// When a new video is played, enable the time remaining flag
 %hook YTPlayerBarController
 - (void)setActiveSingleVideo:(id)arg1 {
     %orig;
     if (IS_ENABLED(@"alwaysShowRemainingTime_enabled")) {
+// Get the player bar view
         YTInlinePlayerBarContainerView *playerBar = self.playerBar;
         if (playerBar) {
+// Enable the time remaining flag
             playerBar.shouldDisplayTimeRemaining = YES;
         }
     }
 }
 %end
 
+// Disable toggle time remaining - @bhackel
 %hook YTInlinePlayerBarContainerView
 - (void)setShouldDisplayTimeRemaining:(BOOL)arg1 {
     if (IS_ENABLED(@"disableRemainingTime_enabled")) {
+// Set true if alwaysShowRemainingTime
         if (IS_ENABLED(@"alwaysShowRemainingTime_enabled")) {
             %orig(
                 YES
@@ -1268,6 +1445,7 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 
 %group gSection11
 
+// Hide Video Title when in Fullscreen - @arichornlover
 %hook YTMainAppControlsOverlayView
 - (BOOL)titleViewHidden {
     return IS_ENABLED(@"hideVideoTitle_enabled") ? YES : %orig;
@@ -1276,6 +1454,7 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 
 %end
 
+// Hide Dark Overlay Background - @Dayanch96
 %group gHideOverlayDarkBackground
 %hook YTMainAppVideoPlayerOverlayView
 - (void)setBackgroundVisible:(BOOL)arg1 isGradientBackground:(BOOL)arg2 {
@@ -1287,6 +1466,15 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 %end
 %end
 
+// Replace Next & Previous button with Fast forward & Rewind button (legacy reference)
+// %group gReplacePreviousAndNextButton
+// %hook YTColdConfig
+// - (BOOL)replaceNextPaddleWithFastForwardButtonForSingletonVods { return YES; }
+// - (BOOL)replacePreviousPaddleWithRewindButtonForSingletonVods { return YES; }
+// %end
+// %end
+
+// Hide Shadow Overlay Buttons (Play/Pause, Next, previous, Fast forward & Rewind buttons)
 %group gHideVideoPlayerShadowOverlayButtons
 %hook YTMainAppControlsOverlayView
 - (void)layoutSubviews {
@@ -1300,6 +1488,7 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 %end
 %end
 
+// Bring back the Red Progress Bar and Gray Buffer Progress
 %group gRedProgressBar
 
 static BOOL YouSliderIsEnabled(void) {
@@ -1322,6 +1511,7 @@ static BOOL YouSliderIsEnabled(void) {
 }
 %end
 
+// Red Progress Bar - v19.10.7+ path (still valid on current 21.x builds)
 %hook YTPlayerBarRectangleDecorationView
 - (void)drawRectangleDecorationWithSideMasks:(CGRect)rect {
     if (IS_ENABLED(kRedProgressBar) && !YouSliderIsEnabled()) {
@@ -1364,6 +1554,7 @@ static BOOL YouSliderIsEnabled(void) {
 }
 %end
 
+// Red Progress Bar - legacy path (YouTube v17.33.2-v19.10.7); kept as fallback
 %hook YTInlinePlayerBarContainerView
 - (id)quietProgressBarColor {
     return [UIColor redColor];
@@ -1371,6 +1562,7 @@ static BOOL YouSliderIsEnabled(void) {
 %end
 %end
 
+// Shorts Quality Picker - @arichornlover
 %group gShortsQualityPicker
 %hook YTHotConfig
 - (BOOL)enableOmitAdvancedMenuInShortsVideoQualityPicker { return YES; }
@@ -1384,6 +1576,7 @@ static BOOL YouSliderIsEnabled(void) {
 
 %group gSection12
 
+// YTShortsProgress - https://github.com/PoomSmart/YTShortsProgress/
 %hook YTShortsPlayerViewController
 - (BOOL)shouldAlwaysEnablePlayerBar { return YES; }
 - (BOOL)shouldEnablePlayerBarOnlyOnPause { return NO; }
@@ -1399,38 +1592,129 @@ static BOOL YouSliderIsEnabled(void) {
 - (BOOL)shouldEnablePlayerBarOnlyOnPause { return NO; }
 %end
 
+// Hide Shorts Cells - YTUnShorts-style filter, extended for standalone Shorts cards
+static BOOL containsShortsMarker(NSString *string) {
+    if (!string.length) return NO;
+    static NSArray<NSString *> *markers;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        markers = @[
+            @"shorts_shelf", @"shorts_video_cell", @"shorts_lockup", @"shortsLockup",
+            @"shorts_card", @"shorts.eml", @"reel_item_renderer", @"reelItemRenderer",
+            @"reelWatchEndpoint", @"YTIReelWatchEndpoint"
+        ];
+    });
+    for (NSString *marker in markers) {
+        if ([string rangeOfString:marker options:NSCaseInsensitiveSearch].location != NSNotFound) return YES;
+    }
+    return NO;
+}
+
+static BOOL shouldHideWatchMoreShorts(void) {
+    return IS_ENABLED(kHideWatchMoreShorts);
+}
+
+static BOOL containsWatchMoreShortsMarker(NSString *string) {
+    if (!shouldHideWatchMoreShorts() || !string.length) return NO;
+    static NSArray<NSString *> *markers;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        markers = @[
+            @"watch_more_shorts", @"watchMoreShorts", @"watchmoresho",
+            @"more_shorts", @"moreShorts", @"watch_more_reels"
+        ];
+    });
+    for (NSString *marker in markers) {
+        if ([string rangeOfString:marker options:NSCaseInsensitiveSearch].location != NSNotFound) return YES;
+    }
+    return NO;
+}
+
+static NSString *printableStringFromData(NSData *data) {
+    if (!data.length) return nil;
+    const unsigned char *bytes = (const unsigned char *)data.bytes;
+    NSMutableString *result = [NSMutableString stringWithCapacity:data.length];
+    for (NSUInteger i = 0; i < data.length; i++) {
+        unsigned char byte = bytes[i];
+        [result appendFormat:@"%c", (byte >= 0x20 && byte < 0x7F) ? byte : ' '];
+    }
+    return result;
+}
+
+// #1017: standalone Shorts cards can be ordinary feed entries rather than a
+// shorts_shelf. Detect the renderer class, class name, and reel endpoint keys
+// before falling back to the printable protobuf data.
+static BOOL rendererHasShortsEndpoint(id renderer) {
+    if (!renderer) return NO;
+    @try {
+        for (NSString *key in @[@"reelWatchEndpoint", @"reelItemRenderer", @"shortsLockupViewModel"]) {
+            if ([renderer valueForKey:key]) return YES;
+        }
+    } @catch (__unused NSException *exception) {
+        return NO;
+    }
+    return NO;
+}
+
+static BOOL isShortsRenderer(id renderer) {
+    if (!renderer) return NO;
+    if ([renderer isKindOfClass:%c(YTIReelWatchEndpoint)]) return YES;
+
+    Class reelItemRendererClass = objc_getClass("YTIReelItemRenderer");
+    if (reelItemRendererClass && [renderer isKindOfClass:reelItemRendererClass]) return YES;
+    if (containsShortsMarker(NSStringFromClass([renderer class]))) return YES;
+    if (rendererHasShortsEndpoint(renderer)) return YES;
+
+    NSString *description = [renderer description];
+    if (containsShortsMarker(description) || containsWatchMoreShortsMarker(description)) return YES;
+    if ([renderer isKindOfClass:%c(YTIElementRenderer)]) {
+        NSString *printable = printableStringFromData(((YTIElementRenderer *)renderer).elementData);
+        if (containsShortsMarker(printable) || containsWatchMoreShortsMarker(printable)) return YES;
+    }
+    return NO;
+}
+
+static void removeShortsItemsFromArray(NSMutableArray *items) {
+    if (!items.count) return;
+    NSMutableIndexSet *indexes = [NSMutableIndexSet indexSet];
+    [items enumerateObjectsUsingBlock:^(id item, NSUInteger idx, BOOL *stop) {
+        if (isShortsRenderer(item)) [indexes addIndex:idx];
+    }];
+    [items removeObjectsAtIndexes:indexes];
+}
+
+static NSMutableArray <YTIItemSectionRenderer *> *filteredUpcomingStreamArray(NSArray <YTIItemSectionRenderer *> *array);
+
 static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <YTIItemSectionRenderer *> *array) {
     if (![[NSUserDefaults standardUserDefaults] boolForKey:@"hideShortsCells"] || !array) {
         return [array mutableCopy];
     }
-    NSMutableArray <YTIItemSectionRenderer *> *newArray = [array mutableCopy];
-    NSIndexSet *removeIndexes = [newArray indexesOfObjectsPassingTest:^BOOL(YTIItemSectionRenderer *sectionRenderer, NSUInteger idx, BOOL *stop) {
+    NSMutableArray *newArray = [array mutableCopy];
+    NSMutableIndexSet *removeIndexes = [NSMutableIndexSet indexSet];
+    [newArray enumerateObjectsUsingBlock:^(id sectionRenderer, NSUInteger idx, BOOL *stop) {
+        NSString *sectionDescription = [sectionRenderer description];
         if ([sectionRenderer isKindOfClass:%c(YTIShelfRenderer)]) {
+            if ([sectionDescription rangeOfString:@"shorts_shelf" options:NSCaseInsensitiveSearch].location != NSNotFound ||
+                containsWatchMoreShortsMarker(sectionDescription)) {
+                [removeIndexes addIndex:idx];
+                return;
+            }
             YTIShelfSupportedRenderers *content = ((YTIShelfRenderer *)sectionRenderer).content;
-            YTIHorizontalListRenderer *horizontalListRenderer = content.horizontalListRenderer;
-            NSMutableArray <YTIHorizontalListSupportedRenderers *> *itemsArray = horizontalListRenderer.itemsArray;
-            NSIndexSet *removeItemsArrayIndexes = [itemsArray indexesOfObjectsPassingTest:^BOOL(YTIHorizontalListSupportedRenderers *horizontalListSupportedRenderers, NSUInteger idx2, BOOL *stop2) {
-                YTIElementRenderer *elementRenderer = horizontalListSupportedRenderers.elementRenderer;
-                NSString *description = [elementRenderer description];
-                BOOL hasShorts = [description containsString:@"shorts_video_cell"] || [description containsString:@"shorts_shelf"];
-                if (hasShorts) *stop2 = YES;
-                return hasShorts;
-            }];
-            return removeItemsArrayIndexes.count > 0;
+            removeShortsItemsFromArray(content.horizontalListRenderer.itemsArray);
+            return;
         }
         if ([sectionRenderer isKindOfClass:%c(YTIItemSectionRenderer)]) {
-            NSString *description = [sectionRenderer description];
-            if ([description containsString:@"shorts_shelf.eml"] || [description containsString:@"shorts_shelf"])
-                return YES;
-            NSMutableArray <YTIItemSectionSupportedRenderers *> *contentsArray = sectionRenderer.contentsArray;
-            for (YTIItemSectionSupportedRenderers *supported in contentsArray) {
-                NSString *elDesc = [supported.elementRenderer description];
-                if ([elDesc containsString:@"shorts_shelf"] || [elDesc containsString:@"shorts_video_cell"]) {
-                    return YES;
-                }
+            if ([sectionDescription rangeOfString:@"shorts_shelf" options:NSCaseInsensitiveSearch].location != NSNotFound ||
+                containsWatchMoreShortsMarker(sectionDescription)) {
+                [removeIndexes addIndex:idx];
+                return;
             }
+            NSMutableArray *contents = ((YTIItemSectionRenderer *)sectionRenderer).contentsArray;
+            removeShortsItemsFromArray(contents);
+            if (contents && contents.count == 0) [removeIndexes addIndex:idx];
+            return;
         }
-        return NO;
+        if (isShortsRenderer(sectionRenderer)) [removeIndexes addIndex:idx];
     }];
     [newArray removeObjectsAtIndexes:removeIndexes];
     return newArray;
@@ -1438,26 +1722,94 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <Y
 
 %hook YTInnerTubeCollectionViewController
 - (void)displaySectionsWithReloadingSectionControllerByRenderer:(id)renderer {
-    if ([[NSUserDefaults standardUserDefaults] boolForKey:@"hideShortsCells"]) {
+    if ([[NSUserDefaults standardUserDefaults] boolForKey:@"hideShortsCells"] || IS_ENABLED(kHideUpcomingStreams)) {
         NSMutableArray *sectionRenderers = [self valueForKey:@"_sectionRenderers"];
         if (sectionRenderers && [sectionRenderers isKindOfClass:[NSArray class]]) {
-            [self setValue:filteredShortsArray(sectionRenderers) forKey:@"_sectionRenderers"];
+            NSArray *filtered = filteredShortsArray(sectionRenderers);
+            filtered = filteredUpcomingStreamArray(filtered);
+            [self setValue:[filtered mutableCopy] forKey:@"_sectionRenderers"];
         }
     }
     %orig;
 }
 
 - (void)addSectionsFromArray:(NSArray <YTIItemSectionRenderer *> *)array {
-    if ([[NSUserDefaults standardUserDefaults] boolForKey:@"hideShortsCells"] && array) {
-        %orig(
-            filteredShortsArray(array)
-        );
+    NSArray *filtered = array;
+    if ([[NSUserDefaults standardUserDefaults] boolForKey:@"hideShortsCells"] && filtered) {
+        filtered = filteredShortsArray(filtered);
+    }
+    if (IS_ENABLED(kHideUpcomingStreams) && filtered) {
+        filtered = filteredUpcomingStreamArray(filtered);
+    }
+    if (filtered != array && filtered) {
+        %orig(filtered);
     } else {
         %orig;
     }
 }
 %end
 
+// Hide Upcoming Streams (#479)
+static BOOL containsUpcomingStreamMarker(NSString *string) {
+    if (!IS_ENABLED(kHideUpcomingStreams) || !string.length) return NO;
+    static NSArray<NSString *> *markers;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        markers = @[
+            @"upcomingEventData", @"upcoming_event_data", @"isUpcoming", @"is_upcoming",
+            @"upcomingEvent", @"upcoming_event", @"scheduledStartTime", @"scheduled_start_time"
+        ];
+    });
+    for (NSString *marker in markers) {
+        if ([string rangeOfString:marker options:NSCaseInsensitiveSearch].location != NSNotFound) return YES;
+    }
+    return NO;
+}
+
+static BOOL isUpcomingStreamRenderer(id renderer) {
+    if (!IS_ENABLED(kHideUpcomingStreams) || !renderer) return NO;
+    NSString *description = [renderer description];
+    if (containsUpcomingStreamMarker(description)) return YES;
+    if ([renderer isKindOfClass:%c(YTIElementRenderer)]) {
+        NSString *printable = printableStringFromData(((YTIElementRenderer *)renderer).elementData);
+        if (containsUpcomingStreamMarker(printable)) return YES;
+    }
+    return NO;
+}
+
+static void removeUpcomingStreamItemsFromArray(NSMutableArray *items) {
+    if (!IS_ENABLED(kHideUpcomingStreams) || !items.count) return;
+    NSMutableIndexSet *indexes = [NSMutableIndexSet indexSet];
+    [items enumerateObjectsUsingBlock:^(id item, NSUInteger idx, BOOL *stop) {
+        if (isUpcomingStreamRenderer(item)) [indexes addIndex:idx];
+    }];
+    [items removeObjectsAtIndexes:indexes];
+}
+
+static NSMutableArray <YTIItemSectionRenderer *> *filteredUpcomingStreamArray(NSArray <YTIItemSectionRenderer *> *array) {
+    if (!IS_ENABLED(kHideUpcomingStreams) || !array) return [array mutableCopy];
+    NSMutableArray *newArray = [array mutableCopy];
+    NSMutableIndexSet *removeIndexes = [NSMutableIndexSet indexSet];
+    [newArray enumerateObjectsUsingBlock:^(id sectionRenderer, NSUInteger idx, BOOL *stop) {
+        if ([sectionRenderer isKindOfClass:%c(YTIShelfRenderer)]) {
+            YTIShelfSupportedRenderers *content = ((YTIShelfRenderer *)sectionRenderer).content;
+            removeUpcomingStreamItemsFromArray(content.horizontalListRenderer.itemsArray);
+            if (isUpcomingStreamRenderer(sectionRenderer)) [removeIndexes addIndex:idx];
+            return;
+        }
+        if ([sectionRenderer isKindOfClass:%c(YTIItemSectionRenderer)]) {
+            NSMutableArray *contents = ((YTIItemSectionRenderer *)sectionRenderer).contentsArray;
+            removeUpcomingStreamItemsFromArray(contents);
+            if (isUpcomingStreamRenderer(sectionRenderer) || (contents && contents.count == 0)) [removeIndexes addIndex:idx];
+            return;
+        }
+        if (isUpcomingStreamRenderer(sectionRenderer)) [removeIndexes addIndex:idx];
+    }];
+    [newArray removeObjectsAtIndexes:removeIndexes];
+    return newArray;
+}
+
+// Shorts Controls Overlay Options
 %hook _ASDisplayView
 - (void)didMoveToWindow {
     %orig;
@@ -1465,6 +1817,7 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <Y
         self.hidden = YES;
     }
 
+// Hide Shorts Buttons when Paused - Clip, Download, Remix, Stats for Nerds
     if (IS_ENABLED(kHideShortsClipButton) && ([self.accessibilityIdentifier isEqualToString:@"clip_button.eml"])) {
         self.hidden = YES;
     }
@@ -1477,6 +1830,7 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <Y
     if (IS_ENABLED(kHideShortsStatsButton) && ([self.accessibilityIdentifier isEqualToString:@"id.video.stats_for_nerds.button"])) {
         self.hidden = YES;
     }
+// Fallback: hide by description for Shorts pause-state buttons
     if (IS_ENABLED(kHideShortsClipButton) || IS_ENABLED(kHideShortsDownloadButton) || IS_ENABLED(kHideShortsRemixButton) || IS_ENABLED(kHideShortsStatsButton)) {
         NSString *desc = self.accessibilityLabel;
         if (desc) {
@@ -1487,6 +1841,7 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <Y
         }
     }
 
+// Hide Header Links under Channel Profile - @arichornlover
     if ((IS_ENABLED(kHideChannelHeaderLinks)) && ([self.accessibilityIdentifier isEqualToString:@"eml.channel_header_links"])) {
         self.hidden = YES;
         self.opaque = YES;
@@ -1497,6 +1852,7 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <Y
         [self removeFromSuperview];
     }
 
+// Completely Remove the Comment Section under the Video Player - @arichornlover
     if ((IS_ENABLED(kHideCommentSection)) && ([self.accessibilityIdentifier isEqualToString:@"id.ui.comments_entry_point_teaser"]
     || [self.accessibilityIdentifier isEqualToString:@"id.ui.comments_entry_point_simplebox"]
     || [self.accessibilityIdentifier isEqualToString:@"id.ui.video_metadata_carousel"]
@@ -1512,6 +1868,7 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <Y
         [self removeFromSuperview];
     }
 
+// Hide the Comment Section Previews under the Video Player - @arichornlover
     if ((IS_ENABLED(kHidePreviewCommentSection)) && ([self.accessibilityIdentifier isEqualToString:@"id.ui.comments_entry_point_teaser"])) {
         self.hidden = YES;
         self.opaque = YES;
@@ -1534,17 +1891,21 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <Y
 }
 %end
 
+// Red Subscribe Button + Hide the Button Containers under the Video Player - @arichornlover
+// Hide the Button Containers - v20.02.3+ (still valid on current 21.x builds) - @arichornlover
 %hook ELMContainerNode
 - (void)layoutSubviews {
     %orig;
 
     NSString *desc = [self description];
 
+// Red Subscribe Button - v20.02.3+ (still valid on current 21.x builds) - @arichornlover
     if ([desc containsString:@"eml.compact_subscribe_button"] && IS_ENABLED(kRedSubscribeButton)) {
         dispatch_async(dispatch_get_main_queue(), ^{
             [self applyRedColorToSubscribeButton:self];
         });
     }
+// Hide the Button Containers under the Video Player - v20.02.3+ (still valid on current 21.x builds) - @arichornlover
     if (IS_ENABLED(kHideButtonContainers)) {
         if ([desc containsString:@"id.video.like.button"] ||
             [desc containsString:@"id.video.dislike.button"] ||
@@ -1597,60 +1958,73 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <Y
 
 %end
 
+// App Settings Overlay Options
 %group gDisableAccountSection
 %hook YTSettingsSectionItemManager
+// Account
 - (void)updateAccountSwitcherSectionWithEntry:(id)arg1 {}
 %end
 %end
 
 %group gDisableAutoplaySection
 %hook YTSettingsSectionItemManager
+// Autoplay
 - (void)updateAutoplaySectionWithEntry:(id)arg1 {}
 %end
 %end
 
 %group gDisableTryNewFeaturesSection
 %hook YTSettingsSectionItemManager
+// Try new features
 - (void)updatePremiumEarlyAccessSectionWithEntry:(id)arg1 {}
 %end
 %end
 
 %group gDisableVideoQualityPreferencesSection
 %hook YTSettingsSectionItemManager
+// Video quality preferences
 - (void)updateVideoQualitySectionWithEntry:(id)arg1 {}
 %end
 %end
 
 %group gDisableNotificationsSection
 %hook YTSettingsSectionItemManager
+// Notifications
 - (void)updateNotificationSectionWithEntry:(id)arg1 {}
 %end
 %end
 
 %group gDisableManageAllHistorySection
 %hook YTSettingsSectionItemManager
+// Manage all history
 - (void)updateHistorySectionWithEntry:(id)arg1 {}
 %end
 %end
 
 %group gDisableYourDataInYouTubeSection
 %hook YTSettingsSectionItemManager
+// Your data in YouTube
 - (void)updateYourDataSectionWithEntry:(id)arg1 {}
 %end
 %end
 
 %group gDisablePrivacySection
 %hook YTSettingsSectionItemManager
+// Privacy
 - (void)updatePrivacySectionWithEntry:(id)arg1 {}
 %end
 %end
 
 %group gDisableLiveChatSection
 %hook YTSettingsSectionItemManager
+// Live chat
 - (void)updateLiveChatSectionWithEntry:(id)arg1 {}
 %end
 %end
 
+// Miscellaneous
+
+// Hide Home Tab - @bhackel
 %group gHideHomeTab
 %hook YTPivotBarView
 - (void)setRenderer:(YTIPivotBarRenderer *)renderer {
@@ -1658,14 +2032,17 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <Y
     NSUInteger indexToRemove = -1;
     NSMutableArray <YTIPivotBarSupportedRenderers *> *itemsArray = renderer.itemsArray;
     UYTDebugInfo(@"bhackel: starting loop");
+// Iterate over each renderer item
     for (NSUInteger i = 0; i < itemsArray.count; i++) {
         UYTDebugInfo(@"bhackel: iterating index %lu", (unsigned long)i);
         YTIPivotBarSupportedRenderers *item = itemsArray[i];
         UYTDebugInfo(@"bhackel: checking identifier");
+// Check if this is the home tab button
         YTIPivotBarItemRenderer *pivotBarItemRenderer = item.pivotBarItemRenderer;
         NSString *pivotIdentifier = pivotBarItemRenderer.pivotIdentifier;
         if ([pivotIdentifier isEqualToString:@"FEwhat_to_watch"]) {
             UYTDebugInfo(@"bhackel: removing home tab button");
+// Remove the home tab button
             indexToRemove = i;
             break;
         }
@@ -1678,6 +2055,7 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <Y
 %end
 %end
 
+// Auto-Hide Home Bar
 %group gAutoHideHomeBar
 %hook UIViewController
 - (BOOL)prefersHomeIndicatorAutoHidden {
@@ -1686,6 +2064,7 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <Y
 %end
 %end
 
+// Disable hints
 %group gDisableHints
 %hook YTSettings
 - (BOOL)areHintsDisabled {
@@ -1709,12 +2088,14 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <Y
 %end
 %end
 
+// Stick Navigation bar
 %group gStickNavigationBar
 %hook YTHeaderView
 - (BOOL)stickyNavHeaderEnabled { return YES; }
 %end
 %end
 
+// Hide the Chip Bar (Upper Bar) in Home feed
 %group gHideChipBar
 %hook YTMySubsFilterHeaderView
 - (void)setChipFilterView:(id)arg1 {}
@@ -1724,6 +2105,13 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <Y
 - (void)enableSubheaderBarWithView:(id)arg1 {}
 %end
 
+// Hide the chip bar under the video player? (legacy reference - YTChipCloudCell may no longer exist)
+// %hook YTChipCloudCell
+// - (void)didMoveToWindow {
+//     %orig;
+//     self.hidden = YES;
+// }
+// %end
 %hook YTHeaderContentComboView
 - (void)setFeedHeaderScrollMode:(int)arg1 {
     %orig(
@@ -1736,6 +2124,7 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <Y
 
 %group gSection13
 
+// Hide "Play next in queue" - qnblackcat/uYouPlus#1138
 %hook YTMenuItemVisibilityHandler
 - (BOOL)shouldShowServiceItemRenderer:(YTIMenuConditionalServiceItemRenderer *)renderer {
     if (IS_ENABLED(kHidePlayNextInQueue) && renderer.icon.iconType == YT_QUEUE_PLAY_NEXT) {
@@ -1756,10 +2145,12 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <Y
 
 %end
 
+// Hide the Videos under the Video Player - @Dayanch96 & @arichornlover
 %group gNoRelatedWatchNexts
 %hook YTWatchNextResultsViewController
 - (void)setVisibleSections:(NSInteger)arg1 {
     if (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad && UIInterfaceOrientationIsLandscape([UIApplication sharedApplication].statusBarOrientation)) {
+// Don't hide Videos under the Video Player if iPad is in Landscape mode to prevent conflicts
         return;
     } else {
         arg1 = 1;
@@ -1771,6 +2162,7 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <Y
 %end
 %end
 
+// Hide Videos when in Fullscreen - @arichornlover
 %group gNoVideosInFullscreen
 %hook YTFullScreenEngagementOverlayView
 - (void)setRelatedVideosView:(id)view {
@@ -1791,6 +2183,7 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <Y
 %end
 %end
 
+// iPhone Layout - @arichornlover
 %group giPhoneLayout
 %hook UIDevice
 - (UIUserInterfaceIdiom)userInterfaceIdiom {
@@ -1822,6 +2215,7 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <Y
 %end
 %end
 
+// Hide Indicators - @Dayanch96 & @arichornlover
 %group gHideSubscriptionsNotificationBadge
 %hook YTPivotBarIndicatorView
 - (void)didMoveToWindow {
@@ -1875,6 +2269,8 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <Y
 #pragma mark - [4] Constructor
 %ctor {
 
+// Load uYou first so its functions are available for hooks.
+// dlopen([[NSString stringWithFormat:@"%@/Frameworks/uYou.dylib", [[NSBundle mainBundle] bundlePath]] UTF8String], RTLD_LAZY);
     %init;
     %init(gAlwaysOn);
     %init(gMisc1);
@@ -1901,6 +2297,7 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <Y
     if (IS_ENABLED(kCenterYouTubeLogo)) {
         %init(gCenterYouTubeLogo);
     }
+// gShowNotificationsTab - initialized in Sources/NotificationsTab.xm
     if (IS_ENABLED(kHideSubscriptionsNotificationBadge)) {
         %init(gHideSubscriptionsNotificationBadge);
     }
@@ -2007,6 +2404,7 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <Y
         %init(gDisableResumeToShorts);
     }
 
+// Change the default value of some options
     NSArray *allKeys = [[[NSUserDefaults standardUserDefaults] dictionaryRepresentation] allKeys];
     if (![allKeys containsObject:kHidePlayNextInQueue]) {
         [[NSUserDefaults standardUserDefaults] setBool:YES forKey:kHidePlayNextInQueue];
@@ -2026,6 +2424,8 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <Y
     if (![allKeys containsObject:kReplaceYTDownloadWithuYou]) {
         [[NSUserDefaults standardUserDefaults] setBool:YES forKey:kReplaceYTDownloadWithuYou];
     }
+// uYouAdBlockingWorkaroundLite + uYouAdBlockingWorkaround - initialized in Sources/AdBlocking.xm
+// Fix Casting (legacy reference) - see issue #606; the cold-config flags were removed in QOL 3.
     if (![allKeys containsObject:kAdBlockWorkaroundLite]) {
         [[NSUserDefaults standardUserDefaults] setBool:YES forKey:kAdBlockWorkaroundLite];
         [[NSUserDefaults standardUserDefaults] setBool:NO forKey:kAdBlockWorkaround];
@@ -2036,9 +2436,13 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <Y
         [[NSUserDefaults standardUserDefaults] setBool:YES forKey:kAdBlockWorkaround];
         [[NSUserDefaults standardUserDefaults] setBool:NO forKey:@"removeYouTubeAds"];
     }
+// Legacy uYou 3.0.3 setting: No Suggested Videos at The Video End
+// Set default to allow autoplay; the user can disable it later
     if (![allKeys containsObject:@"noSuggestedVideoAtEnd"]) {
         [[NSUserDefaults standardUserDefaults] setBool:YES forKey:@"noSuggestedVideoAtEnd"];
     }
+// Legacy uYou 3.0.2 setting: Playback Speed Controls
+// Set default to disabled on iPads
     if (![allKeys containsObject:@"showPlaybackRate"]) {
         if (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPhone) {
             [[NSUserDefaults standardUserDefaults] setBool:YES forKey:@"showPlaybackRate"];
@@ -2046,6 +2450,7 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <Y
             [[NSUserDefaults standardUserDefaults] setBool:NO forKey:@"showPlaybackRate"];
         }
     }
+// Set new grouped settings UI to default enabled
     if (![allKeys containsObject:@"newSettingsUI_enabled"]) {
         [[NSUserDefaults standardUserDefaults] setBool:YES forKey:kNewSettingsUI];
     }

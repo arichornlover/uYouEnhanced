@@ -22,6 +22,15 @@
 @interface YTGLMediaPlayerViewFactory : NSObject
 @end
 
+// The pinned YouTubeHeader predates these members, but the shipped binary
+// implements them. Declare them in a category so the hooks compile without
+// editing the submodule.
+@interface MLStreamingData (UYTFixPlayback)
+- (BOOL)hasHLSData;
+- (BOOL)hasSupportedAudioDASHStreams;
+- (BOOL)hasSupportedVideoDASHStreams;
+@end
+
 #pragma mark - [1] Root cause: client spoof. TVHTML5_SIMPLY (75) instead of the retired ANDROID_VR (28).
 %group gFixPlaybackNetwork
 
@@ -305,10 +314,33 @@ static NSTimeInterval uytLastPlaybackReload = 0;
 
 %end
 
+#pragma mark - [4] Route playback through HLS when the video offers a manifest
+
+%group gFixPlaybackHLS
+
+// The player-stack gate (MLPlayerPoolImpl canQueuePlayerPlayVideo /
+// acquirePlayerForVideo) reads these two getters when deciding between the
+// HAM/DASH path and MLAVPlayer. Reporting NO while HLS data exists routes
+// playback to MLAVPlayer, whose MLStreamSelector prefers MLHLSStreamSelector.
+// Falls back to the existing behavior when a video has no HLS manifest.
+%hook MLStreamingData
+- (BOOL)hasSupportedAudioDASHStreams {
+    if ([self respondsToSelector:@selector(hasHLSData)] && [self hasHLSData]) return NO;
+    return %orig;
+}
+- (BOOL)hasSupportedVideoDASHStreams {
+    if ([self respondsToSelector:@selector(hasHLSData)] && [self hasHLSData]) return NO;
+    return %orig;
+}
+%end
+
+%end
+
 %ctor {
     if (!IS_ENABLED(kFixPlaybackIssues)) return;
     %init(gFixPlaybackNetwork);
     %init(gFixPlaybackRenderer);
     %init(gFixPlayback);
+    %init(gFixPlaybackHLS);
     UYTDebugInfo(@"[uYouPlus] FixPlayback: root-cause playback fix installed (client=%s %s)", UYTFixClientName.UTF8String, UYTFixClientVersion.UTF8String);
 }

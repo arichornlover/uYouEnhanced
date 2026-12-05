@@ -103,8 +103,19 @@ static BOOL UYTIconSpecOK(NSString *name, NSString **reasonOut) {
     NSDictionary *altDict = [iconsDict objectForKey:@"CFBundleAlternateIcons"];
     NSDictionary *altDictPad = [mainInfo[@"CFBundleIcons~ipad"] objectForKey:@"CFBundleAlternateIcons"];
     NSMutableSet *registered = [NSMutableSet set];
-    for (NSString *k in altDict) [registered addObject:k];
-    for (NSString *k in altDictPad) [registered addObject:k];
+    NSMutableSet *declaredWithIconName = [NSMutableSet set];
+    for (NSString *k in altDict) {
+        [registered addObject:k];
+        if ([altDict[k] isKindOfClass:[NSDictionary class]] && altDict[k][@"CFBundleIconName"]) {
+            [declaredWithIconName addObject:k];
+        }
+    }
+    for (NSString *k in altDictPad) {
+        [registered addObject:k];
+        if ([altDictPad[k] isKindOfClass:[NSDictionary class]] && altDictPad[k][@"CFBundleIconName"]) {
+            [declaredWithIconName addObject:k];
+        }
+    }
 
     NSFileManager *fm = [NSFileManager defaultManager];
     NSString *bundlePath = [[NSBundle mainBundle] pathForResource:@"uYouPlus" ofType:@"bundle"];
@@ -122,6 +133,8 @@ static BOOL UYTIconSpecOK(NSString *name, NSString **reasonOut) {
         NSString *reason = nil;
         if (![registered containsObject:k])
             reason = @"not declared in the main bundle CFBundleAlternateIcons";
+        else if (![declaredWithIconName containsObject:k])
+            reason = @"declared without CFBundleIconName (iOS rejects it with OSStatus -54)";
         else if (!UYTIconSpecOK(k, &reason)) { }
         if (reason.length) drops[reason] = @([drops[reason] integerValue] + 1);
         else [kept addObject:k];
@@ -265,6 +278,9 @@ static BOOL UYTIconSpecOK(NSString *name, NSString **reasonOut) {
 
     NSString *prefsPath = [NSString stringWithFormat:@"/var/mobile/Library/Preferences/%@.plist", kPrefDomain];
     NSMutableDictionary *prefs = [[NSMutableDictionary alloc] initWithContentsOfFile:prefsPath] ?: [NSMutableDictionary dictionary];
+    NSInteger previousIndex = self.selectedIconIndex;
+    NSString *previousPrefIcon = prefs[kPrefIconName];
+    BOOL previousEnabled = [prefs[kPrefEnableIconOverride] boolValue];
     prefs[kPrefEnableIconOverride] = @(YES);
     prefs[kPrefIconName] = iconName ?: @"";
     [prefs writeToFile:prefsPath atomically:YES];
@@ -282,6 +298,23 @@ static BOOL UYTIconSpecOK(NSString *name, NSString **reasonOut) {
                 dispatch_async(dispatch_get_main_queue(), ^{
                     if (error) {
                         UYTDebugWarn(@"[uYouEnhanced] icon '%@' rejected (OSStatus %ld): %@", label, (long)error.code, error.localizedDescription);
+                        if (error.code == -54) {
+                            UYTDebugErr(@"[uYouEnhanced] OSStatus -54 means IconServices could not find the icon resource. The installed Info.plist must declare BOTH CFBundleIconFiles and CFBundleIconName for '%@'; rebuild with the current workflow.", label);
+                        }
+                        // The system kept the previous icon, so undo the optimistic
+                        // selection instead of showing an icon that was not applied.
+                        self.selectedIconIndex = previousIndex;
+                        NSMutableDictionary *rollback = [[NSMutableDictionary alloc] initWithContentsOfFile:prefsPath] ?: [NSMutableDictionary dictionary];
+                        if ([previousPrefIcon isKindOfClass:[NSString class]] && previousPrefIcon.length) {
+                            rollback[kPrefIconName] = previousPrefIcon;
+                            rollback[kPrefEnableIconOverride] = @YES;
+                        } else {
+                            [rollback removeObjectForKey:kPrefIconName];
+                            rollback[kPrefEnableIconOverride] = @(previousEnabled);
+                        }
+                        [rollback writeToFile:prefsPath atomically:YES];
+                        notify_post([kPrefNotifyName UTF8String]);
+                        [cv reloadData];
                         [self showAlertWithTitle:LOC(@"FAILED") message:error.localizedDescription];
                     } else {
                         UYTDebugInfo(@"[uYouEnhanced] alternate icon applied: %@", label);

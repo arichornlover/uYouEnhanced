@@ -56,6 +56,7 @@
 #import <YouTubeHeader/QTMIcon.h>
 #import <YouTubeHeader/YTReelModel.h>
 #import <YouTubeHeader/YTReelNonVideoContentModel.h>
+#import <YouTubeHeader/YTIReelWatchEndpoint.h>
 #import <YouTubeHeader/YTReelWatchPlaybackOverlayView.h>
 #import <YouTubeHeader/YTResponder.h>
 #import <YouTubeHeader/YTVideoQualitySwitchOriginalController.h>
@@ -88,6 +89,7 @@ static NSString *const kSlideToSeek = @"slideToSeek_enabled";
 static NSString *const kYTTapToSeek = @"YTTapToSeek_enabled";
 static NSString *const kDoubleTapToSeek = @"doubleTapToSeek_enabled";
 static NSString *const kSnapToChapter = @"snapToChapter_enabled";
+static NSString *const kForceOriginalAudioTrack = @"forceOriginalAudioTrack_enabled";
 static NSString *const kPinchToZoom = @"pinchToZoom_enabled";
 static NSString *const kYTMiniPlayer = @"ytMiniPlayer_enabled";
 static NSString *const kStockVolumeHUD = @"stockVolumeHUD_enabled";
@@ -169,6 +171,7 @@ static NSString *const kYTStartupAnimation = @"ytStartupAnimation_enabled";
 static NSString *const kDisableHints = @"disableHints_enabled";
 static NSString *const kStickNavigationBar = @"stickNavigationBar_enabled";
 static NSString *const kHideiSponsorBlockButton = @"hideiSponsorBlockButton_enabled";
+static NSString *const kHideMessagesButton = @"hideMessagesButton_enabled";
 static NSString *const kHideChipBar = @"hideChipBar_enabled";
 static NSString *const kShowNotificationsTab = @"showNotificationsTab_enabled";
 static NSString *const kHidePlayNextInQueue = @"hidePlayNextInQueue_enabled";
@@ -182,6 +185,16 @@ static NSString *const kFixCasting = @"fixCasting_enabled";
 static NSString *const kNewSettingsUI = @"newSettingsUI_enabled";
 static NSString *const kFlex = @"flex_enabled";
 static NSString *const kGoogleSigninFix = @"googleSigninFix_enabled";
+static NSString *const kHideWatchMoreShorts = @"hideWatchMoreShorts_enabled";
+static NSString *const kHideUpcomingStreams = @"hideUpcomingStreams_enabled";
+static NSString *const kFloatyPivotBar = @"floatyPivotBar_enabled";
+
+// The settings toggle writes kHideSuggestedVideo, while older hooks/migrations
+// used noSuggestedVideo_enabled. Accept both so existing configs keep working.
+static inline BOOL UYTHideSuggestedVideoEnabled(void) {
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    return [defaults boolForKey:kHideSuggestedVideo] || [defaults boolForKey:@"noSuggestedVideo_enabled"];
+}
 
 @interface YouModMigrationManager : NSObject
 + (instancetype)sharedManager;
@@ -280,6 +293,7 @@ static NSString *const kGoogleSigninFix = @"googleSigninFix_enabled";
 @property (readonly, nonatomic) NSArray *buttons;
 @property (readonly, nonatomic) YTQTMButton *searchButton;
 @property (readonly, nonatomic) YTQTMButton *notificationButton;
+@property (readonly, nonatomic) YTQTMButton *connectionsInboxButton;
 @property (strong, nonatomic) YTQTMButton *sponsorBlockButton;
 @property (strong, nonatomic) YTQTMButton *settingsButton;
 - (void)setDynamicButtons:(NSArray *)buttons;

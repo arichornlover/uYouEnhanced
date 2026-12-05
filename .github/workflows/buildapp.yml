@@ -1,5 +1,8 @@
 # Original idea by @ISnackable. Thanks to him for handling the hardest parts!
 # https://github.com/ISnackable/YTCubePlus/blob/main/.github/workflows/Build.yml
+#
+# Hosted macOS arm64 runners can be unavailable or fail before any step runs.
+# Keep the build on Intel macOS by default.
 
 name: Build and Release uYouEnhanced
 
@@ -18,7 +21,7 @@ on:
         type: string
       uyou_version:
         description: "uYou Version"
-        default: "3.0.4"
+        default: "3.0.6"
         required: true
         type: string
       decrypted_youtube_url:
@@ -61,7 +64,6 @@ on:
         default: false
         required: false
         type: boolean
-
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -72,6 +74,8 @@ jobs:
     runs-on: macos-26-intel
     permissions:
       contents: write
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
 
     steps:
       - name: Checkout Main
@@ -173,7 +177,7 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: main/modules/ffmpeg
-          key: ffmpegkit-${{ runner.os }}-${{ hashFiles('main/tools/fetch-ffmpegkit.sh') }}
+          key: ffmpegkit-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('main/tools/fetch-ffmpegkit.sh') }}
 
       - name: Build FFmpegKit from source
         if: ${{ inputs.build_ffmpeg && steps.ffmpeg_cache.outputs.cache-hit != 'true' }}
@@ -200,6 +204,7 @@ jobs:
 
         env:
           THEOS: ${{ github.workspace }}/theos
+          UYOU_BASE_VERSION: "3.0.4"
           UYOU_VERSION: ${{ inputs.uyou_version }}
 
       - name: Clone Open in YouTube (Safari Extension)
@@ -264,12 +269,7 @@ jobs:
           unzip -q "../$IPA" "Payload/YouTube.app/Info.plist"
           PLIST="Payload/YouTube.app/Info.plist"
           RAW_ICON_SRC="../main/Localizations/uYouPlus.bundle/AppIcons"
-          ICON_SRC="icons"
-          for f in "$RAW_ICON_SRC"/*.png; do
-            name="$(basename "$f")"
-            pngquant --quality=80-95 --strip --skip-if-larger "$f" --output "$ICON_SRC/$name" >/dev/null 2>&1 || true
-            [ -f "$ICON_SRC/$name" ] || cp -f "$f" "$ICON_SRC/$name"
-          done
+          ICON_SRC="$RAW_ICON_SRC"
           PB=/usr/libexec/PlistBuddy
           BADICONS=0
           for f in "$ICON_SRC"/*.png; do
@@ -295,20 +295,31 @@ jobs:
               $PB -c "Add :$ROOT:CFBundleAlternateIcons:$NAME dict" "$PLIST" 2>/dev/null || true
               $PB -c "Add :$ROOT:CFBundleAlternateIcons:$NAME:CFBundleIconFiles array" "$PLIST" 2>/dev/null || true
               $PB -c "Add :$ROOT:CFBundleAlternateIcons:$NAME:CFBundleIconFiles:0 string $NAME" "$PLIST" 2>/dev/null || true
+              # iOS also resolves alternate icons through CFBundleIconName. This
+              # key shipped in the v21.14.4 build where switching worked; it was
+              # dropped alongside the pngquant pass in v21.20.4, after which
+              # setAlternateIconName began failing with OSStatus -54.
+              $PB -c "Add :$ROOT:CFBundleAlternateIcons:$NAME:CFBundleIconName string $NAME" "$PLIST" 2>/dev/null || true
             done
             echo "Registered alternate icon: $NAME"
+          done
+          for ROOT in CFBundleIcons "CFBundleIcons~ipad"; do
+            COUNT=$($PB -c "Print :$ROOT:CFBundleAlternateIcons" "$PLIST" 2>/dev/null | grep -c "CFBundleIconName" || true)
+            echo "$ROOT declares $COUNT alternate icons with CFBundleIconName"
           done
           $PB -c "Print :CFBundleIcons:CFBundleAlternateIcons" "$PLIST" | head -20
           zip -q "../$IPA" "$PLIST" Payload/YouTube.app/*.png
           cd .. && rm -rf iconwork
           echo "Alternate icons registered into $(basename "$IPA")"
 
-      - name: Rebrand IPA Filename (3.0.4 -> 3.0.5)
+      - name: Rebrand IPA Filename (3.0.4 -> ${{ inputs.uyou_version }})
+        env:
+          UYOU_VERSION: ${{ inputs.uyou_version }}
         run: |
           set -euo pipefail
           cd main/packages
           OLD="${{ steps.strip_ipa.outputs.final_ipa }}"
-          NEW="${OLD//3.0.4/3.0.5}"
+          NEW="${OLD//3.0.4/$UYOU_VERSION}"
           if [ "$OLD" != "$NEW" ] && [ -f "$OLD" ]; then
             mv "$OLD" "$NEW"
             echo "Renamed: $OLD -> $NEW"

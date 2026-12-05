@@ -71,6 +71,18 @@ static UYTStreamFormat *UYTStreamFormatFromDict(NSDictionary *f, NSString *url, 
     sf.mimeType = f[@"mimeType"];
     sf.bitrate = [f[@"bitrate"] longLongValue];
     sf.qualityLabel = f[@"qualityLabel"];
+    // Videos with auto-dubbed languages list one audio stream per language, all
+    // with the same itag/bitrate. Without this the first one (often a dub) wins.
+    NSString *xtags = @"";
+    NSURLComponents *urlParts = [NSURLComponents componentsWithString:url ?: @""];
+    for (NSURLQueryItem *q in urlParts.queryItems ?: @[]) {
+        if ([q.name isEqualToString:@"xtags"]) { xtags = q.value ?: @""; break; }
+    }
+    NSDictionary *track = [f[@"audioTrack"] isKindOfClass:[NSDictionary class]] ? f[@"audioTrack"] : nil;
+    BOOL isDefault = [track[@"audioIsDefault"] boolValue];
+    BOOL isDubbed = [track[@"isAutoDubbed"] boolValue] || [xtags containsString:@"acont=dubbed"];
+    sf.isOriginalAudio = !isDubbed && (isDefault || !track || [xtags containsString:@"acont=original"]);
+    sf.isDRCAudio = [xtags containsString:@"drc=1"];
     NSString *m = (sf.mimeType ?: @"").lowercaseString;
     if (fromMuxedList) {
         sf.hasVideo = YES;
@@ -524,17 +536,44 @@ static NSArray<NSNumber *> *UYTClientOrder(void) {
     return best;
 }
 
+// #973: preferred quality may include an FPS suffix that YouTube omits from
+// qualityLabel (for example 1440p60 requested on a 1440p50-only video).
+static NSString *UYTRequestedResolution(NSString *qualityLabel) {
+    if (!qualityLabel.length) return nil;
+    static NSRegularExpression *regex;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        regex = [NSRegularExpression regularExpressionWithPattern:@"([0-9]{3,4})p"
+                                                          options:NSRegularExpressionCaseInsensitive
+                                                            error:nil];
+    });
+    NSTextCheckingResult *match = [regex firstMatchInString:qualityLabel
+                                                    options:0
+                                                      range:NSMakeRange(0, qualityLabel.length)];
+    if (!match || match.numberOfRanges < 2) return nil;
+    return [qualityLabel substringWithRange:[match rangeAtIndex:1]];
+}
+
 + (UYTStreamFormat *)bestVideoFormat:(NSArray<UYTStreamFormat *> *)formats
                        qualityLabel:(NSString *)qualityLabel {
     if (!qualityLabel.length) return [self bestVideoFormat:formats];
-    UYTStreamFormat *best = nil;
+    UYTStreamFormat *exact = nil;
+    UYTStreamFormat *sameResolution = nil;
+    NSString *wantedResolution = UYTRequestedResolution(qualityLabel);
     for (UYTStreamFormat *f in formats) {
         if (!f.hasVideo || f.hasAudio) continue;
         NSString *ql = f.qualityLabel.length ? f.qualityLabel
             : [NSString stringWithFormat:@"%ldp", (long)f.itag];
-        if ([ql isEqualToString:qualityLabel] && UYTFormatIsBetter(f, best)) best = f;
+        if ([ql isEqualToString:qualityLabel]) {
+            if (UYTFormatIsBetter(f, exact)) exact = f;
+        }
+        NSString *candidateResolution = UYTRequestedResolution(ql);
+        if (wantedResolution.length && [candidateResolution isEqualToString:wantedResolution] &&
+            UYTFormatIsBetter(f, sameResolution)) {
+            sameResolution = f;
+        }
     }
-    return best ?: [self bestVideoFormat:formats];
+    return exact ?: sameResolution ?: [self bestVideoFormat:formats];
 }
 
 // mp4 (avc1+mp4a) is stream-copyable; webm forces a transcode that kept
@@ -569,6 +608,12 @@ static NSInteger UYTFormatContainerRank(UYTStreamFormat *f) {
 
  static BOOL UYTFormatIsBetter(UYTStreamFormat *candidate, UYTStreamFormat *current) {
     if (!current) return YES;
+    // Downloads must pick the original-language track, not an auto-dub, and
+    // prefer the untouched mix over the loudness-compressed (DRC) variant.
+    if (candidate.hasAudio && !candidate.hasVideo && current.hasAudio && !current.hasVideo) {
+        if (candidate.isOriginalAudio != current.isOriginalAudio) return candidate.isOriginalAudio;
+        if (candidate.isDRCAudio != current.isDRCAudio) return !candidate.isDRCAudio;
+    }
     NSInteger cc = UYTFormatContainerRank(candidate), cu = UYTFormatContainerRank(current);
     if (cc != cu) return cc < cu;
     NSInteger kc = UYTFormatCodecRank(candidate), ku = UYTFormatCodecRank(current);
@@ -578,8 +623,9 @@ static NSInteger UYTFormatContainerRank(UYTStreamFormat *f) {
 
 static NSString *UYTFormatDesc(UYTStreamFormat *f) {
     if (!f) return @"nil";
-    return [NSString stringWithFormat:@"itag=%ld %@ %@ %lldkbps", (long)f.itag,
-            f.qualityLabel.length ? f.qualityLabel : @"-", f.mimeType ?: @"-", f.bitrate / 1000];
+    return [NSString stringWithFormat:@"itag=%ld %@ %@ %lldkbps orig=%d drc=%d", (long)f.itag,
+            f.qualityLabel.length ? f.qualityLabel : @"-", f.mimeType ?: @"-", f.bitrate / 1000,
+            f.isOriginalAudio, f.isDRCAudio];
 }
 
 @end
@@ -872,6 +918,34 @@ static NSString *UYTURLItag(NSURL *url) {
     return nil;
 }
 
+// Map a failing media URL back to its video so a googlevideo 403/zero-byte
+// response can invalidate the cached URL and trigger exactly one re-resolve.
+static NSString *UYTVideoIDForMediaURL(NSURL *url) {
+    if (!url.absoluteString.length) return nil;
+    UYTEnsureResolvedStoreLock();
+    @synchronized(UYTResolvedStoreLock) {
+        for (NSString *vid in UYTResolvedStore) {
+            NSDictionary *entry = UYTResolvedStore[vid];
+            for (NSString *key in @[@"remote", @"muxed", @"audio", @"video"]) {
+                id value = entry[key];
+                if ([value isKindOfClass:NSString.class] && [value isEqualToString:url.absoluteString]) return vid;
+            }
+        }
+    }
+    return nil;
+}
+
+static void UYTClearResolvedURLsForVideo(NSString *vid) {
+    if (!vid.length) return;
+    UYTEnsureResolvedStoreLock();
+    @synchronized(UYTResolvedStoreLock) {
+        NSMutableDictionary *entry = UYTResolvedStore[vid];
+        for (NSString *key in @[@"remote", @"muxed", @"audio", @"video", @"audioMime"]) {
+            [entry removeObjectForKey:key];
+        }
+    }
+}
+
 // Where uYou's own bytes land (or fail): AF reports every task outcome here.
 // Without this the tweak could not tell "task failed" from "task still going".
 %hook AFURLSessionManagerTaskDelegate
@@ -890,6 +964,28 @@ static NSString *UYTURLItag(NSURL *url) {
                             UYTURLItag(url), (long)status,
                             (long)(error ? error.code : 0),
                             error.localizedDescription ?: @"no NSError", got, expected);
+                // #1024: a media-host 403/0-byte response invalidates the
+                // resolved URL. Drop it and re-resolve once per cooldown window
+                // instead of letting uYou report a false "Completed".
+                NSString *vid = UYTVideoIDForMediaURL(url);
+                if (vid.length) {
+                    static NSMutableDictionary<NSString *, NSDate *> *lastFailure;
+                    static dispatch_once_t onceToken;
+                    dispatch_once(&onceToken, ^{ lastFailure = [NSMutableDictionary dictionary]; });
+                    BOOL shouldRefresh = NO;
+                    @synchronized (lastFailure) {
+                        NSDate *last = lastFailure[vid];
+                        if (!last || -last.timeIntervalSinceNow > 30.0) {
+                            lastFailure[vid] = [NSDate date];
+                            shouldRefresh = YES;
+                        }
+                    }
+                    if (shouldRefresh) {
+                        UYTClearResolvedURLsForVideo(vid);
+                        UYTDebugInfo(@"[UYTPipeline] re-resolving %@ after media-host failure", vid);
+                        UYTRefreshResolvedURLsForVideo(vid);
+                    }
+                }
             } else {
                 UYTDebugInfo(@"[UYTPipeline] task done itag=%@ status=%ld (got %lld/%lld)",
                              UYTURLItag(url), (long)status, got, expected);
@@ -936,12 +1032,20 @@ static void *UYTDownloadItemAudioLegKey = &UYTDownloadItemAudioLegKey;
                        ? (NSString *)downloadID : [downloadID description] ?: @"";
         NSString *path = [filePath respondsToSelector:@selector(hasSuffix:)]
                        ? (NSString *)filePath : [filePath description] ?: @"";
-        if ([base rangeOfString:@"Video"].location != NSNotFound ||
-            [path rangeOfString:@"Video"].location != NSNotFound) {
-            audioLeg = NO;
-        } else if ([base rangeOfString:@"Audio"].location != NSNotFound ||
-                   [path rangeOfString:@"Audio"].location != NSNotFound) {
+        // uYou names its two legs …_Audio / …_Video. Check the suffix first so a
+        // title or path fragment containing "Video" cannot misattribute the leg.
+        if ([base hasSuffix:@"_Audio"]) {
             audioLeg = YES;
+        } else if ([base hasSuffix:@"_Video"]) {
+            audioLeg = NO;
+        } else if ([base rangeOfString:@"Audio"].location != NSNotFound) {
+            audioLeg = YES;
+        } else if ([base rangeOfString:@"Video"].location != NSNotFound) {
+            audioLeg = NO;
+        } else if ([path hasSuffix:@"_Audio"] || [path rangeOfString:@"_Audio"].location != NSNotFound) {
+            audioLeg = YES;
+        } else if ([path hasSuffix:@"_Video"] || [path rangeOfString:@"_Video"].location != NSNotFound) {
+            audioLeg = NO;
         }
 
         // uYouItem derives its own tmpAudioPath/cachedAudioPath (…_Audio.webm)

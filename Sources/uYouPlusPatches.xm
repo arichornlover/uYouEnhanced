@@ -424,6 +424,17 @@ static BOOL showNativeShareSheet(NSString *serializedShareEntity, UIView *source
 %end
 %end
 
+%group gNotificationFix
+%hook UNUserNotificationCenter
++ (id)currentNotificationCenter {
+    id center = %orig;
+    if ([center respondsToSelector:@selector(setNotificationCategories:)]) {
+    }
+    return center;
+}
+%end
+%end
+
 static BOOL UYTIsJailbroken(void) {
     static BOOL result = NO;
     static dispatch_once_t onceToken;
@@ -439,6 +450,7 @@ static BOOL UYTIsJailbroken(void) {
     %init;
     %init(gPatches);
     %init(gSideloadingPatches);
+    %init(gNotificationFix);
     BOOL diFixEnabled = [[NSUserDefaults standardUserDefaults] boolForKey:kEnableDynamicIslandFix];
     if (!UYTIsJailbroken() && diFixEnabled) {
         %init(gDynamicIslandFix);
@@ -460,4 +472,3 @@ static BOOL UYTIsJailbroken(void) {
     [[NSUserDefaults standardUserDefaults] setBool:NO forKey:@"disableAgeRestriction"];
 
 }
-
