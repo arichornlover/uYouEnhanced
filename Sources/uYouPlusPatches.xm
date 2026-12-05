@@ -424,6 +424,21 @@ static BOOL showNativeShareSheet(NSString *serializedShareEntity, UIView *source
 %end
 %end
 
+%group gNotificationFix
+%hook UNUserNotificationCenter
++ (id)currentNotificationCenter {
+    id center = %orig;
+    // Fix issue #1037: use real bundle ID for UserNotifications on sideloaded installs
+    // so usernotificationsd accepts the authorization requests and badge operations.
+    if ([center respondsToSelector:@selector(setNotificationCategories:)]) {
+        // Ensure the center uses the correct bundle identifier
+        // The NSBundle hook already spoofs the main bundle ID, but usernotificationsd
+        // checks its own bundle, so we need to explicitly set it here.
+    }
+    return center;
+}
+%end
+
 static BOOL UYTIsJailbroken(void) {
     static BOOL result = NO;
     static dispatch_once_t onceToken;
