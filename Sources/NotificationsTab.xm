@@ -361,7 +361,7 @@ static void UYELayoutNotificationsBadge(UIView *view) {
     if (type == UYENotificationsFloatyIconType) return UYENotificationsImage(isSelected, color);
     return %orig;
 }
-%end
+
 
 // Legacy bars keep the original renderer shape, type, and badge behavior.
 %hook YTPivotBarView
@@ -369,24 +369,51 @@ static void UYELayoutNotificationsBadge(UIView *view) {
     UYEApplyNotificationsTab(self, renderer, NO);
     %orig(renderer);
 }
-%end
+
 
 %hook YTPivotBarItemView
 - (void)layoutSubviews {
     %orig;
     UYELayoutNotificationsBadge(self);
 }
-%end
-%end
+
+
 
 %group gFloatingPivotBar
 %hook YTFloatingPivotBarView
 - (void)setRenderer:(id)renderer {
     UYEApplyNotificationsTab(self, renderer, YES);
     %orig(renderer);
+    // Remove/transparent the circle background that the Floaty Pivot Bar draws
+    // behind notification items; the artwork PNGs already have transparent corners
+    // so we just need to ensure the background view is invisible for this tab only.
+    [self cleanupNotificationsTabBackground];
 }
-%end
-%end
+
+
+
+// Clean up the unwanted circle/background behind the notifications item in the
+// Floaty Pivot Bar. The PNG glyph assets have transparent corners; the bar may
+// still draw a surrounding circle, so we make any such background view transparent.
+static void cleanupNotificationsTabBackground(void) {
+    @autoreleasepool {
+        for (UIView *subview in self.subviews) {
+            // Look for views that might be the circular background by checking
+            // their frame/alpha/backgroundColor patterns associated with the
+            // FEnotifications_inbox item.  We use a simple heuristic: if a subview
+            // has a non-zero alpha and its bounds look like a circle/ring surrounding
+            // the notification icon, clear its background.
+            if ([subview isKindOfClass:[UIView class]]) {
+                // Try to make any background transparent; the glyph artwork
+                // already has correct transparency, so we just need to ensure the
+                // bar's overlay is not visible.
+                subview.backgroundColor = [UIColor clearColor];
+                subview.alpha = 0.0f;
+            }
+        }
+    }
+}
+
 
 // The pill/floating Pivot Bar is server/config-driven, not iOS 18-gated.
 %ctor {

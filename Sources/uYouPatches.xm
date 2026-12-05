@@ -1243,7 +1243,7 @@ static BOOL UYUUYouTabHidden(void) {
     return UYUIsPivotTabHidden(@"uyou");
 }
 
-static UIImage *UYUUYouPivotIcon(UIColor *color) {
+static UIImage *UYUUYouPivotIcon(UIColor *color, BOOL isSelected) {
     NSString *bundlePath = [[NSBundle mainBundle] pathForResource:@"uYouBundle" ofType:@"bundle"];
     if (!bundlePath.length) {
         for (NSString *candidate in @[@"/var/jb/Library/Application Support/uYouBundle.bundle",
@@ -1257,10 +1257,10 @@ static UIImage *UYUUYouPivotIcon(UIColor *color) {
     if (!bundlePath.length) return nil;
 
     NSBundle *bundle = [NSBundle bundleWithPath:bundlePath];
-    // Keep the outlined uYou mark in both states. icon_clipped is almost fully
-    // opaque, so the Floaty Pivot Bar's selected tint turned it into a solid
-    // blob; the outline stays recognizable while the bar draws selection.
-    UIImage *icon = [UIImage imageWithContentsOfFile:[bundle pathForResource:@"glyph" ofType:@"png"]];
+    // glyph = outlined uYou icon (unselected), glyph.filled = selected/filled variant
+    // icon_clipped = solid blob fallback (used when neither glyph resource is available)
+    NSString *resourceName = isSelected ? @"glyph.filled" : @"glyph";
+    UIImage *icon = [UIImage imageWithContentsOfFile:[bundle pathForResource:resourceName ofType:@"png"]];
     if (!icon) {
         icon = [UIImage imageWithContentsOfFile:[bundle pathForResource:@"icon_clipped" ofType:@"png"]];
     }
@@ -1384,11 +1384,11 @@ static void UYUApplyUYouPivotItem(id bar, id renderer) {
 %group gUYouPivotBarIcon
 %hook YTAppPivotBarItemStyle
 - (UIImage *)pivotBarItemIconImageWithIconType:(int)type color:(UIColor *)color useNewIcons:(BOOL)isNew selected:(BOOL)isSelected {
-    if (type == UYUPivotUYouIconType) return UYUUYouPivotIcon(color);
+    if (type == UYUPivotUYouIconType) return UYUUYouPivotIcon(color, isSelected);
     return %orig;
 }
 - (UIImage *)pivotBarItemIconImageWithIconType:(int)type color:(UIColor *)color {
-    if (type == UYUPivotUYouIconType) return UYUUYouPivotIcon(color);
+    if (type == UYUPivotUYouIconType) return UYUUYouPivotIcon(color, NO);
     return %orig;
 }
 %end
