@@ -38,11 +38,7 @@ static id UYEGet(id obj, NSString *name) {
 
 static id UYEKVValue(id obj, NSString *key) {
     if (!obj || !key.length) return nil;
-    @try {
-        return [obj valueForKey:key];
-    } @catch (NSException *exception) {
-        return nil;
-    }
+    @try { return [obj valueForKey:key]; } @catch (NSException *exception) { return nil; }
 }
 
 static NSString *UYEPropertyKeyFromSetter(NSString *setterName) {
@@ -62,9 +58,7 @@ static void UYESet(id obj, NSString *name, id value) {
     }
     NSString *key = UYEPropertyKeyFromSetter(name);
     if (key) {
-        @try {
-            [obj setValue:value forKey:key];
-        } @catch (NSException *exception) {}
+        @try { [obj setValue:value forKey:key]; } @catch (NSException *exception) {}
     }
 }
 
@@ -97,20 +91,12 @@ static NSArray *UYEPivotItems(id renderer, NSString **setterName) {
 }
 
 static NSString *UYEPivotToken(id item, NSUInteger depth) {
-    if (!item || depth > 3) return @"";
+    if (!item || depth > 3) return @ "";
 
     for (NSString *key in @[@"pivotIdentifier", @"tabIdentifier", @"browseId"]) {
         id value = UYEGet(item, key);
         if ([value isKindOfClass:NSString.class] && [value length]) {
             return ((NSString *)value).lowercaseString;
-        }
-    }
-
-    for (NSString *key in @[@"pivotBarItemRenderer", @"pivotBarIconOnlyItemRenderer", @"renderer", @"item", @"supportedRenderer"]) {
-        id nested = UYEGet(item, key);
-        if (nested && nested != item) {
-            NSString *token = UYEPivotToken(nested, depth + 1);
-            if (token.length) return token;
         }
     }
 
@@ -120,7 +106,7 @@ static NSString *UYEPivotToken(id item, NSUInteger depth) {
     if ([browseId isKindOfClass:NSString.class] && [browseId length]) {
         return ((NSString *)browseId).lowercaseString;
     }
-    return @"";
+    return @ "";
 }
 
 static BOOL UYEHasNotificationsTab(NSArray *items) {
@@ -239,7 +225,6 @@ static void UYEUpdateBadgeCount(NSArray *items) {
                 ![token containsString:@"notifications_inbox"]) {
                 continue;
             }
-
             id nested = UYEGet(item, @"pivotBarItemRenderer") ?: UYEGet(item, @"pivotBarIconOnlyItemRenderer") ?: item;
             id badgeData = UYEKVValue(nested, @"notificationCount") ?: UYEKVValue(nested, @"badgeCount");
             if (!badgeData && nested != item) {
@@ -361,7 +346,7 @@ static void UYELayoutNotificationsBadge(UIView *view) {
     if (type == UYENotificationsFloatyIconType) return UYENotificationsImage(isSelected, color);
     return %orig;
 }
-
+%end // Close %group gShowNotificationsTab
 
 // Legacy bars keep the original renderer shape, type, and badge behavior.
 %hook YTPivotBarView
@@ -370,17 +355,11 @@ static void UYELayoutNotificationsBadge(UIView *view) {
     %orig(renderer);
 }
 
-
 %hook YTPivotBarItemView
 - (void)layoutSubviews {
     %orig;
     UYELayoutNotificationsBadge(self);
 }
- 
- 
- 
-%end // Close %group gShowNotificationsTab opened at line 357
-
 
 %group gFloatingPivotBar
 %hook YTFloatingPivotBarView
@@ -392,8 +371,7 @@ static void UYELayoutNotificationsBadge(UIView *view) {
     // so we just need to ensure the background view is invisible for this tab only.
     [self cleanupNotificationsTabBackground];
 }
-
-
+%end
 
 // Clean up the unwanted circle/background behind the notifications item in the
 // Floaty Pivot Bar. The PNG glyph assets have transparent corners; the bar may
@@ -416,7 +394,6 @@ static void cleanupNotificationsTabBackground(void) {
         }
     }
 }
-
 
 // The pill/floating Pivot Bar is server/config-driven, not iOS 18-gated.
 %ctor {
