@@ -376,7 +376,10 @@ static void UYELayoutNotificationsBadge(UIView *view) {
     %orig;
     UYELayoutNotificationsBadge(self);
 }
-
+ 
+ 
+ 
+%end // Close %group gShowNotificationsTab opened at line 357
 
 
 %group gFloatingPivotBar
