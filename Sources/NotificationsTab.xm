@@ -21,10 +21,6 @@ static int getNotificationIconStyle() {
     return [[NSUserDefaults standardUserDefaults] integerForKey:@"notificationIconStyle"];
 }
 
-// Floaty Pivot Bar items should not look like YouTube's own notifications
-// icon (type 264 carries notification-specific decoration on newer bars).
-// Use a private type so the style hook can supply the same custom artwork
-// without the stock circle/background treatment.
 static int const UYENotificationsFloatyIconType = 998;
 
 static NSInteger _notificationsBadgeCount = 0;
@@ -38,7 +34,11 @@ static id UYEGet(id obj, NSString *name) {
 
 static id UYEKVValue(id obj, NSString *key) {
     if (!obj || !key.length) return nil;
-    @try { return [obj valueForKey:key]; } @catch (NSException *exception) { return nil; }
+    @try {
+        return [obj valueForKey:key];
+    } @catch (NSException *exception) {
+        return nil;
+    }
 }
 
 static NSString *UYEPropertyKeyFromSetter(NSString *setterName) {
@@ -58,7 +58,9 @@ static void UYESet(id obj, NSString *name, id value) {
     }
     NSString *key = UYEPropertyKeyFromSetter(name);
     if (key) {
-        @try { [obj setValue:value forKey:key]; } @catch (NSException *exception) {}
+        @try {
+            [obj setValue:value forKey:key];
+        } @catch (NSException *exception) {}
     }
 }
 
@@ -91,12 +93,20 @@ static NSArray *UYEPivotItems(id renderer, NSString **setterName) {
 }
 
 static NSString *UYEPivotToken(id item, NSUInteger depth) {
-    if (!item || depth > 3) return @ "";
+    if (!item || depth > 3) return @"";
 
     for (NSString *key in @[@"pivotIdentifier", @"tabIdentifier", @"browseId"]) {
         id value = UYEGet(item, key);
         if ([value isKindOfClass:NSString.class] && [value length]) {
             return ((NSString *)value).lowercaseString;
+        }
+    }
+
+    for (NSString *key in @[@"pivotBarItemRenderer", @"pivotBarIconOnlyItemRenderer", @"renderer", @"item", @"supportedRenderer"]) {
+        id nested = UYEGet(item, key);
+        if (nested && nested != item) {
+            NSString *token = UYEPivotToken(nested, depth + 1);
+            if (token.length) return token;
         }
     }
 
@@ -106,7 +116,7 @@ static NSString *UYEPivotToken(id item, NSUInteger depth) {
     if ([browseId isKindOfClass:NSString.class] && [browseId length]) {
         return ((NSString *)browseId).lowercaseString;
     }
-    return @ "";
+    return @"";
 }
 
 static BOOL UYEHasNotificationsTab(NSArray *items) {
@@ -225,6 +235,7 @@ static void UYEUpdateBadgeCount(NSArray *items) {
                 ![token containsString:@"notifications_inbox"]) {
                 continue;
             }
+
             id nested = UYEGet(item, @"pivotBarItemRenderer") ?: UYEGet(item, @"pivotBarIconOnlyItemRenderer") ?: item;
             id badgeData = UYEKVValue(nested, @"notificationCount") ?: UYEKVValue(nested, @"badgeCount");
             if (!badgeData && nested != item) {
@@ -339,12 +350,14 @@ static void UYELayoutNotificationsBadge(UIView *view) {
     }
 }
 
+%group gShowNotificationsTab
 %hook YTAppPivotBarItemStyle
 - (UIImage *)pivotBarItemIconImageWithIconType:(int)type color:(UIColor *)color useNewIcons:(BOOL)isNew selected:(BOOL)isSelected {
     if (type == YT_NOTIFICATIONS) return UYENotificationsImage(isSelected, nil);
     if (type == UYENotificationsFloatyIconType) return UYENotificationsImage(isSelected, color);
     return %orig;
 }
+%end
 
 // Legacy bars keep the original renderer shape, type, and badge behavior.
 %hook YTPivotBarView
@@ -352,40 +365,30 @@ static void UYELayoutNotificationsBadge(UIView *view) {
     UYEApplyNotificationsTab(self, renderer, NO);
     %orig(renderer);
 }
+%end
 
 %hook YTPivotBarItemView
 - (void)layoutSubviews {
     %orig;
     UYELayoutNotificationsBadge(self);
 }
+%end
+%end
 
 %group gFloatingPivotBar
 %hook YTFloatingPivotBarView
 - (void)setRenderer:(id)renderer {
     UYEApplyNotificationsTab(self, renderer, YES);
     %orig(renderer);
-    // Remove/transparent the circle background that the Floaty Pivot Bar draws
-    // behind notification items; the artwork PNGs already have transparent corners
-    // so we just need to ensure the background view is invisible for this tab only.
     [self cleanupNotificationsTabBackground];
 }
 %end
+%end
 
-// Clean up the unwanted circle/background behind the notifications item in the
-// Floaty Pivot Bar. The PNG glyph assets have transparent corners; the bar may
-// still draw a surrounding circle, so we make any such background view transparent.
 static void cleanupNotificationsTabBackground(void) {
     @autoreleasepool {
         for (UIView *subview in self.subviews) {
-            // Look for views that might be the circular background by checking
-            // their frame/alpha/backgroundColor patterns associated with the
-            // FEnotifications_inbox item.  We use a simple heuristic: if a subview
-            // has a non-zero alpha and its bounds look like a circle/ring surrounding
-            // the notification icon, clear its background.
             if ([subview isKindOfClass:[UIView class]]) {
-                // Try to make any background transparent; the glyph artwork
-                // already has correct transparency, so we just need to ensure the
-                // bar's overlay is not visible.
                 subview.backgroundColor = [UIColor clearColor];
                 subview.alpha = 0.0f;
             }
@@ -393,7 +396,6 @@ static void cleanupNotificationsTabBackground(void) {
     }
 }
 
-// The pill/floating Pivot Bar is server/config-driven, not iOS 18-gated.
 %ctor {
     if (IS_ENABLED(kShowNotificationsTab)) {
         %init(gShowNotificationsTab);
