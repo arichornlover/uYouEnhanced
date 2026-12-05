@@ -339,14 +339,12 @@ static void UYELayoutNotificationsBadge(UIView *view) {
     }
 }
 
-%group gShowNotificationsTab
 %hook YTAppPivotBarItemStyle
 - (UIImage *)pivotBarItemIconImageWithIconType:(int)type color:(UIColor *)color useNewIcons:(BOOL)isNew selected:(BOOL)isSelected {
     if (type == YT_NOTIFICATIONS) return UYENotificationsImage(isSelected, nil);
     if (type == UYENotificationsFloatyIconType) return UYENotificationsImage(isSelected, color);
     return %orig;
 }
-%end // Close %group gShowNotificationsTab
 
 // Legacy bars keep the original renderer shape, type, and badge behavior.
 %hook YTPivotBarView
@@ -354,15 +352,12 @@ static void UYELayoutNotificationsBadge(UIView *view) {
     UYEApplyNotificationsTab(self, renderer, NO);
     %orig(renderer);
 }
-%end // Close %hook YTPivotBarView
-
 
 %hook YTPivotBarItemView
 - (void)layoutSubviews {
     %orig;
     UYELayoutNotificationsBadge(self);
 }
-%end // Close %hook YTPivotBarItemView
 
 %group gFloatingPivotBar
 %hook YTFloatingPivotBarView
