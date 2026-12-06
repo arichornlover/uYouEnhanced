@@ -375,26 +375,37 @@ static void UYELayoutNotificationsBadge(UIView *view) {
 %end
 %end
 
+static void cleanupNotificationsTabBackground(UIView *pivotBarView) {
+    if (!pivotBarView) return;
+    @autoreleasepool {
+        for (UIView *subview in pivotBarView.subviews) {
+            if (subview.backgroundColor && ![subview.backgroundColor isEqual:[UIColor clearColor]]) {
+                subview.backgroundColor = [UIColor clearColor];
+            }
+            for (UIView *child in subview.subviews) {
+                if (child.layer.cornerRadius > 0 && ![child isKindOfClass:[UIImageView class]]) {
+                    child.backgroundColor = [UIColor clearColor];
+                }
+            }
+        }
+    }
+}
+
 %group gFloatingPivotBar
 %hook YTFloatingPivotBarView
 - (void)setRenderer:(id)renderer {
     UYEApplyNotificationsTab(self, renderer, YES);
     %orig(renderer);
-    [self cleanupNotificationsTabBackground];
+    cleanupNotificationsTabBackground((UIView *)self);
+}
+
+- (void)layoutSubviews {
+    %orig;
+    cleanupNotificationsTabBackground((UIView *)self);
 }
 %end
 %end
 
-static void cleanupNotificationsTabBackground(void) {
-    @autoreleasepool {
-        for (UIView *subview in self.subviews) {
-            if ([subview isKindOfClass:[UIView class]]) {
-                subview.backgroundColor = [UIColor clearColor];
-                subview.alpha = 0.0f;
-            }
-        }
-    }
-}
 
 %ctor {
     if (IS_ENABLED(kShowNotificationsTab)) {
