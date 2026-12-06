@@ -151,19 +151,20 @@ static void hideButtonsInActionBarIfNeeded(id collectionView) {
                 }
             }
         }
-        // After hiding buttons, invalidate the collection view layout to attempt
-        // recalculation which may reduce empty gaps left by hidden buttons (issue #199).
-        // This is a best-effort approach; the YouTube layout engine may still leave gaps.
         if ([collectionView respondsToSelector:@selector(setNeedsLayout)]) {
             @try { [collectionView setNeedsLayout]; } @catch (NSException *e) {}
         }
-        if ([collectionView respondsToSelector:@selector(invalidateLayout)]) {
-            @try { [collectionView.invalidateLayout]; } @catch (NSException *e) {}
+        if ([collectionView respondsToSelector:@selector(collectionViewLayout)]) {
+            id layout = [(UICollectionView *)collectionView collectionViewLayout];
+            if ([layout respondsToSelector:@selector(invalidateLayout)]) {
+                @try { [layout invalidateLayout]; } @catch (NSException *e) {}
+            }
         }
     } @catch (NSException *exception) {
         UYTDebugErr(@"HidePlayerButtons hideButtonsInActionBarIfNeeded exception: %@", exception);
     }
 }
+
 %hook ASCollectionView
 - (id)nodeForItemAtIndexPath:(NSIndexPath *)indexPath {
     id node = %orig;
