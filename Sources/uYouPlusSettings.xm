@@ -220,88 +220,56 @@ extern NSBundle *uYouPlusBundle();
     ];
     [sectionItems addObject:developers];
 
-# pragma mark - Copy/Export and Paste/Import Settings
+# pragma mark - Copy and Paste Settings
     YTSettingsSectionItem *copySettings = [%c(YTSettingsSectionItem)
-        itemWithTitle:IS_ENABLED(kReplaceCopyandPasteButtons) ? LOC(@"EXPORT_SETTINGS") : LOC(@"COPY_SETTINGS")
-        titleDescription:IS_ENABLED(kReplaceCopyandPasteButtons) ? LOC(@"EXPORT_SETTINGS_DESC") : LOC(@"COPY_SETTINGS_DESC")
+        itemWithTitle:LOC(@"COPY_SETTINGS")
+        titleDescription:LOC(@"COPY_SETTINGS_DESC")
         accessibilityIdentifier:nil
         detailTextBlock:nil
         selectBlock:^BOOL (YTSettingsCell *cell, NSUInteger arg1) {
-            if (IS_ENABLED(kReplaceCopyandPasteButtons)) {
-                NSURL *tempFileURL = [NSURL fileURLWithPath:[NSTemporaryDirectory() stringByAppendingPathComponent:@"uYouEnhancedSettings.txt"]];
-                NSMutableString *settingsString = [NSMutableString string];
-                for (NSString *key in UYTAllSettingKeys()) {
-                    id value = [[NSUserDefaults standardUserDefaults] objectForKey:key];
-                    if (value) {
-                        [settingsString appendFormat:@"%@: %@\n", UYTExportedKey(key), value];
-                    }
-                }
-                [settingsString writeToURL:tempFileURL atomically:YES encoding:NSUTF8StringEncoding error:nil];
-                UIDocumentPickerViewController *documentPicker = [[UIDocumentPickerViewController alloc] initWithURL:tempFileURL inMode:UIDocumentPickerModeExportToService];
-                documentPicker.allowsMultipleSelection = NO;
-                [settingsViewController presentViewController:documentPicker animated:YES completion:nil];
-            } else {
-                NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
-                NSMutableString *settingsString = [NSMutableString string];
-                for (NSString *key in UYTAllSettingKeys()) {
-                    id value = [userDefaults objectForKey:key];
-                    id defaultValue = NSUserDefaultsCopyKeysDefaults[key];
+            NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
+            NSMutableString *settingsString = [NSMutableString string];
+            for (NSString *key in UYTAllSettingKeys()) {
+                id value = [userDefaults objectForKey:key];
+                id defaultValue = NSUserDefaultsCopyKeysDefaults[key];
 
-                    if (value && (!defaultValue || ![value isEqual:defaultValue])) {
-                        [settingsString appendFormat:@"%@: %@\n", UYTExportedKey(key), value];
-                    }
+                if (value && (!defaultValue || ![value isEqual:defaultValue])) {
+                    [settingsString appendFormat:@"%@: %@\n", UYTExportedKey(key), value];
                 }
-                [[UIPasteboard generalPasteboard] setString:settingsString];
-                [[%c(GOOHUDManagerInternal) sharedInstance] showMessageMainThread:[%c(YTHUDMessage) messageWithText:@"Settings copied"]];
             }
-            UIAlertController *exportAlert = [UIAlertController alertControllerWithTitle:@"Export Settings" message:@"Note: This feature cannot save iSponsorBlock and most YouTube settings.\n\nWould you like to also export your uYouEnhanced Settings?" preferredStyle:UIAlertControllerStyleAlert];
-            [exportAlert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
-            [exportAlert addAction:[UIAlertAction actionWithTitle:@"Export" style:UIAlertActionStyleDefault handler:^(UIAlertAction * _Nonnull action) {
-                [%c(YTLUserDefaults) exportYtlSettings];
-            }]];
-            [settingsViewController presentViewController:exportAlert animated:YES completion:nil];
+            [[UIPasteboard generalPasteboard] setString:settingsString];
+            [[%c(GOOHUDManagerInternal) sharedInstance] showMessageMainThread:[%c(YTHUDMessage) messageWithText:@"Settings copied"]];
             return YES;
         }
     ];
     [sectionItems addObject:copySettings];
 
     YTSettingsSectionItem *pasteSettings = [%c(YTSettingsSectionItem)
-        itemWithTitle:IS_ENABLED(kReplaceCopyandPasteButtons) ? LOC(@"IMPORT_SETTINGS") : LOC(@"PASTE_SETTINGS")
-        titleDescription:IS_ENABLED(kReplaceCopyandPasteButtons) ? LOC(@"IMPORT_SETTINGS_DESC") : LOC(@"PASTE_SETTINGS_DESC")
+        itemWithTitle:LOC(@"PASTE_SETTINGS")
+        titleDescription:LOC(@"PASTE_SETTINGS_DESC")
         accessibilityIdentifier:nil
         detailTextBlock:nil
         selectBlock:^BOOL (YTSettingsCell *cell, NSUInteger arg1) {
-            if (IS_ENABLED(@"replaceCopyandPasteButtons_enabled")) {
-                UIDocumentPickerViewController *documentPicker = [[UIDocumentPickerViewController alloc] initWithDocumentTypes:@[@"public.text"] inMode:UIDocumentPickerModeImport];
-                documentPicker.allowsMultipleSelection = NO;
-                documentPicker.delegate = self;
-                [settingsViewController presentViewController:documentPicker animated:YES completion:nil];
-                return YES;
-            } else {
-                UIAlertController *confirmPasteAlert = [UIAlertController alertControllerWithTitle:LOC(@"MSG_CONFIRM_PASTE_SETTINGS") message:nil preferredStyle:UIAlertControllerStyleAlert];
-                [confirmPasteAlert addAction:[UIAlertAction actionWithTitle:LOC(@"MSG_CANCEL") style:UIAlertActionStyleCancel handler:nil]];
-                [confirmPasteAlert addAction:[UIAlertAction actionWithTitle:LOC(@"MSG_CONFIRM") style:UIAlertActionStyleDefault handler:^(UIAlertAction * _Nonnull action) {
-                    NSString *settingsString = [[UIPasteboard generalPasteboard] string];
-                    NSUInteger applied = UYTApplySettingsString(settingsString);
-                    if (applied > 0) {
-                        [settingsViewController reloadData];
-                        [[%c(GOOHUDManagerInternal) sharedInstance] showMessageMainThread:[%c(YTHUDMessage) messageWithText:@"Settings applied"]];
-                        SHOW_RELAUNCH_YT_SNACKBAR;
-                    }
-                }]];
-                [settingsViewController presentViewController:confirmPasteAlert animated:YES completion:nil];
-            }
-            UIAlertController *reminderAlert = [UIAlertController alertControllerWithTitle:@"Reminder"
-                                                                                message:@"Remember to import your uYouEnhanced settings as well."
-                                                                            preferredStyle:UIAlertControllerStyleAlert];
-            [reminderAlert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
-            [settingsViewController presentViewController:reminderAlert animated:YES completion:nil];
+            UIAlertController *confirmPasteAlert = [UIAlertController alertControllerWithTitle:LOC(@"MSG_CONFIRM_PASTE_SETTINGS") message:nil preferredStyle:UIAlertControllerStyleAlert];
+            [confirmPasteAlert addAction:[UIAlertAction actionWithTitle:LOC(@"MSG_CANCEL") style:UIAlertActionStyleCancel handler:nil]];
+            [confirmPasteAlert addAction:[UIAlertAction actionWithTitle:LOC(@"MSG_CONFIRM") style:UIAlertActionStyleDefault handler:^(UIAlertAction * _Nonnull action) {
+                NSString *settingsString = [[UIPasteboard generalPasteboard] string];
+                NSUInteger applied = UYTApplySettingsString(settingsString);
+                if (applied > 0) {
+                    [settingsViewController reloadData];
+                    [[%c(GOOHUDManagerInternal) sharedInstance] showMessageMainThread:[%c(YTHUDMessage) messageWithText:@"Settings applied"]];
+                    SHOW_RELAUNCH_YT_SNACKBAR;
+                } else {
+                    UIAlertController *emptyAlert = [UIAlertController alertControllerWithTitle:LOC(@"MSG_NO_SETTINGS_TITLE") message:LOC(@"MSG_NO_SETTINGS_DESC") preferredStyle:UIAlertControllerStyleAlert];
+                    [emptyAlert addAction:[UIAlertAction actionWithTitle:LOC(@"OK") style:UIAlertActionStyleDefault handler:nil]];
+                    [settingsViewController presentViewController:emptyAlert animated:YES completion:nil];
+                }
+            }]];
+            [settingsViewController presentViewController:confirmPasteAlert animated:YES completion:nil];
             return YES;
         }
     ];
     [sectionItems addObject:pasteSettings];
-
-    SWITCH(LOC(@"REPLACE_COPY_AND_PASTE_BUTTONS"), LOC(@"REPLACE_COPY_AND_PASTE_BUTTONS_DESC"), kReplaceCopyandPasteButtons);
 
     YTSettingsSectionItem *debugLogs = [%c(YTSettingsSectionItem)
         itemWithTitle:@"uYouEnhanced Debug Logs"
@@ -472,7 +440,7 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
     SWITCH2(LOC(@"SLIDE_TO_SEEK"), LOC(@"SLIDE_TO_SEEK_DESC"), kSlideToSeek);
     SWITCH2(LOC(@"ENABLE_TAP_TO_SEEK"), LOC(@"ENABLE_TAP_TO_SEEK_DESC"), kYTTapToSeek);
     SWITCH(LOC(@"DISABLE_DOUBLE_TAP_TO_SEEK"), LOC(@"DISABLE_DOUBLE_TAP_TO_SEEK_DESC"), kDoubleTapToSeek);
-    SWITCH(LOC(@"SNAP_TO_CHAPTER"), LOC(@"SNAP_TO_CHAPTER_DESC"), kSnapToChapter);
+    SWITCH2(LOC(@"SNAP_TO_CHAPTER"), LOC(@"SNAP_TO_CHAPTER_DESC"), kSnapToChapter);
     SWITCH(LOC(@"FORCE_ORIGINAL_AUDIO_TRACK"), LOC(@"FORCE_ORIGINAL_AUDIO_TRACK_DESC"), kForceOriginalAudioTrack);
     SWITCH2(LOC(@"PINCH_TO_ZOOM"), LOC(@"PINCH_TO_ZOOM_DESC"), kPinchToZoom);
     SWITCH2(LOC(@"YT_MINIPLAYER"), LOC(@"YT_MINIPLAYER_DESC"), kYTMiniPlayer);
@@ -1086,55 +1054,6 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
         [settingsViewController setSectionItems:sectionItems forCategory:uYouPlusSection title:LOC(@"APP_NAME") icon:nil titleDescription:LOC(@"UYOUENHANCED_SECTION_DESC") headerHidden:YES];
     else
         [settingsViewController setSectionItems:sectionItems forCategory:uYouPlusSection title:LOC(@"APP_NAME") titleDescription:LOC(@"UYOUENHANCED_SECTION_DESC") headerHidden:YES];
-}
-
-- (void)documentPicker:(UIDocumentPickerViewController *)controller didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls {
-    if (urls.count == 0) return;
-
-    NSURL *url = urls.firstObject;
-    // #809: files returned by the document picker are security-scoped. Read
-    // them while access is held, otherwise the import silently fails.
-    BOOL scoped = [url startAccessingSecurityScopedResource];
-    NSError *error = nil;
-    NSString *settingsString = [NSString stringWithContentsOfURL:url
-                                                       encoding:NSUTF8StringEncoding
-                                                          error:&error];
-    if (scoped) [url stopAccessingSecurityScopedResource];
-
-    YTSettingsViewController *settingsVC = [self valueForKey:@"_settingsViewControllerDelegate"];
-    UIViewController *presenter = settingsVC ?: controller;
-    if (error || settingsString.length == 0) {
-        UYTDebugErr(@"uYouPlusSettings error reading file: %@", error.localizedDescription ?: @"empty file");
-        UIAlertController *errorAlert = [UIAlertController alertControllerWithTitle:@"Error"
-                                                                            message:@"Failed to read the settings file."
-                                                                     preferredStyle:UIAlertControllerStyleAlert];
-        [errorAlert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
-        dispatch_async(dispatch_get_main_queue(), ^{
-            [presenter presentViewController:errorAlert animated:YES completion:nil];
-        });
-        return;
-    }
-
-    NSUInteger applied = UYTApplySettingsString(settingsString);
-    if (applied == 0) {
-        UYTDebugWarn(@"[uYouSettings] import file contained no settings");
-        UIAlertController *errorAlert = [UIAlertController alertControllerWithTitle:@"Error"
-                                                                            message:@"No uYouEnhanced settings were found in that file."
-                                                                     preferredStyle:UIAlertControllerStyleAlert];
-        [errorAlert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
-        dispatch_async(dispatch_get_main_queue(), ^{
-            [presenter presentViewController:errorAlert animated:YES completion:nil];
-        });
-        return;
-    }
-
-    [settingsVC reloadData];
-    [[%c(GOOHUDManagerInternal) sharedInstance] showMessageMainThread:[%c(YTHUDMessage) messageWithText:@"Settings imported"]];
-    SHOW_RELAUNCH_YT_SNACKBAR;
-}
-
-- (void)documentPickerWasCancelled:(UIDocumentPickerViewController *)controller {
-    UYTDebugInfo(@"uYouPlusSettings document picker was cancelled");
 }
 
 - (void)updateSectionForCategory:(NSUInteger)category withEntry:(id)entry {

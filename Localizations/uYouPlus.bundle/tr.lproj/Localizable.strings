@@ -130,6 +130,8 @@
 "MSG_CONFIRM" = "Confirm";
 "MSG_DONE" = "Done";
 "MSG_CONFIRM_PASTE_SETTINGS" = "Are you sure you want to paste the settings?";
+"MSG_NO_SETTINGS_TITLE" = "Nothing to paste";
+"MSG_NO_SETTINGS_DESC" = "No settings were found on the clipboard. Copy your settings first, then paste them.";
 
 "DISABLE_HINTS" = "İpuçlarını devre dışı bırak";
 "DISABLE_HINTS_DESC" = "Uygulama yeni yüklendiğinde görüntülenen YouTube özellik ipuçlarını devre dışı bırakır";

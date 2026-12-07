@@ -130,6 +130,8 @@
 "MSG_CONFIRM" = "Confirm";
 "MSG_DONE" = "Done";
 "MSG_CONFIRM_PASTE_SETTINGS" = "Are you sure you want to paste the settings?";
+"MSG_NO_SETTINGS_TITLE" = "Nothing to paste";
+"MSG_NO_SETTINGS_DESC" = "No settings were found on the clipboard. Copy your settings first, then paste them.";
 
 "DISABLE_HINTS" = "Desativar dicas";
 "DISABLE_HINTS_DESC" = "Desativa as dicas de recursos do YouTube que geralmente são exibidas quando o aplicativo é instalado recentemente.";
@@ -188,7 +190,7 @@
 "ENABLE_TAP_TO_SEEK" = "Enable tap to seek";
 "ENABLE_TAP_TO_SEEK_DESC" = "Jump anywhere in a video by tapping the seek bar. App restart is required.";
 "DISABLE_PULL_TO_FULLSCREEN_GESTURE" = "Disable pull-to-fullscreen gesture";
-"DISABLE_PULL_TO_FULLSCREEN_GESTURE_DESC" = "Disable dragging the player to enter portrait fullscreen. Only affects landscape videos. App restart is required.";
+"DISABLE_PULL_TO_FULLSCREEN_GESTURE_DESC" = "Disable dragging the player upward to enter fullscreen. Only affects landscape videos. App restart is required.";
 "DISABLE_DOUBLE_TAP_TO_SKIP_CHAPTER" = "Disable two-finger double-tap to skip chapters";
 "DISABLE_DOUBLE_TAP_TO_SKIP_CHAPTER_DESC" = "Disable the two-finger double-tap gesture that skips forward or backward by one chapter.";
 "ALWAYS_USE_REMAINING_TIME" = "Always show remaining time";

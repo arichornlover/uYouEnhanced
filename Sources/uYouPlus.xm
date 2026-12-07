@@ -502,6 +502,18 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 // Disable snap to chapter
 %hook YTSegmentableInlinePlayerBarView
 
+- (BOOL)enableSnapToChapter {
+    if (IS_ENABLED(kSnapToChapter)) {
+        return NO;
+    }
+
+    return %orig;
+}
+
+- (void)setEnableSnapToChapter:(BOOL)enabled {
+    %orig(IS_ENABLED(kSnapToChapter) ? NO : enabled);
+}
+
 - (void)didMoveToWindow {
     %orig;
 
