@@ -41,7 +41,7 @@
 "SLIDE_TO_SEEK_DESC" = "Bring back the Slide to seek gesture";
 
 "DISABLE_DOUBLE_TAP_TO_SEEK" = "禁用双击快进和快退";
-"DISABLE_DOUBLE_TAP_TO_SEEK_DESC" = "";
+"DISABLE_DOUBLE_TAP_TO_SEEK_DESC" = "Prevent double-tapping the video from skipping forward or backward.";
 
 "SNAP_TO_CHAPTER" = "禁用进度条章节吸附";
 "SNAP_TO_CHAPTER_DESC" = "禁用进度条在手动移动时自动吸附至章节分隔处的行为。更改本设置后需要重启 App。";
@@ -62,10 +62,10 @@
 "HIDE_DOWNLOAD_BUTTON_DESC" = "";
 
 "STOCK_VOLUME_HUD" = "使用 iOS 自带音量指示";
-"STOCK_VOLUME_HUD_DESC" = "";
+"STOCK_VOLUME_HUD_DESC" = "Show the system volume overlay instead of YouTube's custom volume HUD. App restart is required.";
 
 "REPLACE_YT_DOWNLOAD_WITH_UYOU" = "用uYou的下载功能替换YouTube原生下载功能";
-"REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC" = "";
+"REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC" = "Open uYou's download menu instead of YouTube's when tapping Download.";
 
 // Video controls overlay options
 "VIDEO_CONTROLS_OVERLAY_OPTIONS" = "📹 视频播放器控制界面选项";
@@ -183,8 +183,8 @@
 
 "ENABLE_PORTRAIT_FULLSCREEN" = "在YouTube应用启用 Portrait Fullscreen";
 "ENABLE_PORTRAIT_FULLSCREEN_DESC" = "更改后需要重启应用";
-"FULLSCREEN_TO_THE_RIGHT" = "Fullscreen to the Right";
-"FULLSCREEN_TO_THE_RIGHT_DESC" = "Force the video to always go to landscape right. App restart is required.";
+"FULLSCREEN_TO_THE_RIGHT" = "Force fullscreen to the right";
+"FULLSCREEN_TO_THE_RIGHT_DESC" = "Always rotate fullscreen videos to landscape, facing right. App restart is required.";
 "ENABLE_TAP_TO_SEEK" = "启用点击进度条跳转";
 "ENABLE_TAP_TO_SEEK_DESC" = "通过轻点进度条跳转到视频的任意位置";
 "DISABLE_PULL_TO_FULLSCREEN_GESTURE" = "禁用拖拽全屏手势";
@@ -193,8 +193,8 @@
 "DISABLE_DOUBLE_TAP_TO_SKIP_CHAPTER_DESC" = "禁用双指双击手势以免向前/后跳过一章节。";
 "ALWAYS_USE_REMAINING_TIME" = "总是显示视频剩余时间";
 "ALWAYS_USE_REMAINING_TIME_DESC" = "改变默认选项以便在播放器控件上显示视频剩余时间";
-"DISABLE_TOGGLE_TIME_REMAINING" = "Disable toggle time remaining";
-"DISABLE_TOGGLE_TIME_REMAINING_DESC" = "Disables changing time elapsed to time remaining. Use with other setting to always show remaining time.";
+"DISABLE_TOGGLE_TIME_REMAINING" = "Disable time-remaining toggle";
+"DISABLE_TOGGLE_TIME_REMAINING_DESC" = "Prevent switching the player bar between elapsed and remaining time. Pair with \"Always show remaining time\" to lock it.";
 
 "ENABLE_SHARE_BUTTON" = "启用分享按钮";
 "ENABLE_SHARE_BUTTON_DESC" = "在播放器控制器层启用分享按钮。";
@@ -285,7 +285,7 @@
 "FLOATY_PIVOT_BAR" = "Floaty Pivot Bar";
 "FLOATY_PIVOT_BAR_DESC" = "Enables YouTube's new floating Pivot Bar design for users stuck on the old Pivot Bar. App restart is required.";
 "FORCE_ORIGINAL_AUDIO_TRACK" = "Force original audio track";
-"FORCE_ORIGINAL_AUDIO_TRACK_DESC" = "Uses the original audio track when a video offers multiple audio tracks";
+"FORCE_ORIGINAL_AUDIO_TRACK_DESC" = "Use the original audio track when a video offers multiple audio tracks.";
 "HIDE_WATCH_MORE_SHORTS" = "Hide Watch More Shorts";
 "HIDE_WATCH_MORE_SHORTS_DESC" = "Hides the \"Watch more Shorts\" shelf in feeds. App restart is required.";
 "HIDE_UPCOMING_STREAMS" = "Hide Upcoming Streams";

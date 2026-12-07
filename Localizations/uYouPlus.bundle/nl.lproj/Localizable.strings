@@ -37,22 +37,22 @@
 // Video player options
 "VIDEO_PLAYER_OPTIONS" = "⏯️ Video player options";
 
-"SLIDE_TO_SEEK" = "Enable Slide to seek";
-"SLIDE_TO_SEEK_DESC" = "Bring back the Slide to seek gesture.";
+"SLIDE_TO_SEEK" = "Enable slide to seek";
+"SLIDE_TO_SEEK_DESC" = "Restore the slide-to-seek gesture on the progress bar. App restart is required.";
 
-"DISABLE_DOUBLE_TAP_TO_SEEK" = "Disable double tap to seek";
-"DISABLE_DOUBLE_TAP_TO_SEEK_DESC" = "";
+"DISABLE_DOUBLE_TAP_TO_SEEK" = "Disable double-tap to seek";
+"DISABLE_DOUBLE_TAP_TO_SEEK_DESC" = "Prevent double-tapping the video from skipping forward or backward.";
 
-"SNAP_TO_CHAPTER" = "Disable snap to chapter";
-"SNAP_TO_CHAPTER_DESC" = "Disables auto snap to chapter when seeking through videos";
+"SNAP_TO_CHAPTER" = "Disable snap to chapters";
+"SNAP_TO_CHAPTER_DESC" = "Stop the seek bar from snapping to chapter markers while scrubbing.";
 
 "PINCH_TO_ZOOM" = "Disable pinch to zoom";
-"PINCH_TO_ZOOM_DESC" = "";
+"PINCH_TO_ZOOM_DESC" = "Prevent zooming the video with a pinch gesture. App restart is required.";
 
 "YT_MINIPLAYER" = "Schakel de Mini Speler in voor alle video's";
 "YT_MINIPLAYER_DESC" = "Video's voor kinderen bijvoorbeeld.";
 
-"HIDE_REMIX_BUTTON" = "Hides Remix button";
+"HIDE_REMIX_BUTTON" = "Hide Remix button";
 "HIDE_REMIX_BUTTON_DESC" = "";
 
 "HIDE_CLIP_BUTTON" = "Hide Clip button";
@@ -62,10 +62,10 @@
 "HIDE_DOWNLOAD_BUTTON_DESC" = "";
 
 "STOCK_VOLUME_HUD" = "Use stock iOS volume HUD";
-"STOCK_VOLUME_HUD_DESC" = "";
+"STOCK_VOLUME_HUD_DESC" = "Show the system volume overlay instead of YouTube's custom volume HUD. App restart is required.";
 
-"REPLACE_YT_DOWNLOAD_WITH_UYOU" = "Replace YouTube's download with uYou's";
-"REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC" = "";
+"REPLACE_YT_DOWNLOAD_WITH_UYOU" = "Replace YouTube's download button with uYou's";
+"REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC" = "Open uYou's download menu instead of YouTube's when tapping Download.";
 
 // Video controls overlay options
 "VIDEO_CONTROLS_OVERLAY_OPTIONS" = "📹 Video controls overlay options";
@@ -181,20 +181,20 @@
 
 "CUSTOM_DARK_THEME_DESC" = "In order to use Custom Themes, go to uYouEnhanced Essential Menu, you will need to press Custom Theme Color and than change the colors.";
 
-"ENABLE_PORTRAIT_FULLSCREEN" = "Enable Portrait Fullscreen";
-"ENABLE_PORTRAIT_FULLSCREEN_DESC" = "Enables Portrait Fullscreen on the YouTube App. App restart is required.";
-"FULLSCREEN_TO_THE_RIGHT" = "Fullscreen to the Right";
-"FULLSCREEN_TO_THE_RIGHT_DESC" = "Force the video to always go to landscape right. App restart is required.";
-"ENABLE_TAP_TO_SEEK" = "Enable Tap To Seek";
-"ENABLE_TAP_TO_SEEK_DESC" = "Jump to anywhere in a video by single-tapping the seek bar";
+"ENABLE_PORTRAIT_FULLSCREEN" = "Enable portrait fullscreen";
+"ENABLE_PORTRAIT_FULLSCREEN_DESC" = "Allow videos to stay in portrait orientation during fullscreen. App restart is required.";
+"FULLSCREEN_TO_THE_RIGHT" = "Force fullscreen to the right";
+"FULLSCREEN_TO_THE_RIGHT_DESC" = "Always rotate fullscreen videos to landscape, facing right. App restart is required.";
+"ENABLE_TAP_TO_SEEK" = "Enable tap to seek";
+"ENABLE_TAP_TO_SEEK_DESC" = "Jump anywhere in a video by tapping the seek bar. App restart is required.";
 "DISABLE_PULL_TO_FULLSCREEN_GESTURE" = "Disable pull-to-fullscreen gesture";
-"DISABLE_PULL_TO_FULLSCREEN_GESTURE_DESC" = "Disable the drag gesture to enter vertical fullscreen. Only applies to landscape videos.";
-"DISABLE_DOUBLE_TAP_TO_SKIP_CHAPTER" = "Disable Double tap to skip chapter";
-"DISABLE_DOUBLE_TAP_TO_SKIP_CHAPTER_DESC" = "Disable the 2-finger double tap gesture that skips forward/backward by a chapter.";
-"ALWAYS_USE_REMAINING_TIME" = "Always use remaining time";
-"ALWAYS_USE_REMAINING_TIME_DESC" = "Change the default to show time remaining in the player bar.";
-"DISABLE_TOGGLE_TIME_REMAINING" = "Disable toggle time remaining";
-"DISABLE_TOGGLE_TIME_REMAINING_DESC" = "Disables changing time elapsed to time remaining. Use with other setting to always show remaining time.";
+"DISABLE_PULL_TO_FULLSCREEN_GESTURE_DESC" = "Disable dragging the player to enter portrait fullscreen. Only affects landscape videos. App restart is required.";
+"DISABLE_DOUBLE_TAP_TO_SKIP_CHAPTER" = "Disable two-finger double-tap to skip chapters";
+"DISABLE_DOUBLE_TAP_TO_SKIP_CHAPTER_DESC" = "Disable the two-finger double-tap gesture that skips forward or backward by one chapter.";
+"ALWAYS_USE_REMAINING_TIME" = "Always show remaining time";
+"ALWAYS_USE_REMAINING_TIME_DESC" = "Show the remaining time instead of elapsed time in the player bar by default.";
+"DISABLE_TOGGLE_TIME_REMAINING" = "Disable time-remaining toggle";
+"DISABLE_TOGGLE_TIME_REMAINING_DESC" = "Prevent switching the player bar between elapsed and remaining time. Pair with \"Always show remaining time\" to lock it.";
 
 "ENABLE_SHARE_BUTTON" = "Enable Share Button";
 "ENABLE_SHARE_BUTTON_DESC" = "Enable the Share Button in video controls overlay.";
@@ -285,7 +285,7 @@
 "FLOATY_PIVOT_BAR" = "Floaty Pivot Bar";
 "FLOATY_PIVOT_BAR_DESC" = "Enables YouTube's new floating Pivot Bar design for users stuck on the old Pivot Bar. App restart is required.";
 "FORCE_ORIGINAL_AUDIO_TRACK" = "Force original audio track";
-"FORCE_ORIGINAL_AUDIO_TRACK_DESC" = "Uses the original audio track when a video offers multiple audio tracks";
+"FORCE_ORIGINAL_AUDIO_TRACK_DESC" = "Use the original audio track when a video offers multiple audio tracks.";
 "HIDE_WATCH_MORE_SHORTS" = "Hide Watch More Shorts";
 "HIDE_WATCH_MORE_SHORTS_DESC" = "Hides the \"Watch more Shorts\" shelf in feeds. App restart is required.";
 "HIDE_UPCOMING_STREAMS" = "Hide Upcoming Streams";

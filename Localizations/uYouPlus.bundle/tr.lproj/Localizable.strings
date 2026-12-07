@@ -41,13 +41,13 @@
 "SLIDE_TO_SEEK_DESC" = "Sürükleyerek arama hareketini geri getirin.";
 
 "DISABLE_DOUBLE_TAP_TO_SEEK" = "Çift dokunarak aramayı devre dışı bırak";
-"DISABLE_DOUBLE_TAP_TO_SEEK_DESC" = "";
+"DISABLE_DOUBLE_TAP_TO_SEEK_DESC" = "Prevent double-tapping the video from skipping forward or backward.";
 
 "SNAP_TO_CHAPTER" = "Bölüme otomatik geçmeyi devre dışı bırak";
 "SNAP_TO_CHAPTER_DESC" = "Videoları ararken otomatik olarak bölüme geçmeyi devre dışı bırakır";
 
 "PINCH_TO_ZOOM" = "Sıkıştırarak yakınlaştırmayı devre dışı bırak";
-"PINCH_TO_ZOOM_DESC" = "";
+"PINCH_TO_ZOOM_DESC" = "Prevent zooming the video with a pinch gesture. App restart is required.";
 
 "YT_MINIPLAYER" = "Tüm videolar için miniplayer'ı etkinleştir";
 "YT_MINIPLAYER_DESC" = "Miniplayer belirli videolar için etkinleştirilemez (ör. çocuk videoları). Bu seçenek bunu aşar";
@@ -62,10 +62,10 @@
 "HIDE_DOWNLOAD_BUTTON_DESC" = "";
 
 "STOCK_VOLUME_HUD" = "Stok iOS ses HUD'unu kullan";
-"STOCK_VOLUME_HUD_DESC" = "";
+"STOCK_VOLUME_HUD_DESC" = "Show the system volume overlay instead of YouTube's custom volume HUD. App restart is required.";
 
-"REPLACE_YT_DOWNLOAD_WITH_UYOU" = "Replace YouTube's download with uYou's";
-"REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC" = "";
+"REPLACE_YT_DOWNLOAD_WITH_UYOU" = "Replace YouTube's download button with uYou's";
+"REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC" = "Open uYou's download menu instead of YouTube's when tapping Download.";
 
 // Video controls overlay options
 "VIDEO_CONTROLS_OVERLAY_OPTIONS" = "📹 Video kontrolleri kaplama seçenekleri";
@@ -183,8 +183,8 @@
 
 "ENABLE_PORTRAIT_FULLSCREEN" = "Dikey Tam Ekranı Etkinleştir";
 "ENABLE_PORTRAIT_FULLSCREEN_DESC" = "YouTube Uygulamasında Dikey Tam Ekranı etkinleştirir. Uygulama yeniden başlatılması gereklidir.";
-"FULLSCREEN_TO_THE_RIGHT" = "Fullscreen to the Right";
-"FULLSCREEN_TO_THE_RIGHT_DESC" = "Force the video to always go to landscape right. App restart is required.";
+"FULLSCREEN_TO_THE_RIGHT" = "Force fullscreen to the right";
+"FULLSCREEN_TO_THE_RIGHT_DESC" = "Always rotate fullscreen videos to landscape, facing right. App restart is required.";
 "ENABLE_TAP_TO_SEEK" = "Dokunarak Aramayı Etkinleştir";
 "ENABLE_TAP_TO_SEEK_DESC" = "İzleme çubuğuna tek dokunarak videoda herhangi bir yere atlayın";
 "DISABLE_PULL_TO_FULLSCREEN_GESTURE" = "Tam ekran hareketini devre dışı bırak";
@@ -285,7 +285,7 @@
 "FLOATY_PIVOT_BAR" = "Floaty Pivot Bar";
 "FLOATY_PIVOT_BAR_DESC" = "Enables YouTube's new floating Pivot Bar design for users stuck on the old Pivot Bar. App restart is required.";
 "FORCE_ORIGINAL_AUDIO_TRACK" = "Force original audio track";
-"FORCE_ORIGINAL_AUDIO_TRACK_DESC" = "Uses the original audio track when a video offers multiple audio tracks";
+"FORCE_ORIGINAL_AUDIO_TRACK_DESC" = "Use the original audio track when a video offers multiple audio tracks.";
 "HIDE_WATCH_MORE_SHORTS" = "Hide Watch More Shorts";
 "HIDE_WATCH_MORE_SHORTS_DESC" = "Hides the \"Watch more Shorts\" shelf in feeds. App restart is required.";
 "HIDE_UPCOMING_STREAMS" = "Hide Upcoming Streams";
