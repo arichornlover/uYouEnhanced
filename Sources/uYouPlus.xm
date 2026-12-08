@@ -1,6 +1,10 @@
 #import "uYouPlus.h"
 #import "UYTLog.h"
 #import "uYouPlusPatches.h"
+#import <YouTubeHeader/YTReelPlayerViewController.h>
+#import <YouTubeHeader/YTShortsPlayerViewController.h>
+#import <YouTubeHeader/YTFrostedGlassView.h>
+#import <YouTubeHeader/YTOfflineButtonPressedResponderEvent.h>
 
 #pragma mark - Localization Bundle
 
@@ -323,7 +327,217 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 }
 %end
 
+// Replace YouTube's offline/download button event with the uYou menu when the
+// user enabled that option. This covers the path that never reaches the action
+// sheet (and therefore showed the Premium popup).
+%hook YTOfflineButtonPressedResponderEvent
+- (void)send {
+    if (IS_ENABLED(kReplaceYTDownloadWithuYou)) {
+        YTMainAppControlsOverlayView *overlay = UYTCurrentControlsOverlay();
+        if (overlay) {
+            UYTDebugInfo(@"[uYouPlus] offline button event -> uYou download menu");
+            [overlay uYou];
+            return;
+        }
+        UYTDebugWarn(@"[uYouPlus] offline button event: no controls overlay, passing through");
+    }
+    %orig;
+}
+%end
+
+// Suppress the Premium/upgrade dialog while the download replacement is on.
+%hook YTGlobalConfig
+- (BOOL)shouldBlockUpgradeDialog {
+    if (IS_ENABLED(kReplaceYTDownloadWithuYou)) return YES;
+    return %orig;
+}
+%end
+
 # pragma mark - Other hooks
+
+#pragma mark - Shorts and modern YouTube selector compatibility
+
+// uYou 3.0.6 still asks the Shorts controller and header for these selectors.
+// YouTube 21.x moved/renamed them, so the requests fall through to
+// -doesNotRecognizeSelector:. Restore them and route the button to uYou's own
+// download entry point instead of showing a dead button or a popup.
+
+@interface YTReelHeaderView : UIView
+@end
+
+static YTReelPlayerViewController *UYTReelControllerForView(UIView *view) {
+    @try {
+        for (UIResponder *responder = view; responder; responder = responder.nextResponder) {
+            if ([responder isKindOfClass:[YTReelPlayerViewController class]]) {
+                return (YTReelPlayerViewController *)responder;
+            }
+        }
+    } @catch (NSException *e) {}
+
+    @try {
+        for (UIWindow *window in UYTCandidateWindows()) {
+            NSMutableArray *queue = [NSMutableArray arrayWithObject:window];
+            NSUInteger index = 0;
+            while (index < queue.count) {
+                id node = queue[index++];
+                if ([node isKindOfClass:[YTReelPlayerViewController class]]) {
+                    return (YTReelPlayerViewController *)node;
+                }
+                if ([node isKindOfClass:[UIViewController class]]) {
+                    UIViewController *vc = (UIViewController *)node;
+                    [queue addObjectsFromArray:vc.childViewControllers];
+                    if (vc.view) [queue addObject:vc.view];
+                } else if ([node isKindOfClass:[UIView class]]) {
+                    [queue addObjectsFromArray:((UIView *)node).subviews];
+                }
+            }
+        }
+    } @catch (NSException *e) {}
+    return nil;
+}
+
+static NSString *UYTReelVideoID(YTReelPlayerViewController *reel) {
+    if (!reel) return nil;
+    @try {
+        if ([reel respondsToSelector:@selector(videoId)]) {
+            id videoID = [reel videoId];
+            if ([videoID isKindOfClass:[NSString class]] && [videoID length]) return videoID;
+        }
+        if ([reel respondsToSelector:@selector(currentVideo)]) {
+            id single = [reel currentVideo];
+            if ([single respondsToSelector:@selector(singleVideo)]) {
+                id video = [single singleVideo];
+                if ([video respondsToSelector:@selector(videoId)]) {
+                    id videoID = [video videoId];
+                    if ([videoID isKindOfClass:[NSString class]] && [videoID length]) return videoID;
+                }
+            }
+        }
+    } @catch (NSException *e) {}
+    return nil;
+}
+
+static void UYTLaunchShortsDownload(UIView *sourceView) {
+    YTReelPlayerViewController *reel = UYTReelControllerForView(sourceView);
+    NSString *videoID = UYTReelVideoID(reel);
+    if (!videoID.length) {
+        UYTDebugWarn(@"[uYouPlus] Shorts download: no active video ID");
+        YTMainAppControlsOverlayView *overlay = UYTCurrentControlsOverlay();
+        if (overlay) [overlay uYou];
+        return;
+    }
+
+    id playerItem = nil;
+    @try {
+        id single = [reel currentVideo];
+        if ([single respondsToSelector:@selector(playerItem)]) playerItem = [single playerItem];
+    } @catch (NSException *e) {}
+
+    id manager = [%c(DownloadsManager) sharedInstance];
+    if ([manager respondsToSelector:@selector(getLinksLocallyPlayerItem:videoID:sourceView:isShorts:)]) {
+        UYTDebugInfo(@"[uYouPlus] Shorts download for %@", videoID);
+        [manager getLinksLocallyPlayerItem:playerItem videoID:videoID sourceView:sourceView isShorts:YES];
+        return;
+    }
+    YTMainAppControlsOverlayView *overlay = UYTCurrentControlsOverlay();
+    if (overlay) [overlay uYou];
+}
+
+%hook YTReelPlayerViewController
+%new
+- (NSString *)activeReelPlaybackVideoID {
+    return UYTReelVideoID(self);
+}
+%end
+
+%hook YTReelHeaderView
+%new
+- (void)uYouDownloadButtonTapped:(id)sender {
+    UYTLaunchShortsDownload(self);
+}
+%end
+
+#pragma mark - Frosted glass compatibility
+
+// YouTube 21.x replaced -initWithBlurEffectStyle: with UIVisualEffectView-based
+// construction. uYou still allocates YTFrostedGlassView through the old
+// initializer, so provide a working UIKit-backed implementation.
+%hook YTFrostedGlassView
+%new
++ (NSInteger)frostedGlassBlurEffectStyle {
+    return UIBlurEffectStyleSystemMaterial;
+}
+%new
+- (UIVisualEffectView *)blurEffectView {
+    return objc_getAssociatedObject(self, @selector(blurEffectView));
+}
+%new
+- (void)setBlurEffectView:(UIVisualEffectView *)blurEffectView {
+    objc_setAssociatedObject(self, @selector(blurEffectView), blurEffectView, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}
+%new
+- (UIView *)overlayView {
+    return objc_getAssociatedObject(self, @selector(overlayView));
+}
+%new
+- (void)setOverlayView:(UIView *)overlayView {
+    objc_setAssociatedObject(self, @selector(overlayView), overlayView, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}
+%new
+- (CGFloat)cornerRadius {
+    NSNumber *value = objc_getAssociatedObject(self, @selector(cornerRadius));
+    return value.doubleValue;
+}
+%new
+- (void)setCornerRadius:(CGFloat)cornerRadius {
+    objc_setAssociatedObject(self, @selector(cornerRadius), @(cornerRadius), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    self.layer.cornerRadius = cornerRadius;
+    self.layer.masksToBounds = YES;
+}
+%new
+- (instancetype)initWithBlurEffectStyle:(NSInteger)style {
+    return [self initWithBlurEffectStyle:style alpha:1.0];
+}
+%new
+- (instancetype)initWithBlurEffectStyle:(NSInteger)style alpha:(CGFloat)alpha {
+    self = [self initWithFrame:CGRectZero];
+    if (self) {
+        UIVisualEffectView *blur = [[UIVisualEffectView alloc]
+            initWithEffect:[UIBlurEffect effectWithStyle:(UIBlurEffectStyle)style]];
+        blur.alpha = alpha;
+        blur.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        blur.frame = self.bounds;
+        [self addSubview:blur];
+        self.blurEffectView = blur;
+        self.clipsToBounds = YES;
+    }
+    return self;
+}
+%new
+- (instancetype)initWithFallbackEffect {
+    return [self initWithBlurEffectStyle:UIBlurEffectStyleSystemMaterial];
+}
+%new
+- (void)setOverlayColor:(UIColor *)color {
+    UIView *overlay = self.overlayView;
+    if (!overlay) {
+        overlay = [[UIView alloc] initWithFrame:self.bounds];
+        overlay.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        overlay.userInteractionEnabled = NO;
+        [self addSubview:overlay];
+        self.overlayView = overlay;
+    }
+    overlay.backgroundColor = color;
+}
+%new
+- (void)maybeApplyToView:(UIView *)view {
+    if (!view || !self.blurEffectView) return;
+    self.frame = view.bounds;
+    self.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    if (self.superview != view) [view insertSubview:self atIndex:0];
+}
+%end
+
 
 // Activate FLEX
 %hook YTAppDelegate

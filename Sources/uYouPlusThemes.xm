@@ -5,6 +5,9 @@
 #define IS_OLED_DARK_THEME_SELECTED (APP_THEME_IDX == 2)
 #define IS_CUSTOM_DARK_THEME_SELECTED (APP_THEME_IDX == 3)
 
+@interface YTFloatingPivotBarView : UIView
+@end
+
 static inline BOOL themePageStyleIsDark(id palette) {
     if (palette && [palette respondsToSelector:@selector(pageStyle)]) {
         SEL sel = @selector(pageStyle);
@@ -817,6 +820,45 @@ static void UYTApplyCellBackgroundColor(id cell, UIColor *color) {
 %end
 %end
 
+static UIColor *UYTFloatingPivotBarThemeColor(void) {
+    if (IS_OLD_DARK_THEME_SELECTED) return [UIColor colorWithRed:0.129 green:0.129 blue:0.129 alpha:1.0];
+    if (IS_OLED_DARK_THEME_SELECTED) return [UIColor blackColor];
+    if (IS_CUSTOM_DARK_THEME_SELECTED) return customHexColor;
+    return nil;
+}
+
+static void UYTTintFloatingPivotBar(UIView *view, UIColor *themeColor) {
+    if (!view || !themeColor) return;
+    UIColor *tint = [themeColor colorWithAlphaComponent:0.85];
+    @try {
+        for (UIView *subview in view.subviews) {
+            if ([subview isKindOfClass:[UIVisualEffectView class]]) {
+                ((UIVisualEffectView *)subview).contentView.backgroundColor = tint;
+            } else if ([subview respondsToSelector:@selector(setOverlayColor:)]) {
+                [subview performSelector:@selector(setOverlayColor:) withObject:tint];
+            }
+            UYTTintFloatingPivotBar(subview, themeColor);
+        }
+    } @catch (NSException *e) {}
+}
+
+%group gFloatingPivotBarTheme
+%hook YTFloatingPivotBarView
+- (void)setBackgroundColor:(UIColor *)color {
+    UIColor *themeColor = UYTFloatingPivotBarThemeColor();
+    %orig(themeColor ? [themeColor colorWithAlphaComponent:0.85] : color);
+}
+
+- (void)layoutSubviews {
+    %orig;
+    UIColor *themeColor = UYTFloatingPivotBarThemeColor();
+    if (!themeColor) return;
+    self.backgroundColor = [themeColor colorWithAlphaComponent:0.85];
+    UYTTintFloatingPivotBar(self, themeColor);
+}
+%end
+%end
+
 %ctor {
     Class paletteClass = %c(YTCommonColorPalette);
     BOOL pageStyleAvailable = paletteClass && [paletteClass instancesRespondToSelector:@selector(pageStyle)];
@@ -846,6 +888,13 @@ static void UYTApplyCellBackgroundColor(id cell, UIColor *color) {
                 %init(gCustomCellTint);
             }
         }
+    }
+
+    // The pivot bar draws on a frosted-glass surface rather than the shared
+    // palette, so tint it separately and independently of -pageStyle.
+    if ((IS_OLD_DARK_THEME_SELECTED || IS_OLED_DARK_THEME_SELECTED || IS_CUSTOM_DARK_THEME_SELECTED)
+        && %c(YTFloatingPivotBarView) != Nil) {
+        %init(gFloatingPivotBarTheme);
     }
 
     if (IS_ENABLED(@"oledKeyBoard_enabled")) {
