@@ -340,6 +340,48 @@ static BOOL UYTAudioStillWebm(id item) {
     }
 }
 
+// The audio leg is allowed to be empty when a download failed or was cancelled.
+// Running ffmpeg over a 0-byte file cannot succeed, so callers finalize the
+// video instead of waiting for a conversion that will never produce audio.
+static NSString *UYTAudioPathForItem(id item) {
+    @try {
+        uYouItem *uyouItem = [item valueForKey:@"uYouItem"];
+        if (!uyouItem) return nil;
+        NSString *audioPath = [uyouItem valueForKey:@"tmpAudioPath"];
+        if (!audioPath.length) audioPath = [uyouItem valueForKey:@"cachedAudioPath"];
+        return audioPath;
+    } @catch (NSException *e) {
+        return nil;
+    }
+}
+
+static BOOL UYTAudioLegHasBytes(id item) {
+    NSString *audioPath = UYTAudioPathForItem(item);
+    if (!audioPath.length) return NO;
+    NSDictionary *attrs = [[NSFileManager defaultManager] attributesOfItemAtPath:audioPath error:nil];
+    return attrs && [attrs fileSize] > 0;
+}
+
+// AVAssetExportSession merges into a silent mp4 when the audio leg is empty;
+// detect that case up front so the result is a muxed file rather than a stall.
+static void UYTFallbackToVideoOnly(id item);
+
+static BOOL UYTFinalizeWithoutMerge(id item, NSString *reason) {
+    UYTPatchWarn(@"[uYouPatches] %@ - finalizing without merge", reason ?: @"audio leg unusable");
+    UYTFallbackToVideoOnly(item);
+    return YES;
+}
+
+static BOOL UYTFileHasAudioTrack(NSString *path) {
+    if (!path.length) return NO;
+    @try {
+        AVURLAsset *asset = [AVURLAsset URLAssetWithURL:[NSURL fileURLWithPath:path] options:nil];
+        return [[asset tracksWithMediaType:AVMediaTypeAudio] count] > 0;
+    } @catch (NSException *e) {
+        return NO;
+    }
+}
+
 // A completion candidate must be a real, non-empty, natively playable file.
 // Zero-byte legs and raw WebM must never be presented as a finished download
 // (#997/#1024: "Completed" with null audio / 0-byte media).
@@ -371,13 +413,22 @@ static void UYTFallbackToVideoOnly(id item) {
         }
         NSFileManager *fm = [NSFileManager defaultManager];
 
-        // 1) Preferred: the muxed mp4 our modern pipeline downloaded (has audio).
+        // 1) Preferred: a completed pipeline file. uYou and our pipeline use
+        // different folders across versions, so check every known location.
         if (vid.length) {
             NSString *docs = [NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES) lastObject];
-            NSString *muxed = [docs stringByAppendingPathComponent:[NSString stringWithFormat:@"uYouDownloads/%@.mp4", vid]];
-            if ([fm fileExistsAtPath:muxed]) {
-                src = muxed;
-                usedMuxed = YES;
+            NSArray<NSString *> *relativeCandidates = @[
+                [NSString stringWithFormat:@"uYou/Downloaded/%@.mp4", vid],
+                [NSString stringWithFormat:@"uYouDownloads/%@.mp4", vid],
+                [NSString stringWithFormat:@"Downloaded/%@.mp4", vid],
+            ];
+            for (NSString *relative in relativeCandidates) {
+                NSString *candidate = [docs stringByAppendingPathComponent:relative];
+                if ([fm fileExistsAtPath:candidate]) {
+                    src = candidate;
+                    usedMuxed = YES;
+                    break;
+                }
             }
         }
         // 2) Otherwise: uYou's cached video-only stream (silent, but playable).
@@ -395,13 +446,21 @@ static void UYTFallbackToVideoOnly(id item) {
         } @catch (NSException *e) {}
 
         if (src && UYTUsableFinalFile(src)) {
-            if ([fm fileExistsAtPath:filePath]) [fm removeItemAtPath:filePath error:nil];
-            NSError *err = nil;
-            BOOL ok = [fm moveItemAtPath:src toPath:filePath error:&err];
-            if (!ok) ok = [fm copyItemAtPath:src toPath:filePath error:&err];
+            BOOL sourceHasAudio = UYTFileHasAudioTrack(src);
+            BOOL alreadyInPlace = [[src stringByStandardizingPath]
+                isEqualToString:[filePath stringByStandardizingPath]];
+            BOOL ok = alreadyInPlace;
+            if (!alreadyInPlace) {
+                if ([fm fileExistsAtPath:filePath]) [fm removeItemAtPath:filePath error:nil];
+                NSError *err = nil;
+                ok = [fm moveItemAtPath:src toPath:filePath error:&err];
+                if (!ok) ok = [fm copyItemAtPath:src toPath:filePath error:&err];
+            }
             if (ok && UYTUsableFinalFile(filePath)) {
                 UYTPatchWarn(@"[uYouPatches] Completed without merge (%@): %@",
-                             usedMuxed ? @"muxed pipeline file" : @"video-only stream", filePath);
+                             sourceHasAudio ? @"muxed stream keeps audio" :
+                                              (usedMuxed ? @"pipeline file" : @"video-only stream"),
+                             filePath);
             } else {
                 UYTPatchErr(@"[uYouPatches] no-merge fallback produced an unusable file: %@", filePath);
             }
@@ -445,7 +504,13 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
             if ([ui respondsToSelector:@selector(videoID)]) vid = [ui valueForKey:@"videoID"];
             if (vid.length) {
                 NSString *docs = [NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES) lastObject];
-                [candidates addObject:[docs stringByAppendingPathComponent:[NSString stringWithFormat:@"uYouDownloads/%@.mp4", vid]]];
+                for (NSString *relative in @[
+                    [NSString stringWithFormat:@"uYou/Downloaded/%@.mp4", vid],
+                    [NSString stringWithFormat:@"uYouDownloads/%@.mp4", vid],
+                    [NSString stringWithFormat:@"Downloaded/%@.mp4", vid],
+                ]) {
+                    [candidates addObject:[docs stringByAppendingPathComponent:relative]];
+                }
             }
             // Converted/downloaded audio (skip raw webm - unplayable natively)
             for (NSString *key in @[@"tmpAudioPath", @"cachedAudioPath"]) {
@@ -580,6 +645,10 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
                      [item valueForKey:@"filePath"],
                      ui ? [ui valueForKey:@"tmpAudioPath"] : nil);
     } @catch (NSException *e) {}
+    if (!UYTAudioLegHasBytes(item)) {
+        UYTFinalizeWithoutMerge(item, @"audio leg is empty/missing");
+        return;
+    }
     // Pre-fix: convert webm audio to m4a if needed (#771, #465, #1010)
     @try {
         uYouItem *uyouItem = [item valueForKey:@"uYouItem"];
@@ -629,6 +698,10 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
                      ui ? [ui valueForKey:@"tmpAudioPath"] : nil,
                      ui ? [ui valueForKey:@"tmpVideoPath"] : nil);
     } @catch (NSException *e) {}
+    if (!UYTAudioLegHasBytes(item)) {
+        UYTFinalizeWithoutMerge(item, @"audio leg is empty/missing");
+        return;
+    }
     // Pre-fix: convert webm audio to m4a before the merge (#771, #465, #1010)
     @try {
         uYouItem *uyouItem = [item valueForKey:@"uYouItem"];
@@ -692,6 +765,10 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
                      ui ? [ui valueForKey:@"tmpAudioPath"] : nil,
                      ui ? [ui valueForKey:@"tmpVideoPath"] : nil);
     } @catch (NSException *e) {}
+    if (!UYTAudioLegHasBytes(item)) {
+        UYTFinalizeWithoutMerge(item, @"audio leg is empty/missing");
+        return;
+    }
     // Pre-fix: convert webm audio to m4a before the merge (#771, #465, #1010)
     @try {
         uYouItem *uyouItem = [item valueForKey:@"uYouItem"];

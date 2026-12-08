@@ -1100,11 +1100,14 @@ static void *UYTDownloadItemAudioLegKey = &UYTDownloadItemAudioLegKey;
     }
 
     if (isAudioLeg || audioOnly) {
-        // Refuse uYou's URL here (recreates the audio-is-really-the-video bug);
-        // the stall watchdog still finalizes the item instead of hanging.
-        UYTDebugErr(@"[UYTPipeline] %@ %@ has no audio stream - refusing %@",
-                    isAudioLeg ? @"audio leg" : @"audio-only request", vid,
-                    url.path.length ? url.path : @"(nil)");
+        // The resolved store can be empty for a moment while the refresh task is
+        // still running. Refusing here produced a 0-byte audio leg (#1030), so
+        // trust uYou's URL as the last resort instead. If it is muxed, the ffmpeg
+        // conversion extracts its audio track with -map 0:a:0.
+        UYTDebugWarn(@"[UYTPipeline] %@ %@ has no resolved audio URL - using uYou's URL %@",
+                     isAudioLeg ? @"audio leg" : @"audio-only request", vid,
+                     url.path.length ? url.path : @"(nil)");
+        %orig;
         return;
     }
 
