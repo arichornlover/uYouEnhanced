@@ -9,16 +9,6 @@ name: Build and Release uYouEnhanced
 on:
   workflow_dispatch:
     inputs:
-      build_ffmpeg:
-        description: "Build FFmpegKit from source (cached; first run takes 30-90 min usually.)"
-        default: true
-        required: false
-        type: boolean
-      ffmpeg_tag:
-        description: "FFmpegKitNext git tag"
-        default: "v9.0.2"
-        required: false
-        type: string
       sdk_version:
         description: "iOS SDK Version"
         default: "26.5"
@@ -182,18 +172,16 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: main/modules/ffmpeg
-          key: ffmpegkit-${{ runner.os }}-${{ runner.arch }}-${{ inputs.ffmpeg_tag }}-${{ hashFiles('main/tools/fetch-ffmpegkit.sh') }}
+          key: ffmpegkit-${{ runner.os }}-${{ runner.arch }}-v9.0.2-${{ hashFiles('main/tools/fetch-ffmpegkit.sh') }}
 
       - name: Build FFmpegKit from source
-        if: ${{ inputs.build_ffmpeg && steps.ffmpeg_cache.outputs.cache-hit != 'true' }}
+        if: ${{ steps.ffmpeg_cache.outputs.cache-hit != 'true' }}
         run: |
           cd main
           bash tools/fetch-ffmpegkit.sh
-        env:
-          UYOU_FFMPEG_TAG: ${{ inputs.ffmpeg_tag }}
 
       - name: Save FFmpegKit cache
-        if: ${{ inputs.build_ffmpeg && steps.ffmpeg_cache.outputs.cache-hit != 'true' && hashFiles('main/modules/ffmpeg/**') != '' }}
+        if: ${{ steps.ffmpeg_cache.outputs.cache-hit != 'true' && hashFiles('main/modules/ffmpeg/**') != '' }}
         uses: actions/cache/save@v6
         with:
           path: main/modules/ffmpeg

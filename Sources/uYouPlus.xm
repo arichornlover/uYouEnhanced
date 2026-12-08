@@ -1,6 +1,7 @@
 #import "uYouPlus.h"
 #import "UYTLog.h"
 #import "uYouPlusPatches.h"
+#import <objc/message.h>
 #import <YouTubeHeader/YTReelPlayerViewController.h>
 #import <YouTubeHeader/YTShortsPlayerViewController.h>
 #import <YouTubeHeader/YTFrostedGlassView.h>
@@ -434,9 +435,10 @@ static void UYTLaunchShortsDownload(UIView *sourceView) {
     } @catch (NSException *e) {}
 
     id manager = [%c(DownloadsManager) sharedInstance];
-    if ([manager respondsToSelector:@selector(getLinksLocallyPlayerItem:videoID:sourceView:isShorts:)]) {
+    SEL downloadSel = @selector(getLinksLocallyPlayerItem:videoID:sourceView:isShorts:);
+    if ([manager respondsToSelector:downloadSel]) {
         UYTDebugInfo(@"[uYouPlus] Shorts download for %@", videoID);
-        [manager getLinksLocallyPlayerItem:playerItem videoID:videoID sourceView:sourceView isShorts:YES];
+        ((void (*)(id, SEL, id, id, id, BOOL))objc_msgSend)(manager, downloadSel, playerItem, videoID, sourceView, YES);
         return;
     }
     YTMainAppControlsOverlayView *overlay = UYTCurrentControlsOverlay();

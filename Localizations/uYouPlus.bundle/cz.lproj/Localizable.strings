@@ -53,13 +53,13 @@
 "YT_MINIPLAYER_DESC" = "Například u videa pro děti";
 
 "HIDE_REMIX_BUTTON" = "Hide Remix button";
-"HIDE_REMIX_BUTTON_DESC" = "";
+"HIDE_REMIX_BUTTON_DESC" = "Hides the Remix button in the video player.";
 
 "HIDE_CLIP_BUTTON" = "Hide Clip button";
-"HIDE_CLIP_BUTTON_DESC" = "";
+"HIDE_CLIP_BUTTON_DESC" = "Hides the Clip button in the video player.";
 
 "HIDE_DOWNLOAD_BUTTON" = "Hide Download button";
-"HIDE_DOWNLOAD_BUTTON_DESC" = "";
+"HIDE_DOWNLOAD_BUTTON_DESC" = "Hides the Download button in the video player.";
 
 "STOCK_VOLUME_HUD" = "Use stock iOS volume HUD";
 "STOCK_VOLUME_HUD_DESC" = "Show the system volume overlay instead of YouTube's custom volume HUD. App restart is required.";
