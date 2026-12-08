@@ -417,6 +417,25 @@ static NSString *UYTReelVideoID(YTReelPlayerViewController *reel) {
     } @catch (NSException *e) {}
     return nil;
 }
+    if (!reel) return nil;
+    @try {
+        if ([reel respondsToSelector:@selector(videoId)]) {
+            id videoID = [reel videoId];
+            if ([videoID isKindOfClass:[NSString class]] && [videoID length]) return videoID;
+        }
+        if ([reel respondsToSelector:@selector(currentVideo)]) {
+            id single = [reel currentVideo];
+            if ([single respondsToSelector:@selector(singleVideo)]) {
+                id video = [single singleVideo];
+                if ([video respondsToSelector:@selector(videoId)]) {
+                    id videoID = [video videoId];
+                    if ([videoID isKindOfClass:[NSString class]] && [videoID length]) return videoID;
+                }
+            }
+        }
+    } @catch (NSException *e) {}
+    return nil;
+}
 
 static void UYTLaunchShortsDownload(UIView *sourceView) {
     YTReelPlayerViewController *reel = UYTReelControllerForView(sourceView);
