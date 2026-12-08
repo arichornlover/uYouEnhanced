@@ -181,7 +181,7 @@
 
 "CUSTOM_DARK_THEME" = "カスタムダークテーマ";
 
-"CUSTOM_DARK_THEME_DESC" = "In order to use Custom Themes, go to uYouEnhanced Essential Menu, you will need to press Custom Theme Color and than change the colors.";
+"CUSTOM_DARK_THEME_DESC" = "In order to use Custom Themes, go to uYouEnhanced Essential Menu, you will need to press Custom Theme Color and then change the colors.";
 
 "ENABLE_PORTRAIT_FULLSCREEN" = "縦向きの全画面表示を有効化";
 "ENABLE_PORTRAIT_FULLSCREEN_DESC" = "縦向きの全画面表示を有効にします。アプリの再起動が必要です。";

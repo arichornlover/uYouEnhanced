@@ -655,229 +655,231 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
         accessibilityIdentifier:nil
         detailTextBlock:^NSString *() {
             switch (appVersionSpoofer()) {
-                case 0: return @"v21.47.6";
-                case 1: return @"v21.46.3";
-                case 2: return @"v21.45.4";
-                case 3: return @"v21.44.4";
-                case 4: return @"v21.43.5";
-                case 5: return @"v21.42.4";
-                case 6: return @"v21.41.5";
-                case 7: return @"v21.40.5";
-                case 8: return @"v21.39.4";
-                case 9: return @"v21.38.2";
-                case 10: return @"v21.37.5";
-                case 11: return @"v21.37.4";
-                case 12: return @"v21.36.6";
-                case 13: return @"v21.35.3";
-                case 14: return @"v21.34.3";
-                case 15: return @"v21.33.6";
-                case 16: return @"v21.33.5";
-                case 17: return @"v21.32.4";
-                case 18: return @"v21.31.3";
-                case 19: return @"v21.30.5";
-                case 20: return @"v21.29.3";
-                case 21: return @"v21.28.3";
-                case 22: return @"v21.26.4";
-                case 23: return @"v21.25.5";
-                case 24: return @"v21.24.3";
-                case 25: return @"v21.22.4";
-                case 26: return @"v21.21.3";
-                case 27: return @"v21.20.4";
-                case 28: return @"v21.19.2";
-                case 29: return @"v21.18.4";
-                case 30: return @"v21.17.3";
-                case 31: return @"v21.16.2";
-                case 32: return @"v21.15.5";
-                case 33: return @"v21.15.4";
-                case 34: return @"v21.14.4";
-                case 35: return @"v21.13.6";
-                case 36: return @"v21.12.4";
-                case 37: return @"v21.11.4";
-                case 38: return @"v21.10.2";
-                case 39: return @"v21.09.3";
-                case 40: return @"v21.09.2";
-                case 41: return @"v21.08.3";
-                case 42: return @"v21.07.4";
-                case 43: return @"v21.06.2";
-                case 44: return @"v21.05.3";
-                case 45: return @"v21.04.2";
-                case 46: return @"v21.03.2";
-                case 47: return @"v21.02.3";
-                case 48: return @"v20.50.10";
-                case 49: return @"v20.50.9";
-                case 50: return @"v20.50.6";
-                case 51: return @"v20.49.5";
-                case 52: return @"v20.47.3";
-                case 53: return @"v20.46.3";
-                case 54: return @"v20.46.2";
-                case 55: return @"v20.45.3";
-                case 56: return @"v20.44.2";
-                case 57: return @"v20.43.3";
-                case 58: return @"v20.42.3";
-                case 59: return @"v20.41.5";
-                case 60: return @"v20.41.4";
-                case 61: return @"v20.40.4";
-                case 62: return @"v20.39.6";
-                case 63: return @"v20.39.5";
-                case 64: return @"v20.39.4";
-                case 65: return @"v20.38.4";
-                case 66: return @"v20.38.3";
-                case 67: return @"v20.37.5";
-                case 68: return @"v20.37.3";
-                case 69: return @"v20.36.3";
-                case 70: return @"v20.35.2";
-                case 71: return @"v20.34.2";
-                case 72: return @"v20.33.2";
-                case 73: return @"v20.32.5";
-                case 74: return @"v20.32.4";
-                case 75: return @"v20.31.6";
-                case 76: return @"v20.31.5";
-                case 77: return @"v20.30.5";
-                case 78: return @"v20.29.3";
-                case 79: return @"v20.28.2";
-                case 80: return @"v20.26.7";
-                case 81: return @"v20.25.4";
-                case 82: return @"v20.24.5";
-                case 83: return @"v20.24.4";
-                case 84: return @"v20.23.3 (Deprecated)";
-                case 85: return @"v20.22.1 (Deprecated)";
-                case 86: return @"v20.21.6 (Deprecated)";
-                case 87: return @"v20.20.7 (Deprecated)";
-                case 88: return @"v20.20.5 (Deprecated)";
-                case 89: return @"v20.19.3 (Deprecated)";
-                case 90: return @"v20.19.2 (Deprecated)";
-                case 91: return @"v20.18.5 (Deprecated)";
-                case 92: return @"v20.18.4 (Deprecated)";
-                case 93: return @"v20.16.7 (Deprecated)";
-                case 94: return @"v20.15.1 (Deprecated)";
-                case 95: return @"v20.14.2 (Deprecated)";
-                case 96: return @"v20.13.5 (Deprecated)";
-                case 97: return @"v20.12.4 (Deprecated)";
-                case 98: return @"v20.11.6 (Deprecated)";
-                case 99: return @"v20.10.4 (Deprecated)";
-                case 100: return @"v20.10.3 (Deprecated)";
-                case 101: return @"v20.09.3 (Deprecated)";
-                case 102: return @"v20.08.3 (Deprecated)";
-                case 103: return @"v20.07.6 (Deprecated)";
-                case 104: return @"v20.06.03 (Deprecated)";
-                case 105: return @"v20.05.4 (Deprecated)";
-                case 106: return @"v20.03.1 (Deprecated)";
-                case 107: return @"v20.03.02 (Deprecated)";
-                case 108: return @"v20.02.3 (Deprecated)";
-                default: return @"v21.47.6";
+                case 0: return @"v21.49.5";
+                case 1: return @"v21.47.6";
+                case 2: return @"v21.46.3";
+                case 3: return @"v21.45.4";
+                case 4: return @"v21.44.4";
+                case 5: return @"v21.43.5";
+                case 6: return @"v21.42.4";
+                case 7: return @"v21.41.5";
+                case 8: return @"v21.40.5";
+                case 9: return @"v21.39.4";
+                case 10: return @"v21.38.2";
+                case 11: return @"v21.37.5";
+                case 12: return @"v21.37.4";
+                case 13: return @"v21.36.6";
+                case 14: return @"v21.35.3";
+                case 15: return @"v21.34.3";
+                case 16: return @"v21.33.6";
+                case 17: return @"v21.33.5";
+                case 18: return @"v21.32.4";
+                case 19: return @"v21.31.3";
+                case 20: return @"v21.30.5";
+                case 21: return @"v21.29.3";
+                case 22: return @"v21.28.3";
+                case 23: return @"v21.26.4";
+                case 24: return @"v21.25.5";
+                case 25: return @"v21.24.3";
+                case 26: return @"v21.22.4";
+                case 27: return @"v21.21.3";
+                case 28: return @"v21.20.4";
+                case 29: return @"v21.19.2";
+                case 30: return @"v21.18.4";
+                case 31: return @"v21.17.3";
+                case 32: return @"v21.16.2";
+                case 33: return @"v21.15.5";
+                case 34: return @"v21.15.4";
+                case 35: return @"v21.14.4";
+                case 36: return @"v21.13.6";
+                case 37: return @"v21.12.4";
+                case 38: return @"v21.11.4";
+                case 39: return @"v21.10.2";
+                case 40: return @"v21.09.3";
+                case 41: return @"v21.09.2";
+                case 42: return @"v21.08.3";
+                case 43: return @"v21.07.4";
+                case 44: return @"v21.06.2";
+                case 45: return @"v21.05.3";
+                case 46: return @"v21.04.2";
+                case 47: return @"v21.03.2";
+                case 48: return @"v21.02.3";
+                case 49: return @"v20.50.10";
+                case 50: return @"v20.50.9";
+                case 51: return @"v20.50.6";
+                case 52: return @"v20.49.5";
+                case 53: return @"v20.47.3";
+                case 54: return @"v20.46.3";
+                case 55: return @"v20.46.2";
+                case 56: return @"v20.45.3";
+                case 57: return @"v20.44.2";
+                case 58: return @"v20.43.3";
+                case 59: return @"v20.42.3";
+                case 60: return @"v20.41.5";
+                case 61: return @"v20.41.4";
+                case 62: return @"v20.40.4";
+                case 63: return @"v20.39.6";
+                case 64: return @"v20.39.5";
+                case 65: return @"v20.39.4";
+                case 66: return @"v20.38.4";
+                case 67: return @"v20.38.3";
+                case 68: return @"v20.37.5";
+                case 69: return @"v20.37.3";
+                case 70: return @"v20.36.3";
+                case 71: return @"v20.35.2";
+                case 72: return @"v20.34.2";
+                case 73: return @"v20.33.2";
+                case 74: return @"v20.32.5";
+                case 75: return @"v20.32.4";
+                case 76: return @"v20.31.6";
+                case 77: return @"v20.31.5";
+                case 78: return @"v20.30.5";
+                case 79: return @"v20.29.3";
+                case 80: return @"v20.28.2";
+                case 81: return @"v20.26.7";
+                case 82: return @"v20.25.4";
+                case 83: return @"v20.24.5";
+                case 84: return @"v20.24.4";
+                case 85: return @"v20.23.3 (Deprecated)";
+                case 86: return @"v20.22.1 (Deprecated)";
+                case 87: return @"v20.21.6 (Deprecated)";
+                case 88: return @"v20.20.7 (Deprecated)";
+                case 89: return @"v20.20.5 (Deprecated)";
+                case 90: return @"v20.19.3 (Deprecated)";
+                case 91: return @"v20.19.2 (Deprecated)";
+                case 92: return @"v20.18.5 (Deprecated)";
+                case 93: return @"v20.18.4 (Deprecated)";
+                case 94: return @"v20.16.7 (Deprecated)";
+                case 95: return @"v20.15.1 (Deprecated)";
+                case 96: return @"v20.14.2 (Deprecated)";
+                case 97: return @"v20.13.5 (Deprecated)";
+                case 98: return @"v20.12.4 (Deprecated)";
+                case 99: return @"v20.11.6 (Deprecated)";
+                case 100: return @"v20.10.4 (Deprecated)";
+                case 101: return @"v20.10.3 (Deprecated)";
+                case 102: return @"v20.09.3 (Deprecated)";
+                case 103: return @"v20.08.3 (Deprecated)";
+                case 104: return @"v20.07.6 (Deprecated)";
+                case 105: return @"v20.06.03 (Deprecated)";
+                case 106: return @"v20.05.4 (Deprecated)";
+                case 107: return @"v20.03.1 (Deprecated)";
+                case 108: return @"v20.03.02 (Deprecated)";
+                case 109: return @"v20.02.3 (Deprecated)";
+                default: return @"v21.49.5";
             }
         }
         selectBlock:^BOOL (YTSettingsCell *cell, NSUInteger arg1) {
             NSArray <YTSettingsSectionItem *> *rows = @[
-                SPOOFER_VERSION(@"v21.47.6", 0),
-                SPOOFER_VERSION(@"v21.46.3", 1),
-                SPOOFER_VERSION(@"v21.45.4", 2),
-                SPOOFER_VERSION(@"v21.44.4", 3),
-                SPOOFER_VERSION(@"v21.43.5", 4),
-                SPOOFER_VERSION(@"v21.42.4", 5),
-                SPOOFER_VERSION(@"v21.41.5", 6),
-                SPOOFER_VERSION(@"v21.40.5", 7),
-                SPOOFER_VERSION(@"v21.39.4", 8),
-                SPOOFER_VERSION(@"v21.38.2", 9),
-                SPOOFER_VERSION(@"v21.37.5", 10),
-                SPOOFER_VERSION(@"v21.37.4", 11),
-                SPOOFER_VERSION(@"v21.36.6", 12),
-                SPOOFER_VERSION(@"v21.35.3", 13),
-                SPOOFER_VERSION(@"v21.34.3", 14),
-                SPOOFER_VERSION(@"v21.33.6", 15),
-                SPOOFER_VERSION(@"v21.33.5", 16),
-                SPOOFER_VERSION(@"v21.32.4", 17),
-                SPOOFER_VERSION(@"v21.31.3", 18),
-                SPOOFER_VERSION(@"v21.30.5", 19),
-                SPOOFER_VERSION(@"v21.29.3", 20),
-                SPOOFER_VERSION(@"v21.28.3", 21),
-                SPOOFER_VERSION(@"v21.26.4", 22),
-                SPOOFER_VERSION(@"v21.25.5", 23),
-                SPOOFER_VERSION(@"v21.24.3", 24),
-                SPOOFER_VERSION(@"v21.22.4", 25),
-                SPOOFER_VERSION(@"v21.21.3", 26),
-                SPOOFER_VERSION(@"v21.20.4", 27),
-                SPOOFER_VERSION(@"v21.19.2", 28),
-                SPOOFER_VERSION(@"v21.18.4", 29),
-                SPOOFER_VERSION(@"v21.17.3", 30),
-                SPOOFER_VERSION(@"v21.16.2", 31),
-                SPOOFER_VERSION(@"v21.15.5", 32),
-                SPOOFER_VERSION(@"v21.15.4", 33),
-                SPOOFER_VERSION(@"v21.14.4", 34),
-                SPOOFER_VERSION(@"v21.13.6", 35),
-                SPOOFER_VERSION(@"v21.12.4", 36),
-                SPOOFER_VERSION(@"v21.11.4", 37),
-                SPOOFER_VERSION(@"v21.10.2", 38),
-                SPOOFER_VERSION(@"v21.09.3", 39),
-                SPOOFER_VERSION(@"v21.09.2", 40),
-                SPOOFER_VERSION(@"v21.08.3", 41),
-                SPOOFER_VERSION(@"v21.07.4", 42),
-                SPOOFER_VERSION(@"v21.06.2", 43),
-                SPOOFER_VERSION(@"v21.05.3", 44),
-                SPOOFER_VERSION(@"v21.04.2", 45),
-                SPOOFER_VERSION(@"v21.03.2", 46),
-                SPOOFER_VERSION(@"v21.02.3", 47),
-                SPOOFER_VERSION(@"v20.50.10", 48),
-                SPOOFER_VERSION(@"v20.50.9", 49),
-                SPOOFER_VERSION(@"v20.50.6", 50),
-                SPOOFER_VERSION(@"v20.49.5", 51),
-                SPOOFER_VERSION(@"v20.47.3", 52),
-                SPOOFER_VERSION(@"v20.46.3", 53),
-                SPOOFER_VERSION(@"v20.46.2", 54),
-                SPOOFER_VERSION(@"v20.45.3", 55),
-                SPOOFER_VERSION(@"v20.44.2", 56),
-                SPOOFER_VERSION(@"v20.43.3", 57),
-                SPOOFER_VERSION(@"v20.42.3", 58),
-                SPOOFER_VERSION(@"v20.41.5", 59),
-                SPOOFER_VERSION(@"v20.41.4", 60),
-                SPOOFER_VERSION(@"v20.40.4", 61),
-                SPOOFER_VERSION(@"v20.39.6", 62),
-                SPOOFER_VERSION(@"v20.39.5", 63),
-                SPOOFER_VERSION(@"v20.39.4", 64),
-                SPOOFER_VERSION(@"v20.38.4", 65),
-                SPOOFER_VERSION(@"v20.38.3", 66),
-                SPOOFER_VERSION(@"v20.37.5", 67),
-                SPOOFER_VERSION(@"v20.37.3", 68),
-                SPOOFER_VERSION(@"v20.36.3", 69),
-                SPOOFER_VERSION(@"v20.35.2", 70),
-                SPOOFER_VERSION(@"v20.34.2", 71),
-                SPOOFER_VERSION(@"v20.33.2", 72),
-                SPOOFER_VERSION(@"v20.32.5", 73),
-                SPOOFER_VERSION(@"v20.32.4", 74),
-                SPOOFER_VERSION(@"v20.31.6", 75),
-                SPOOFER_VERSION(@"v20.31.5", 76),
-                SPOOFER_VERSION(@"v20.30.5", 77),
-                SPOOFER_VERSION(@"v20.29.3", 78),
-                SPOOFER_VERSION(@"v20.28.2", 79),
-                SPOOFER_VERSION(@"v20.26.7", 80),
-                SPOOFER_VERSION(@"v20.25.4", 81),
-                SPOOFER_VERSION(@"v20.24.5", 82),
-                SPOOFER_VERSION(@"v20.24.4", 83),
-                SPOOFER_VERSION(@"v20.23.3 (Deprecated)", 84),
-                SPOOFER_VERSION(@"v20.22.1 (Deprecated)", 85),
-                SPOOFER_VERSION(@"v20.21.6 (Deprecated)", 86),
-                SPOOFER_VERSION(@"v20.20.7 (Deprecated)", 87),
-                SPOOFER_VERSION(@"v20.20.5 (Deprecated)", 88),
-                SPOOFER_VERSION(@"v20.19.3 (Deprecated)", 89),
-                SPOOFER_VERSION(@"v20.19.2 (Deprecated)", 90),
-                SPOOFER_VERSION(@"v20.18.5 (Deprecated)", 91),
-                SPOOFER_VERSION(@"v20.18.4 (Deprecated)", 92),
-                SPOOFER_VERSION(@"v20.16.7 (Deprecated)", 93),
-                SPOOFER_VERSION(@"v20.15.1 (Deprecated)", 94),
-                SPOOFER_VERSION(@"v20.14.2 (Deprecated)", 95),
-                SPOOFER_VERSION(@"v20.13.5 (Deprecated)", 96),
-                SPOOFER_VERSION(@"v20.12.4 (Deprecated)", 97),
-                SPOOFER_VERSION(@"v20.11.6 (Deprecated)", 98),
-                SPOOFER_VERSION(@"v20.10.4 (Deprecated)", 99),
-                SPOOFER_VERSION(@"v20.10.3 (Deprecated)", 100),
-                SPOOFER_VERSION(@"v20.09.3 (Deprecated)", 101),
-                SPOOFER_VERSION(@"v20.08.3 (Deprecated)", 102),
-                SPOOFER_VERSION(@"v20.07.6 (Deprecated)", 103),
-                SPOOFER_VERSION(@"v20.06.03 (Deprecated)", 104),
-                SPOOFER_VERSION(@"v20.05.4 (Deprecated)", 105),
-                SPOOFER_VERSION(@"v20.03.1 (Deprecated)", 106),
-                SPOOFER_VERSION(@"v20.03.02 (Deprecated)", 107),
-                SPOOFER_VERSION(@"v20.02.3 (Deprecated)", 108)
+                SPOOFER_VERSION(@"v21.49.5", 0),
+                SPOOFER_VERSION(@"v21.47.6", 1),
+                SPOOFER_VERSION(@"v21.46.3", 2),
+                SPOOFER_VERSION(@"v21.45.4", 3),
+                SPOOFER_VERSION(@"v21.44.4", 4),
+                SPOOFER_VERSION(@"v21.43.5", 5),
+                SPOOFER_VERSION(@"v21.42.4", 6),
+                SPOOFER_VERSION(@"v21.41.5", 7),
+                SPOOFER_VERSION(@"v21.40.5", 8),
+                SPOOFER_VERSION(@"v21.39.4", 9),
+                SPOOFER_VERSION(@"v21.38.2", 10),
+                SPOOFER_VERSION(@"v21.37.5", 11),
+                SPOOFER_VERSION(@"v21.37.4", 12),
+                SPOOFER_VERSION(@"v21.36.6", 13),
+                SPOOFER_VERSION(@"v21.35.3", 14),
+                SPOOFER_VERSION(@"v21.34.3", 15),
+                SPOOFER_VERSION(@"v21.33.6", 16),
+                SPOOFER_VERSION(@"v21.33.5", 17),
+                SPOOFER_VERSION(@"v21.32.4", 18),
+                SPOOFER_VERSION(@"v21.31.3", 19),
+                SPOOFER_VERSION(@"v21.30.5", 20),
+                SPOOFER_VERSION(@"v21.29.3", 21),
+                SPOOFER_VERSION(@"v21.28.3", 22),
+                SPOOFER_VERSION(@"v21.26.4", 23),
+                SPOOFER_VERSION(@"v21.25.5", 24),
+                SPOOFER_VERSION(@"v21.24.3", 25),
+                SPOOFER_VERSION(@"v21.22.4", 26),
+                SPOOFER_VERSION(@"v21.21.3", 27),
+                SPOOFER_VERSION(@"v21.20.4", 28),
+                SPOOFER_VERSION(@"v21.19.2", 29),
+                SPOOFER_VERSION(@"v21.18.4", 30),
+                SPOOFER_VERSION(@"v21.17.3", 31),
+                SPOOFER_VERSION(@"v21.16.2", 32),
+                SPOOFER_VERSION(@"v21.15.5", 33),
+                SPOOFER_VERSION(@"v21.15.4", 34),
+                SPOOFER_VERSION(@"v21.14.4", 35),
+                SPOOFER_VERSION(@"v21.13.6", 36),
+                SPOOFER_VERSION(@"v21.12.4", 37),
+                SPOOFER_VERSION(@"v21.11.4", 38),
+                SPOOFER_VERSION(@"v21.10.2", 39),
+                SPOOFER_VERSION(@"v21.09.3", 40),
+                SPOOFER_VERSION(@"v21.09.2", 41),
+                SPOOFER_VERSION(@"v21.08.3", 42),
+                SPOOFER_VERSION(@"v21.07.4", 43),
+                SPOOFER_VERSION(@"v21.06.2", 44),
+                SPOOFER_VERSION(@"v21.05.3", 45),
+                SPOOFER_VERSION(@"v21.04.2", 46),
+                SPOOFER_VERSION(@"v21.03.2", 47),
+                SPOOFER_VERSION(@"v21.02.3", 48),
+                SPOOFER_VERSION(@"v20.50.10", 49),
+                SPOOFER_VERSION(@"v20.50.9", 50),
+                SPOOFER_VERSION(@"v20.50.6", 51),
+                SPOOFER_VERSION(@"v20.49.5", 52),
+                SPOOFER_VERSION(@"v20.47.3", 53),
+                SPOOFER_VERSION(@"v20.46.3", 54),
+                SPOOFER_VERSION(@"v20.46.2", 55),
+                SPOOFER_VERSION(@"v20.45.3", 56),
+                SPOOFER_VERSION(@"v20.44.2", 57),
+                SPOOFER_VERSION(@"v20.43.3", 58),
+                SPOOFER_VERSION(@"v20.42.3", 59),
+                SPOOFER_VERSION(@"v20.41.5", 60),
+                SPOOFER_VERSION(@"v20.41.4", 61),
+                SPOOFER_VERSION(@"v20.40.4", 62),
+                SPOOFER_VERSION(@"v20.39.6", 63),
+                SPOOFER_VERSION(@"v20.39.5", 64),
+                SPOOFER_VERSION(@"v20.39.4", 65),
+                SPOOFER_VERSION(@"v20.38.4", 66),
+                SPOOFER_VERSION(@"v20.38.3", 67),
+                SPOOFER_VERSION(@"v20.37.5", 68),
+                SPOOFER_VERSION(@"v20.37.3", 69),
+                SPOOFER_VERSION(@"v20.36.3", 70),
+                SPOOFER_VERSION(@"v20.35.2", 71),
+                SPOOFER_VERSION(@"v20.34.2", 72),
+                SPOOFER_VERSION(@"v20.33.2", 73),
+                SPOOFER_VERSION(@"v20.32.5", 74),
+                SPOOFER_VERSION(@"v20.32.4", 75),
+                SPOOFER_VERSION(@"v20.31.6", 76),
+                SPOOFER_VERSION(@"v20.31.5", 77),
+                SPOOFER_VERSION(@"v20.30.5", 78),
+                SPOOFER_VERSION(@"v20.29.3", 79),
+                SPOOFER_VERSION(@"v20.28.2", 80),
+                SPOOFER_VERSION(@"v20.26.7", 81),
+                SPOOFER_VERSION(@"v20.25.4", 82),
+                SPOOFER_VERSION(@"v20.24.5", 83),
+                SPOOFER_VERSION(@"v20.24.4", 84),
+                SPOOFER_VERSION(@"v20.23.3 (Deprecated)", 85),
+                SPOOFER_VERSION(@"v20.22.1 (Deprecated)", 86),
+                SPOOFER_VERSION(@"v20.21.6 (Deprecated)", 87),
+                SPOOFER_VERSION(@"v20.20.7 (Deprecated)", 88),
+                SPOOFER_VERSION(@"v20.20.5 (Deprecated)", 89),
+                SPOOFER_VERSION(@"v20.19.3 (Deprecated)", 90),
+                SPOOFER_VERSION(@"v20.19.2 (Deprecated)", 91),
+                SPOOFER_VERSION(@"v20.18.5 (Deprecated)", 92),
+                SPOOFER_VERSION(@"v20.18.4 (Deprecated)", 93),
+                SPOOFER_VERSION(@"v20.16.7 (Deprecated)", 94),
+                SPOOFER_VERSION(@"v20.15.1 (Deprecated)", 95),
+                SPOOFER_VERSION(@"v20.14.2 (Deprecated)", 96),
+                SPOOFER_VERSION(@"v20.13.5 (Deprecated)", 97),
+                SPOOFER_VERSION(@"v20.12.4 (Deprecated)", 98),
+                SPOOFER_VERSION(@"v20.11.6 (Deprecated)", 99),
+                SPOOFER_VERSION(@"v20.10.4 (Deprecated)", 100),
+                SPOOFER_VERSION(@"v20.10.3 (Deprecated)", 101),
+                SPOOFER_VERSION(@"v20.09.3 (Deprecated)", 102),
+                SPOOFER_VERSION(@"v20.08.3 (Deprecated)", 103),
+                SPOOFER_VERSION(@"v20.07.6 (Deprecated)", 104),
+                SPOOFER_VERSION(@"v20.06.03 (Deprecated)", 105),
+                SPOOFER_VERSION(@"v20.05.4 (Deprecated)", 106),
+                SPOOFER_VERSION(@"v20.03.1 (Deprecated)", 107),
+                SPOOFER_VERSION(@"v20.03.02 (Deprecated)", 108),
+                SPOOFER_VERSION(@"v20.02.3 (Deprecated)", 109)
             ];
             YTSettingsPickerViewController *picker = [[%c(YTSettingsPickerViewController) alloc] initWithNavTitle:LOC(@"VERSION_SPOOFER_SELECTOR") pickerSectionTitle:nil rows:rows selectedItemIndex:appVersionSpoofer() parentResponder:[self parentResponder]];
             [settingsViewController pushViewController:picker];

@@ -181,7 +181,7 @@
 
 "CUSTOM_DARK_THEME" = "사용자 다크 모드 테마";
 
-"CUSTOM_DARK_THEME_DESC" = "In order to use Custom Themes, go to uYouEnhanced Essential Menu, you will need to press Custom Theme Color and than change the colors.";
+"CUSTOM_DARK_THEME_DESC" = "In order to use Custom Themes, go to uYouEnhanced Essential Menu, you will need to press Custom Theme Color and then change the colors.";
 
 "ENABLE_PORTRAIT_FULLSCREEN" = "세로 영상 전체화면 활성화";
 "ENABLE_PORTRAIT_FULLSCREEN_DESC" = "YouTube 앱에서 세로 영상의 전체화면 보기를 활성화합니다. 앱을 다시 시작해야 합니다.";
@@ -202,8 +202,8 @@
 "ENABLE_SHARE_BUTTON_DESC" = "비디오 재생 오버레이에 공유 버튼을 사용합니다.";
 "ENABLE_SAVE_TO_PLAYLIST_BUTTON" = "재생목록에 저장 버튼 사용";
 "ENABLE_SAVE_TO_PLAYLIST_BUTTON_DESC" = "비디오 재생 오버레이에서 재생목록에 저장 버튼을 사용합니다.";
-"HIDE_YTMUSIC_BUTTON" = "Youtube 뮤직 버튼 숨기기";
-"HIDE_YTMUSIC_BUTTON_DESC" = "프리미엄과 함께 나타나는 Youtube 뮤직 버튼을 숨깁니다";
+"HIDE_YTMUSIC_BUTTON" = "YouTube 뮤직 버튼 숨기기";
+"HIDE_YTMUSIC_BUTTON_DESC" = "프리미엄과 함께 나타나는 YouTube 뮤직 버튼을 숨깁니다";
 "HIDE_VIDEO_TITLE_IN_FULLSCREEN" = "전체화면에서 비디오 제목 숨기기";
 "HIDE_VIDEO_TITLE_IN_FULLSCREEN_DESC" = "전체화면 재생 화면의 왼쪽 위에 보이는 영상 제목과 기능을 숨깁니다.";
 "HIDE_COLLAPSE_BUTTON" = "모두 보이기 버튼 숨기기";
@@ -276,7 +276,7 @@
 "HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "`YouTube의 내 데이터` 섹션 숨기기";
 "HIDE_PRIVACY_SECTION" = "`공개 설정` 섹션 숨기기";
 "HIDE_LIVE_CHAT_SECTION" = "`실시간 채팅` 섹션 숨기기";
-"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "`Youtube Premium 가입` 섹션 숨기기";
+"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "`YouTube Premium 가입` 섹션 숨기기";
 
 "UI_INTERFACE_OPTIONS" = "UI 선택사항";
 

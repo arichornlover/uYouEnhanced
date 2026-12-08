@@ -181,7 +181,7 @@
 
 "CUSTOM_DARK_THEME" = "自定义暗色模式主题";
 
-"CUSTOM_DARK_THEME_DESC" = "In order to use Custom Themes, go to uYouEnhanced Essential Menu, you will need to press Custom Theme Color and than change the colors.";
+"CUSTOM_DARK_THEME_DESC" = "In order to use Custom Themes, go to uYouEnhanced Essential Menu, you will need to press Custom Theme Color and then change the colors.";
 
 "ENABLE_PORTRAIT_FULLSCREEN" = "在YouTube应用启用 Portrait Fullscreen";
 "ENABLE_PORTRAIT_FULLSCREEN_DESC" = "更改后需要重启应用";
@@ -202,8 +202,8 @@
 "ENABLE_SHARE_BUTTON_DESC" = "在播放器控制器层启用分享按钮。";
 "ENABLE_SAVE_TO_PLAYLIST_BUTTON" = "启用保存到播放列表按钮";
 "ENABLE_SAVE_TO_PLAYLIST_BUTTON_DESC" = "在播放器控制器层启用保存到播放列表按钮。";
-"HIDE_YTMUSIC_BUTTON" = "隐藏Youtube Music按钮";
-"HIDE_YTMUSIC_BUTTON_DESC" = "隐藏 Youtube Music 这个随YouTube Premium出现的按钮";
+"HIDE_YTMUSIC_BUTTON" = "隐藏YouTube Music按钮";
+"HIDE_YTMUSIC_BUTTON_DESC" = "隐藏 YouTube Music 这个随YouTube Premium出现的按钮";
 "HIDE_VIDEO_TITLE_IN_FULLSCREEN" = "全屏时隐藏视频标题";
 "HIDE_VIDEO_TITLE_IN_FULLSCREEN_DESC" = "隐藏在全屏视频播放器左上角的视频标题及其功能性控件。";
 "HIDE_COLLAPSE_BUTTON" = "隐藏“收起”按钮";
@@ -276,7 +276,7 @@
 "HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "隐藏 `你在YouTube的数据` 项";
 "HIDE_PRIVACY_SECTION" = "隐藏 `隐私` 项";
 "HIDE_LIVE_CHAT_SECTION" = "隐藏 `Live Chat` 项";
-"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "隐藏 `获取 Youtube Premium` 项";
+"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "隐藏 `获取 YouTube Premium` 项";
 
 "UI_INTERFACE_OPTIONS" = "UI Interface Options";
 

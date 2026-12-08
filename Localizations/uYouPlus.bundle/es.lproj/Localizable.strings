@@ -181,7 +181,7 @@
 
 "CUSTOM_DARK_THEME" = "Tema Oscuro Personalizado";
 
-"CUSTOM_DARK_THEME_DESC" = "In order to use Custom Themes, go to uYouEnhanced Essential Menu, you will need to press Custom Theme Color and than change the colors.";
+"CUSTOM_DARK_THEME_DESC" = "In order to use Custom Themes, go to uYouEnhanced Essential Menu, you will need to press Custom Theme Color and then change the colors.";
 
 "ENABLE_PORTRAIT_FULLSCREEN" = "Habilitar Modo Retrato a Pantalla Completa";
 "ENABLE_PORTRAIT_FULLSCREEN_DESC" = "Habilita Modo Retrato a Pantalla Completa en la aplicación de YouTube. Se requiere el reicio de la app.";
@@ -202,8 +202,8 @@
 "ENABLE_SHARE_BUTTON_DESC" = "Habilita el Botón de Compartir en los controles de vídeo superpuestos.";
 "ENABLE_SAVE_TO_PLAYLIST_BUTTON" = "Habilitar Botón Guardar en Lista de Reproducción";
 "ENABLE_SAVE_TO_PLAYLIST_BUTTON_DESC" = "Habilita el Botón de Guardar en la Lista de Reproducción en los controles de vídeo superpuestos.";
-"HIDE_YTMUSIC_BUTTON" = "Ocultar botón de Youtube Music";
-"HIDE_YTMUSIC_BUTTON_DESC" = "Oculta el botón de Youtube Music que aparece con Premium";
+"HIDE_YTMUSIC_BUTTON" = "Ocultar botón de YouTube Music";
+"HIDE_YTMUSIC_BUTTON_DESC" = "Oculta el botón de YouTube Music que aparece con Premium";
 "HIDE_VIDEO_TITLE_IN_FULLSCREEN" = "Ocultar Título de Vídeo en Pantalla Completa";
 "HIDE_VIDEO_TITLE_IN_FULLSCREEN_DESC" = "Oculta el Título del Vídeo que aparece funcionalmente en la esquina superior izquierda del reproductor a Pantalla Completa.";
 "HIDE_COLLAPSE_BUTTON" = "Ocultar Botón de Colapso";
@@ -276,7 +276,7 @@
 "HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "Ocultar Sección `Tus datos en YouTube`";
 "HIDE_PRIVACY_SECTION" = "Ocultar Sección `Privacidad`";
 "HIDE_LIVE_CHAT_SECTION" = "Ocultar Sección `Chat en directo`";
-"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "Ocultar Sección `Consigue Youtube Premium`";
+"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "Ocultar Sección `Consigue YouTube Premium`";
 
 "UI_INTERFACE_OPTIONS" = "UI Interface Options";
 
@@ -303,7 +303,7 @@
 "FIX_LOWCONTRASTMODE" = "Fix LowContrastMode";
 "FIX_LOWCONTRASTMODE_DESC" = "This will fix and enable the LowContrastMode functionality by Spoofing to YouTube v17.38.10. App restart is required.";
 "DISABLE_MODERN_BUTTONS" = "Disable Modern Buttons";
-"DISABLE_MODERN_BUTTONS_DESC" = "This will remove the some of the new Modern/Chip Buttons in the YouTube App. App restart is required.";
+"DISABLE_MODERN_BUTTONS_DESC" = "This will remove some of the new Modern/Chip Buttons in the YouTube App. App restart is required.";
 "DISABLE_ROUNDED_CORNERS_ON_HINTS" = "Disable Rounded Corners on Hints";
 "DISABLE_ROUNDED_CORNERS_ON_HINTS_DESC" = "This will make the Hints in the App to not include Rounded Corners. App restart is required.";
 "DISABLE_MODERN_FLAGS" = "Disable Modern A/B Flags";
@@ -311,7 +311,7 @@
 "YTNOMODERNUI" = "Enable Specific UI Related Options (YTNoModernUI)";
 "YTNOMODERNUI_DESC" = "This will specifically enable other options to make the app look and feel less-modern. App restart is required.";
 "ENABLE_APP_VERSION_SPOOFER" = "Enable App Version Spoofer";
-"ENABLE_APP_VERSION_SPOOFER_DESC" = "Enable this to use the Version Spoofer and select your perferred version below. App restart is required.";
+"ENABLE_APP_VERSION_SPOOFER_DESC" = "Enable this to use the Version Spoofer and select your preferred version below. App restart is required.";
 "VERSION_SPOOFER_SELECTOR" = "Version spoofer selector";
 
 "ADBLOCK_WORKAROUND_LITE" = "AdBlock Workaround (Lite)";
