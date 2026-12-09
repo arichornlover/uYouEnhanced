@@ -1,6 +1,7 @@
 #import "uYouPlus.h"
 #import "UYTLog.h"
 #import "uYouPlusPatches.h"
+#import "DownloadPipeline.h"
 #import <objc/message.h>
 #import <YouTubeHeader/YTReelPlayerViewController.h>
 #import <YouTubeHeader/YTReelHeaderView.h>
