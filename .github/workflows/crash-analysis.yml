@@ -21,7 +21,7 @@ on:
 jobs:
   analyze:
     name: Analyze IPA statically
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     permissions:
       contents: read
       actions: read
