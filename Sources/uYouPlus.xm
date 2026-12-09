@@ -3,6 +3,7 @@
 #import "uYouPlusPatches.h"
 #import <objc/message.h>
 #import <YouTubeHeader/YTReelPlayerViewController.h>
+#import <YouTubeHeader/YTReelHeaderView.h>
 #import <YouTubeHeader/YTShortsPlayerViewController.h>
 #import <YouTubeHeader/YTFrostedGlassView.h>
 #import <YouTubeHeader/YTOfflineButtonPressedResponderEvent.h>
@@ -363,14 +364,27 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 // -doesNotRecognizeSelector:. Restore them and route the button to uYou's own
 // download entry point instead of showing a dead button or a popup.
 
-@interface YTReelHeaderView : UIView
-@end
+// Resolve the reel/shorts controllers through the runtime so the tweak keeps
+// working when YouTube renames, splits, or relocates these classes.
+static BOOL UYTIsReelController(id object) {
+    if (!object) return NO;
+    static const char *names[] = {
+        "YTReelPlayerViewController",
+        "YTShortsPlayerViewController",
+        "YTReelPlayerViewControllerSub",
+    };
+    for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
+        Class cls = objc_getClass(names[i]);
+        if (cls && [object isKindOfClass:cls]) return YES;
+    }
+    return NO;
+}
 
-static YTReelPlayerViewController *UYTReelControllerForView(UIView *view) {
+static id UYTReelControllerForView(UIView *view) {
     @try {
         for (UIResponder *responder = view; responder; responder = responder.nextResponder) {
-            if ([responder isKindOfClass:[YTReelPlayerViewController class]]) {
-                return (YTReelPlayerViewController *)responder;
+            if (UYTIsReelController(responder)) {
+                return responder;
             }
         }
     } @catch (NSException *e) {}
@@ -381,8 +395,8 @@ static YTReelPlayerViewController *UYTReelControllerForView(UIView *view) {
             NSUInteger index = 0;
             while (index < queue.count) {
                 id node = queue[index++];
-                if ([node isKindOfClass:[YTReelPlayerViewController class]]) {
-                    return (YTReelPlayerViewController *)node;
+                if (UYTIsReelController(node)) {
+                    return node;
                 }
                 if ([node isKindOfClass:[UIViewController class]]) {
                     UIViewController *vc = (UIViewController *)node;
@@ -397,28 +411,51 @@ static YTReelPlayerViewController *UYTReelControllerForView(UIView *view) {
     return nil;
 }
 
-static NSString *UYTReelVideoID(YTReelPlayerViewController *reel) {
+static NSString *UYTReelString(id value) {
+    if ([value isKindOfClass:[NSString class]] && [value length]) return value;
+    return nil;
+}
+
+static NSString *UYTReelVideoID(id reel) {
     if (!reel) return nil;
     @try {
         if ([reel respondsToSelector:@selector(videoId)]) {
-            id videoID = [reel videoId];
-            if ([videoID isKindOfClass:[NSString class]] && [videoID length]) return videoID;
+            NSString *videoID = UYTReelString([reel videoId]);
+            if (videoID) return videoID;
+        }
+        if ([reel respondsToSelector:@selector(currentVideoID)]) {
+            NSString *videoID = UYTReelString([reel currentVideoID]);
+            if (videoID) return videoID;
         }
         if ([reel respondsToSelector:@selector(currentVideo)]) {
             id single = [reel currentVideo];
             if ([single respondsToSelector:@selector(singleVideo)]) {
                 id video = [single singleVideo];
                 if ([video respondsToSelector:@selector(videoId)]) {
-                    id videoID = [video videoId];
-                    if ([videoID isKindOfClass:[NSString class]] && [videoID length]) return videoID;
+                    NSString *videoID = UYTReelString([video videoId]);
+                    if (videoID) return videoID;
                 }
+            }
+            if ([single respondsToSelector:@selector(videoData)]) {
+                id video = [single videoData];
+                if ([video respondsToSelector:@selector(videoId)]) {
+                    NSString *videoID = UYTReelString([video videoId]);
+                    if (videoID) return videoID;
+                }
+            }
+        }
+        if ([reel respondsToSelector:@selector(player)]) {
+            id player = ((id (*)(id, SEL))objc_msgSend)(reel, @selector(player));
+            if ([player respondsToSelector:@selector(currentVideoID)]) {
+                NSString *videoID = UYTReelString([player currentVideoID]);
+                if (videoID) return videoID;
             }
         }
     } @catch (NSException *e) {}
     return nil;
 }
 static void UYTLaunchShortsDownload(UIView *sourceView) {
-    YTReelPlayerViewController *reel = UYTReelControllerForView(sourceView);
+    id reel = UYTReelControllerForView(sourceView);
     NSString *videoID = UYTReelVideoID(reel);
     if (!videoID.length) {
         UYTDebugWarn(@"[uYouPlus] Shorts download: no active video ID");
@@ -444,7 +481,23 @@ static void UYTLaunchShortsDownload(UIView *sourceView) {
     if (overlay) [overlay uYou];
 }
 
+// uYou asks whichever reel controller is on screen for this selector, so add
+// it to all of the classes that can be instantiated instead of only the base.
 %hook YTReelPlayerViewController
+%new
+- (NSString *)activeReelPlaybackVideoID {
+    return UYTReelVideoID(self);
+}
+%end
+
+%hook YTShortsPlayerViewController
+%new
+- (NSString *)activeReelPlaybackVideoID {
+    return UYTReelVideoID(self);
+}
+%end
+
+%hook YTReelPlayerViewControllerSub
 %new
 - (NSString *)activeReelPlaybackVideoID {
     return UYTReelVideoID(self);
