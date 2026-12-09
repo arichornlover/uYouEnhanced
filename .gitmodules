@@ -59,7 +59,7 @@
     url = https://github.com/PoomSmart/YouTube-X.git
 [submodule "Tweaks/YouTubeHeader"]
     path = Tweaks/YouTubeHeader
-    url = https://github.com/aricloverEXTRA/YouTubeHeader.git
+    url = https://github.com/aricloverEXTRA/YouTubeHeaderPlus.git
     branch = main
 [submodule "Tweaks/YTABConfig"]
     path = Tweaks/YTABConfig
