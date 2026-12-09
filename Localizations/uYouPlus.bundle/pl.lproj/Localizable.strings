@@ -298,8 +298,6 @@
 "LOW_CONTRAST_MODE_SELECTOR" = "Wybór trybu niskiego kontrastu";
 "LOW_CONTRAST_MODE_ERROR_1" = "Używasz v%@, czyli wycofanej wersji YouTube, która już nie działa. Aby korzystać z trybu LowContrastMode, użyj wersji 17.33.2-17.38.10.";
 "LOW_CONTRAST_MODE_ERROR_2" = "Tryb LowContrastMode jest dostępny tylko dla wersji aplikacji 17.33.2–17.38.10. \nObecnie używasz v%@. \nRozwiązanie: jeśli chcesz z tego skorzystać, zalecane włączenie opcji „Napraw tryb niskiego kontrastu”.";
-"CLASSIC_VIDEO_PLAYER" = "Classic Video Player";
-"CLASSIC_VIDEO_PLAYER_DESC" = "Restores the classic video player features from v16.xx.x, including pinch-to-fullscreen.";
 "FIX_LOWCONTRASTMODE" = "Napraw tryb niskiego kontrastu";
 "FIX_LOWCONTRASTMODE_DESC" = "Spowoduje to naprawienie i włączenie funkcji LowContrastMode poprzez zmianę wersji YouTube do 17.38.10. Wymagane jest ponowne uruchomienie aplikacji.";
 "DISABLE_MODERN_BUTTONS" = "Wyłącz nowoczesne przyciski";
@@ -333,8 +331,6 @@
 "CENTER_YOUTUBE_LOGO_DESC" = "Włącz tę opcję aby przenieść oficjalne logo YouTube na środek. Wymagane jest ponowne uruchomienie aplikacji.";
 "HIDE_YOUTUBE_LOGO" = "Ukryj logo YouTube";
 "HIDE_YOUTUBE_LOGO_DESC" = "Ukrywa logo YouTube w aplikacji";
-"STICK_NAVIGATION_BAR" = "Przypnij menu";
-"STICK_NAVIGATION_BAR_DESC" = "Doczepia pasek nawigacyjny zawsze na górze aplikacji, nawet gdy przewijasz polecane.";
 "HIDE_COMMUNITY_POSTS" = "Ukryj wpisy społeczności";
 "HIDE_COMMUNITY_POSTS_DESC" = "Wymagany restart aplikacji.";
 "HIDE_HEADER_LINKS_UNDER_PROFILE" = "Ukryj linki w profilach użytkowników";
@@ -343,8 +339,6 @@
 "AUTO_HIDE_HOME_INDICATOR_DESC" = "";
 "HIDE_INDICATORS" = "Ukryj podpowiedzi";
 "HIDE_INDICATORS_DESC" = "Ukrywa wszystkie podpowiedzi w aplikacji.";
-"NEW_SETTINGS_UI" = "Nowy wygląd ustawień";
-"NEW_SETTINGS_UI_DESC" = "Uruchamia nowy interfejs ustawieć z podziałem rozszerzeń.";
 
 // YouMod migration
 "YOU_MOD_GITHUB" = "YouMod on GitHub";

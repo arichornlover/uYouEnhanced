@@ -298,8 +298,6 @@
 "LOW_CONTRAST_MODE_SELECTOR" = "Düşük Kontrast Modu Seçici";
 "LOW_CONTRAST_MODE_ERROR_1" = "v%@ kullanıyorsunuz, bu YouTube'un artık çalışmayan eski bir sürümüdür. Düşük Kontrast Modu'nu kullanmak için lütfen v17.33.2-17.38.10 sürümlerini kullanın.";
 "LOW_CONTRAST_MODE_ERROR_2" = "Düşük Kontrast Modu yalnızca v17.33.2-v17.38.10 uygulama sürümleri için geçerlidir. \nŞu anda v%@ kullanıyorsunuz. \nGeçici çözüm: Bunu kullanmak istiyorsanız, \"Düşük Kontrast Modu'nu Düzelt\" seçeneğini etkinleştirmenizi öneririm.";
-"CLASSIC_VIDEO_PLAYER" = "Classic Video Player";
-"CLASSIC_VIDEO_PLAYER_DESC" = "Restores the classic video player features from v16.xx.x, including pinch-to-fullscreen.";
 "FIX_LOWCONTRASTMODE" = "Düşük Kontrast Modu'nu Düzelt";
 "FIX_LOWCONTRASTMODE_DESC" = "YouTube v17.38.10'a sahte olarak geçiş yaparak Düşük Kontrast Modu işlevini düzeltir ve etkinleştirir. Uygulama yeniden başlatılması gereklidir.";
 "DISABLE_MODERN_BUTTONS" = "Modern Düğmeleri Devre Dışı Bırak";
@@ -333,8 +331,6 @@
 "CENTER_YOUTUBE_LOGO_DESC" = "Resmi YouTube Logosunu ortalamak için bu seçeneği açın. Uygulama yeniden başlatılması gereklidir.";
 "HIDE_YOUTUBE_LOGO" = "YouTube Logosunu Gizle";
 "HIDE_YOUTUBE_LOGO_DESC" = "YouTube Logosunu YouTube uygulamasında gizlemek için bu seçeneği açın.";
-"STICK_NAVIGATION_BAR" = "Gezinti Çubuğunu Sabitle";
-"STICK_NAVIGATION_BAR_DESC" = "Uygulama içinde gezinirken gezinti çubuğunu sabitler.";
 "HIDE_COMMUNITY_POSTS" = "Topluluk Gönderilerini Gizle";
 "HIDE_COMMUNITY_POSTS_DESC" = "Topluluk Gönderilerini gizler. Uygulama yeniden başlatılması gereklidir.";
 "HIDE_HEADER_LINKS_UNDER_PROFILE" = "Kanal profili altındaki başlık bağlantılarını gizle";
@@ -343,8 +339,6 @@
 "AUTO_HIDE_HOME_INDICATOR_DESC" = "Uygulama ile etkileşim olmadığında iOS Ana Ekran Göstergesini otomatik olarak gizler.";
 "HIDE_INDICATORS" = "Göstergeleri Gizle";
 "HIDE_INDICATORS_DESC" = "Tüm göstergeleri gizler. (örneğin: Aşağı kaydırma, Yukarı Kaydırma, Kaydırma Durumu)";
-"NEW_SETTINGS_UI" = "Yeni Ayarlar Arayüzünü Kullan";
-"NEW_SETTINGS_UI_DESC" = "İnce ayar(Tweak) kategorileriyle yeni Ayarlar Arayüzünü etkinleştirir.";
 
 // YouMod migration
 "YOU_MOD_GITHUB" = "YouMod on GitHub";

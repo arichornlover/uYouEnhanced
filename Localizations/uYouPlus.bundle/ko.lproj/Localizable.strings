@@ -298,8 +298,6 @@
 "LOW_CONTRAST_MODE_SELECTOR" = "콘트래스트 모드 선택";
 "LOW_CONTRAST_MODE_ERROR_1" = "현재 사용중인 v%@ 버전은 더 이상 지원되지 않습니다. 콘트래스트 낮춤 모드를 사용하려면 v17.33.2-17.38.10 버전을 사용하세요.";
 "LOW_CONTRAST_MODE_ERROR_2" = "콘트래스트 낮춤 모드를 사용하려면 v17.33.2-17.38.10을 사용해야 합니다. \n현재 버전은 v%@입니다. \n해결방법: 이 기능을 사용하고 싶으면 \"콘트래스트 낮춤 모드 수정\" 설정을 사용하기를 추천합니다.";
-"CLASSIC_VIDEO_PLAYER" = "Classic Video Player";
-"CLASSIC_VIDEO_PLAYER_DESC" = "Restores the classic video player features from v16.xx.x, including pinch-to-fullscreen.";
 "FIX_LOWCONTRASTMODE" = "콘트래스트 낮춤 모드 수정";
 "FIX_LOWCONTRASTMODE_DESC" = "이 설정은 앱의 버전을 v17.38.10으로 속여 콘트래스트 낮춤 모드를 사용할 수 있게 합니다. 앱을 다시 시작해야 합니다.";
 "DISABLE_MODERN_BUTTONS" = "모던 버튼 사용하지 않음";
@@ -333,8 +331,6 @@
 "CENTER_YOUTUBE_LOGO_DESC" = "공식 YouTube 로고를 가운데로 재배치합니다. 앱을 다시 시작해야 합니다.";
 "HIDE_YOUTUBE_LOGO" = "YouTube 로고 숨기기";
 "HIDE_YOUTUBE_LOGO_DESC" = "앱에서 YouTube 로고를 숨깁니다.";
-"STICK_NAVIGATION_BAR" = "네비게이션 막대 고정";
-"STICK_NAVIGATION_BAR_DESC" = "앱에서 스크롤할 때 네비게이션 막대가 고정된 위치에 있도록 만듭니다.";
 "HIDE_COMMUNITY_POSTS" = "커뮤니티 게시글 숨기기";
 "HIDE_COMMUNITY_POSTS_DESC" = "커뮤니티의 게시글을 숨깁니다. 앱을 다시 시작해야 합니다.";
 "HIDE_HEADER_LINKS_UNDER_PROFILE" = "채널 프로필 제목 링크 숨기기";
@@ -343,8 +339,6 @@
 "AUTO_HIDE_HOME_INDICATOR_DESC" = "앱을 조작하지 않을 때 iOS의 홈 표시기를 자동으로 숨깁니다.";
 "HIDE_INDICATORS" = "표시기 숨기기";
 "HIDE_INDICATORS_DESC" = "앱의 모든 표시기를 숨깁니다.";
-"NEW_SETTINGS_UI" = "새로운 설정 UI 사용";
-"NEW_SETTINGS_UI_DESC" = "새로운 설정 UI를 사용합니다.";
 
 // YouMod migration
 "YOU_MOD_GITHUB" = "YouMod on GitHub";

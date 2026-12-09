@@ -298,8 +298,6 @@
 "LOW_CONTRAST_MODE_SELECTOR" = "低コントラストモードを選択";
 "LOW_CONTRAST_MODE_ERROR_1" = "現在使用中のバージョン v%@ はサポートが終了している YouTube バージョンです。低コントラストモードを使用するには v17.33.2 ~ 17.38.10 を使用してください。";
 "LOW_CONTRAST_MODE_ERROR_2" = "低コントラストモードは v17.33.2 ~ v17.38.10 でのみ利用可能です。\n現在使用中のバージョンは v%@ です。\n回避策: この機能を使用したい場合は「低コントラストモードを修正」オプションを有効にすることを推奨します。";
-"CLASSIC_VIDEO_PLAYER" = "古い動画プレーヤー";
-"CLASSIC_VIDEO_PLAYER_DESC" = "v16.xx.x のクラシック動画プレーヤー機能(ピンチ操作による全画面表示を含む)を復元します。";
 "FIX_LOWCONTRASTMODE" = "低コントラストモードを修正 (非推奨)";
 "FIX_LOWCONTRASTMODE_DESC" = "YouTube v17.38.10 に偽装することにより、低コントラストモードの機能を修正して有効化します。アプリの再起動が必要です。";
 "DISABLE_MODERN_BUTTONS" = "新しいボタンを無効化";
@@ -333,8 +331,6 @@
 "CENTER_YOUTUBE_LOGO_DESC" = "公式の YouTube ロゴを中央に配置します。アプリの再起動が必要です。";
 "HIDE_YOUTUBE_LOGO" = "YouTube ロゴを非表示";
 "HIDE_YOUTUBE_LOGO_DESC" = "YouTube アプリ内の YouTube ロゴを非表示にします。";
-"STICK_NAVIGATION_BAR" = "ナビゲーションバーを固定";
-"STICK_NAVIGATION_BAR_DESC" = "アプリ内をスクロールしてもナビゲーションバーが表示されたままにします。";
 "HIDE_COMMUNITY_POSTS" = "コミュニティ投稿を非表示";
 "HIDE_COMMUNITY_POSTS_DESC" = "コミュニティ投稿を非表示にします。アプリの再起動が必要です。";
 "HIDE_HEADER_LINKS_UNDER_PROFILE" = "プロフィール下のヘッダーリンクを非表示";
@@ -343,8 +339,6 @@
 "AUTO_HIDE_HOME_INDICATOR_DESC" = "アプリを操作していない場合に、iOS のホームインジケーター(画面下部のホームバー)を自動的に非表示にします。";
 "HIDE_INDICATORS" = "インジケーターを非表示";
 "HIDE_INDICATORS_DESC" = "アプリ内の現在のインジケーターをすべて非表示にします。";
-"NEW_SETTINGS_UI" = "新しい設定 UI を使用";
-"NEW_SETTINGS_UI_DESC" = "カテゴリを備えた新しい設定 UI を有効にします。";
 
 // YouMod migration
 "YOU_MOD_GITHUB" = "YouMod on GitHub";

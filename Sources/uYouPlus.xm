@@ -868,11 +868,6 @@ static void UYTLaunchShortsDownload(UIView *sourceView) {
     return NO;
 }
 
-// New grouped settings UI.
-- (BOOL)mainAppCoreClientEnableCairoSettings {
-    return IS_ENABLED(@"newSettingsUI_enabled");
-}
-
 // Floaty Pivot Bar: enable both A/B flags for users stuck on the old bar.
 - (BOOL)mainAppCoreClientIosEnablePositionedFloatyBars {
     if (IS_ENABLED(kFloatyPivotBar)) return YES;
@@ -890,24 +885,6 @@ static void UYTLaunchShortsDownload(UIView *sourceView) {
 %group gMisc1c
 
 %hook YTColdConfig
-
-// Restore Pinch-to-fullscreen (Classic Video Player).
-- (BOOL)isPinchToEnterFullscreenEnabled {
-    if (IS_ENABLED(kClassicVideoPlayer)) {
-        return YES;
-    }
-
-    return %orig;
-}
-
-// Restore Pinch-to-fullscreen (Classic Video Player).
-- (BOOL)deprecateTabletPinchFullscreenGestures {
-    if (IS_ENABLED(kClassicVideoPlayer)) {
-        return NO;
-    }
-
-    return %orig;
-}
 
 - (BOOL)disableCinematicForLowPowerMode {
     if (IS_ENABLED(kDisableAmbientMode)) {
@@ -1272,14 +1249,6 @@ static void UYTLaunchShortsDownload(UIView *sourceView) {
 }
 %end
 
-%end
-
-// Classic Video Player (restores the v16.x video player functionality) - @arichornlover
-// To-do: disabling "Precise Video Scrubbing" https://9to5google.com/2022/06/29/youtube-precise-video-scrubbing/
-%group gClassicVideoPlayer
-%hook YTHotConfig
-- (BOOL)isTabletFullscreenSwipeGesturesEnabled { return NO; }
-%end
 %end
 
 // Disable Ambient Mode in Fullscreen - v21.10.2+ (still valid on current 21.x builds) - @arichornlover
@@ -2376,13 +2345,6 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredUpcomingStreamArray(NS
 %end
 %end
 
-// Stick Navigation bar
-%group gStickNavigationBar
-%hook YTHeaderView
-- (BOOL)stickyNavHeaderEnabled { return YES; }
-%end
-%end
-
 // Hide the Chip Bar (Upper Bar) in Home feed
 %group gHideChipBar
 %hook YTMySubsFilterHeaderView
@@ -2529,31 +2491,6 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredUpcomingStreamArray(NS
 %end
 %end
 
-%group gBlurrySettingsUI
-%hook YTSettingsViewController
-- (void)viewDidLoad {
-    %orig;
-
-    if (IS_ENABLED(kNewSettingsUI)) {
-        @try {
-            UIView *settingsView = [(UIViewController *)self view];
-
-            UIView *frostedView = [[UIVisualEffectView alloc]
-                initWithEffect:[UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemMaterial]];
-            frostedView.autoresizingMask =
-                UIViewAutoresizingFlexibleWidth |
-                UIViewAutoresizingFlexibleHeight;
-
-            frostedView.frame = settingsView.bounds;
-            [settingsView insertSubview:frostedView atIndex:0];
-        } @catch (NSException *e) {
-            UYTDebugWarn(@"uYouPlus frosted glass failed: %@", e);
-        }
-    }
-}
-%end
-%end
-
 #pragma mark - [4] Constructor
 %ctor {
 
@@ -2601,14 +2538,8 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredUpcomingStreamArray(NS
     if (IS_ENABLED(kRedProgressBar)) {
         %init(gRedProgressBar);
     }
-    if (IS_ENABLED(kStickNavigationBar)) {
-        %init(gStickNavigationBar);
-    }
     if (IS_ENABLED(kHideChipBar)) {
         %init(gHideChipBar);
-    }
-    if (IS_ENABLED(kNewSettingsUI)) {
-        %init(gBlurrySettingsUI);
     }
     if (IS_ENABLED(kPortraitFullscreen)) {
         %init(gPortraitFullscreen);
@@ -2636,9 +2567,6 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredUpcomingStreamArray(NS
     }
     if (IS_ENABLED(kHideVideosInFullscreen)) {
         %init(gNoVideosInFullscreen);
-    }
-    if (IS_ENABLED(kClassicVideoPlayer)) {
-        %init(gClassicVideoPlayer);
     }
     if (IS_ENABLED(kDisableAmbientMode)) {
         %init(gDisableAmbientMode);
@@ -2737,10 +2665,6 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredUpcomingStreamArray(NS
         } else {
             [[NSUserDefaults standardUserDefaults] setBool:NO forKey:@"showPlaybackRate"];
         }
-    }
-// Set new grouped settings UI to default enabled
-    if (![allKeys containsObject:@"newSettingsUI_enabled"]) {
-        [[NSUserDefaults standardUserDefaults] setBool:YES forKey:kNewSettingsUI];
     }
 }
 

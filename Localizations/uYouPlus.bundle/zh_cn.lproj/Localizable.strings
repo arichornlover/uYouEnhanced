@@ -298,8 +298,6 @@
 "LOW_CONTRAST_MODE_SELECTOR" = "低对比度模式选择器";
 "LOW_CONTRAST_MODE_ERROR_1" = "你正使用 v%@ 版本的YouTube。这个版本不再受支持，这个选项也不再能工作。请使用v17.33.2-17.38.10 以便使用低对比度模式。";
 "LOW_CONTRAST_MODE_ERROR_2" = "LowContrastMode仅适用于版本为v17.33.2-v17.38.10的YouTube。 \n您目前正在使用 v%@. \n解决方法：如果你想使用这个，那么我建议启用 \"修复低对比度模式\" 选项。";
-"CLASSIC_VIDEO_PLAYER" = "Classic Video Player";
-"CLASSIC_VIDEO_PLAYER_DESC" = "Restores the classic video player features from v16.xx.x, including pinch-to-fullscreen.";
 "FIX_LOWCONTRASTMODE" = "修复低对比度模式";
 "FIX_LOWCONTRASTMODE_DESC" = "这将通过欺骗YouTube版本为v17.38.10以修复并启用低对比度模式功能。更改后需要重启应用。";
 "DISABLE_MODERN_BUTTONS" = "禁用现代按钮";
@@ -333,8 +331,6 @@
 "CENTER_YOUTUBE_LOGO_DESC" = " 更改后需要重启应用。";
 "HIDE_YOUTUBE_LOGO" = "在YouTube App隐藏 YouTube Logo";
 "HIDE_YOUTUBE_LOGO_DESC" = "";
-"STICK_NAVIGATION_BAR" = "Stick Navigation Bar";
-"STICK_NAVIGATION_BAR_DESC" = "This will make the Navigation Bar stay when scrolling throughout the App.";
 "HIDE_COMMUNITY_POSTS" = "隐藏 Community Posts";
 "HIDE_COMMUNITY_POSTS_DESC" = "隐藏Community Posts. 更改后需要重启应用。";
 "HIDE_HEADER_LINKS_UNDER_PROFILE" = "隐藏 Header Links under channel profile";
@@ -343,8 +339,6 @@
 "AUTO_HIDE_HOME_INDICATOR_DESC" = "当不与应用程序交互时自动隐藏 iOS 自动隐藏主页面小白条。";
 "HIDE_INDICATORS" = "隐藏 Indicators";
 "HIDE_INDICATORS_DESC" = "Hides all Indicators that are currently in the App.";
-"NEW_SETTINGS_UI" = "使用新版设置UI";
-"NEW_SETTINGS_UI_DESC" = "通过调整某些项目启用新版设置UI。";
 
 // YouMod migration
 "YOU_MOD_GITHUB" = "YouMod on GitHub";
