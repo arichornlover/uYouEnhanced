@@ -53,13 +53,13 @@
 "YT_MINIPLAYER_DESC" = "특정 영상에서 미니플레이어가 활성화되지 않습니다. (유튜브 키즈의 영상 같은 경우)";
 
 "HIDE_REMIX_BUTTON" = "리믹스 버튼 숨기기";
-"HIDE_REMIX_BUTTON_DESC" = "Hides the Remix button in the video player.";
+"HIDE_REMIX_BUTTON_DESC" = "Hides the Remix Button under the video player.";
 
 "HIDE_CLIP_BUTTON" = "클립 버튼 숨기기";
-"HIDE_CLIP_BUTTON_DESC" = "Hides the Clip button in the video player.";
+"HIDE_CLIP_BUTTON_DESC" = "Hides the Clip Button under the video player.";
 
 "HIDE_DOWNLOAD_BUTTON" = "다운로드 버튼 숨기기";
-"HIDE_DOWNLOAD_BUTTON_DESC" = "Hides the Download button in the video player.";
+"HIDE_DOWNLOAD_BUTTON_DESC" = "Hides the Download Button under the video player.";
 
 "STOCK_VOLUME_HUD" = "iOS 기본 음량 표시기 사용";
 "STOCK_VOLUME_HUD_DESC" = "Show the system volume overlay instead of YouTube's custom volume HUD. App restart is required.";

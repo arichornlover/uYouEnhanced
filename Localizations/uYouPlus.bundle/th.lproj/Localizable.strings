@@ -53,13 +53,13 @@
 "YT_MINIPLAYER_DESC" = "ไม่สามารถเปิดใช้งาน miniplayer สำหรับบางวิดีโอ (เช่น วิดีโอสำหรับเด็ก) ตัวเลือกนี้จะข้ามข้อจำกัดนี้";
 
 "HIDE_REMIX_BUTTON" = "ซ่อนปุ่ม Remix";
-"HIDE_REMIX_BUTTON_DESC" = "Hides the Remix button in the video player.";
+"HIDE_REMIX_BUTTON_DESC" = "Hides the Remix Button under the video player.";
 
 "HIDE_CLIP_BUTTON" = "ซ่อนปุ่ม Clip";
-"HIDE_CLIP_BUTTON_DESC" = "Hides the Clip button in the video player.";
+"HIDE_CLIP_BUTTON_DESC" = "Hides the Clip Button under the video player.";
 
 "HIDE_DOWNLOAD_BUTTON" = "ซ่อนปุ่มดาวน์โหลด";
-"HIDE_DOWNLOAD_BUTTON_DESC" = "Hides the Download button in the video player.";
+"HIDE_DOWNLOAD_BUTTON_DESC" = "Hides the Download Button under the video player.";
 
 "STOCK_VOLUME_HUD" = "ใช้ HUD ระดับเสียง iOS ต้นฉบับ";
 "STOCK_VOLUME_HUD_DESC" = "Show the system volume overlay instead of YouTube's custom volume HUD. App restart is required.";
