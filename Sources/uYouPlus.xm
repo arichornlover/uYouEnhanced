@@ -2672,14 +2672,5 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredUpcomingStreamArray(NS
     if (![allKeys containsObject:@"noSuggestedVideoAtEnd"]) {
         [[NSUserDefaults standardUserDefaults] setBool:YES forKey:@"noSuggestedVideoAtEnd"];
     }
-// Legacy uYou 3.0.2 setting: Playback Speed Controls
-// Set default to disabled on iPads
-    if (![allKeys containsObject:@"showPlaybackRate"]) {
-        if (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPhone) {
-            [[NSUserDefaults standardUserDefaults] setBool:YES forKey:@"showPlaybackRate"];
-        } else {
-            [[NSUserDefaults standardUserDefaults] setBool:NO forKey:@"showPlaybackRate"];
-        }
-    }
 }
 
