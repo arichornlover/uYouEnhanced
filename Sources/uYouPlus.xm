@@ -478,8 +478,7 @@ static void UYTLaunchShortsDownload(UIView *sourceView) {
                     if (!formats || formats.count == 0) {
                         UYTDebugErr(@"[uYouPlus] Shorts download: no formats resolved %@", error);
                     } else {
-                        UYTDebugInfo(@"[uYouPlus] Shorts download resolved %lu formats",
-                                     (unsigned)formats.count);
+                        UYTDebugInfo(@"[uYouPlus] Shorts download resolved %u formats", formats.count);
                         // Hand off to the existing download UI — the pipeline has
                         // already picked the best muxed/audio/video triple.  The
                         // overlay will present the uYou download sheet.
