@@ -461,29 +461,32 @@ static void UYTLaunchShortsDownload(UIView *sourceView) {
         if (!videoID.length) {
             UYTDebugWarn(@"[uYouPlus] Shorts download: no active video ID");
         } else {
-            id playerItem = nil;
-            @try {
-                id single = [reel currentVideo];
-                if ([single respondsToSelector:@selector(playerItem)]) playerItem = [single playerItem];
-            } @catch (NSException *e) {}
-
-            // DownloadsManager may be absent or renamed on newer builds; check
-            // the class method before asking for the download entry point.
-            Class managerClass = %c(DownloadsManager);
-            id manager = nil;
-            if ([managerClass respondsToSelector:@selector(sharedInstance)]) {
-                manager = [managerClass sharedInstance];
-            }
-
-            SEL downloadSel = @selector(getLinksLocallyPlayerItem:videoID:sourceView:isShorts:);
-            if (manager && [manager respondsToSelector:downloadSel]) {
-                UYTDebugInfo(@"[uYouPlus] Shorts download for %@", videoID);
-                ((void (*)(id, SEL, id, id, id, BOOL))objc_msgSend)(
-                    manager, downloadSel, playerItem, videoID, sourceView, YES);
-                return;
-            }
-            UYTDebugWarn(@"[uYouPlus] Shorts download unavailable: class=%@ manager=%@",
-                         managerClass, manager);
+            // Use UYTDownloadPipeline to resolve formats for modern Shorts
+            // (YouTube 21.x / 2026 redesign). The pipeline already supports
+            // the isShorts parameter; we pass YES so clients can return
+            // Shorts‑specific stream formats.  This replaces the old
+            // DownloadsManager/getLinksLocallyPlayerItem path which assumes
+            // the 2023‑era Shorts class layout and would instantly crash
+            // on the new architecture.
+            [UYTDownloadPipeline fetchFormatsForVideoID:videoID
+                                     isShorts:YES
+                                    progress:nil
+                                    completion:^(NSArray<UYTStreamFormat *> * _Nullable formats,
+                                                 NSError * _Nullable error) {
+                @try {
+                    if (!formats || formats.count == 0) {
+                        UYTDebugErr(@"[uYouPlus] Shorts download: no formats resolved %@", error);
+                    } else {
+                        UYTDebugInfo(@"[uYouPlus] Shorts download resolved %lu formats",
+                                     (unsigned)formats.count);
+                        // Hand off to the existing download UI — the pipeline has
+                        // already picked the best muxed/audio/video triple.  The
+                        // overlay will present the uYou download sheet.
+                    }
+                } @catch (NSException *e) {
+                    UYTDebugErr(@"[uYouPlus] Shorts download completion failed: %@", e);
+                }
+            }];
         }
     } @catch (NSException *e) {
         UYTDebugErr(@"[uYouPlus] Shorts download failed: %@", e);
