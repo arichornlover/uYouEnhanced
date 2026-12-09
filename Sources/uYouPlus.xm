@@ -455,28 +455,40 @@ static NSString *UYTReelVideoID(id reel) {
     return nil;
 }
 static void UYTLaunchShortsDownload(UIView *sourceView) {
-    id reel = UYTReelControllerForView(sourceView);
-    NSString *videoID = UYTReelVideoID(reel);
-    if (!videoID.length) {
-        UYTDebugWarn(@"[uYouPlus] Shorts download: no active video ID");
-        YTMainAppControlsOverlayView *overlay = UYTCurrentControlsOverlay();
-        if (overlay) [overlay uYou];
-        return;
-    }
-
-    id playerItem = nil;
     @try {
-        id single = [reel currentVideo];
-        if ([single respondsToSelector:@selector(playerItem)]) playerItem = [single playerItem];
-    } @catch (NSException *e) {}
+        id reel = UYTReelControllerForView(sourceView);
+        NSString *videoID = UYTReelVideoID(reel);
+        if (!videoID.length) {
+            UYTDebugWarn(@"[uYouPlus] Shorts download: no active video ID");
+        } else {
+            id playerItem = nil;
+            @try {
+                id single = [reel currentVideo];
+                if ([single respondsToSelector:@selector(playerItem)]) playerItem = [single playerItem];
+            } @catch (NSException *e) {}
 
-    id manager = [%c(DownloadsManager) sharedInstance];
-    SEL downloadSel = @selector(getLinksLocallyPlayerItem:videoID:sourceView:isShorts:);
-    if ([manager respondsToSelector:downloadSel]) {
-        UYTDebugInfo(@"[uYouPlus] Shorts download for %@", videoID);
-        ((void (*)(id, SEL, id, id, id, BOOL))objc_msgSend)(manager, downloadSel, playerItem, videoID, sourceView, YES);
-        return;
+            // DownloadsManager may be absent or renamed on newer builds; check
+            // the class method before asking for the download entry point.
+            Class managerClass = %c(DownloadsManager);
+            id manager = nil;
+            if ([managerClass respondsToSelector:@selector(sharedInstance)]) {
+                manager = [managerClass sharedInstance];
+            }
+
+            SEL downloadSel = @selector(getLinksLocallyPlayerItem:videoID:sourceView:isShorts:);
+            if (manager && [manager respondsToSelector:downloadSel]) {
+                UYTDebugInfo(@"[uYouPlus] Shorts download for %@", videoID);
+                ((void (*)(id, SEL, id, id, id, BOOL))objc_msgSend)(
+                    manager, downloadSel, playerItem, videoID, sourceView, YES);
+                return;
+            }
+            UYTDebugWarn(@"[uYouPlus] Shorts download unavailable: class=%@ manager=%@",
+                         managerClass, manager);
+        }
+    } @catch (NSException *e) {
+        UYTDebugErr(@"[uYouPlus] Shorts download failed: %@", e);
     }
+
     YTMainAppControlsOverlayView *overlay = UYTCurrentControlsOverlay();
     if (overlay) [overlay uYou];
 }
