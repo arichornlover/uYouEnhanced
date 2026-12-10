@@ -69,8 +69,8 @@ jobs:
           OFFSETS=$(echo "${{ inputs.offsets }}" | tr ',;' '  ')
           for DY in $DYLIBS; do
             echo "=== symbolicate $DY (offsets: $OFFSETS) ===" | tee -a "$REPORT"
-            python3 Scripts/crash_analyzer.py info "$DY" 2>&1 | tee -a "$REPORT"
-            python3 Scripts/crash_analyzer.py symbolicate "$DY" $OFFSETS 2>&1 | tee -a "$REPORT"
+            python3 Scripts/crash-analysis/crash_analyzer.py info "$DY" 2>&1 | tee -a "$REPORT"
+            python3 Scripts/crash-analysis/crash_analyzer.py symbolicate "$DY" $OFFSETS 2>&1 | tee -a "$REPORT"
           done
 
       - name: Audit tweak selectors vs YouTube binary
@@ -81,7 +81,7 @@ jobs:
           for DY in $DYLIBS; do
             echo "" | tee -a "$REPORT"
             echo "=== audit: $DY vs $APP_BIN ===" | tee -a "$REPORT"
-            python3 Scripts/crash_analyzer.py audit "$APP_BIN" "$DY" 2>&1 | tee -a "$REPORT"
+            python3 Scripts/crash-analysis/crash_analyzer.py audit "$APP_BIN" "$DY" 2>&1 | tee -a "$REPORT"
           done
 
       - name: Dump reference data (selectors/symbols) for offline digging
@@ -92,14 +92,14 @@ jobs:
           mkdir -p refdata
           echo "" >> "$REPORT"
           echo "=== YouTube selector count ===" >> "$REPORT"
-          python3 Scripts/crash_analyzer.py selectors "$APP_BIN" > refdata/youtube_selectors.txt 2>&1 || true
+          python3 Scripts/crash-analysis/crash_analyzer.py selectors "$APP_BIN" > refdata/youtube_selectors.txt 2>&1 || true
           wc -l refdata/youtube_selectors.txt >> "$REPORT"
           i=0
           for DY in $DYLIBS; do
             i=$((i+1))
-            python3 Scripts/crash_analyzer.py selectors "$DY" > "refdata/dylib${i}_defined_selectors.txt" 2>&1 || true
-            python3 Scripts/crash_analyzer.py syms "$DY"       > "refdata/dylib${i}_symbols.txt" 2>&1 || true
-            python3 Scripts/crash_analyzer.py funcstarts "$DY" > "refdata/dylib${i}_funcstarts.txt" 2>&1 || true
+            python3 Scripts/crash-analysis/crash_analyzer.py selectors "$DY" > "refdata/dylib${i}_defined_selectors.txt" 2>&1 || true
+            python3 Scripts/crash-analysis/crash_analyzer.py syms "$DY"       > "refdata/dylib${i}_symbols.txt" 2>&1 || true
+            python3 Scripts/crash-analysis/crash_analyzer.py funcstarts "$DY" > "refdata/dylib${i}_funcstarts.txt" 2>&1 || true
           done
 
       - name: Upload analysis report
