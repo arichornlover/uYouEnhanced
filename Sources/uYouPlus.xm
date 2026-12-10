@@ -1915,12 +1915,14 @@ static BOOL containsWatchMoreShortsMarker(NSString *string) {
 static NSString *printableStringFromData(NSData *data) {
     if (!data.length) return nil;
     const unsigned char *bytes = (const unsigned char *)data.bytes;
-    NSMutableString *result = [NSMutableString stringWithCapacity:data.length];
-    for (NSUInteger i = 0; i < data.length; i++) {
+    NSUInteger length = data.length;
+    unichar *buffer = malloc(length * sizeof(unichar));
+    if (!buffer) return nil;
+    for (NSUInteger i = 0; i < length; i++) {
         unsigned char byte = bytes[i];
-        [result appendFormat:@"%c", (byte >= 0x20 && byte < 0x7F) ? byte : ' '];
+        buffer[i] = (byte >= 0x20 && byte < 0x7F) ? (unichar)byte : (unichar)' ';
     }
-    return result;
+    return [[NSString alloc] initWithCharactersNoCopy:buffer length:length freeWhenDone:YES];
 }
 
 // #1017: standalone Shorts cards can be ordinary feed entries rather than a
@@ -1967,36 +1969,80 @@ static void removeShortsItemsFromArray(NSMutableArray *items) {
 
 static NSMutableArray <YTIItemSectionRenderer *> *filteredUpcomingStreamArray(NSArray <YTIItemSectionRenderer *> *array);
 
+// Feed batches re-run the filters over every section already on screen. Sections
+// are pointer-identified and their remove/keep decision is cached so only freshly
+// appended sections pay for the protobuf description scans.
+static NSMapTable *UYTFilterDecisionCache(BOOL upcoming) {
+    static NSMapTable *shortsCache;
+    static NSMapTable *upcomingCache;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        NSPointerFunctionsOptions keyOptions = NSPointerFunctionsWeakMemory | NSPointerFunctionsObjectPointerPersonality;
+        shortsCache = [[NSMapTable alloc] initWithKeyOptions:keyOptions
+                                                valueOptions:NSPointerFunctionsStrongMemory
+                                                    capacity:64];
+        upcomingCache = [[NSMapTable alloc] initWithKeyOptions:keyOptions
+                                                  valueOptions:NSPointerFunctionsStrongMemory
+                                                      capacity:64];
+    });
+    return upcoming ? upcomingCache : shortsCache;
+}
+
+static BOOL UYTCachedFilterDecision(NSMapTable *cache, id sectionRenderer, BOOL *found) {
+    @synchronized (cache) {
+        NSNumber *decision = [cache objectForKey:sectionRenderer];
+        if (decision) {
+            if (found) *found = YES;
+            return decision.boolValue;
+        }
+    }
+    if (found) *found = NO;
+    return NO;
+}
+
+static void UYTCacheFilterDecision(NSMapTable *cache, id sectionRenderer, BOOL remove) {
+    @synchronized (cache) {
+        [cache setObject:@(remove) forKey:sectionRenderer];
+    }
+}
+
+static BOOL UYTFilterShortsSection(id sectionRenderer) {
+    if ([sectionRenderer isKindOfClass:%c(YTIShelfRenderer)] ||
+        [sectionRenderer isKindOfClass:%c(YTIItemSectionRenderer)]) {
+        NSString *sectionDescription = [sectionRenderer description];
+        if ([sectionDescription rangeOfString:@"shorts_shelf" options:NSCaseInsensitiveSearch].location != NSNotFound ||
+            containsWatchMoreShortsMarker(sectionDescription)) {
+            return YES;
+        }
+    }
+    if ([sectionRenderer isKindOfClass:%c(YTIShelfRenderer)]) {
+        YTIShelfSupportedRenderers *content = ((YTIShelfRenderer *)sectionRenderer).content;
+        removeShortsItemsFromArray(content.horizontalListRenderer.itemsArray);
+        return NO;
+    }
+    if ([sectionRenderer isKindOfClass:%c(YTIItemSectionRenderer)]) {
+        NSMutableArray *contents = ((YTIItemSectionRenderer *)sectionRenderer).contentsArray;
+        removeShortsItemsFromArray(contents);
+        return contents && contents.count == 0;
+    }
+    return isShortsRenderer(sectionRenderer);
+}
+
 static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <YTIItemSectionRenderer *> *array) {
     if (![[NSUserDefaults standardUserDefaults] boolForKey:@"hideShortsCells"] || !array) {
         return [array mutableCopy];
     }
     NSMutableArray *newArray = [array mutableCopy];
+    NSMapTable *cache = UYTFilterDecisionCache(NO);
     NSMutableIndexSet *removeIndexes = [NSMutableIndexSet indexSet];
     [newArray enumerateObjectsUsingBlock:^(id sectionRenderer, NSUInteger idx, BOOL *stop) {
-        NSString *sectionDescription = [sectionRenderer description];
-        if ([sectionRenderer isKindOfClass:%c(YTIShelfRenderer)]) {
-            if ([sectionDescription rangeOfString:@"shorts_shelf" options:NSCaseInsensitiveSearch].location != NSNotFound ||
-                containsWatchMoreShortsMarker(sectionDescription)) {
-                [removeIndexes addIndex:idx];
-                return;
-            }
-            YTIShelfSupportedRenderers *content = ((YTIShelfRenderer *)sectionRenderer).content;
-            removeShortsItemsFromArray(content.horizontalListRenderer.itemsArray);
-            return;
+        BOOL found = NO;
+        BOOL remove = UYTCachedFilterDecision(cache, sectionRenderer, &found);
+        if (!found) {
+            remove = UYTFilterShortsSection(sectionRenderer);
+            UYTCacheFilterDecision(cache, sectionRenderer, remove);
         }
-        if ([sectionRenderer isKindOfClass:%c(YTIItemSectionRenderer)]) {
-            if ([sectionDescription rangeOfString:@"shorts_shelf" options:NSCaseInsensitiveSearch].location != NSNotFound ||
-                containsWatchMoreShortsMarker(sectionDescription)) {
-                [removeIndexes addIndex:idx];
-                return;
-            }
-            NSMutableArray *contents = ((YTIItemSectionRenderer *)sectionRenderer).contentsArray;
-            removeShortsItemsFromArray(contents);
-            if (contents && contents.count == 0) [removeIndexes addIndex:idx];
-            return;
-        }
-        if (isShortsRenderer(sectionRenderer)) [removeIndexes addIndex:idx];
+        if (remove) [removeIndexes addIndex:idx];
     }];
     [newArray removeObjectsAtIndexes:removeIndexes];
     return newArray;
@@ -2068,24 +2114,33 @@ static void removeUpcomingStreamItemsFromArray(NSMutableArray *items) {
     [items removeObjectsAtIndexes:indexes];
 }
 
+static BOOL UYTFilterUpcomingSection(id sectionRenderer) {
+    if ([sectionRenderer isKindOfClass:%c(YTIShelfRenderer)]) {
+        YTIShelfSupportedRenderers *content = ((YTIShelfRenderer *)sectionRenderer).content;
+        removeUpcomingStreamItemsFromArray(content.horizontalListRenderer.itemsArray);
+        return isUpcomingStreamRenderer(sectionRenderer);
+    }
+    if ([sectionRenderer isKindOfClass:%c(YTIItemSectionRenderer)]) {
+        NSMutableArray *contents = ((YTIItemSectionRenderer *)sectionRenderer).contentsArray;
+        removeUpcomingStreamItemsFromArray(contents);
+        return isUpcomingStreamRenderer(sectionRenderer) || (contents && contents.count == 0);
+    }
+    return isUpcomingStreamRenderer(sectionRenderer);
+}
+
 static NSMutableArray <YTIItemSectionRenderer *> *filteredUpcomingStreamArray(NSArray <YTIItemSectionRenderer *> *array) {
     if (!IS_ENABLED(kHideUpcomingStreams) || !array) return [array mutableCopy];
     NSMutableArray *newArray = [array mutableCopy];
+    NSMapTable *cache = UYTFilterDecisionCache(YES);
     NSMutableIndexSet *removeIndexes = [NSMutableIndexSet indexSet];
     [newArray enumerateObjectsUsingBlock:^(id sectionRenderer, NSUInteger idx, BOOL *stop) {
-        if ([sectionRenderer isKindOfClass:%c(YTIShelfRenderer)]) {
-            YTIShelfSupportedRenderers *content = ((YTIShelfRenderer *)sectionRenderer).content;
-            removeUpcomingStreamItemsFromArray(content.horizontalListRenderer.itemsArray);
-            if (isUpcomingStreamRenderer(sectionRenderer)) [removeIndexes addIndex:idx];
-            return;
+        BOOL found = NO;
+        BOOL remove = UYTCachedFilterDecision(cache, sectionRenderer, &found);
+        if (!found) {
+            remove = UYTFilterUpcomingSection(sectionRenderer);
+            UYTCacheFilterDecision(cache, sectionRenderer, remove);
         }
-        if ([sectionRenderer isKindOfClass:%c(YTIItemSectionRenderer)]) {
-            NSMutableArray *contents = ((YTIItemSectionRenderer *)sectionRenderer).contentsArray;
-            removeUpcomingStreamItemsFromArray(contents);
-            if (isUpcomingStreamRenderer(sectionRenderer) || (contents && contents.count == 0)) [removeIndexes addIndex:idx];
-            return;
-        }
-        if (isUpcomingStreamRenderer(sectionRenderer)) [removeIndexes addIndex:idx];
+        if (remove) [removeIndexes addIndex:idx];
     }];
     [newArray removeObjectsAtIndexes:removeIndexes];
     return newArray;
