@@ -807,6 +807,16 @@ static void UYTLaunchShortsDownload(UIView *sourceView) {
 
 %end
 
+// Modern player bar (19.22.3+): the old enableSnapToChapter property is gone and
+// the scrubber consults this delegate callback instead - @bhackel / YouMod
+%hook YTInlinePlayerBarContainerView
+
+- (void)inlinePlayerBarView:(id)arg1 didScrubToChapteredTime:(CGFloat)arg2 shouldSnap:(BOOL)arg3 {
+    %orig(arg1, arg2, IS_ENABLED(kSnapToChapter) ? NO : arg3);
+}
+
+%end
+
 // YTNoHoverCards: https://github.com/level3tjg/YTNoHoverCards
 %hook YTCreatorEndscreenView
 

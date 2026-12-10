@@ -44,7 +44,7 @@
 "DISABLE_DOUBLE_TAP_TO_SEEK_DESC" = "Prevent double-tapping the video from skipping forward or backward.";
 
 "SNAP_TO_CHAPTER" = "Disable snap to chapters";
-"SNAP_TO_CHAPTER_DESC" = "Stop the seek bar from snapping to chapter markers while scrubbing.";
+"SNAP_TO_CHAPTER_DESC" = "Stop the seek bar from snapping to chapter markers or the current position while scrubbing.";
 
 "FORCE_ORIGINAL_AUDIO_TRACK" = "Force original audio track";
 "FORCE_ORIGINAL_AUDIO_TRACK_DESC" = "Use the original audio track when a video offers multiple audio tracks.";
