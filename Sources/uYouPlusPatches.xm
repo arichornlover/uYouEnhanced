@@ -1,9 +1,60 @@
 #import "uYouPlusPatches.h"
+#import <dlfcn.h>
 #import <fcntl.h>
+#import <limits.h>
+#import <stdlib.h>
+#import <string.h>
 #import <unistd.h>
+#if defined(__has_feature) && __has_feature(ptrauth_calls)
+#import <ptrauth.h>
+#define UYT_CALLER_ADDR() ptrauth_strip(__builtin_return_address(0), ptrauth_key_return_address)
+#else
+#define UYT_CALLER_ADDR() __builtin_return_address(0)
+#endif
 
 #define YT_BUNDLE_ID @"com.google.ios.youtube"
 #define YT_NAME @"YouTube"
+
+// Scope NSBundle main-bundle spoofing to callers inside the app bundle so
+// Apple system frameworks (notably UserNotifications.framework / usernotificationsd)
+// see the real installed bundle ID on sideloaded builds (#1037).
+static char gMainBundlePrefix[PATH_MAX];
+static size_t gMainBundlePrefixLen = 0;
+
+static const char *UYTStripPrivatePrefix(const char *path) {
+    if (path && strncmp(path, "/private/", 9) == 0) {
+        return path + 8;
+    }
+    return path;
+}
+
+static void UYTInitMainBundlePrefix(void) {
+    NSString *bundlePath = [[NSBundle mainBundle] bundlePath];
+    if (!bundlePath.length) return;
+    const char *rawPath = bundlePath.fileSystemRepresentation;
+    if (!rawPath) return;
+
+    char resolvedPath[PATH_MAX];
+    const char *basePath = realpath(rawPath, resolvedPath) ? resolvedPath : rawPath;
+    const char *normPath = UYTStripPrivatePrefix(basePath);
+    size_t len = strlen(normPath);
+    while (len > 1 && normPath[len - 1] == '/') {
+        len--;
+    }
+    if (len + 2 > sizeof(gMainBundlePrefix)) return;
+    memcpy(gMainBundlePrefix, normPath, len);
+    gMainBundlePrefix[len] = '/';
+    gMainBundlePrefix[len + 1] = '\0';
+    gMainBundlePrefixLen = len + 1;
+}
+
+static BOOL UYTIsCallerInMainBundle(void *returnAddress) {
+    if (!returnAddress || gMainBundlePrefixLen == 0) return NO;
+    Dl_info info = {0};
+    if (dladdr(returnAddress, &info) == 0 || !info.dli_fname) return NO;
+    const char *callerPath = UYTStripPrivatePrefix(info.dli_fname);
+    return strncmp(callerPath, gMainBundlePrefix, gMainBundlePrefixLen) == 0;
+}
 
 static NSString *accessGroupID() {
     NSDictionary *query = [NSDictionary dictionaryWithObjectsAndKeys:
@@ -42,14 +93,16 @@ static NSString *accessGroupID() {
     );
 }
 - (NSString *)bundleIdentifier {
-    if ([self isEqual:NSBundle.mainBundle])
+    void *caller = UYT_CALLER_ADDR();
+    if ([self isEqual:NSBundle.mainBundle] && UYTIsCallerInMainBundle(caller))
         return YT_BUNDLE_ID;
     return %orig;
 }
 - (NSDictionary *)infoDictionary {
+    void *caller = UYT_CALLER_ADDR();
     NSDictionary *dict = %orig;
-    if (![self isEqual:NSBundle.mainBundle])
-        return %orig;
+    if (!dict || ![self isEqual:NSBundle.mainBundle] || !UYTIsCallerInMainBundle(caller))
+        return dict;
     NSMutableDictionary *info = [dict mutableCopy];
     if (info[@"CFBundleIdentifier"]) info[@"CFBundleIdentifier"] = YT_BUNDLE_ID;
     if (info[@"CFBundleDisplayName"]) info[@"CFBundleDisplayName"] = YT_NAME;
@@ -57,12 +110,13 @@ static NSString *accessGroupID() {
     return info;
 }
 - (id)objectForInfoDictionaryKey:(NSString *)key {
+    void *caller = UYT_CALLER_ADDR();
     if (![self isEqual:NSBundle.mainBundle])
         return %orig;
-    if ([key isEqualToString:@"CFBundleIdentifier"])
-        return YT_BUNDLE_ID;
-    if ([key isEqualToString:@"CFBundleDisplayName"] || [key isEqualToString:@"CFBundleName"])
-        return YT_NAME;
+    BOOL isBundleId = [key isEqualToString:@"CFBundleIdentifier"];
+    BOOL isAppName = !isBundleId && ([key isEqualToString:@"CFBundleDisplayName"] || [key isEqualToString:@"CFBundleName"]);
+    if ((isBundleId || isAppName) && UYTIsCallerInMainBundle(caller))
+        return isBundleId ? YT_BUNDLE_ID : YT_NAME;
     return %orig;
 }
 %end
@@ -447,6 +501,7 @@ static BOOL UYTIsJailbroken(void) {
 }
 
 %ctor {
+    UYTInitMainBundlePrefix();
     %init;
     %init(gPatches);
     %init(gSideloadingPatches);
