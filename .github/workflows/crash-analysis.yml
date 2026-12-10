@@ -66,8 +66,7 @@ jobs:
             echo "EOF"
           } >> $GITHUB_ENV
 
-
-      - name: Parse .ips, Symbolicate & Disassemble Crashing Frame
+      - name: Parse .ips, Symbolicate & Reveal Redacted Selector
         if: ${{ inputs.ips_json != '' }}
         env:
           RAW_INPUT: ${{ inputs.ips_json }}
@@ -76,12 +75,11 @@ jobs:
           REPORT=analysis_report.txt
           : > "$REPORT"
 
-          # Only keep offsets from unsymbolicated frames (app/tweak frames, skipping Apple system frameworks)
+          # Extract ONLY offsets from frames where Apple hid the symbol
           OFFSETS=$(python3 -c '
           import os, json, re
           raw = os.environ["RAW_INPUT"]
           try:
-              # Wrap in braces if user pasted a partial JSON fragment
               snippet = raw.strip().rstrip(",")
               if not snippet.startswith("{"):
                   snippet = "{" + snippet + "}"
@@ -93,14 +91,13 @@ jobs:
                   raise SystemExit
           except Exception:
               pass
-          # Fallback: grab offsets if plain numbers/partial text were pasted
           nums = re.findall(r"\"imageOffset\"\s*:\s*(\d+)", raw) or re.findall(r"0x[0-9a-fA-F]+|\d+", raw)
           print(" ".join(dict.fromkeys(nums[:8])))
           ')
 
           echo "Target Unsymbolicated Offsets: $OFFSETS" | tee -a "$REPORT"
 
-          # Only scan YouTube, Module_Framework, and *uYou* dylibs
+          # Unfilter names across YouTube, Module_Framework, and *uYou* dylibs
           for TARGET in "$APP_BIN" $DYLIBS; do
             BASE=$(basename "$TARGET")
             if [[ "$TARGET" == "$APP_BIN" || "$BASE" == "Module_Framework" || "$BASE" == *"uYou"* ]]; then
@@ -108,6 +105,7 @@ jobs:
               echo "=== symbolicate $BASE ===" | tee -a "$REPORT"
               python3 Scripts/crash-analysis/crash_analyzer.py symbolicate "$TARGET" $OFFSETS 2>&1 | tee -a "$REPORT"
 
+              # Safely reveal the hidden "%s" selector at tweak offsets without huge dumps
               if [[ "$BASE" == *"uYou"* ]]; then
                 for OFF in $OFFSETS; do
                   DEC=$((OFF))
@@ -115,8 +113,8 @@ jobs:
                     HEX=$(printf "0x%x" "$DEC")
                     START=$(printf "0x%x" $((DEC > 128 ? DEC - 128 : 0)))
                     END=$(printf "0x%x" $((DEC + 64)))
-                    echo "--- Disassembly around $HEX in $BASE ---" | tee -a "$REPORT"
-                    objdump -d --macho --objc-meta-data --start-address="$START" --stop-address="$END" "$TARGET" 2>&1 | tee -a "$REPORT" || true
+                    echo "--- Instructions around $HEX in $BASE ---" | tee -a "$REPORT"
+                    objdump -d --macho --start-address="$START" --stop-address="$END" "$TARGET" 2>&1 | head -n 80 | tee -a "$REPORT" || true
                   fi
                 done
               fi
@@ -148,4 +146,3 @@ jobs:
           name: crash-analysis-report
           path: analysis_report.txt
           if-no-files-found: error
-
