@@ -1916,7 +1916,7 @@ static NSString *printableStringFromData(NSData *data) {
     if (!data.length) return nil;
     const unsigned char *bytes = (const unsigned char *)data.bytes;
     NSUInteger length = data.length;
-    unichar *buffer = malloc(length * sizeof(unichar));
+    unichar *buffer = (unichar *)malloc(length * sizeof(unichar));
     if (!buffer) return nil;
     for (NSUInteger i = 0; i < length; i++) {
         unsigned char byte = bytes[i];
