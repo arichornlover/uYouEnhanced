@@ -47,17 +47,25 @@ jobs:
           mkdir -p work
           unzip -q ipa/uYouEnhanced.ipa -d work
           APP_BIN=$(find work -type f -path '*Payload/*.app/*' -name '${{ inputs.app_binary_name }}' | head -n1)
+          [ -n "$APP_BIN" ] || { echo "::error::App binary '${{ inputs.app_binary_name }}' not found in Payload"; exit 1; }
           echo "APP_BIN=$APP_BIN" >> $GITHUB_ENV
 
-          # Find all dylibs AND Frameworks (like Module_Framework)
-          DYLIBS=$(find work -type f \( -name '*.dylib' -o -path '*.framework/*' ! -name '*.plist' ! -name '*.nib' ! -name '*.strings' \) | while read f; do
-            file "$f" | grep -q "Mach-O" && echo "$f"
+          # Find all dylibs AND Frameworks (like Module_Framework) safely under set -e
+          DYLIBS=$(find work -type f \( -name '*.dylib' -o -path '*.framework/*' \) | while IFS= read -r f; do
+            if file -b "$f" | grep -q "Mach-O"; then
+              echo "$f"
+            fi
           done)
+
+          echo "Indexed Mach-O binaries:"
+          echo "$DYLIBS"
+
           {
             echo "DYLIBS<<EOF"
             echo "$DYLIBS"
             echo "EOF"
           } >> $GITHUB_ENV
+
 
       - name: Parse .ips, Symbolicate & Disassemble Crashing Frame
         if: ${{ inputs.ips_json != '' }}
