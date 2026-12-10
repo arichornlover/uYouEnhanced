@@ -76,38 +76,50 @@ jobs:
           REPORT=analysis_report.txt
           : > "$REPORT"
 
-          # Safely extract all imageOffset numbers without bash quote errors
+          # Only keep offsets from unsymbolicated frames (app/tweak frames, skipping Apple system frameworks)
           OFFSETS=$(python3 -c '
-          import os, re
+          import os, json, re
           raw = os.environ["RAW_INPUT"]
-          ips_offsets = re.findall(r"\"imageOffset\"\s*:\s*(\d+)", raw)
-          if ips_offsets:
-              print(" ".join(dict.fromkeys(ips_offsets)))
-          else:
-              print(" ".join(re.findall(r"0x[0-9a-fA-F]+|\d+", raw)))
+          try:
+              # Wrap in braces if user pasted a partial JSON fragment
+              snippet = raw.strip().rstrip(",")
+              if not snippet.startswith("{"):
+                  snippet = "{" + snippet + "}"
+              data = json.loads(snippet)
+              frames = data.get("lastExceptionBacktrace", [])
+              unsymbolicated = [str(f["imageOffset"]) for f in frames if "symbol" not in f]
+              if unsymbolicated:
+                  print(" ".join(dict.fromkeys(unsymbolicated)))
+                  raise SystemExit
+          except Exception:
+              pass
+          # Fallback: grab offsets if plain numbers/partial text were pasted
+          nums = re.findall(r"\"imageOffset\"\s*:\s*(\d+)", raw) or re.findall(r"0x[0-9a-fA-F]+|\d+", raw)
+          print(" ".join(dict.fromkeys(nums[:8])))
           ')
 
-          echo "Target Offsets: $OFFSETS" | tee -a "$REPORT"
+          echo "Target Unsymbolicated Offsets: $OFFSETS" | tee -a "$REPORT"
 
-          # Check uYou, uYouEnhanced, and Module_Framework first for clarity
+          # Only scan YouTube, Module_Framework, and *uYou* dylibs
           for TARGET in "$APP_BIN" $DYLIBS; do
             BASE=$(basename "$TARGET")
-            echo "" | tee -a "$REPORT"
-            echo "=== symbolicate $BASE ===" | tee -a "$REPORT"
-            python3 Scripts/crash-analysis/crash_analyzer.py symbolicate "$TARGET" $OFFSETS 2>&1 | tee -a "$REPORT"
+            if [[ "$TARGET" == "$APP_BIN" || "$BASE" == "Module_Framework" || "$BASE" == *"uYou"* ]]; then
+              echo "" | tee -a "$REPORT"
+              echo "=== symbolicate $BASE ===" | tee -a "$REPORT"
+              python3 Scripts/crash-analysis/crash_analyzer.py symbolicate "$TARGET" $OFFSETS 2>&1 | tee -a "$REPORT"
 
-            # Disassemble around tweak offsets (< 5MB) in uYou / uYouEnhanced to reveal redacted selectors
-            if [[ "$BASE" == *"uYou"* ]]; then
-              for OFF in $OFFSETS; do
-                DEC=$((OFF))
-                if [ "$DEC" -lt 5000000 ]; then
-                  HEX=$(printf "0x%x" "$DEC")
-                  START=$(printf "0x%x" $((DEC > 128 ? DEC - 128 : 0)))
-                  END=$(printf "0x%x" $((DEC + 64)))
-                  echo "--- Disassembly around $HEX in $BASE ---" | tee -a "$REPORT"
-                  objdump -d --macho --objc-meta-data --start-address="$START" --stop-address="$END" "$TARGET" 2>&1 | tee -a "$REPORT" || true
-                fi
-              done
+              if [[ "$BASE" == *"uYou"* ]]; then
+                for OFF in $OFFSETS; do
+                  DEC=$((OFF))
+                  if [ "$DEC" -lt 5000000 ]; then
+                    HEX=$(printf "0x%x" "$DEC")
+                    START=$(printf "0x%x" $((DEC > 128 ? DEC - 128 : 0)))
+                    END=$(printf "0x%x" $((DEC + 64)))
+                    echo "--- Disassembly around $HEX in $BASE ---" | tee -a "$REPORT"
+                    objdump -d --macho --objc-meta-data --start-address="$START" --stop-address="$END" "$TARGET" 2>&1 | tee -a "$REPORT" || true
+                  fi
+                done
+              fi
             fi
           done
 
