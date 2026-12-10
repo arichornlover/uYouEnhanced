@@ -1024,13 +1024,34 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 %end
 %end
 
+static inline UIInterfaceOrientationMask UYTForceLandscapeRightMask(UIInterfaceOrientationMask mask) {
+    if (mask & UIInterfaceOrientationMaskLandscape) {
+        return (mask & ~UIInterfaceOrientationMaskLandscapeLeft) | UIInterfaceOrientationMaskLandscapeRight;
+    }
+    return mask;
+}
+
 %group gFullscreenToTheRight
 %hook YTWatchViewController
+- (UIInterfaceOrientationMask)preferredFullscreenOrientations {
+    return UYTForceLandscapeRightMask(%orig);
+}
+- (UIInterfaceOrientationMask)allowedFullScreenOrientations {
+    return UYTForceLandscapeRightMask(%orig);
+}
 - (UIInterfaceOrientationMask)supportedInterfaceOrientations {
-    return UIInterfaceOrientationMaskLandscapeRight;
+    return UYTForceLandscapeRightMask(%orig);
 }
 - (UIInterfaceOrientation)preferredInterfaceOrientationForPresentation {
     return UIInterfaceOrientationLandscapeRight;
+}
+%end
+%hook YTWatchLayerViewController
+- (UIInterfaceOrientationMask)supportedInterfaceOrientations {
+    return UYTForceLandscapeRightMask(%orig);
+}
+- (void)requestGeometryUpdateWithInterfaceOrientationMask:(UIInterfaceOrientationMask)mask errorHandler:(id)errorHandler {
+    %orig(UYTForceLandscapeRightMask(mask), errorHandler);
 }
 %end
 %end
@@ -1780,7 +1801,7 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <Y
 %end
 
 %group gNoVideosInFullscreen
-%hook YTFullScreenEngagementOverlayView
+%hook YTFullscreenEngagementOverlayView
 - (void)setRelatedVideosView:(id)view {
 }
 - (void)updateRelatedVideosViewSafeAreaInsets {
@@ -1790,7 +1811,7 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <Y
 }
 %end
 
-%hook YTFullScreenEngagementOverlayController
+%hook YTFullscreenEngagementOverlayController
 - (void)setRelatedVideosVisible:(BOOL)visible {
 }
 - (BOOL)relatedVideosPeekingEnabled {
