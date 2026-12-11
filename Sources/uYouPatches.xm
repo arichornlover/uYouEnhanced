@@ -425,7 +425,7 @@ static void UYTFallbackToVideoOnly(id item) {
             ];
             for (NSString *relative in relativeCandidates) {
                 NSString *candidate = [docs stringByAppendingPathComponent:relative];
-                if ([fm fileExistsAtPath:candidate]) {
+                if (UYTUsableFinalFile(candidate)) {
                     src = candidate;
                     usedMuxed = YES;
                     break;
@@ -533,10 +533,13 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
 
             for (NSString *cand in candidates) {
                 if (!UYTUsableFinalFile(cand)) continue;
-                if ([fm fileExistsAtPath:filePath]) [fm removeItemAtPath:filePath error:nil];
-                NSError *err = nil;
-                BOOL ok = [fm moveItemAtPath:cand toPath:filePath error:&err];
-                if (!ok) ok = [fm copyItemAtPath:cand toPath:filePath error:&err];
+                BOOL ok = [[cand stringByStandardizingPath]
+                    isEqualToString:[filePath stringByStandardizingPath]];
+                if (!ok) {
+                    if ([fm fileExistsAtPath:filePath]) [fm removeItemAtPath:filePath error:nil];
+                    ok = [fm moveItemAtPath:cand toPath:filePath error:nil];
+                    if (!ok) ok = [fm copyItemAtPath:cand toPath:filePath error:nil];
+                }
                 if (ok && UYTUsableFinalFile(filePath)) {
                     UYTPatchWarn(@"[uYouPatches] forced completion via %@", cand);
                     // Mimic uYou's native completion: it posts download/conversion
