@@ -1,9 +1,59 @@
 #import "uYouPlusPatches.h"
+#import <dlfcn.h>
 #import <fcntl.h>
+#import <limits.h>
+#import <stdlib.h>
+#import <string.h>
 #import <unistd.h>
+#if defined(__has_feature) && __has_feature(ptrauth_calls)
+#import <ptrauth.h>
+#define UYT_CALLER_ADDR() ptrauth_strip(__builtin_return_address(0), ptrauth_key_return_address)
+#else
+#define UYT_CALLER_ADDR() __builtin_return_address(0)
+#endif
 
 #define YT_BUNDLE_ID @"com.google.ios.youtube"
 #define YT_NAME @"YouTube"
+
+// iOS itself has to see the real bundle ID, or it refuses to ask for notifications on
+// sideloaded installs (#1037). Only code inside the app gets the fake one.
+static char gMainBundlePrefix[PATH_MAX];
+static size_t gMainBundlePrefixLen = 0;
+
+static const char *UYTStripPrivatePrefix(const char *path) {
+    if (path && strncmp(path, "/private/", 9) == 0) {
+        return path + 8;
+    }
+    return path;
+}
+
+static void UYTInitMainBundlePrefix(void) {
+    NSString *bundlePath = [[NSBundle mainBundle] bundlePath];
+    if (!bundlePath.length) return;
+    const char *rawPath = bundlePath.fileSystemRepresentation;
+    if (!rawPath) return;
+
+    char resolvedPath[PATH_MAX];
+    const char *basePath = realpath(rawPath, resolvedPath) ? resolvedPath : rawPath;
+    const char *normPath = UYTStripPrivatePrefix(basePath);
+    size_t len = strlen(normPath);
+    while (len > 1 && normPath[len - 1] == '/') {
+        len--;
+    }
+    if (len + 2 > sizeof(gMainBundlePrefix)) return;
+    memcpy(gMainBundlePrefix, normPath, len);
+    gMainBundlePrefix[len] = '/';
+    gMainBundlePrefix[len + 1] = '\0';
+    gMainBundlePrefixLen = len + 1;
+}
+
+static BOOL UYTIsCallerInMainBundle(void *returnAddress) {
+    if (!returnAddress || gMainBundlePrefixLen == 0) return NO;
+    Dl_info info = {0};
+    if (dladdr(returnAddress, &info) == 0 || !info.dli_fname) return NO;
+    const char *callerPath = UYTStripPrivatePrefix(info.dli_fname);
+    return strncmp(callerPath, gMainBundlePrefix, gMainBundlePrefixLen) == 0;
+}
 
 static NSString *accessGroupID() {
     NSDictionary *query = [NSDictionary dictionaryWithObjectsAndKeys:
@@ -30,6 +80,49 @@ static NSString *accessGroupID() {
 @end
 
 # pragma mark - YouTube patches
+
+// uYou overrides these methods too, after us. So this starts once the app launches, to run before
+// uYou's version, and asks CoreFoundation for the real values, which nobody overrides.
+static id UYTRealInfo(NSString *key) {
+    return (__bridge id)CFBundleGetValueForInfoDictionaryKey(CFBundleGetMainBundle(), (__bridge CFStringRef)key);
+}
+
+static BOOL UYTIsSpoofedKey(NSString *key) {
+    return [key isEqualToString:@"CFBundleIdentifier"] || [key isEqualToString:@"CFBundleDisplayName"] || [key isEqualToString:@"CFBundleName"];
+}
+
+%group gRealBundleID
+%hook NSBundle
+- (NSString *)bundleIdentifier {
+    if ([self isEqual:NSBundle.mainBundle] && !UYTIsCallerInMainBundle(UYT_CALLER_ADDR()))
+        return UYTRealInfo(@"CFBundleIdentifier");
+    return %orig;
+}
+- (NSDictionary *)infoDictionary {
+    if (![self isEqual:NSBundle.mainBundle] || UYTIsCallerInMainBundle(UYT_CALLER_ADDR()))
+        return %orig;
+    NSMutableDictionary *info = [%orig mutableCopy];
+    for (NSString *key in info.allKeys)
+        if (UYTIsSpoofedKey(key)) info[key] = UYTRealInfo(key);
+    return info;
+}
+- (id)objectForInfoDictionaryKey:(NSString *)key {
+    if (UYTIsSpoofedKey(key) && [self isEqual:NSBundle.mainBundle] && !UYTIsCallerInMainBundle(UYT_CALLER_ADDR()))
+        return UYTRealInfo(key);
+    return %orig;
+}
+%end
+%end
+
+%group gBeforeLaunch
+%hook YTAppDelegate
+- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
+    UYTInitMainBundlePrefix();
+    if (gMainBundlePrefixLen) %init(gRealBundleID);
+    return %orig;
+}
+%end
+%end
 
 %group gPatches
 
@@ -449,6 +542,7 @@ static BOOL UYTIsJailbroken(void) {
 %ctor {
     %init;
     %init(gPatches);
+    %init(gBeforeLaunch);
     %init(gSideloadingPatches);
     %init(gNotificationFix);
     BOOL diFixEnabled = [[NSUserDefaults standardUserDefaults] boolForKey:kEnableDynamicIslandFix];
