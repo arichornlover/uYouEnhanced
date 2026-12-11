@@ -85,9 +85,6 @@ BOOL uYouIsSideStore();
 - (float)rate;
 @end
 
-@interface YTFullScreenEngagementOverlayView : UIView
-@end
-
 @interface DownloadsPagerVC : UIViewController
 - (NSArray<UIViewController *> *)viewControllers;
 - (void)updatePageStyles;

@@ -873,7 +873,7 @@ static float uYouSavedPlaybackRate = 0.0f;
 // Note: shouldShowAutonavEndscreen is already hooked in uYouPlus.xm (gSection5).
 // Ensure the fullscreen engagement overlay doesn't block gestures
 // when related videos are disabled
-%hook YTFullScreenEngagementOverlayController
+%hook YTFullscreenEngagementOverlayController
 - (BOOL)isEnabled {
     // When noSuggestedVideo is enabled, completely disable the overlay
     // so it never appears and can't block swipe-to-dismiss
@@ -888,7 +888,7 @@ static float uYouSavedPlaybackRate = 0.0f;
 
 // Prevent the "More Videos" / "Related Videos" overlay from blocking
 // user interaction when it has no content to show
-%hook YTFullScreenEngagementOverlayView
+%hook YTFullscreenEngagementOverlayView
 - (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
     // If noSuggestedVideo is enabled, pass touches through (don't consume them)
     if (IS_ENABLED(@"noSuggestedVideo_enabled")) {
