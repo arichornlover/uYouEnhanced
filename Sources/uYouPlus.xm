@@ -1,6 +1,7 @@
 #import "uYouPlus.h"
 #import "UYTLog.h"
 #import "uYouPlusPatches.h"
+#import "uYouPatches.h"
 #import "DownloadPipeline.h"
 #import <objc/message.h>
 #import <YouTubeHeader/YTReelPlayerViewController.h>
@@ -8,6 +9,10 @@
 #import <YouTubeHeader/YTShortsPlayerViewController.h>
 #import <YouTubeHeader/YTFrostedGlassView.h>
 #import <YouTubeHeader/YTOfflineButtonPressedResponderEvent.h>
+#import <YouTubeHeader/YTActionSheetController.h>
+#import <YouTubeHeader/YTActionSheetAction.h>
+#import <YouTubeHeader/YTActionSheetDialogViewController.h>
+#import <YouTubeHeader/YTQTMButton.h>
 
 #pragma mark - Localization Bundle
 
@@ -455,45 +460,647 @@ static NSString *UYTReelVideoID(id reel) {
     } @catch (NSException *e) {}
     return nil;
 }
+// The Shorts quality sheet mirrors uYou 3.0.4's action sheet: the title is
+// "uYou\n<video title>", every adaptive video format is one row titled
+// "<qualityLabel> (<container>)" and the last row is "Audio Only (<container>)".
+// The selected row is turned back into a RequestItem and handed to uYou's own
+// downloader, with the resolved URLs seeded into UYTDownloadPipeline so its
+// DownloadItem hook swaps any expiring URLs for working ones.
+
+static const void *UYTShortsHeaderButtonKey = &UYTShortsHeaderButtonKey;
+
+@interface YTReelHeaderView (UYTShortsDownload)
+- (id)uYouButton;
+@end
+
+@interface YTActionSheetController (UYTShortsDownload)
+- (void)addAction:(YTActionSheetAction *)action;
+- (YTActionSheetDialogViewController *)dialogViewController;
+- (void)setSourceView:(UIView *)sourceView;
+@end
+
+@interface GOODialogView (UYTShortsDownload)
+- (UIImageView *)imageView;
+@end
+
+@interface YTActionSheetAction (UYTShortsDownload)
+@property (nonatomic, copy) NSString *accessibilityIdentifier;
+@end
+
+@interface YTQTMButton (UYTShortsDownload)
++ (instancetype)closeButtonWithTemplateImage;
+@end
+
+static id UYTSafeValueForKey(id object, NSString *key) {
+    if (!object || !key.length) return nil;
+    @try {
+        if ([object respondsToSelector:NSSelectorFromString(key)]) {
+            return [object valueForKey:key];
+        }
+    } @catch (NSException *e) {}
+    return nil;
+}
+
+// YTReelPlayerViewController.currentVideo is a YTSingleVideoController, its
+// singleVideo/videoData is a YTSingleVideo and only YTSingleVideo.video is the
+// MLVideo that owns videoDetails. The player's activeVideo.playerItem.video
+// path mirrors what old uYou used for Shorts and is populated earliest.
+static id UYTShortsVideoDetails(id reel) {
+    if (!reel) return nil;
+
+    id player = UYTSafeValueForKey(reel, @"player");
+    id playerItem = UYTSafeValueForKey(UYTSafeValueForKey(player, @"activeVideo"), @"playerItem");
+    id details = UYTSafeValueForKey(UYTSafeValueForKey(playerItem, @"video"), @"videoDetails")
+              ?: UYTSafeValueForKey(playerItem, @"videoDetails");
+    if (details) return details;
+
+    NSMutableArray *controllers = [NSMutableArray array];
+    id current = UYTSafeValueForKey(reel, @"currentVideo");
+    if (current) [controllers addObject:current];
+    id active = UYTSafeValueForKey(player, @"activeVideo");
+    if (active && active != current) [controllers addObject:active];
+
+    for (id controller in controllers) {
+        id single = UYTSafeValueForKey(controller, @"singleVideo")
+                 ?: UYTSafeValueForKey(controller, @"videoData");
+        details = UYTSafeValueForKey(UYTSafeValueForKey(single, @"video"), @"videoDetails");
+        if (details) return details;
+
+        id playback = UYTSafeValueForKey(single, @"playbackData");
+        details = UYTSafeValueForKey(UYTSafeValueForKey(playback, @"video"), @"videoDetails");
+        if (details) return details;
+        id response = UYTSafeValueForKey(playback, @"playerResponse");
+        details = UYTSafeValueForKey(UYTSafeValueForKey(response, @"playerData"), @"videoDetails");
+        if (details) return details;
+        details = UYTSafeValueForKey(response, @"videoDetails");
+        if (details) return details;
+    }
+
+    id response = UYTSafeValueForKey(player, @"playerResponse");
+    details = UYTSafeValueForKey(UYTSafeValueForKey(response, @"playerData"), @"videoDetails")
+           ?: UYTSafeValueForKey(response, @"videoDetails");
+    if (details) return details;
+    details = UYTSafeValueForKey(UYTSafeValueForKey(reel, @"model"), @"playerResponseOverride");
+    details = UYTSafeValueForKey(details, @"playerData") ?: details;
+    return UYTSafeValueForKey(details, @"videoDetails");
+}
+
+// Video details sometimes expose a formatted-string object instead of a plain
+// NSString, so unwrap the common text accessors before handing values to uYou.
+static NSString *UYTShortsStringValue(id object, NSString *key) {
+    id value = UYTSafeValueForKey(object, key);
+    if ([value isKindOfClass:[NSString class]] && [value length]) return value;
+    for (NSString *textKey in @[@"simpleText", @"toString", @"text", @"string"]) {
+        id text = UYTSafeValueForKey(value, textKey);
+        if ([text isKindOfClass:[NSString class]] && [text length]) return text;
+    }
+    return nil;
+}
+
+static NSString *UYTShortsVideoExtension(UYTStreamFormat *format) {
+    NSString *mime = [format.mimeType lowercaseString] ?: @"";
+    return [mime containsString:@"webm"] ? @"webm" : @"mp4";
+}
+
+static NSString *UYTShortsAudioExtension(UYTStreamFormat *format) {
+    NSString *mime = [format.mimeType lowercaseString] ?: @"";
+    return [mime containsString:@"webm"] ? @"webm" : @"m4a";
+}
+
+// uYou labelled the audio row by container ("mp4"/"webm"); keep that wording
+// while the downloader stores the MP4-class stream as .m4a.
+static NSString *UYTShortsAudioDisplayExtension(UYTStreamFormat *format) {
+    NSString *mime = [format.mimeType lowercaseString] ?: @"";
+    return [mime containsString:@"webm"] ? @"webm" : @"mp4";
+}
+
+// 2160p60 > 2160p > 1440p60 > 1440p > 1080p60 > 1080p > ... > 144p.
+static NSInteger UYTShortsQualityRank(NSString *label) {
+    if (!label.length) return 0;
+    NSInteger height = 0;
+    [[NSScanner scannerWithString:label] scanInteger:&height];
+    NSInteger rank = height * 100;
+    NSRange p = [label rangeOfString:@"p" options:NSCaseInsensitiveSearch];
+    if (p.location != NSNotFound && p.location + 1 < label.length) {
+        NSInteger fps = 0;
+        NSString *tail = [label substringFromIndex:p.location + 1];
+        [[NSScanner scannerWithString:tail] scanInteger:&fps];
+        if (fps >= 50) rank += 1;
+    }
+    return rank;
+}
+
+// uYou only auto-downloads when a default quality is set; "alwaysAsk" keeps
+// opening the quality sheet. Same key the rest of uYou reads.
+static NSString *UYTShortsPreferredQuality(void) {
+    id value = [[NSUserDefaults standardUserDefaults] objectForKey:@"downloadQuality"];
+    return [value isKindOfClass:[NSString class]] && [value length] ? value : @"alwaysAsk";
+}
+
+// Exact label first, otherwise the highest available quality that does not
+// exceed the requested one (2160p60 requested on a 1440p-only Short).
+static NSDictionary *UYTShortsAutoChoice(NSArray<NSDictionary *> *choices,
+                                         NSString *preferredQuality) {
+    if (!choices.count || !preferredQuality.length) return nil;
+    for (NSDictionary *choice in choices) {
+        if ([choice[@"label"] caseInsensitiveCompare:preferredQuality] == NSOrderedSame) {
+            return choice;
+        }
+    }
+
+    NSInteger wanted = UYTShortsQualityRank(preferredQuality);
+    if (!wanted) return nil;
+    NSDictionary *best = nil;
+    NSInteger bestRank = -1;
+    for (NSDictionary *choice in choices) {
+        NSInteger rank = [choice[@"rank"] integerValue];
+        if (rank <= wanted && rank > bestRank) {
+            best = choice;
+            bestRank = rank;
+        }
+    }
+    return best;
+}
+
+// uYou's menu listed every selectable video format. Keep that behaviour while
+// collapsing exact duplicates (same label and container) to the best bitrate.
+static NSArray<NSDictionary *> *UYTShortsVideoChoices(NSArray<UYTStreamFormat *> *formats) {
+    // Only split video/audio when both adaptive halves exist. Some Shorts only
+    // expose muxed streams, and picking an adaptive video then would leave the
+    // audio leg without a URL.
+    BOOL hasAdaptiveVideo = NO;
+    BOOL hasAdaptiveAudio = NO;
+    for (UYTStreamFormat *format in formats) {
+        if (format.hasVideo && !format.hasAudio) hasAdaptiveVideo = YES;
+        if (format.hasAudio && !format.hasVideo) hasAdaptiveAudio = YES;
+    }
+    BOOL useAdaptive = hasAdaptiveVideo && hasAdaptiveAudio;
+
+    NSMutableDictionary<NSString *, NSDictionary *> *byKey = [NSMutableDictionary dictionary];
+    for (UYTStreamFormat *format in formats) {
+        if (!format.hasVideo || !format.url.length) continue;
+        if (useAdaptive && format.hasAudio) continue;
+        if (!useAdaptive && !format.hasAudio) continue;
+
+        NSString *label = format.qualityLabel.length ? format.qualityLabel : @"Video";
+        NSString *ext = UYTShortsVideoExtension(format);
+        NSString *key = [NSString stringWithFormat:@"%@|%@", label, ext];
+        NSDictionary *existing = byKey[key];
+        long long bitrate = format.bitrate;
+        if (!existing || bitrate > [existing[@"bitrate"] longLongValue]) {
+            byKey[key] = @{ @"format": format,
+                            @"label": label,
+                            @"ext": ext,
+                            @"bitrate": @(bitrate),
+                            @"rank": @(UYTShortsQualityRank(label)) };
+        }
+    }
+
+    return [byKey.allValues sortedArrayUsingComparator:^NSComparisonResult(NSDictionary *a, NSDictionary *b) {
+        NSInteger rankA = [a[@"rank"] integerValue];
+        NSInteger rankB = [b[@"rank"] integerValue];
+        if (rankA != rankB) return rankA > rankB ? NSOrderedAscending : NSOrderedDescending;
+        long long bitrateA = [a[@"bitrate"] longLongValue];
+        long long bitrateB = [b[@"bitrate"] longLongValue];
+        if (bitrateA != bitrateB) return bitrateA > bitrateB ? NSOrderedAscending : NSOrderedDescending;
+        return [a[@"ext"] compare:b[@"ext"]];
+    }];
+}
+
+static UIViewController *UYTShortsTopViewController(void) {
+    // uYou already knows how to walk the modern tab/overlay hierarchy.
+    @try {
+        id manager = [DownloadsManager sharedInstance];
+        if ([manager respondsToSelector:@selector(topViewController)]) {
+            id top = [manager topViewController];
+            if ([top isKindOfClass:[UIViewController class]]) return top;
+        }
+    } @catch (NSException *e) {}
+
+    for (UIWindow *window in UYTCandidateWindows()) {
+        UIViewController *controller = window.rootViewController;
+        while (controller.presentedViewController) controller = controller.presentedViewController;
+        if (controller) return controller;
+    }
+    return nil;
+}
+
+static void UYTShortsShowErrorHUD(NSString *message) {
+    @try {
+        DownloadsManager *manager = [DownloadsManager sharedInstance];
+        if ([manager respondsToSelector:@selector(errorHUDWithMeessage:inView:delay:)]) {
+            [manager errorHUDWithMeessage:message inView:nil delay:2.0];
+        }
+    } @catch (NSException *e) {}
+}
+
+static void UYTShortsStartDownload(NSString *videoID,
+                                   NSString *title,
+                                   NSString *channel,
+                                   NSString *channelURL,
+                                   UIView *sourceView,
+                                   UYTStreamFormat *audio,
+                                   UYTStreamFormat *video,
+                                   BOOL audioOnly) {
+    @try {
+        if (audioOnly ? !audio.url.length : !video.url.length) {
+            UYTDebugErr(@"[uYouPlus] Shorts download %@ has no URL for selected format", videoID);
+            UYTShortsShowErrorHUD(@"Error!\nNo links found");
+            return;
+        }
+        RequestItem *request = [[RequestItem alloc] init];
+        request.videoID = videoID;
+        request.sourceView = sourceView;
+        request.title = title.length ? title : videoID;
+        request.channel = channel;
+        request.channelURL = channelURL;
+        request.type = audioOnly ? 0 : 2;
+        request.downloadQuality = UYTShortsPreferredQuality();
+
+        if (audioOnly) {
+            request.audioURL = audio.url;
+            request.audioFormat = UYTShortsAudioExtension(audio);
+        } else {
+            BOOL muxed = video && video.hasAudio;
+            request.audioURL = audio.url.length ? audio.url : (muxed ? video.url : nil);
+            request.audioFormat = audio ? UYTShortsAudioExtension(audio)
+                                        : (muxed ? UYTShortsVideoExtension(video) : nil);
+        }
+
+        NSMutableDictionary *info = [NSMutableDictionary dictionary];
+        if (audioOnly) {
+            info[@"qualityLabel"] = @"Audio Only";
+            info[@"quality"] = @"audio";
+            // Shorts identity for the queue; RequestItem.type stays 0 so uYou
+            // creates only the audio leg and writes a .m4a file.
+            info[@"type"] = @2;
+            UYTMarkAudioOnly(videoID, YES);
+            UYTStoreResolvedURLs(videoID, nil, audio.url, nil);
+        } else {
+            NSString *label = video.qualityLabel.length ? video.qualityLabel : @"Video";
+            info[@"qualityLabel"] = label;
+            info[@"quality"] = [label stringByReplacingOccurrencesOfString:@" " withString:@""];
+            info[@"type"] = @2;
+            info[@"videoURL"] = video.url;
+            info[@"videoFormat"] = UYTShortsVideoExtension(video);
+            UYTMarkAudioOnly(videoID, NO);
+            if (video.hasAudio) {
+                UYTStoreResolvedURLs(videoID, video.url, request.audioURL, nil);
+            } else {
+                UYTStoreResolvedURLs(videoID, nil, request.audioURL, video.url);
+            }
+        }
+
+        UYTDebugInfo(@"[uYouPlus] Shorts download %@ audioOnly=%d quality=%@",
+                     videoID, audioOnly, info[@"qualityLabel"]);
+        DownloadsManager *manager = [DownloadsManager sharedInstance];
+        if (!manager) {
+            UYTShortsShowErrorHUD(@"No links found");
+            return;
+        }
+        if ([manager respondsToSelector:@selector(downloadingHUDWithMeessage:inView:)]) {
+            NSString *hud = [NSString stringWithFormat:@"Quality: (%@)\nDownload started",
+                             info[@"qualityLabel"]];
+            [manager downloadingHUDWithMeessage:hud inView:nil];
+        }
+        [manager startDownloadWithRequestItem:request info:info];
+    } @catch (NSException *e) {
+        UYTDebugErr(@"[uYouPlus] Shorts download start failed: %@", e);
+    }
+}
+
+static void UYTShortsPresentQualitySheet(NSString *videoID,
+                                         NSString *title,
+                                         NSString *channel,
+                                         NSString *channelURL,
+                                         UIView *sourceView,
+                                         NSArray<UYTStreamFormat *> *formats) {
+    UYTStreamFormat *audio = [UYTDownloadPipeline bestAudioFormat:formats];
+    NSArray<NSDictionary *> *videoChoices = UYTShortsVideoChoices(formats);
+    if (!videoChoices.count && !audio) {
+        UYTShortsShowErrorHUD(@"Error!\nNo links found");
+        return;
+    }
+
+    void (^startVideo)(NSDictionary *) = ^(NSDictionary *choice) {
+        UYTShortsStartDownload(videoID, title, channel, channelURL, sourceView,
+                               audio, choice[@"format"], NO);
+    };
+    void (^startAudio)(void) = ^{
+        UYTShortsStartDownload(videoID, title, channel, channelURL, sourceView,
+                               audio, nil, YES);
+    };
+
+    NSString *sheetTitle = [NSString stringWithFormat:@"uYou\n%@",
+                            title.length ? title : videoID];
+
+    Class sheetClass = NSClassFromString(@"YTActionSheetController");
+    if (sheetClass) {
+        @try {
+            YTActionSheetController *sheet = [sheetClass actionSheetController];
+            if (sheet) {
+                YTActionSheetDialogViewController *dialog = [sheet dialogViewController];
+                GOODialogView *sheetView = [dialog actionSheetView];
+                if (sheetView) {
+                    if ([sheetView respondsToSelector:@selector(titleLabel)]) {
+                        UILabel *titleLabel = [sheetView titleLabel];
+                        titleLabel.text = sheetTitle;
+                        titleLabel.textAlignment = NSTextAlignmentCenter;
+                    }
+                    if ([sheetView respondsToSelector:@selector(imageView)]) {
+                        UIImageView *imageView = [sheetView imageView];
+                        imageView.image = UYUUYouGlyphIcon(CGSizeMake(30.0, 30.0),
+                                                           [UIColor labelColor], NO);
+                        imageView.tintColor = [UIColor labelColor];
+                    }
+                }
+
+                UIImage *videoIcon = [UIImage systemImageNamed:@"video.fill"];
+                UIImage *audioIcon = [UIImage systemImageNamed:@"speaker.wave.3.fill"];
+                for (NSDictionary *choice in videoChoices) {
+                    NSString *actionTitle = [NSString stringWithFormat:@"%@ (%@)",
+                                             choice[@"label"], choice[@"ext"]];
+                    YTActionSheetAction *action = [YTActionSheetAction actionWithTitle:actionTitle
+                                                                             iconImage:videoIcon
+                                                                                 style:0
+                                                                               handler:^(YTActionSheetAction *selected) {
+                        startVideo(choice);
+                    }];
+                    action.accessibilityIdentifier = @"uYou";
+                    [sheet addAction:action];
+                }
+                if (audio) {
+                    NSString *actionTitle = [NSString stringWithFormat:@"Audio Only (%@)",
+                                             UYTShortsAudioDisplayExtension(audio)];
+                    YTActionSheetAction *action = [YTActionSheetAction actionWithTitle:actionTitle
+                                                                             iconImage:audioIcon
+                                                                                 style:0
+                                                                               handler:^(YTActionSheetAction *selected) {
+                        startAudio();
+                    }];
+                    action.accessibilityIdentifier = @"uYou";
+                    [sheet addAction:action];
+                }
+                [sheet addCancelActionIfNeeded];
+                if (sourceView) [sheet setSourceView:sourceView];
+
+                UIViewController *presenter = UYTShortsTopViewController();
+                if (presenter) {
+                    [sheet presentFromViewController:presenter animated:YES completion:nil];
+                    return;
+                }
+            }
+        } @catch (NSException *e) {
+            UYTDebugWarn(@"[uYouPlus] Shorts quality sheet failed, using UIAlertController: %@", e);
+        }
+    }
+
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:sheetTitle
+                                                                   message:nil
+                                                            preferredStyle:UIAlertControllerStyleActionSheet];
+    for (NSDictionary *choice in videoChoices) {
+        NSString *actionTitle = [NSString stringWithFormat:@"%@ (%@)", choice[@"label"], choice[@"ext"]];
+        [alert addAction:[UIAlertAction actionWithTitle:actionTitle
+                                                  style:UIAlertActionStyleDefault
+                                                handler:^(UIAlertAction *action) { startVideo(choice); }]];
+    }
+    if (audio) {
+        NSString *actionTitle = [NSString stringWithFormat:@"Audio Only (%@)", UYTShortsAudioDisplayExtension(audio)];
+        [alert addAction:[UIAlertAction actionWithTitle:actionTitle
+                                                  style:UIAlertActionStyleDefault
+                                                handler:^(UIAlertAction *action) { startAudio(); }]];
+    }
+    [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    UIViewController *presenter = UYTShortsTopViewController();
+    if (alert.popoverPresentationController) {
+        UIView *anchor = sourceView ?: presenter.view;
+        alert.popoverPresentationController.sourceView = anchor;
+        alert.popoverPresentationController.sourceRect = anchor
+            ? CGRectMake(CGRectGetMidX(anchor.bounds), CGRectGetMidY(anchor.bounds), 1, 1)
+            : CGRectMake(0, 0, 1, 1);
+    }
+    if (presenter) [presenter presentViewController:alert animated:YES completion:nil];
+}
+
+static BOOL UYTShortsControlHasUYouAction(UIControl *control) {
+    static NSArray<NSString *> *legacyActions;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        legacyActions = @[@"uYou", @"uYouDownloadButtonTapped:"];
+    });
+    for (id target in control.allTargets) {
+        NSArray<NSString *> *actions = [control actionsForTarget:target
+                                                 forControlEvent:UIControlEventTouchUpInside];
+        for (NSString *action in actions) {
+            if ([legacyActions containsObject:action]) return YES;
+        }
+    }
+    return NO;
+}
+
+static UIButton *UYTShortsCreateDownloadButton(id target) {
+    UIImage *icon = UYUUYouGlyphIcon(CGSizeMake(20.0, 20.0), [UIColor whiteColor], NO);
+    if (!icon) icon = [UIImage systemImageNamed:@"arrow.down.to.line"];
+
+    UIButton *button = nil;
+    Class buttonClass = NSClassFromString(@"YTQTMButton");
+    if (buttonClass) {
+        if ([buttonClass respondsToSelector:@selector(closeButtonWithTemplateImage)]) {
+            button = [buttonClass closeButtonWithTemplateImage];
+        } else if ([buttonClass respondsToSelector:@selector(buttonWithImage:accessibilityLabel:accessibilityIdentifier:)]) {
+            button = [buttonClass buttonWithImage:icon
+                                 accessibilityLabel:@"Download"
+                             accessibilityIdentifier:@"uyou.enhanced.shorts.download"];
+        } else if ([buttonClass respondsToSelector:@selector(button)]) {
+            button = [buttonClass button];
+        }
+    }
+    if (!button) button = [UIButton buttonWithType:UIButtonTypeSystem];
+
+    if (icon) [button setImage:icon forState:UIControlStateNormal];
+    button.tintColor = [UIColor whiteColor];
+    button.translatesAutoresizingMaskIntoConstraints = NO;
+    button.accessibilityIdentifier = @"uyou.enhanced.shorts.download";
+    button.accessibilityLabel = @"Download";
+    // YTQTMButton's close factory can carry its own handler; this button only
+    // opens the download sheet.
+    [button removeTarget:nil action:NULL forControlEvents:UIControlEventAllEvents];
+    [button addTarget:target
+               action:@selector(uYouEnhancedDownloadTapped:)
+     forControlEvents:UIControlEventTouchUpInside];
+    return button;
+}
+
+// Keeps exactly one visible uYou download button in the reel header. Any
+// leftover button created by uYou's own hook is hidden in place (removing it
+// would only make uYou insert it again on the next layout pass).
+static BOOL UYTShortsButtonHidden(void) {
+    if (IS_ENABLED(kHideShortsDownloadButton)) return YES;
+    // Respect uYou's own Shorts-button preference too, so upgrading users who
+    // previously hid it do not suddenly see a second button.
+    id value = [[NSUserDefaults standardUserDefaults] objectForKey:@"hideUYouButtonShorts"];
+    return [value respondsToSelector:@selector(boolValue)] && [value boolValue];
+}
+
+static void UYTShortsSyncHeaderButton(YTReelHeaderView *header) {
+    UIStackView *stack = nil;
+    @try {
+        id value = [header valueForKey:@"_rightStackView"];
+        if ([value isKindOfClass:[UIView class]] &&
+            [value respondsToSelector:@selector(insertArrangedSubview:atIndex:)]) {
+            stack = (UIStackView *)value;
+        }
+    } @catch (NSException *e) {}
+
+    BOOL hidden = UYTShortsButtonHidden();
+    UIButton *button = objc_getAssociatedObject(header, UYTShortsHeaderButtonKey);
+    if (!button) {
+        button = UYTShortsCreateDownloadButton(header);
+        objc_setAssociatedObject(header, UYTShortsHeaderButtonKey, button, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    }
+    if (button) {
+        // uYou's layout attaches its legacy uYou action to whatever uYouButton
+        // returns. Drop that target so tapping only reaches the new download.
+        [button removeTarget:nil action:NSSelectorFromString(@"uYou")
+            forControlEvents:UIControlEventAllEvents];
+        button.hidden = hidden;
+        button.userInteractionEnabled = !hidden;
+    }
+    if (stack && button && !hidden && button.superview != stack) {
+        [stack insertArrangedSubview:button atIndex:0];
+    }
+
+    NSMutableArray<UIView *> *queue = [header.subviews mutableCopy] ?: [NSMutableArray array];
+    while (queue.count) {
+        UIView *subview = queue.firstObject;
+        [queue removeObjectAtIndex:0];
+        [queue addObjectsFromArray:subview.subviews];
+        if (subview == button) continue;
+        if (![subview isKindOfClass:[UIControl class]]) continue;
+        if (UYTShortsControlHasUYouAction((UIControl *)subview)) {
+            subview.hidden = YES;
+            subview.userInteractionEnabled = NO;
+            subview.accessibilityElementsHidden = YES;
+        }
+    }
+}
+
+static NSString *UYTYouTubeAppVersion(void) {
+    id dict = [[NSBundle mainBundle] infoDictionary];
+    id version = [dict objectForKey:@"CFBundleShortVersionString"];
+    if ([version isKindOfClass:[NSString class]] && [version length]) return version;
+    return nil;
+}
+
+// Required YouTube version for the new Shorts download button.
+// Older YouTube versions (≤ 21.14.4) use the original uYou Shorts behavior;
+ // 21.15.4+ gets the modern remade button and quality popup.
+#define kYouTubeRequiredVersionForShorts @"21.15.4"
+
+static BOOL UYTShortsVersionCheck(void) {
+    NSString *cur = UYTYouTubeAppVersion();
+    if (!cur) return NO; // Can't determine version; default to old behavior
+    // Simple numeric comparison: major*10000 + minor*100 + patch
+    NSInteger curNum = 0, reqNum = 0;
+    {
+        NSRange r; [cur rangeOfString:@".\" options:NSCaseInsensitiveSearch].location != NSNotFound ? r = [cur rangeOfString:@".\" options:NSCaseInsensitiveSearch] : (void)0;
+        if (r.location != NSNotFound) {
+            NSString *major = [cur substringToIndex:r.location];
+            curNum = [major integerValue] * 10000;
+            cur = [cur substringFromIndex:r.location + 1];
+            [cur rangeOfString:@".\" options:NSCaseInsensitiveSearch].location != NSNotFound ? r = [cur rangeOfString:@".\" options:NSCaseInsensitiveSearch] : (void)0;
+            if (r.location != NSNotFound) {
+                NSString *minor = [cur substringToIndex:r.location];
+                curNum += [minor integerValue] * 100;
+                cur = [cur substringFromIndex:r.location + 1];
+                curNum += [cur integerValue];
+            }
+        }
+    }
+    NSRange r2; [kYouTubeRequiredVersionForShorts rangeOfString:@".\"].location != NSNotFound ? r2 = [kYouTubeRequiredVersionForShorts rangeOfString:@".\"] : (void)0;
+    if (r2.location != NSNotFound) {
+        NSString *mr = [kYouTubeRequiredVersionForShorts substringToIndex:r2.location];
+        reqNum = [mr integerValue] * 10000;
+        NSString *rest = [kYouTubeRequiredVersionForShorts substringFromIndex:r2.location + 1];
+        [rest rangeOfString:@".\"].location != NSNotFound ? r2 = [rest rangeOfString:@".\"] : (void)0;
+        if (r2.location != NSNotFound) {
+            NSString *mr2 = [rest substringToIndex:r2.location];
+            reqNum += [mr2 integerValue] * 100;
+            reqNum += [rest substringFromIndex:r2.location + 1].integerValue;
+        }
+    }
+    return curNum >= reqNum;
+}
+
 static void UYTLaunchShortsDownload(UIView *sourceView) {
     @try {
+        if (!UYTShortsVersionCheck()) {
+            UYTDebugInfo(@"[uYouPlus] Shorts: YouTube version < 21.15.4, using original uYou behavior");
+            return;
+        }
         id reel = UYTReelControllerForView(sourceView);
         NSString *videoID = UYTReelVideoID(reel);
         if (!videoID.length) {
             UYTDebugWarn(@"[uYouPlus] Shorts download: no active video ID");
-        } else {
-            // Use UYTDownloadPipeline to resolve formats for modern Shorts
-            // (YouTube 21.x / 2026 redesign). The pipeline already supports
-            // the isShorts parameter; we pass YES so clients can return
-            // Shorts‑specific stream formats.  This replaces the old
-            // DownloadsManager/getLinksLocallyPlayerItem path which assumes
-            // the 2023‑era Shorts class layout and would instantly crash
-            // on the new architecture.
-            [UYTDownloadPipeline fetchFormatsForVideoID:videoID
-                                     isShorts:YES
-                                    progress:nil
-                                    completion:^(NSArray<UYTStreamFormat *> * _Nullable formats,
-                                                 NSError * _Nullable error) {
-                @try {
-                    if (!formats || formats.count == 0) {
-                        UYTDebugErr(@"[uYouPlus] Shorts download: no formats resolved %@", error);
-                    } else {
-                        UYTDebugInfo(@"[uYouPlus] Shorts download resolved %lu formats", (unsigned long)formats.count);
-                        // Hand off to the existing download UI — the pipeline has
-                        // already picked the best muxed/audio/video triple.  The
-                        // overlay will present the uYou download sheet.
-                    }
-                } @catch (NSException *e) {
-                    UYTDebugErr(@"[uYouPlus] Shorts download completion failed: %@", e);
-                }
-            }];
+            UYTShortsShowErrorHUD(@"Error!\nNo links found");
+            return;
         }
+
+        id details = UYTShortsVideoDetails(reel);
+        NSString *title = UYTShortsStringValue(details, @"title")
+                       ?: UYTShortsStringValue(reel, @"title")
+                       ?: videoID;
+        NSString *channel = UYTShortsStringValue(details, @"author");
+        NSString *channelID = UYTShortsStringValue(details, @"channelId");
+        if (!channelID.length) {
+            // YTPlayerViewController carries channelID on the modern layout even
+            // when the reel's videoDetails are still being filled in.
+            id player = UYTSafeValueForKey(reel, @"player");
+            id value = UYTSafeValueForKey(player, @"channelID");
+            if ([value isKindOfClass:[NSString class]] && [value length]) channelID = value;
+        }
+        NSString *channelURL = channelID.length
+            ? [NSString stringWithFormat:@"https://www.youtube.com/channel/%@", channelID]
+            : nil;
+
+        __weak UIView *weakSourceView = sourceView;
+        [UYTDownloadPipeline fetchFormatsForVideoID:videoID
+                                         isShorts:YES
+                                         progress:nil
+                                       completion:^(NSArray<UYTStreamFormat *> * _Nullable formats,
+                                                    NSError * _Nullable error) {
+            dispatch_async(dispatch_get_main_queue(), ^{
+                if (!formats.count) {
+                    UYTDebugErr(@"[uYouPlus] Shorts download: no formats for %@ (%@)",
+                                videoID, error.localizedDescription ?: @"none");
+                    UYTShortsShowErrorHUD(@"Error!\nNo links found");
+                    return;
+                }
+                UYTDebugInfo(@"[uYouPlus] Shorts download resolved %lu formats for %@",
+                             (unsigned long)formats.count, videoID);
+                UYTStreamFormat *audio = [UYTDownloadPipeline bestAudioFormat:formats];
+                NSString *preferred = UYTShortsPreferredQuality();
+                if ([preferred caseInsensitiveCompare:@"alwaysAsk"] != NSOrderedSame) {
+                    if (audio && [preferred caseInsensitiveCompare:@"Audio Only"] == NSOrderedSame) {
+                        UYTShortsStartDownload(videoID, title, channel, channelURL,
+                                               weakSourceView, audio, nil, YES);
+                        return;
+                    }
+                    NSDictionary *choice = UYTShortsAutoChoice(UYTShortsVideoChoices(formats),
+                                                               preferred);
+                    if (choice) {
+                        UYTShortsStartDownload(videoID, title, channel, channelURL,
+                                               weakSourceView, audio, choice[@"format"], NO);
+                        return;
+                    }
+                }
+                UYTShortsPresentQualitySheet(videoID, title, channel, channelURL,
+                                             weakSourceView, formats);
+            });
+        }];
     } @catch (NSException *e) {
         UYTDebugErr(@"[uYouPlus] Shorts download failed: %@", e);
     }
-
-    YTMainAppControlsOverlayView *overlay = UYTCurrentControlsOverlay();
-    if (overlay) [overlay uYou];
 }
 
 // uYou asks whichever reel controller is on screen for this selector, so add
@@ -520,6 +1127,32 @@ static void UYTLaunchShortsDownload(UIView *sourceView) {
 %end
 
 %hook YTReelHeaderView
+// uYou's layout inserts whatever this returns at index 0. Returning nil while
+// the button is hidden makes uYou call insertArrangedSubview:nil, so always
+// hand back a real button and let UYTShortsSyncHeaderButton hide it.
+- (id)uYouButton {
+    UIButton *button = objc_getAssociatedObject(self, UYTShortsHeaderButtonKey);
+    if (!button) {
+        button = UYTShortsCreateDownloadButton(self);
+        objc_setAssociatedObject(self, UYTShortsHeaderButtonKey, button, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    }
+    button.hidden = UYTShortsButtonHidden();
+    return button;
+}
+- (void)layoutSubviews {
+    %orig;
+    UYTShortsSyncHeaderButton(self);
+    __weak YTReelHeaderView *weakSelf = self;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        YTReelHeaderView *strongSelf = weakSelf;
+        if (strongSelf) UYTShortsSyncHeaderButton(strongSelf);
+    });
+}
+%new
+- (void)uYouEnhancedDownloadTapped:(id)sender {
+    UYTLaunchShortsDownload(self);
+}
+// Kept for compatibility with older uYou builds that still target this action.
 %new
 - (void)uYouDownloadButtonTapped:(id)sender {
     UYTLaunchShortsDownload(self);
@@ -1916,7 +2549,7 @@ static NSString *printableStringFromData(NSData *data) {
     if (!data.length) return nil;
     const unsigned char *bytes = (const unsigned char *)data.bytes;
     NSUInteger length = data.length;
-    unichar *buffer = malloc(length * sizeof(unichar));
+    unichar *buffer = (unichar *)malloc(length * sizeof(unichar));
     if (!buffer) return nil;
     for (NSUInteger i = 0; i < length; i++) {
         unsigned char byte = bytes[i];

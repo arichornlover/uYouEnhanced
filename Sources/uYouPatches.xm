@@ -560,6 +560,14 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
 
 %hook DownloadsManager
 - (void)getLinksLocallyPlayerItem:(id)item videoID:(id)videoID sourceView:(id)sourceView isShorts:(BOOL)isShorts {
+    // Modern Shorts (YouTube 21.x) no longer exposes the 2023 player-item layout
+    // this legacy path walks. The Shorts button now seeds the pipeline directly
+    // and calls startDownloadWithRequestItem:info:, so never re-enter the old
+    // Shorts link builder and crash on the modern controller.
+    if (isShorts) {
+        UYTPatchInfo(@"[uYouPatches] ignoring legacy Shorts link builder for %@", videoID);
+        return;
+    }
     // Prefetch working stream URLs (#1010): setRemoteURL: in DownloadPipeline.xm
     // swaps any broken URL for the resolved one. Best case fixes the HTTP 400
     // dead end; worst case uYou keeps its own URL.
@@ -1320,7 +1328,7 @@ static BOOL UYUUYouTabHidden(void) {
     return UYUIsPivotTabHidden(@"uyou");
 }
 
-static UIImage *UYUUYouPivotIcon(UIColor *color, BOOL isSelected) {
+UIImage *UYUUYouGlyphIcon(CGSize size, UIColor *color, BOOL filled) {
     NSString *bundlePath = [[NSBundle mainBundle] pathForResource:@"uYouBundle" ofType:@"bundle"];
     if (!bundlePath.length) {
         for (NSString *candidate in @[@"/var/jb/Library/Application Support/uYouBundle.bundle",
@@ -1336,14 +1344,13 @@ static UIImage *UYUUYouPivotIcon(UIColor *color, BOOL isSelected) {
     NSBundle *bundle = [NSBundle bundleWithPath:bundlePath];
     // glyph = outlined uYou icon (unselected), glyph.filled = selected/filled variant
     // icon_clipped = solid blob fallback (used when neither glyph resource is available)
-    NSString *resourceName = isSelected ? @"glyph.filled" : @"glyph";
+    NSString *resourceName = filled ? @"glyph.filled" : @"glyph";
     UIImage *icon = [UIImage imageWithContentsOfFile:[bundle pathForResource:resourceName ofType:@"png"]];
     if (!icon) {
         icon = [UIImage imageWithContentsOfFile:[bundle pathForResource:@"icon_clipped" ofType:@"png"]];
     }
     if (!icon) return nil;
 
-    CGSize size = CGSizeMake(24, 24);
     UIGraphicsBeginImageContextWithOptions(size, NO, 0.0);
     [icon drawInRect:CGRectMake(0, 0, size.width, size.height)];
     UIImage *resized = UIGraphicsGetImageFromCurrentImageContext();
@@ -1356,6 +1363,10 @@ static UIImage *UYUUYouPivotIcon(UIColor *color, BOOL isSelected) {
         return [%c(QTMIcon) tintImage:base color:color] ?: [base imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
     }
     return [base imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
+}
+
+static UIImage *UYUUYouPivotIcon(UIColor *color, BOOL isSelected) {
+    return UYUUYouGlyphIcon(CGSizeMake(24, 24), color, isSelected);
 }
 
 static id UYUMakeUYouPivotItem(NSArray *items) {
