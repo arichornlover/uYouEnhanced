@@ -96,8 +96,6 @@ UIImage *UYUUYouGlyphIcon(CGSize size, UIColor *color, BOOL filled);
 - (float)rate;
 @end
 
-@interface YTFullScreenEngagementOverlayView : UIView
-@end
 
 @interface DownloadsPagerVC : UIViewController
 - (NSArray<UIViewController *> *)viewControllers;
