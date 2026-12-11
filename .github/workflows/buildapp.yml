@@ -80,21 +80,14 @@ jobs:
           ref: ${{ github.event.inputs.commit_id || github.ref }}
           submodules: recursive
 
-      - name: Cache Homebrew
-        uses: actions/cache@v6
-        with:
-          path: /usr/local/Homebrew
-          key: homebrew-core-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/brew.sh') }}
-          restore-keys: |
-            homebrew-core-${{ runner.os }}-${{ runner.arch }}-
-
+      # Homebrew has no ready-made packages for Intel Macs anymore, it compiles everything it installs.
+      # So only install what the runner doesn't already have.
       - name: Install Dependencies
         run: |
-          set -x
-          brew install ldid dpkg make wget unzip jq pipx meson ninja gnu-sed autoconf automake libtool pkgconf 2>/dev/null || true
-          brew install pngquant 2>/dev/null || echo "pngquant skipped (will use system alternative)"
-          brew link --force gnu-sed 2>/dev/null || true
-        timeout-minutes: 30
+          curl -fsSL -o /usr/local/bin/ldid https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/ldid_macosx_x86_64
+          chmod +x /usr/local/bin/ldid
+          HOMEBREW_NO_INSTALL_UPGRADE=1 HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1 brew install make
+        timeout-minutes: 15
 
       - name: Set PATH
         run: echo "$(brew --prefix make)/libexec/gnubin" >> $GITHUB_PATH
@@ -189,6 +182,7 @@ jobs:
       - name: Build FFmpegKit from source
         if: ${{ steps.ffmpeg_cache.outputs.cache-hit != 'true' }}
         run: |
+          brew install autoconf automake libtool pkgconf
           cd main
           bash tools/fetch-ffmpegkit.sh
 
