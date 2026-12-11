@@ -92,6 +92,22 @@ static NSDictionary<NSString *, NSString *> *UYTYouTubeIcons(void) {
 
 @end
 
+// iOS only says "OSStatus error -54" in the description. The reason and the check
+// that refused the change are in userInfo, so show those too (#1016).
+static NSString *UYTIconErrorDetails(NSError *error) {
+    NSMutableArray *parts = [NSMutableArray array];
+    for (NSError *e = error; [e isKindOfClass:[NSError class]] && parts.count < 4; e = e.userInfo[NSUnderlyingErrorKey]) {
+        NSMutableString *part = [NSMutableString stringWithFormat:@"%@ %ld", e.domain, (long)e.code];
+        id reason = e.userInfo[NSDebugDescriptionErrorKey] ?: e.userInfo[NSLocalizedFailureReasonErrorKey];
+        if (reason) [part appendFormat:@": %@", reason];
+        id function = e.userInfo[@"_LSFunction"] ?: e.userInfo[@"FunctionName"];
+        id line = e.userInfo[@"_LSLine"] ?: e.userInfo[@"SourceFileLine"];
+        if (function) [part appendFormat:@" (%@%@)", function, line ? [NSString stringWithFormat:@":%@", line] : @""];
+        [parts addObject:part];
+    }
+    return [parts componentsJoinedByString:@"\n"];
+}
+
 @implementation AppIconOptionsController
 
 - (void)viewDidLoad {
@@ -310,10 +326,8 @@ static NSDictionary<NSString *, NSString *> *UYTYouTubeIcons(void) {
             [[UIApplication sharedApplication] setAlternateIconName:iconName completionHandler:^(NSError * _Nullable error) {
                 dispatch_async(dispatch_get_main_queue(), ^{
                     if (error) {
-                        UYTDebugWarn(@"[uYouEnhanced] icon '%@' rejected (OSStatus %ld): %@", label, (long)error.code, error.localizedDescription);
-                        if (error.code == -54) {
-                            UYTDebugErr(@"[uYouEnhanced] OSStatus -54 means IconServices could not find the icon resource. The installed Info.plist must declare BOTH CFBundleIconFiles and CFBundleIconName for '%@'; rebuild with the current workflow.", label);
-                        }
+                        NSString *details = UYTIconErrorDetails(error);
+                        UYTDebugWarn(@"[uYouEnhanced] icon '%@' rejected: %@\n%@", label, error.localizedDescription, details);
                         // The system kept the previous icon, so undo the optimistic
                         // selection instead of showing an icon that was not applied.
                         self.selectedIconIndex = previousIndex;
@@ -328,7 +342,7 @@ static NSDictionary<NSString *, NSString *> *UYTYouTubeIcons(void) {
                         [rollback writeToFile:prefsPath atomically:YES];
                         notify_post([kPrefNotifyName UTF8String]);
                         [cv reloadData];
-                        [self showAlertWithTitle:LOC(@"FAILED") message:error.localizedDescription];
+                        [self showAlertWithTitle:LOC(@"FAILED") message:[NSString stringWithFormat:@"%@\n\n%@", error.localizedDescription, details]];
                     } else {
                         UYTDebugInfo(@"[uYouEnhanced] alternate icon applied: %@", label);
                     }
