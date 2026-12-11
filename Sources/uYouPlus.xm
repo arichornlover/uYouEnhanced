@@ -670,7 +670,7 @@ static NSArray<NSDictionary *> *UYTShortsVideoChoices(NSArray<UYTStreamFormat *>
 static UIViewController *UYTShortsTopViewController(void) {
     // uYou already knows how to walk the modern tab/overlay hierarchy.
     @try {
-        id manager = [DownloadsManager sharedInstance];
+        id manager = [%c(DownloadsManager) sharedInstance];
         if ([manager respondsToSelector:@selector(topViewController)]) {
             id top = [manager topViewController];
             if ([top isKindOfClass:[UIViewController class]]) return top;
@@ -687,7 +687,7 @@ static UIViewController *UYTShortsTopViewController(void) {
 
 static void UYTShortsShowErrorHUD(NSString *message) {
     @try {
-        DownloadsManager *manager = [DownloadsManager sharedInstance];
+        DownloadsManager *manager = [%c(DownloadsManager) sharedInstance];
         if ([manager respondsToSelector:@selector(errorHUDWithMeessage:inView:delay:)]) {
             [manager errorHUDWithMeessage:message inView:nil delay:2.0];
         }
@@ -708,7 +708,7 @@ static void UYTShortsStartDownload(NSString *videoID,
             UYTShortsShowErrorHUD(@"Error!\nNo links found");
             return;
         }
-        RequestItem *request = [[RequestItem alloc] init];
+        RequestItem *request = [[%c(RequestItem) alloc] init];
         request.videoID = videoID;
         request.sourceView = sourceView;
         request.title = title.length ? title : videoID;
@@ -753,7 +753,7 @@ static void UYTShortsStartDownload(NSString *videoID,
 
         UYTDebugInfo(@"[uYouPlus] Shorts download %@ audioOnly=%d quality=%@",
                      videoID, audioOnly, info[@"qualityLabel"]);
-        DownloadsManager *manager = [DownloadsManager sharedInstance];
+        DownloadsManager *manager = [%c(DownloadsManager) sharedInstance];
         if (!manager) {
             UYTShortsShowErrorHUD(@"No links found");
             return;
@@ -820,7 +820,7 @@ static void UYTShortsPresentQualitySheet(NSString *videoID,
                 for (NSDictionary *choice in videoChoices) {
                     NSString *actionTitle = [NSString stringWithFormat:@"%@ (%@)",
                                              choice[@"label"], choice[@"ext"]];
-                    YTActionSheetAction *action = [YTActionSheetAction actionWithTitle:actionTitle
+                    YTActionSheetAction *action = [%c(YTActionSheetAction) actionWithTitle:actionTitle
                                                                              iconImage:videoIcon
                                                                                  style:0
                                                                                handler:^(YTActionSheetAction *selected) {
@@ -832,7 +832,7 @@ static void UYTShortsPresentQualitySheet(NSString *videoID,
                 if (audio) {
                     NSString *actionTitle = [NSString stringWithFormat:@"Audio Only (%@)",
                                              UYTShortsAudioDisplayExtension(audio)];
-                    YTActionSheetAction *action = [YTActionSheetAction actionWithTitle:actionTitle
+                    YTActionSheetAction *action = [%c(YTActionSheetAction) actionWithTitle:actionTitle
                                                                              iconImage:audioIcon
                                                                                  style:0
                                                                                handler:^(YTActionSheetAction *selected) {
@@ -1000,36 +1000,7 @@ static NSString *UYTYouTubeAppVersion(void) {
 static BOOL UYTShortsVersionCheck(void) {
     NSString *cur = UYTYouTubeAppVersion();
     if (!cur) return NO; // Can't determine version; default to old behavior
-    // Simple numeric comparison: major*10000 + minor*100 + patch
-    NSInteger curNum = 0, reqNum = 0;
-    {
-        NSRange r; [cur rangeOfString:@".\" options:NSCaseInsensitiveSearch].location != NSNotFound ? r = [cur rangeOfString:@".\" options:NSCaseInsensitiveSearch] : (void)0;
-        if (r.location != NSNotFound) {
-            NSString *major = [cur substringToIndex:r.location];
-            curNum = [major integerValue] * 10000;
-            cur = [cur substringFromIndex:r.location + 1];
-            [cur rangeOfString:@".\" options:NSCaseInsensitiveSearch].location != NSNotFound ? r = [cur rangeOfString:@".\" options:NSCaseInsensitiveSearch] : (void)0;
-            if (r.location != NSNotFound) {
-                NSString *minor = [cur substringToIndex:r.location];
-                curNum += [minor integerValue] * 100;
-                cur = [cur substringFromIndex:r.location + 1];
-                curNum += [cur integerValue];
-            }
-        }
-    }
-    NSRange r2; [kYouTubeRequiredVersionForShorts rangeOfString:@".\"].location != NSNotFound ? r2 = [kYouTubeRequiredVersionForShorts rangeOfString:@".\"] : (void)0;
-    if (r2.location != NSNotFound) {
-        NSString *mr = [kYouTubeRequiredVersionForShorts substringToIndex:r2.location];
-        reqNum = [mr integerValue] * 10000;
-        NSString *rest = [kYouTubeRequiredVersionForShorts substringFromIndex:r2.location + 1];
-        [rest rangeOfString:@".\"].location != NSNotFound ? r2 = [rest rangeOfString:@".\"] : (void)0;
-        if (r2.location != NSNotFound) {
-            NSString *mr2 = [rest substringToIndex:r2.location];
-            reqNum += [mr2 integerValue] * 100;
-            reqNum += [rest substringFromIndex:r2.location + 1].integerValue;
-        }
-    }
-    return curNum >= reqNum;
+    return [cur compare:kYouTubeRequiredVersionForShorts options:NSNumericSearch] != NSOrderedAscending;
 }
 
 static void UYTLaunchShortsDownload(UIView *sourceView) {
