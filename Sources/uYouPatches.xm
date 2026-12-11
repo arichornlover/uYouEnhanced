@@ -4,6 +4,7 @@
 #import "DownloadPipeline.h"
 #import <AVFoundation/AVFoundation.h>
 #import <objc/message.h>
+#import <objc/runtime.h>
 
 // ---------------------------------------------------------------------------
 // UYTLog compat
@@ -895,11 +896,68 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
 
 %end // gYouDownloadFixes
 
-// --- Speed overlay / auto-fullscreen regressions (#795, #681) ---
-%group gYouSpeedFixes
-
+// --- Speed overlay / auto-fullscreen regressions (#795, #681, #917, #956) ---
 // Persistent playback rate storage
 static float uYouSavedPlaybackRate = 0.0f;
+
+@protocol UYTPlaybackRateModelLike <NSObject>
+@optional
+- (float)effectivePlaybackRate;
+- (float)activeRate;
+- (float)rate;
+@end
+
+static void UYTSavePlaybackRate(float rate, BOOL allowNormalRate) {
+    if (rate <= 0.0f) return;
+    if (!allowNormalRate && rate == 1.0f) return;
+    uYouSavedPlaybackRate = rate;
+    [[NSUserDefaults standardUserDefaults] setFloat:rate forKey:@"uYouSavedPlaybackRate"];
+    [[NSUserDefaults standardUserDefaults] synchronize];
+}
+
+static float UYTRateFromModel(id<UYTPlaybackRateModelLike> model) {
+    if (!model) return 0.0f;
+    @try {
+        if ([model respondsToSelector:@selector(effectivePlaybackRate)]) {
+            return [model effectivePlaybackRate];
+        }
+        if ([model respondsToSelector:@selector(activeRate)]) {
+            return [model activeRate];
+        }
+        if ([model respondsToSelector:@selector(rate)]) {
+            return [model rate];
+        }
+    } @catch (NSException *e) {}
+    return 0.0f;
+}
+
+static float UYTHAMPlayerInternalRate(id player) {
+    if (!player) return 0.0f;
+    if ([player respondsToSelector:@selector(rate)]) {
+        return [(HAMPlayerInternal *)player rate];
+    }
+    Ivar rateIvar = class_getInstanceVariable([player class], "_rate");
+    if (rateIvar) {
+        return *(const float *)((const char *)(__bridge const void *)player + ivar_getOffset(rateIvar));
+    }
+    return 0.0f;
+}
+
+static BOOL UYTIsMainVideoPlayer(id playerVC) {
+    if (!playerVC) return NO;
+    @try {
+        if ([playerVC respondsToSelector:@selector(contentVideoPlayerOverlay)]) {
+            id overlay = [playerVC valueForKey:@"contentVideoPlayerOverlay"];
+            Class mainOverlayClass = %c(YTMainAppVideoPlayerOverlayViewController);
+            if (overlay && mainOverlayClass && ![overlay isKindOfClass:mainOverlayClass]) {
+                return NO;
+            }
+        }
+    } @catch (NSException *e) {}
+    return YES;
+}
+
+%group gYouSpeedFixes
 
 // --- Prevent Speed Reset During Video Transitions (#681) ---
 %hook YTMainAppVideoPlayerOverlayViewController
@@ -907,11 +965,7 @@ static float uYouSavedPlaybackRate = 0.0f;
     %orig(rate);
 
     // Save the rate if user explicitly set it (not a system reset to 1.0)
-    if (rate != 1.0f) {
-        uYouSavedPlaybackRate = rate;
-        [[NSUserDefaults standardUserDefaults] setFloat:rate forKey:@"uYouSavedPlaybackRate"];
-        [[NSUserDefaults standardUserDefaults] synchronize];
-    }
+    UYTSavePlaybackRate((float)rate, NO);
 }
 
 - (CGFloat)currentPlaybackRate {
@@ -936,22 +990,22 @@ static float uYouSavedPlaybackRate = 0.0f;
 %hook YTPlayerViewController
 - (void)setPlaybackRate:(float)rate {
     %orig(rate);
-    if (rate != 1.0f) {
-        uYouSavedPlaybackRate = rate;
-        [[NSUserDefaults standardUserDefaults] setFloat:rate forKey:@"uYouSavedPlaybackRate"];
-        [[NSUserDefaults standardUserDefaults] synchronize];
-    }
+    UYTSavePlaybackRate(rate, NO);
 }
 
 - (void)viewDidAppear:(BOOL)animated {
     %orig(animated);
+
+    if (!UYTIsMainVideoPlayer(self)) return;
 
     // Restore saved playback rate when player appears (on next runloop)
     float savedRate = [[NSUserDefaults standardUserDefaults] floatForKey:@"uYouSavedPlaybackRate"];
     if (savedRate > 0.0f && savedRate != 1.0f) {
         dispatch_async(dispatch_get_main_queue(), ^{
             @try {
-                [self setPlaybackRate:savedRate];
+                if (UYTIsMainVideoPlayer(self)) {
+                    [self setPlaybackRate:savedRate];
+                }
             } @catch (NSException *e) {
                 UYTPatchWarn(@"[uYouPatches] Failed to restore playback rate on appear: %@", e);
             }
@@ -960,12 +1014,12 @@ static float uYouSavedPlaybackRate = 0.0f;
 }
 %end
 
-// --- Hook the HAM Player to maintain rate (#681) ---
+// --- Hook the HAM Player to maintain rate (#681, #917) ---
 %hook HAMPlayerInternal
 - (void)setRate:(float)rate {
     if (rate == 1.0f && uYouSavedPlaybackRate > 0.0f && uYouSavedPlaybackRate != 1.0f) {
         // Only block the reset if the player is actively playing (not pausing/resuming)
-        float currentRate = [self rate];
+        float currentRate = UYTHAMPlayerInternalRate(self);
         if (currentRate > 0.0f && currentRate != 1.0f) {
             %orig(uYouSavedPlaybackRate);
             return;
@@ -977,35 +1031,35 @@ static float uYouSavedPlaybackRate = 0.0f;
 
 %end // gYouSpeedFixes
 
-// #956: the native gear-menu speed picker goes through the varispeed
-// delegate instead of the overlay/player-rate hooks, so persist that choice.
+// Explicit user speed picks via native speed controls (#956): update the saved
+// rate BEFORE %orig so HAMPlayerInternal -setRate: sees the new rate (including
+// an explicit switch back to 1.0x Normal) and does not block it.
 %group gVarispeedPersistence
 %hook YTPlayerViewController
 - (void)varispeedSwitchController:(id)controller didSelectRate:(float)rate {
+    UYTSavePlaybackRate(rate, YES);
     %orig;
-    if (rate > 0.0f && rate != 1.0f) {
-        uYouSavedPlaybackRate = rate;
-        [[NSUserDefaults standardUserDefaults] setFloat:rate forKey:@"uYouSavedPlaybackRate"];
-        [[NSUserDefaults standardUserDefaults] synchronize];
-    }
 }
 %end
 %end // gVarispeedPersistence
 
-// #956: current YouTube builds can route the same picker through the
-// overlay manager's varispeed delegate, so persist that path too.
 %group gVarispeedOverlayPersistence
 %hook YTPlayerOverlayManager
 - (void)varispeedSwitchController:(id)controller didSelectRate:(float)rate {
+    UYTSavePlaybackRate(rate, YES);
     %orig;
-    if (rate > 0.0f && rate != 1.0f) {
-        uYouSavedPlaybackRate = rate;
-        [[NSUserDefaults standardUserDefaults] setFloat:rate forKey:@"uYouSavedPlaybackRate"];
-        [[NSUserDefaults standardUserDefaults] synchronize];
-    }
 }
 %end
 %end // gVarispeedOverlayPersistence
+
+%group gVarispeedOverlayModelPersistence
+%hook YTPlayerOverlayManager
+- (void)varispeedSwitchController:(id)controller didSelectRateModel:(id)model {
+    UYTSavePlaybackRate(UYTRateFromModel(model), YES);
+    %orig;
+}
+%end
+%end // gVarispeedOverlayModelPersistence
 
 %group gYouFullscreenFixes
 
@@ -1542,8 +1596,10 @@ static void UYUApplyUYouPivotItem(id bar, id renderer) {
     UYTPatchInfo(@"[uYouPatches] arming gYouDownloadFixes (toggle=%d)", (int)IS_ENABLED(kReplaceYTDownloadWithuYou));
     %init(gYouDownloadFixes);
 
-    // Speed fixes: only register when EVERY hooked selector exists on this
-    // YouTube build, or respondsToSelector: lies and the next caller SIGABRTs.
+    // Speed fixes: only register when hooked selectors exist on this YouTube
+    // build, or respondsToSelector: lies and the next caller SIGABRTs.
+    // Note: HAMPlayerInternal exposes _rate as an ivar (no -rate getter on
+    // modern YouTube), so UYTHAMPlayerInternalRate reads it safely.
     Class overlayVCClass = %c(YTMainAppVideoPlayerOverlayViewController);
     Class hamPlayerClass = %c(HAMPlayerInternal);
     BOOL speedFixesSafe =
@@ -1553,12 +1609,15 @@ static void UYUApplyUYouPivotItem(id bar, id renderer) {
         playerVCClass != nil &&
         [playerVCClass instancesRespondToSelector:@selector(setPlaybackRate:)] &&
         hamPlayerClass != nil &&
-        [hamPlayerClass instancesRespondToSelector:@selector(setRate:)] &&
-        [hamPlayerClass instancesRespondToSelector:@selector(rate)];
+        [hamPlayerClass instancesRespondToSelector:@selector(setRate:)];
     if (speedFixesSafe) {
         %init(gYouSpeedFixes);
     } else {
         UYTPatchWarn(@"[uYouPatches] Skipping gYouSpeedFixes: playback-rate selectors missing on this YouTube build");
+    }
+
+    if (overlayManagerClass && [overlayManagerClass instancesRespondToSelector:@selector(varispeedSwitchController:didSelectRateModel:)]) {
+        %init(gVarispeedOverlayModelPersistence);
     }
 
     // Initialize fullscreen fixes (always active when noSuggestedVideo is used)
