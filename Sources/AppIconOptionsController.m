@@ -70,6 +70,12 @@ static BOOL UYTIconSpecOK(NSString *name, NSString **reasonOut) {
     return YES;
 }
 
+// YouTube 21.49 ships seven icons of its own for Premium members. These are the ones uYouEnhanced doesn't
+// already have something like (icon6 is the classic logo, icon7 the old TV), with names for the picker.
+static NSDictionary<NSString *, NSString *> *UYTYouTubeIcons(void) {
+    return @{@"icon1": @"Neon", @"icon2": @"Paint", @"icon3": @"Glass", @"icon4": @"Fluffy", @"icon5": @"Watercolor"};
+}
+
 @interface AppIconOptionsController () <UICollectionViewDataSource, UICollectionViewDelegateFlowLayout>
 @property (strong, nonatomic) UICollectionView *collectionView;
 @property (strong, nonatomic) NSArray<NSString *> *appIcons;
@@ -122,6 +128,13 @@ static BOOL UYTIconSpecOK(NSString *name, NSString **reasonOut) {
     NSMutableArray *iconDirs = [NSMutableArray array];
     if (bundlePath.length) [iconDirs addObject:[bundlePath stringByAppendingPathComponent:@"AppIcons"]];
     [iconDirs addObject:@"/Library/Application Support/uYouEnhanced/AppIcons"];
+    // YouTube's own icons only need to be declared for this kind of device and be in the app.
+    NSDictionary *altHere = UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad ? altDictPad : altDict;
+    NSMutableArray *youtubeIcons = [NSMutableArray array];
+    for (NSString *k in [UYTYouTubeIcons().allKeys sortedArrayUsingSelector:@selector(compare:)])
+        if (altHere[k] && [UIImage imageNamed:k]) [youtubeIcons addObject:k];
+    [registered minusSet:[NSSet setWithArray:[UYTYouTubeIcons().allKeys arrayByAddingObjectsFromArray:@[@"icon6", @"icon7"]]]];
+
     NSMutableSet *candidates = [registered mutableCopy];
     for (NSString *dir in iconDirs)
         for (NSString *f in [fm contentsOfDirectoryAtPath:dir error:nil] ?: @[])
@@ -149,7 +162,7 @@ static BOOL UYTIconSpecOK(NSString *name, NSString **reasonOut) {
     if (keptCount == 0 && scannedBeforePrune)
         UYTDebugErr(@"[uYouEnhanced] AppIcon: nothing usable. iOS only accepts alternate icons declared in the main app Info.plist CFBundleAlternateIcons, as 1024x1024 opaque PNGs inside the main bundle.");
     NSArray *alternateAll = [kept allObjects];
-    self.appIcons = [alternateAll sortedArrayUsingSelector:@selector(localizedCaseInsensitiveCompare:)];
+    self.appIcons = [youtubeIcons arrayByAddingObjectsFromArray:[alternateAll sortedArrayUsingSelector:@selector(localizedCaseInsensitiveCompare:)]];
 
     NSDictionary *prefs = [NSDictionary dictionaryWithContentsOfFile:[NSString stringWithFormat:@"/var/mobile/Library/Preferences/%@.plist", kPrefDomain]] ?: @{};
     NSString *saved = prefs[kPrefIconName];
@@ -220,7 +233,7 @@ static BOOL UYTIconSpecOK(NSString *name, NSString **reasonOut) {
         img = YTDefaultAppIcon();
     } else {
         NSString *path = UYTIconFilePath(name);
-        UIImage *full = path ? [UIImage imageWithContentsOfFile:path] : nil;
+        UIImage *full = path ? [UIImage imageWithContentsOfFile:path] : [UIImage imageNamed:name];
         if (full) {
             CGSize box = CGSizeMake(tileSize - 32, tileSize - 32);
             UIGraphicsBeginImageContextWithOptions(box, NO, 1.0);
@@ -236,7 +249,7 @@ static BOOL UYTIconSpecOK(NSString *name, NSString **reasonOut) {
     [tileView addSubview:preview];
 
     UILabel *label = [[UILabel alloc] initWithFrame:CGRectMake(0, tileSize + 8, cell.contentView.bounds.size.width, 20)];
-    label.text = isDefault ? LOC(@"DEFAULT") : name;
+    label.text = isDefault ? LOC(@"DEFAULT") : (UYTYouTubeIcons()[name] ?: name);
     label.font = YTFont(13, @"Medium");
     label.textColor = [UIColor labelColor];
     label.textAlignment = NSTextAlignmentCenter;
