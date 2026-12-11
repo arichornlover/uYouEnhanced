@@ -378,6 +378,7 @@ static BOOL UYTIsReelController(id object) {
         "YTReelPlayerViewController",
         "YTShortsPlayerViewController",
         "YTReelPlayerViewControllerSub",
+        "YTReelContainerViewController", // 21.49
     };
     for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
         Class cls = objc_getClass(names[i]);
@@ -391,6 +392,13 @@ static id UYTReelControllerForView(UIView *view) {
         for (UIResponder *responder = view; responder; responder = responder.nextResponder) {
             if (UYTIsReelController(responder)) {
                 return responder;
+            }
+            // 21.49: the header isn't inside the player anymore, but they share a parent
+            // that knows which Short is on screen.
+            SEL current = NSSelectorFromString(@"currentItemController");
+            if ([responder respondsToSelector:current]) {
+                id controller = ((id (*)(id, SEL))objc_msgSend)(responder, current);
+                if (UYTIsReelController(controller)) return controller;
             }
         }
     } @catch (NSException *e) {}
@@ -959,10 +967,12 @@ static void UYTShortsSyncHeaderButton(YTReelHeaderView *header) {
         objc_setAssociatedObject(header, UYTShortsHeaderButtonKey, button, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     }
     if (button) {
-        // uYou's layout attaches its legacy uYou action to whatever uYouButton
-        // returns. Drop that target so tapping only reaches the new download.
-        [button removeTarget:nil action:NSSelectorFromString(@"uYou")
-            forControlEvents:UIControlEventAllEvents];
+        // uYou's layout swaps the action of whatever uYouButton returns for its
+        // own. Clear that and put ours back, so tapping reaches the new download.
+        [button removeTarget:nil action:NULL forControlEvents:UIControlEventAllEvents];
+        [button addTarget:header
+                   action:@selector(uYouEnhancedDownloadTapped:)
+         forControlEvents:UIControlEventTouchUpInside];
         button.hidden = hidden;
         button.userInteractionEnabled = !hidden;
     }
