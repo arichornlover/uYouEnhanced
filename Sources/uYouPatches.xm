@@ -1175,6 +1175,22 @@ static BOOL UYTIsMainVideoPlayer(id playerVC) {
 
 %end // gYouFullscreenFixes
 
+// YouTube opens the related videos at the end of a video in fullscreen through
+// these setters, which don't ask isEnabled above, so block them too (#1014).
+%group gYouFullscreenEngagementSetters
+%hook YTFullscreenEngagementOverlayController
+- (void)setEnabled:(BOOL)enabled {
+    %orig(UYTHideSuggestedVideoEnabled() ? NO : enabled);
+}
+- (void)setExpanded:(BOOL)expanded {
+    %orig(UYTHideSuggestedVideoEnabled() ? NO : expanded);
+}
+- (void)setRelatedVideosVisible:(BOOL)visible {
+    %orig(UYTHideSuggestedVideoEnabled() ? NO : visible);
+}
+%end
+%end
+
 // --- uYou "Reorder Tabs" integration ---------------------------------------
 // Class is declared in uYouPlusThemes.h; category adds the init signature.
 @interface settingsReorderTable (ReorderTabsIntegration)
@@ -1687,4 +1703,10 @@ static void UYUApplyUYouPivotItem(id bar, id renderer) {
 
     // Initialize fullscreen fixes (always active when noSuggestedVideo is used)
     %init(gYouFullscreenFixes);
+    Class engagementClass = %c(YTFullscreenEngagementOverlayController);
+    if ([engagementClass instancesRespondToSelector:@selector(setEnabled:)] &&
+        [engagementClass instancesRespondToSelector:@selector(setExpanded:)] &&
+        [engagementClass instancesRespondToSelector:@selector(setRelatedVideosVisible:)]) {
+        %init(gYouFullscreenEngagementSetters);
+    }
 }
