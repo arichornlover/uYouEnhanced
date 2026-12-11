@@ -83,21 +83,32 @@ static NSString *accessGroupID() {
 
 // uYou overrides these methods too, after us. So this starts once the app launches, to run before
 // uYou's version, and asks CoreFoundation for the real values, which nobody overrides.
+static id UYTRealInfo(NSString *key) {
+    return (__bridge id)CFBundleGetValueForInfoDictionaryKey(CFBundleGetMainBundle(), (__bridge CFStringRef)key);
+}
+
+static BOOL UYTIsSpoofedKey(NSString *key) {
+    return [key isEqualToString:@"CFBundleIdentifier"] || [key isEqualToString:@"CFBundleDisplayName"] || [key isEqualToString:@"CFBundleName"];
+}
+
 %group gRealBundleID
 %hook NSBundle
 - (NSString *)bundleIdentifier {
     if ([self isEqual:NSBundle.mainBundle] && !UYTIsCallerInMainBundle(UYT_CALLER_ADDR()))
-        return (__bridge NSString *)CFBundleGetIdentifier(CFBundleGetMainBundle());
+        return UYTRealInfo(@"CFBundleIdentifier");
     return %orig;
 }
 - (NSDictionary *)infoDictionary {
-    if ([self isEqual:NSBundle.mainBundle] && !UYTIsCallerInMainBundle(UYT_CALLER_ADDR()))
-        return (__bridge NSDictionary *)CFBundleGetInfoDictionary(CFBundleGetMainBundle());
-    return %orig;
+    if (![self isEqual:NSBundle.mainBundle] || UYTIsCallerInMainBundle(UYT_CALLER_ADDR()))
+        return %orig;
+    NSMutableDictionary *info = [%orig mutableCopy];
+    for (NSString *key in info.allKeys)
+        if (UYTIsSpoofedKey(key)) info[key] = UYTRealInfo(key);
+    return info;
 }
 - (id)objectForInfoDictionaryKey:(NSString *)key {
-    if (key && [self isEqual:NSBundle.mainBundle] && !UYTIsCallerInMainBundle(UYT_CALLER_ADDR()))
-        return (__bridge id)CFBundleGetValueForInfoDictionaryKey(CFBundleGetMainBundle(), (__bridge CFStringRef)key);
+    if (UYTIsSpoofedKey(key) && [self isEqual:NSBundle.mainBundle] && !UYTIsCallerInMainBundle(UYT_CALLER_ADDR()))
+        return UYTRealInfo(key);
     return %orig;
 }
 %end
