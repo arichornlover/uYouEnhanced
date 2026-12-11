@@ -68,7 +68,18 @@ static BOOL UYTIconSpecOK(NSString *name, NSString **reasonOut) {
         return NO;
     }
     return YES;
-}
+
+static NSString *const kSectionClassic = @"kSectionClassic";
+static NSString *const kSectionPremium = @"kSectionPremium";
+static NSString *const kSectionCustom = @"kSectionCustom";
+
+static NSString *const kSectionClassicTitle = @"CLASSIC";
+static NSString *const kSectionPremiumTitle = @"PREMIUM";
+static NSString *const kSectionCustomTitle = @"CUSTOM";
+
+static NSArray<NSString *> *const kClassicIconNames = @[@"default", @"_2007", @"_2012", @"_2013"];
+static NSArray<NSString *> *const kPremiumIconNames = @[@"premium1", @"premium2", @"premium3", @"premium4", @"premium5"];
+static NSArray<NSString *> *const kCustomIconNames = @[@"custom1", @"custom2", @"custom3", @"custom4", @"custom5"];
 
 // YouTube 21.49 ships seven icons of its own for Premium members. These are the ones uYouEnhanced doesn't
 // already have something like (icon6 is the classic logo, icon7 the old TV), with names for the picker.
@@ -80,6 +91,7 @@ static NSDictionary<NSString *, NSString *> *UYTYouTubeIcons(void) {
 @property (strong, nonatomic) UICollectionView *collectionView;
 @property (strong, nonatomic) NSArray<NSString *> *appIcons;
 @property (assign, nonatomic) NSInteger selectedIconIndex;
+@property (strong, nonatomic) NSArray<NSString *> *sectionIconNames[3];
 @end
 
 @implementation UIImage (CustomImages)
@@ -164,6 +176,11 @@ static NSDictionary<NSString *, NSString *> *UYTYouTubeIcons(void) {
     NSArray *alternateAll = [kept allObjects];
     self.appIcons = [youtubeIcons arrayByAddingObjectsFromArray:[alternateAll sortedArrayUsingSelector:@selector(localizedCaseInsensitiveCompare:)]];
 
+    // Set up section icon names for the three thematic sections
+    self.sectionIconNames[0] = @[@"default", @"_2007", @"_2012", @"_2013"]; // CLASSIC
+    self.sectionIconNames[1] = @[@"premium1", @"premium2", @"premium3", @"premium4", @"premium5"]; // PREMIUM
+    self.sectionIconNames[2] = @[@"custom1", @"custom2", @"custom3", @"custom4", @"custom5"]; // CUSTOM
+
     NSDictionary *prefs = [NSDictionary dictionaryWithContentsOfFile:[NSString stringWithFormat:@"/var/mobile/Library/Preferences/%@.plist", kPrefDomain]] ?: @{};
     NSString *saved = prefs[kPrefIconName];
     self.selectedIconIndex = saved ? [self.appIcons indexOfObject:saved] : -1;
@@ -202,17 +219,46 @@ static NSDictionary<NSString *, NSString *> *UYTYouTubeIcons(void) {
     }
 }
 
+- (NSInteger)numberOfSectionsInCollectionView:(UICollectionView *)cv {
+    return 3; // CLASSIC, PREMIUM, CUSTOM
+}
+
 - (NSInteger)collectionView:(UICollectionView *)cv numberOfItemsInSection:(NSInteger)section {
-    return self.appIcons.count + 1;
+    // Section 0 (CLASSIC): default + _2007, _2012, _2013 = 4 items
+    // Section 1 (PREMIUM): 5 premium icons
+    // Section 2 (CUSTOM): 5 custom icons
+    if (section == 0) return 4; // default + 3 classic years
+    return 5; // 5 icons per section
 }
 
 - (UICollectionViewCell *)collectionView:(UICollectionView *)cv cellForItemAtIndexPath:(NSIndexPath *)indexPath {
     UICollectionViewCell *cell = [cv dequeueReusableCellWithReuseIdentifier:@"tile" forIndexPath:indexPath];
     [[cell.contentView subviews] makeObjectsPerformSelector:@selector(removeFromSuperview)];
 
-    BOOL isDefault = (indexPath.item == 0);
-    NSString *name = isDefault ? nil : self.appIcons[indexPath.item - 1];
-    BOOL selected = isDefault ? (self.selectedIconIndex == -1) : (indexPath.item - 1 == self.selectedIconIndex);
+    NSInteger section = indexPath.section;
+    NSInteger itemInSection = indexPath.item;
+
+    // Determine if this is the default icon (only in CLASSIC section, first item)
+    BOOL isDefault = (section == 0 && itemInSection == 0);
+    NSString *iconName = nil;
+    BOOL selected;
+
+    if (isDefault) {
+        iconName = nil;
+        selected = (self.selectedIconIndex == -1);
+    } else if (section == 0) {
+        // CLASSIC section: items 1-3 = _2007, _2012, _2013
+        iconName = kClassicIconNames[itemInSection - 1];
+        selected = (self.selectedIconIndex == itemInSection - 1);
+    } else if (section == 1) {
+        // PREMIUM section: items 0-4 = premium1-5
+        iconName = kPremiumIconNames[itemInSection];
+        selected = (self.selectedIconIndex == (4 + itemInSection));
+    } else {
+        // CUSTOM section: items 0-4 = custom1-5
+        iconName = kCustomIconNames[itemInSection];
+        selected = (self.selectedIconIndex == (9 + itemInSection));
+    }
 
     CGFloat tileSize = cell.contentView.bounds.size.width;
     UIView *tileView = [[UIView alloc] initWithFrame:CGRectMake(0, 0, tileSize, tileSize)];
@@ -232,8 +278,8 @@ static NSDictionary<NSString *, NSString *> *UYTYouTubeIcons(void) {
     if (isDefault) {
         img = YTDefaultAppIcon();
     } else {
-        NSString *path = UYTIconFilePath(name);
-        UIImage *full = path ? [UIImage imageWithContentsOfFile:path] : [UIImage imageNamed:name];
+        NSString *path = UYTIconFilePath(iconName);
+        UIImage *full = path ? [UIImage imageWithContentsOfFile:path] : nil;
         if (full) {
             CGSize box = CGSizeMake(tileSize - 32, tileSize - 32);
             UIGraphicsBeginImageContextWithOptions(box, NO, 1.0);
@@ -249,7 +295,11 @@ static NSDictionary<NSString *, NSString *> *UYTYouTubeIcons(void) {
     [tileView addSubview:preview];
 
     UILabel *label = [[UILabel alloc] initWithFrame:CGRectMake(0, tileSize + 8, cell.contentView.bounds.size.width, 20)];
-    label.text = isDefault ? LOC(@"DEFAULT") : (UYTYouTubeIcons()[name] ?: name);
+    if (isDefault) {
+        label.text = LOC(@"DEFAULT");
+    } else {
+        label.text = iconName;
+    }
     label.font = YTFont(13, @"Medium");
     label.textColor = [UIColor labelColor];
     label.textAlignment = NSTextAlignmentCenter;
@@ -273,20 +323,26 @@ static NSDictionary<NSString *, NSString *> *UYTYouTubeIcons(void) {
 
 - (void)collectionView:(UICollectionView *)cv didSelectItemAtIndexPath:(NSIndexPath *)indexPath {
     [cv deselectItemAtIndexPath:indexPath animated:YES];
-    BOOL isDefault = (indexPath.item == 0);
+
+    NSInteger section = indexPath.section;
+    NSInteger itemInSection = indexPath.item;
+
+    // Determine the icon name based on section and item
     NSString *iconName = nil;
-    if (!isDefault) {
-        NSUInteger iconIndex = indexPath.item - 1;
-        if (iconIndex >= self.appIcons.count) {
-            UYTDebugErr(@"[uYouEnhanced] icon tap out of range (cell %lu, %lu icons) - ignoring",
-                        (unsigned long)indexPath.item, (unsigned long)self.appIcons.count);
-            return;
-        }
-        iconName = self.appIcons[iconIndex];
-        if (!iconName.length) {
-            UYTDebugErr(@"[uYouEnhanced] icon list has an empty name at index %lu - ignoring", (unsigned long)iconIndex);
-            return;
-        }
+    BOOL isDefault = (section == 0 && itemInSection == 0);
+
+    if (isDefault) {
+        // Default icon - reset to default
+        iconName = nil;
+    } else if (section == 0) {
+        // CLASSIC section: _2007, _2012, _2013
+        iconName = kClassicIconNames[itemInSection - 1];
+    } else if (section == 1) {
+        // PREMIUM section: premium1-5
+        iconName = kPremiumIconNames[itemInSection];
+    } else {
+        // CUSTOM section: custom1-5
+        iconName = kCustomIconNames[itemInSection];
     }
 
     NSString *prefsPath = [NSString stringWithFormat:@"/var/mobile/Library/Preferences/%@.plist", kPrefDomain];
@@ -299,7 +355,16 @@ static NSDictionary<NSString *, NSString *> *UYTYouTubeIcons(void) {
     [prefs writeToFile:prefsPath atomically:YES];
     notify_post([kPrefNotifyName UTF8String]);
 
-    self.selectedIconIndex = isDefault ? -1 : indexPath.item - 1;
+    // Calculate selected icon index
+    if (isDefault) {
+        self.selectedIconIndex = -1;
+    } else if (section == 0) {
+        self.selectedIconIndex = itemInSection - 1;
+    } else if (section == 1) {
+        self.selectedIconIndex = (4 + itemInSection); // 4 classic icons + itemInSection
+    } else {
+        self.selectedIconIndex = (9 + itemInSection); // 4 classic + 5 premium + itemInSection
+    }
     [cv reloadData];
 
     if (@available(iOS 10.3, *)) {
