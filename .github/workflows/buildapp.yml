@@ -49,14 +49,85 @@ on:
         default: true
         required: false
         type: boolean
-      ytuhd:
-        description: "Include YTUHD"
+      # One checkbox per tweak. Except for the first two, they have to be named like in the Makefile.
+      sponsorblock:
+        description: "iSponsorBlock: skips sponsored parts of videos"
         default: false
         required: false
         type: boolean
-      sponsorblock:
-        description: "Include iSponsorBlock"
+      ytuhd:
+        description: "YTUHD: 1440p and 4K"
         default: false
+        required: false
+        type: boolean
+      ReturnYouTubeDislikes:
+        description: "Return YouTube Dislikes: shows dislikes again"
+        default: true
+        required: false
+        type: boolean
+      YouPiP:
+        description: "YouPiP: picture-in-picture"
+        default: true
+        required: false
+        type: boolean
+      YouLoop:
+        description: "YouLoop: loop button in the player"
+        default: true
+        required: false
+        type: boolean
+      YouMute:
+        description: "YouMute: mute button in the player"
+        default: false
+        required: false
+        type: boolean
+      YouQuality:
+        description: "YouQuality: quality button in the player"
+        default: true
+        required: false
+        type: boolean
+      YouSpeed:
+        description: "YouSpeed: speed button in the player"
+        default: true
+        required: false
+        type: boolean
+      YouTimeStamp:
+        description: "YouTimeStamp: button to copy a link to the current time"
+        default: true
+        required: false
+        type: boolean
+      YTHoldForSpeed:
+        description: "YTHoldForSpeed: hold the video to speed it up"
+        default: true
+        required: false
+        type: boolean
+      YouSlider:
+        description: "YouSlider: customizes the progress bar"
+        default: true
+        required: false
+        type: boolean
+      DontEatMyContent:
+        description: "DontEatMyContent: keeps the notch from covering videos"
+        default: true
+        required: false
+        type: boolean
+      YTweaks:
+        description: "YTweaks: more settings, including Fix Casting"
+        default: true
+        required: false
+        type: boolean
+      YTABConfig:
+        description: "YTABConfig: YouTube's hidden test settings"
+        default: true
+        required: false
+        type: boolean
+      YTIcons:
+        description: "YTIcons: lists YouTube's icons, for developers"
+        default: true
+        required: false
+        type: boolean
+      FLEX:
+        description: "FLEX: inspects the app, for developers"
+        default: true
         required: false
         type: boolean
 concurrency:
@@ -193,6 +264,45 @@ jobs:
           path: main/modules/ffmpeg
           key: ${{ steps.ffmpeg_cache.outputs.cache-primary-key }}
 
+      - name: Choose Tweaks
+        id: tweaks
+        env:
+          INPUTS: ${{ toJSON(inputs) }}
+        run: |
+          boxes() {
+            jq -r --argjson ticked "$1" '
+              del(.upload_artifact, .create_release) | to_entries
+              | map(select(.value == $ticked) | {ytuhd: "YTUHD", sponsorblock: "iSponsorBlock"}[.key] // .key)
+              | sort_by(ascii_downcase) | join(" ")' <<< "$INPUTS"
+          }
+          included="$(boxes true)"
+          left_out="$(boxes false)"
+          # YouTubeLegacy turns itself off on YouTube 20.24.4 and newer.
+          if [ "$(printf '%s\n' 20.24.4 "$YT_VERSION" | sort -V | head -n1)" != 20.24.4 ]; then
+            included="$included YouTubeLegacy"
+          fi
+          echo "included=$included" >> $GITHUB_OUTPUT
+          {
+            echo "### YouTube $YT_VERSION"
+            echo "**Tweaks:** ${included:-none}"
+            echo
+            echo "**Left out:** ${left_out:-none}"
+          } | tee -a $GITHUB_STEP_SUMMARY
+          # Compiled tweaks can be used again as long as their code hasn't changed.
+          code="$(git -C main submodule status | awk '{print $1}' | tr -d '+-' | cat - main/Makefile | shasum | cut -c1-16)"
+          echo "cache=tweaks-${{ runner.os }}-${{ runner.arch }}-${{ inputs.sdk_version }}-$code" >> $GITHUB_OUTPUT
+
+      - name: Restore compiled tweaks
+        id: tweak_cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            main/.theos/obj/*.dylib
+            !main/.theos/obj/uYouEnhanced.dylib
+            main/.theos/obj/install_Alderis.xcarchive/Products
+          key: ${{ steps.tweaks.outputs.cache }}-${{ steps.tweaks.outputs.included }}
+          restore-keys: ${{ steps.tweaks.outputs.cache }}-
+
       - name: Fix compiling & Build Package
         id: build_package
         run: |
@@ -200,13 +310,25 @@ jobs:
           sed -i '' "s/^BUNDLE_ID .*/BUNDLE_ID = ${{ inputs.bundle_id }}/" Makefile || echo "BUNDLE_ID = ${{ inputs.bundle_id }}" >> Makefile
           sed -i '' "s/^DISPLAY_NAME .*/DISPLAY_NAME = ${{ inputs.app_name }}/" Makefile || echo "DISPLAY_NAME = ${{ inputs.app_name }}" >> Makefile
           sed -i '' "s/^export TARGET .*/export TARGET = iphone:clang:${{ inputs.sdk_version }}:15.0/" Makefile || echo "export TARGET = iphone:clang:${{ inputs.sdk_version }}:15.0" >> Makefile
-          make package THEOS_PACKAGE_SCHEME=rootless IPA=Payload/YouTube.app FINALPACKAGE=1 YTUHD_ENABLED=${{ inputs.ytuhd && '1' || '0' }} SPONSORBLOCK_ENABLED=${{ inputs.sponsorblock && '1' || '0' }}
+          tweaks_before="$(ls .theos/obj/*.dylib 2>/dev/null | grep -vc uYouEnhanced || true)"
+          make package THEOS_PACKAGE_SCHEME=rootless IPA=Payload/YouTube.app FINALPACKAGE=1 TWEAKS="${{ steps.tweaks.outputs.included }}" REUSE_TWEAKS=1 COMPRESSION=1
           echo "package=$(ls -t packages | head -n1)" >> $GITHUB_OUTPUT
+          echo "new_tweaks=$(( $(ls .theos/obj/*.dylib | grep -vc uYouEnhanced) - tweaks_before ))" >> $GITHUB_OUTPUT
 
         env:
           THEOS: ${{ github.workspace }}/theos
           UYOU_BASE_VERSION: "3.0.4"
           UYOU_VERSION: ${{ inputs.uyou_version }}
+
+      - name: Save compiled tweaks
+        if: ${{ steps.build_package.outputs.new_tweaks != '0' }}
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            main/.theos/obj/*.dylib
+            !main/.theos/obj/uYouEnhanced.dylib
+            main/.theos/obj/install_Alderis.xcarchive/Products
+          key: ${{ steps.tweak_cache.outputs.cache-primary-key }}
 
       - name: Clone Open in YouTube (Safari Extension)
         run: |
@@ -351,5 +473,6 @@ jobs:
         with:
           tag_name: v${{ env.YOUTUBE_VERSION }}-${{ env.UYOU_VERSION }}-(${{ github.run_number }})
           name: v${{ env.YOUTUBE_VERSION }}-${{ env.UYOU_VERSION }}-(${{ github.run_number }})
+          body: "Tweaks: ${{ steps.tweaks.outputs.included }}"
           files: main/packages/*.ipa
           draft: true
