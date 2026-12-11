@@ -2679,8 +2679,15 @@ static BOOL UYTFilterShortsSection(id sectionRenderer) {
     return isShortsRenderer(sectionRenderer);
 }
 
+// uYou's "Hide Shorts Cells" switch saves removeShortsCell. This filter only
+// read hideShortsCells, which nothing sets, so it never ran (#1017).
+static BOOL UYTHideShortsCells(void) {
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    return [defaults boolForKey:@"removeShortsCell"] || [defaults boolForKey:@"hideShortsCells"];
+}
+
 static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <YTIItemSectionRenderer *> *array) {
-    if (![[NSUserDefaults standardUserDefaults] boolForKey:@"hideShortsCells"] || !array) {
+    if (!UYTHideShortsCells() || !array) {
         return [array mutableCopy];
     }
     NSMutableArray *newArray = [array mutableCopy];
@@ -2701,7 +2708,7 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <Y
 
 %hook YTInnerTubeCollectionViewController
 - (void)displaySectionsWithReloadingSectionControllerByRenderer:(id)renderer {
-    if ([[NSUserDefaults standardUserDefaults] boolForKey:@"hideShortsCells"] || IS_ENABLED(kHideUpcomingStreams)) {
+    if (UYTHideShortsCells() || IS_ENABLED(kHideUpcomingStreams)) {
         NSMutableArray *sectionRenderers = [self valueForKey:@"_sectionRenderers"];
         if (sectionRenderers && [sectionRenderers isKindOfClass:[NSArray class]]) {
             NSArray *filtered = filteredShortsArray(sectionRenderers);
@@ -2714,7 +2721,7 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredShortsArray(NSArray <Y
 
 - (void)addSectionsFromArray:(NSArray <YTIItemSectionRenderer *> *)array {
     NSArray *filtered = array;
-    if ([[NSUserDefaults standardUserDefaults] boolForKey:@"hideShortsCells"] && filtered) {
+    if (UYTHideShortsCells() && filtered) {
         filtered = filteredShortsArray(filtered);
     }
     if (IS_ENABLED(kHideUpcomingStreams) && filtered) {
