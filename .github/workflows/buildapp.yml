@@ -310,8 +310,10 @@ jobs:
           sed -i '' "s/^BUNDLE_ID .*/BUNDLE_ID = ${{ inputs.bundle_id }}/" Makefile || echo "BUNDLE_ID = ${{ inputs.bundle_id }}" >> Makefile
           sed -i '' "s/^DISPLAY_NAME .*/DISPLAY_NAME = ${{ inputs.app_name }}/" Makefile || echo "DISPLAY_NAME = ${{ inputs.app_name }}" >> Makefile
           sed -i '' "s/^export TARGET .*/export TARGET = iphone:clang:${{ inputs.sdk_version }}:15.0/" Makefile || echo "export TARGET = iphone:clang:${{ inputs.sdk_version }}:15.0" >> Makefile
+          tweaks_before="$(ls .theos/obj/*.dylib 2>/dev/null | grep -vc uYouEnhanced || true)"
           make package THEOS_PACKAGE_SCHEME=rootless IPA=Payload/YouTube.app FINALPACKAGE=1 TWEAKS="${{ steps.tweaks.outputs.included }}" REUSE_TWEAKS=1 COMPRESSION=1
           echo "package=$(ls -t packages | head -n1)" >> $GITHUB_OUTPUT
+          echo "new_tweaks=$(( $(ls .theos/obj/*.dylib | grep -vc uYouEnhanced) - tweaks_before ))" >> $GITHUB_OUTPUT
 
         env:
           THEOS: ${{ github.workspace }}/theos
@@ -319,7 +321,7 @@ jobs:
           UYOU_VERSION: ${{ inputs.uyou_version }}
 
       - name: Save compiled tweaks
-        if: ${{ steps.tweak_cache.outputs.cache-hit != 'true' }}
+        if: ${{ steps.build_package.outputs.new_tweaks != '0' }}
         uses: actions/cache/save@v6
         with:
           path: |
