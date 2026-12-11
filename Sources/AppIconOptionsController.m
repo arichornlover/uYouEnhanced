@@ -68,30 +68,31 @@ static BOOL UYTIconSpecOK(NSString *name, NSString **reasonOut) {
         return NO;
     }
     return YES;
-
-static NSString *const kSectionClassic = @"kSectionClassic";
-static NSString *const kSectionPremium = @"kSectionPremium";
-static NSString *const kSectionCustom = @"kSectionCustom";
-
-static NSString *const kSectionClassicTitle = @"CLASSIC";
-static NSString *const kSectionPremiumTitle = @"PREMIUM";
-static NSString *const kSectionCustomTitle = @"CUSTOM";
-
-static NSArray<NSString *> *const kClassicIconNames = @[@"default", @"_2007", @"_2012", @"_2013"];
-static NSArray<NSString *> *const kPremiumIconNames = @[@"premium1", @"premium2", @"premium3", @"premium4", @"premium5"];
-static NSArray<NSString *> *const kCustomIconNames = @[@"custom1", @"custom2", @"custom3", @"custom4", @"custom5"];
+}
 
 // YouTube 21.49 ships seven icons of its own for Premium members. These are the ones uYouEnhanced doesn't
 // already have something like (icon6 is the classic logo, icon7 the old TV), with names for the picker.
 static NSDictionary<NSString *, NSString *> *UYTYouTubeIcons(void) {
-    return @{@"icon1": @"Neon", @"icon2": @"Paint", @"icon3": @"Glass", @"icon4": @"Fluffy", @"icon5": @"Watercolor"};
+    return @{
+        @"icon1": @"Neon", @"icon2": @"Paint", @"icon3": @"Glass",
+        @"icon4": @"Fluffy", @"icon5": @"Watercolor",
+        @"icon6": @"2013", @"icon7": @"2007"
+    };
+}
+
+static UIColor *UYTThemeColor(NSString *key, UIColor *fallback) {
+    NSUserDefaults *ud = [NSUserDefaults standardUserDefaults];
+    if (![ud boolForKey:@"kCustomThemeEnabled"]) return fallback;
+    NSData *data = [ud objectForKey:key];
+    if (![data isKindOfClass:[NSData class]]) return fallback;
+    UIColor *color = [NSKeyedUnarchiver unarchivedObjectOfClass:[UIColor class] fromData:data error:nil];
+    return color ?: fallback;
 }
 
 @interface AppIconOptionsController () <UICollectionViewDataSource, UICollectionViewDelegateFlowLayout>
-@property (strong, nonatomic) UICollectionView *collectionView;
-@property (strong, nonatomic) NSArray<NSString *> *appIcons;
-@property (assign, nonatomic) NSInteger selectedIconIndex;
-@property (strong, nonatomic) NSArray<NSString *> *sectionIconNames[3];
+@property (strong, nonatomic) UICollectionView *gridView;
+@property (strong, nonatomic) NSArray<NSDictionary *> *iconSections;
+@property (copy, nonatomic) NSString *activeIconKey;
 @end
 
 @implementation UIImage (CustomImages)
@@ -152,34 +153,12 @@ static NSDictionary<NSString *, NSString *> *UYTYouTubeIcons(void) {
         for (NSString *f in [fm contentsOfDirectoryAtPath:dir error:nil] ?: @[])
             if ([f.pathExtension.lowercaseString isEqualToString:@"png"]) [candidates addObject:[f stringByDeletingPathExtension]];
 
-    NSMutableSet *kept = [NSMutableSet set];
-    NSMutableDictionary *drops = [NSMutableDictionary dictionary];
-    for (NSString *k in candidates) {
-        NSString *reason = nil;
-        if (![registered containsObject:k])
-            reason = @"not declared in the main bundle CFBundleAlternateIcons";
-        else if (![declaredWithIconName containsObject:k])
-            reason = @"declared without CFBundleIconName (iOS rejects it with OSStatus -54)";
-        else if (!UYTIconSpecOK(k, &reason)) { }
-        if (reason.length) drops[reason] = @([drops[reason] integerValue] + 1);
-        else [kept addObject:k];
-    }
-    NSUInteger scannedBeforePrune = [candidates count];
-    NSUInteger keptCount = [kept count];
-    for (NSString *bucket in drops)
-        UYTDebugWarn(@"[uYouEnhanced] AppIcon prune: dropped %@ -> %@", drops[bucket], bucket);
-    UYTDebugInfo(@"[uYouEnhanced] AppIcon picker: %lu candidates, %lu usable (dropped %lu that iOS rejects with OSStatus -54)",
-                 (unsigned long)scannedBeforePrune, (unsigned long)keptCount,
-                 (unsigned long)(scannedBeforePrune - keptCount));
-    if (keptCount == 0 && scannedBeforePrune)
-        UYTDebugErr(@"[uYouEnhanced] AppIcon: nothing usable. iOS only accepts alternate icons declared in the main app Info.plist CFBundleAlternateIcons, as 1024x1024 opaque PNGs inside the main bundle.");
-    NSArray *alternateAll = [kept allObjects];
-    self.appIcons = [youtubeIcons arrayByAddingObjectsFromArray:[alternateAll sortedArrayUsingSelector:@selector(localizedCaseInsensitiveCompare:)]];
-
-    // Set up section icon names for the three thematic sections
-    self.sectionIconNames[0] = @[@"default", @"_2007", @"_2012", @"_2013"]; // CLASSIC
-    self.sectionIconNames[1] = @[@"premium1", @"premium2", @"premium3", @"premium4", @"premium5"]; // PREMIUM
-    self.sectionIconNames[2] = @[@"custom1", @"custom2", @"custom3", @"custom4", @"custom5"]; // CUSTOM
+    NSMutableSet *used = [NSMutableSet setWithArray:@[@"icon1", @"icon2", @"icon3", @"icon4", @"icon5", @"icon6", @"icon7"]];
+    NSMutableArray *classic = [NSMutableArray arrayWithObject:@""];
+    for (NSString *k in @[@"icon7", @"icon6", @"2007", @"2012", @"2013"])
+        if ((altHere[k] && [UIImage imageNamed:k]) || [kept containsObject:k]) { [classic addObject:k]; [used addObject:k]; }
+    NSPredicate *onlyCustom = [NSPredicate predicateWithBlock:^BOOL(NSString *k, id b) { return ![used containsObject:k]; }];
+    NSArray *custom = [[alternateAll filteredArrayUsingPredicate:onlyCustom] sortedArrayUsingSelector:@selector(localizedCaseInsensitiveCompare:)];
 
     NSDictionary *prefs = [NSDictionary dictionaryWithContentsOfFile:[NSString stringWithFormat:@"/var/mobile/Library/Preferences/%@.plist", kPrefDomain]] ?: @{};
     NSString *saved = prefs[kPrefIconName];
@@ -219,46 +198,17 @@ static NSDictionary<NSString *, NSString *> *UYTYouTubeIcons(void) {
     }
 }
 
-- (NSInteger)numberOfSectionsInCollectionView:(UICollectionView *)cv {
-    return 3; // CLASSIC, PREMIUM, CUSTOM
-}
-
 - (NSInteger)collectionView:(UICollectionView *)cv numberOfItemsInSection:(NSInteger)section {
-    // Section 0 (CLASSIC): default + _2007, _2012, _2013 = 4 items
-    // Section 1 (PREMIUM): 5 premium icons
-    // Section 2 (CUSTOM): 5 custom icons
-    if (section == 0) return 4; // default + 3 classic years
-    return 5; // 5 icons per section
+    return self.appIcons.count + 1;
 }
 
 - (UICollectionViewCell *)collectionView:(UICollectionView *)cv cellForItemAtIndexPath:(NSIndexPath *)indexPath {
     UICollectionViewCell *cell = [cv dequeueReusableCellWithReuseIdentifier:@"tile" forIndexPath:indexPath];
     [[cell.contentView subviews] makeObjectsPerformSelector:@selector(removeFromSuperview)];
 
-    NSInteger section = indexPath.section;
-    NSInteger itemInSection = indexPath.item;
-
-    // Determine if this is the default icon (only in CLASSIC section, first item)
-    BOOL isDefault = (section == 0 && itemInSection == 0);
-    NSString *iconName = nil;
-    BOOL selected;
-
-    if (isDefault) {
-        iconName = nil;
-        selected = (self.selectedIconIndex == -1);
-    } else if (section == 0) {
-        // CLASSIC section: items 1-3 = _2007, _2012, _2013
-        iconName = kClassicIconNames[itemInSection - 1];
-        selected = (self.selectedIconIndex == itemInSection - 1);
-    } else if (section == 1) {
-        // PREMIUM section: items 0-4 = premium1-5
-        iconName = kPremiumIconNames[itemInSection];
-        selected = (self.selectedIconIndex == (4 + itemInSection));
-    } else {
-        // CUSTOM section: items 0-4 = custom1-5
-        iconName = kCustomIconNames[itemInSection];
-        selected = (self.selectedIconIndex == (9 + itemInSection));
-    }
+    BOOL isDefault = (indexPath.item == 0);
+    NSString *name = isDefault ? nil : self.appIcons[indexPath.item - 1];
+    BOOL selected = isDefault ? (self.selectedIconIndex == -1) : (indexPath.item - 1 == self.selectedIconIndex);
 
     CGFloat tileSize = cell.contentView.bounds.size.width;
     UIView *tileView = [[UIView alloc] initWithFrame:CGRectMake(0, 0, tileSize, tileSize)];
@@ -278,8 +228,8 @@ static NSDictionary<NSString *, NSString *> *UYTYouTubeIcons(void) {
     if (isDefault) {
         img = YTDefaultAppIcon();
     } else {
-        NSString *path = UYTIconFilePath(iconName);
-        UIImage *full = path ? [UIImage imageWithContentsOfFile:path] : nil;
+        NSString *path = UYTIconFilePath(name);
+        UIImage *full = path ? [UIImage imageWithContentsOfFile:path] : [UIImage imageNamed:name];
         if (full) {
             CGSize box = CGSizeMake(tileSize - 32, tileSize - 32);
             UIGraphicsBeginImageContextWithOptions(box, NO, 1.0);
@@ -295,11 +245,7 @@ static NSDictionary<NSString *, NSString *> *UYTYouTubeIcons(void) {
     [tileView addSubview:preview];
 
     UILabel *label = [[UILabel alloc] initWithFrame:CGRectMake(0, tileSize + 8, cell.contentView.bounds.size.width, 20)];
-    if (isDefault) {
-        label.text = LOC(@"DEFAULT");
-    } else {
-        label.text = iconName;
-    }
+    label.text = isDefault ? LOC(@"DEFAULT") : (UYTYouTubeIcons()[name] ?: name);
     label.font = YTFont(13, @"Medium");
     label.textColor = [UIColor labelColor];
     label.textAlignment = NSTextAlignmentCenter;
@@ -323,26 +269,20 @@ static NSDictionary<NSString *, NSString *> *UYTYouTubeIcons(void) {
 
 - (void)collectionView:(UICollectionView *)cv didSelectItemAtIndexPath:(NSIndexPath *)indexPath {
     [cv deselectItemAtIndexPath:indexPath animated:YES];
-
-    NSInteger section = indexPath.section;
-    NSInteger itemInSection = indexPath.item;
-
-    // Determine the icon name based on section and item
+    BOOL isDefault = (indexPath.item == 0);
     NSString *iconName = nil;
-    BOOL isDefault = (section == 0 && itemInSection == 0);
-
-    if (isDefault) {
-        // Default icon - reset to default
-        iconName = nil;
-    } else if (section == 0) {
-        // CLASSIC section: _2007, _2012, _2013
-        iconName = kClassicIconNames[itemInSection - 1];
-    } else if (section == 1) {
-        // PREMIUM section: premium1-5
-        iconName = kPremiumIconNames[itemInSection];
-    } else {
-        // CUSTOM section: custom1-5
-        iconName = kCustomIconNames[itemInSection];
+    if (!isDefault) {
+        NSUInteger iconIndex = indexPath.item - 1;
+        if (iconIndex >= self.appIcons.count) {
+            UYTDebugErr(@"[uYouEnhanced] icon tap out of range (cell %lu, %lu icons) - ignoring",
+                        (unsigned long)indexPath.item, (unsigned long)self.appIcons.count);
+            return;
+        }
+        iconName = self.appIcons[iconIndex];
+        if (!iconName.length) {
+            UYTDebugErr(@"[uYouEnhanced] icon list has an empty name at index %lu - ignoring", (unsigned long)iconIndex);
+            return;
+        }
     }
 
     NSString *prefsPath = [NSString stringWithFormat:@"/var/mobile/Library/Preferences/%@.plist", kPrefDomain];
@@ -355,16 +295,7 @@ static NSDictionary<NSString *, NSString *> *UYTYouTubeIcons(void) {
     [prefs writeToFile:prefsPath atomically:YES];
     notify_post([kPrefNotifyName UTF8String]);
 
-    // Calculate selected icon index
-    if (isDefault) {
-        self.selectedIconIndex = -1;
-    } else if (section == 0) {
-        self.selectedIconIndex = itemInSection - 1;
-    } else if (section == 1) {
-        self.selectedIconIndex = (4 + itemInSection); // 4 classic icons + itemInSection
-    } else {
-        self.selectedIconIndex = (9 + itemInSection); // 4 classic + 5 premium + itemInSection
-    }
+    self.selectedIconIndex = isDefault ? -1 : indexPath.item - 1;
     [cv reloadData];
 
     if (@available(iOS 10.3, *)) {
@@ -418,14 +349,12 @@ static NSDictionary<NSString *, NSString *> *UYTYouTubeIcons(void) {
 #pragma mark - YouTube theme support
 
 - (UIColor *)ytBackgroundColor {
-    if (APP_THEME_IDX == 2) return [UIColor blackColor];
-    return [UIColor systemGroupedBackgroundColor];
+    return UYTThemeColor(@"kCustomBgColor", APP_THEME_IDX == 2 ? [UIColor blackColor] : [UIColor systemGroupedBackgroundColor]);
 }
-
 - (UIColor *)ytTileColor {
-    if (APP_THEME_IDX == 2) return [UIColor colorWithWhite:0.13 alpha:1.0];
-    return [UIColor secondarySystemGroupedBackgroundColor];
+    return UYTThemeColor(@"kCustomCellColor", APP_THEME_IDX == 2 ? [UIColor colorWithWhite:0.13 alpha:1.0] : [UIColor secondarySystemGroupedBackgroundColor]);
 }
+- (UIColor *)ytTextColor { return UYTThemeColor(@"kCustomTextColor", [UIColor labelColor]); }
+- (UIColor *)ytAccentColor { return UYTThemeColor(@"kCustomTintColor", [UIColor systemBlueColor]); }
 
 @end
-
