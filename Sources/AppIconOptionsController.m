@@ -73,23 +73,27 @@ static BOOL UYTIconSpecOK(NSString *name, NSString **reasonOut) {
 // YouTube 21.49 ships seven icons of its own: icon1-5 are Premium themes, while icon6 (2013) and icon7 (2007) go into Classic.
 static NSDictionary<NSString *, NSString *> *UYTYouTubeIcons(void) {
     return @{
-        @"icon1": @"Neon",
-        @"icon2": @"Paint",
-        @"icon3": @"Glass",
-        @"icon4": @"Fluffy",
-        @"icon5": @"Watercolor",
-        @"icon6": @"2013",
-        @"icon7": @"2007"
+        @"icon1": @"Neon", @"icon2": @"Paint", @"icon3": @"Glass",
+        @"icon4": @"Fluffy", @"icon5": @"Watercolor",
+        @"icon6": @"Classic", @"icon7": @"Retro TV"
     };
 }
 
 static UIColor *UYTThemeColor(NSString *key, UIColor *fallback) {
-    NSUserDefaults *ud = [NSUserDefaults standardUserDefaults];
-    if (![ud boolForKey:@"kCustomThemeEnabled"]) return fallback;
-    NSData *data = [ud objectForKey:key];
-    if (![data isKindOfClass:[NSData class]]) return fallback;
-    UIColor *color = [NSKeyedUnarchiver unarchivedObjectOfClass:[UIColor class] fromData:data error:nil];
-    return color ?: fallback;
+    @try {
+        NSUserDefaults *ud = [NSUserDefaults standardUserDefaults];
+        if (![ud boolForKey:@"kCustomThemeEnabled"]) return fallback;
+        id raw = [ud objectForKey:key];
+        if ([raw isKindOfClass:[UIColor class]]) return raw;
+        if ([raw isKindOfClass:[NSData class]]) {
+            NSKeyedUnarchiver *unarchiver = [[NSKeyedUnarchiver alloc] initForReadingFromData:raw error:nil];
+            unarchiver.requiresSecureCoding = NO;
+            UIColor *color = [unarchiver decodeObjectForKey:NSKeyedArchiveRootObjectKey];
+            [unarchiver finishDecoding];
+            if ([color isKindOfClass:[UIColor class]]) return color;
+        }
+    } @catch (NSException *e) { }
+    return fallback;
 }
 
 @interface AppIconOptionsController () <UICollectionViewDataSource, UICollectionViewDelegateFlowLayout>
