@@ -243,6 +243,24 @@ static void refreshUYouAppearance() {
 }
 %end
 
+// uYou's speed label between - and + was empty: its button is 26 pt wide but
+// YouTube keeps 16 pt of padding on each side, so no room is left for text
+// like "1.5x". Make the button wider than its circle by that padding.
+%hook YTTransportControlsButtonView
+- (void)layoutSubviews {
+    %orig;
+    UIView *overlay = self.superview;
+    if (![overlay respondsToSelector:@selector(resetPlaybackRateButtonView)]) return;
+    if (((id (*)(id, SEL))objc_msgSend)(overlay, @selector(resetPlaybackRateButtonView)) != self) return;
+    if (![self respondsToSelector:@selector(button)]) return;
+    UIButton *button = ((id (*)(id, SEL))objc_msgSend)(self, @selector(button));
+    if (![button isKindOfClass:[UIButton class]] || CGRectIsEmpty(self.bounds)) return;
+    button.titleLabel.adjustsFontSizeToFitWidth = YES;
+    button.titleLabel.minimumScaleFactor = 0.7;
+    button.frame = CGRectInset(self.bounds, -16, 0);
+}
+%end
+
 %end // gYouFixes
 
 // Fix uYou varispeed controller fallback.
@@ -946,6 +964,10 @@ static float UYTHAMPlayerInternalRate(id player) {
     return 0.0f;
 }
 
+// Set while one of uYou's own speed buttons (-, reset, +) is handled, so a
+// pick of 1x there counts as the user's choice like in the native menu (#956).
+static BOOL gUYTSpeedButtonPressed = NO;
+
 static BOOL UYTIsMainVideoPlayer(id playerVC) {
     if (!playerVC) return NO;
     @try {
@@ -992,6 +1014,17 @@ static BOOL UYTIsMainVideoPlayer(id playerVC) {
 // --- Enforce Speed on Player VC Level (#681, #795) ---
 %hook YTPlayerViewController
 - (void)setPlaybackRate:(float)rate {
+    if (gUYTSpeedButtonPressed) {
+        UYTSavePlaybackRate(rate, YES);
+    } else if (rate == 1.0f && uYouSavedPlaybackRate > 0.0f && uYouSavedPlaybackRate != 1.0f && UYTIsMainVideoPlayer(self)) {
+        // uYou resets every new video to 1x. Keep the saved speed, then set it
+        // once more from the top so uYou's own speed label shows it too.
+        float savedRate = uYouSavedPlaybackRate;
+        rate = savedRate;
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self setPlaybackRate:savedRate];
+        });
+    }
     %orig(rate);
     UYTSavePlaybackRate(rate, NO);
 }
@@ -1033,6 +1066,26 @@ static BOOL UYTIsMainVideoPlayer(id playerVC) {
 %end
 
 %end // gYouSpeedFixes
+
+%group gUYouSpeedButtons
+%hook YTMainAppControlsOverlayView
+- (void)didPressDecreasePlaybackRate {
+    gUYTSpeedButtonPressed = YES;
+    %orig;
+    gUYTSpeedButtonPressed = NO;
+}
+- (void)didPressResetPlaybackRate {
+    gUYTSpeedButtonPressed = YES;
+    %orig;
+    gUYTSpeedButtonPressed = NO;
+}
+- (void)didPressIncreasePlaybackRate {
+    gUYTSpeedButtonPressed = YES;
+    %orig;
+    gUYTSpeedButtonPressed = NO;
+}
+%end
+%end // gUYouSpeedButtons
 
 // Explicit user speed picks via native speed controls (#956): update the saved
 // rate BEFORE %orig so HAMPlayerInternal -setRate: sees the new rate (including
@@ -1615,6 +1668,15 @@ static void UYUApplyUYouPivotItem(id bar, id renderer) {
         [hamPlayerClass instancesRespondToSelector:@selector(setRate:)];
     if (speedFixesSafe) {
         %init(gYouSpeedFixes);
+        // uYou adds its speed buttons when it starts, which is after this.
+        dispatch_async(dispatch_get_main_queue(), ^{
+            Class overlayClass = %c(YTMainAppControlsOverlayView);
+            if ([overlayClass instancesRespondToSelector:@selector(didPressDecreasePlaybackRate)] &&
+                [overlayClass instancesRespondToSelector:@selector(didPressResetPlaybackRate)] &&
+                [overlayClass instancesRespondToSelector:@selector(didPressIncreasePlaybackRate)]) {
+                %init(gUYouSpeedButtons);
+            }
+        });
     } else {
         UYTPatchWarn(@"[uYouPatches] Skipping gYouSpeedFixes: playback-rate selectors missing on this YouTube build");
     }
