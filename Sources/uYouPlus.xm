@@ -1248,19 +1248,18 @@ static void UYTLaunchShortsDownload(UIView *sourceView) {
     BOOL didFinishLaunching = %orig;
 
     if (IS_ENABLED(kFlex)) {
-        [[%c(FLEXManager) performSelector:@selector(sharedManager)] performSelector:@selector(showExplorer)];
+        // There's no window scene yet, FLEX would stay invisible if it started now.
+        [[NSNotificationCenter defaultCenter] addObserverForName:UIApplicationDidBecomeActiveNotification object:nil
+                                                           queue:[NSOperationQueue mainQueue]
+                                                      usingBlock:^(NSNotification *note) {
+            [[%c(FLEXManager) performSelector:@selector(sharedManager)] performSelector:@selector(showExplorer)];
+        }];
     }
 
     if (IS_ENABLED(kDisableResumeToShorts)) {
     }
 
     return didFinishLaunching;
-}
-- (void)appWillResignActive:(id)arg1 {
-    %orig;
-         if (IS_ENABLED(kFlex)) {
-        [[%c(FLEXManager) performSelector:@selector(sharedManager)] performSelector:@selector(showExplorer)];
-    }
 }
 %end
 
