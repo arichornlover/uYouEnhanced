@@ -48,20 +48,40 @@
         settingItemId:0]]
 
 static NSString *GetCacheSize() {
-    NSString *cachePath = NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, YES).firstObject;
-    NSArray *filesArray = [[NSFileManager defaultManager] subpathsOfDirectoryAtPath:cachePath error:nil];
-
-    unsigned long long int folderSize = 0;
-    for (NSString *fileName in filesArray) {
-        NSString *filePath = [cachePath stringByAppendingPathComponent:fileName];
-        NSDictionary *fileAttributes = [[NSFileManager defaultManager] attributesOfItemAtPath:filePath error:nil];
-        folderSize += UYTSizeOfAttrs(fileAttributes);
-    }
+    unsigned long long folderSize = 0;
+    @try {
+        NSString *cachePath = NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, YES).firstObject;
+        if (cachePath.length > 0) {
+            NSURL *cacheURL = [NSURL fileURLWithPath:cachePath];
+            NSArray<NSURLResourceKey> *keys = @[NSURLIsRegularFileKey, NSURLFileSizeKey];
+            NSDirectoryEnumerator<NSURL *> *enumerator = [[NSFileManager defaultManager]
+                enumeratorAtURL:cacheURL
+                includingPropertiesForKeys:keys
+                options:0
+                errorHandler:^BOOL(NSURL *url, NSError *error) {
+                    return YES;
+                }];
+            for (NSURL *fileURL in enumerator) {
+                @autoreleasepool {
+                    id isRegularFile = nil;
+                    if ([fileURL getResourceValue:&isRegularFile forKey:NSURLIsRegularFileKey error:nil] &&
+                        [isRegularFile isKindOfClass:[NSNumber class]] &&
+                        [(NSNumber *)isRegularFile boolValue]) {
+                        id fileSize = nil;
+                        if ([fileURL getResourceValue:&fileSize forKey:NSURLFileSizeKey error:nil] &&
+                            [fileSize isKindOfClass:[NSNumber class]]) {
+                            folderSize += [(NSNumber *)fileSize unsignedLongLongValue];
+                        }
+                    }
+                }
+            }
+        }
+    } @catch (NSException *exception) {}
 
     NSByteCountFormatter *formatter = [[NSByteCountFormatter alloc] init];
     formatter.countStyle = NSByteCountFormatterCountStyleFile;
 
-    return [formatter stringFromByteCount:folderSize];
+    return [formatter stringFromByteCount:(long long)folderSize];
 }
 static int contrastMode() {
     return [[NSUserDefaults standardUserDefaults] integerForKey:@"lcm"];
@@ -140,17 +160,27 @@ extern NSBundle *uYouPlusBundle();
 %hook YTSettingsViewController
 - (void)loadWithModel:(id)model fromView:(UIView *)view {
     %orig;
-    if ([[self valueForKey:@"_detailsCategoryID"] integerValue] == uYouPlusSection)
-        MSHookIvar<BOOL>(self, "_shouldShowSearchBar") = YES;
+    @try {
+        if ([[self valueForKey:@"_detailsCategoryID"] integerValue] == uYouPlusSection)
+            [self setValue:@(YES) forKey:@"_shouldShowSearchBar"];
+    } @catch (NSException *exception) {}
 }
 - (void)setSectionControllers {
     %orig;
-    if (MSHookIvar<BOOL>(self, "_shouldShowSearchBar")) {
-        YTSettingsSectionController *settingsSectionController = [self settingsSectionControllers][[self valueForKey:@"_detailsCategoryID"]];
+    @try {
+        if (![[self valueForKey:@"_shouldShowSearchBar"] boolValue]) return;
+        NSNumber *detailsCategoryID = [self valueForKey:@"_detailsCategoryID"];
+        if (!detailsCategoryID || [detailsCategoryID integerValue] != uYouPlusSection) return;
+        if (![self respondsToSelector:@selector(settingsSectionControllers)]) return;
+        NSDictionary *sectionControllers = [self settingsSectionControllers];
+        if (![sectionControllers isKindOfClass:[NSDictionary class]]) return;
+        YTSettingsSectionController *settingsSectionController = sectionControllers[detailsCategoryID];
         YTSearchableSettingsViewController *searchableVC = [self valueForKey:@"_searchableSettingsViewController"];
-        if (settingsSectionController)
+        if (!settingsSectionController || !searchableVC) return;
+        if ([[searchableVC valueForKey:@"searching"] boolValue]) return;
+        if ([searchableVC respondsToSelector:@selector(storeCollectionViewSections:)])
             [searchableVC storeCollectionViewSections:@[settingsSectionController]];
-    }
+    } @catch (NSException *exception) {}
 }
 %end
 
@@ -177,7 +207,11 @@ extern NSBundle *uYouPlusBundle();
     NSMutableArray *sectionItems = [NSMutableArray array];
     NSBundle *tweakBundle = uYouPlusBundle();
     Class YTSettingsSectionItemClass = %c(YTSettingsSectionItem);
-    YTSettingsViewController *settingsViewController = [self valueForKey:@"_settingsViewControllerDelegate"];
+    YTSettingsViewController *settingsViewController = nil;
+    @try {
+        settingsViewController = [self valueForKey:@"_settingsViewControllerDelegate"];
+    } @catch (NSException *exception) {}
+    if (!settingsViewController) return;
 
     # pragma mark - About
 

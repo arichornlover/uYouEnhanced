@@ -1363,12 +1363,31 @@ static void UYTLaunchShortsDownload(UIView *sourceView) {
 %group gMisc1
 
 // YTMiniPlayerEnabler: https://github.com/level3tjg/YTMiniplayerEnabler/
+// Legacy docked miniplayer controller (YouTube <= 20.x)
 %hook YTWatchMiniBarViewController
 
 - (void)updateMiniBarPlayerStateFromRenderer {
     if (!IS_ENABLED(kYTMiniPlayer)) {
         %orig;
     }
+}
+
+%end
+
+// Modern floating miniplayer controller (YouTube 20.x-21.x+) (#997, #955)
+%hook YTWatchFloatingMiniplayerViewController
+
+- (void)updateMiniBarPlayerStateFromRenderer {
+    if (!IS_ENABLED(kYTMiniPlayer)) {
+        %orig;
+    }
+}
+
+- (BOOL)isMiniplayerRendererPlaybackModePauseOnly {
+    if (IS_ENABLED(kYTMiniPlayer)) {
+        return NO;
+    }
+    return %orig;
 }
 
 %end
