@@ -73,26 +73,13 @@ static BOOL UYTIconSpecOK(NSString *name, NSString **reasonOut) {
 // YouTube 21.49 ships seven icons of its own for Premium members. These are the ones uYouEnhanced doesn't
 // already have something like (icon6 is the classic logo, icon7 the old TV), with names for the picker.
 static NSDictionary<NSString *, NSString *> *UYTYouTubeIcons(void) {
-    return @{
-        @"icon1": @"Neon", @"icon2": @"Paint", @"icon3": @"Glass",
-        @"icon4": @"Fluffy", @"icon5": @"Watercolor",
-        @"icon6": @"2013", @"icon7": @"2007"
-    };
-}
-
-static UIColor *UYTThemeColor(NSString *key, UIColor *fallback) {
-    NSUserDefaults *ud = [NSUserDefaults standardUserDefaults];
-    if (![ud boolForKey:@"kCustomThemeEnabled"]) return fallback;
-    NSData *data = [ud objectForKey:key];
-    if (![data isKindOfClass:[NSData class]]) return fallback;
-    UIColor *color = [NSKeyedUnarchiver unarchivedObjectOfClass:[UIColor class] fromData:data error:nil];
-    return color ?: fallback;
+    return @{@"icon1": @"Neon", @"icon2": @"Paint", @"icon3": @"Glass", @"icon4": @"Fluffy", @"icon5": @"Watercolor"};
 }
 
 @interface AppIconOptionsController () <UICollectionViewDataSource, UICollectionViewDelegateFlowLayout>
-@property (strong, nonatomic) UICollectionView *gridView;
-@property (strong, nonatomic) NSArray<NSDictionary *> *iconSections;
-@property (copy, nonatomic) NSString *activeIconKey;
+@property (strong, nonatomic) UICollectionView *collectionView;
+@property (strong, nonatomic) NSArray<NSString *> *appIcons;
+@property (assign, nonatomic) NSInteger selectedIconIndex;
 @end
 
 @implementation UIImage (CustomImages)
@@ -153,12 +140,29 @@ static UIColor *UYTThemeColor(NSString *key, UIColor *fallback) {
         for (NSString *f in [fm contentsOfDirectoryAtPath:dir error:nil] ?: @[])
             if ([f.pathExtension.lowercaseString isEqualToString:@"png"]) [candidates addObject:[f stringByDeletingPathExtension]];
 
-    NSMutableSet *used = [NSMutableSet setWithArray:@[@"icon1", @"icon2", @"icon3", @"icon4", @"icon5", @"icon6", @"icon7"]];
-    NSMutableArray *classic = [NSMutableArray arrayWithObject:@""];
-    for (NSString *k in @[@"icon7", @"icon6", @"2007", @"2012", @"2013"])
-        if ((altHere[k] && [UIImage imageNamed:k]) || [kept containsObject:k]) { [classic addObject:k]; [used addObject:k]; }
-    NSPredicate *onlyCustom = [NSPredicate predicateWithBlock:^BOOL(NSString *k, id b) { return ![used containsObject:k]; }];
-    NSArray *custom = [[alternateAll filteredArrayUsingPredicate:onlyCustom] sortedArrayUsingSelector:@selector(localizedCaseInsensitiveCompare:)];
+    NSMutableSet *kept = [NSMutableSet set];
+    NSMutableDictionary *drops = [NSMutableDictionary dictionary];
+    for (NSString *k in candidates) {
+        NSString *reason = nil;
+        if (![registered containsObject:k])
+            reason = @"not declared in the main bundle CFBundleAlternateIcons";
+        else if (![declaredWithIconName containsObject:k])
+            reason = @"declared without CFBundleIconName (iOS rejects it with OSStatus -54)";
+        else if (!UYTIconSpecOK(k, &reason)) { }
+        if (reason.length) drops[reason] = @([drops[reason] integerValue] + 1);
+        else [kept addObject:k];
+    }
+    NSUInteger scannedBeforePrune = [candidates count];
+    NSUInteger keptCount = [kept count];
+    for (NSString *bucket in drops)
+        UYTDebugWarn(@"[uYouEnhanced] AppIcon prune: dropped %@ -> %@", drops[bucket], bucket);
+    UYTDebugInfo(@"[uYouEnhanced] AppIcon picker: %lu candidates, %lu usable (dropped %lu that iOS rejects with OSStatus -54)",
+                 (unsigned long)scannedBeforePrune, (unsigned long)keptCount,
+                 (unsigned long)(scannedBeforePrune - keptCount));
+    if (keptCount == 0 && scannedBeforePrune)
+        UYTDebugErr(@"[uYouEnhanced] AppIcon: nothing usable. iOS only accepts alternate icons declared in the main app Info.plist CFBundleAlternateIcons, as 1024x1024 opaque PNGs inside the main bundle.");
+    NSArray *alternateAll = [kept allObjects];
+    self.appIcons = [youtubeIcons arrayByAddingObjectsFromArray:[alternateAll sortedArrayUsingSelector:@selector(localizedCaseInsensitiveCompare:)]];
 
     NSDictionary *prefs = [NSDictionary dictionaryWithContentsOfFile:[NSString stringWithFormat:@"/var/mobile/Library/Preferences/%@.plist", kPrefDomain]] ?: @{};
     NSString *saved = prefs[kPrefIconName];
@@ -349,12 +353,13 @@ static UIColor *UYTThemeColor(NSString *key, UIColor *fallback) {
 #pragma mark - YouTube theme support
 
 - (UIColor *)ytBackgroundColor {
-    return UYTThemeColor(@"kCustomBgColor", APP_THEME_IDX == 2 ? [UIColor blackColor] : [UIColor systemGroupedBackgroundColor]);
+    if (APP_THEME_IDX == 2) return [UIColor blackColor];
+    return [UIColor systemGroupedBackgroundColor];
 }
+
 - (UIColor *)ytTileColor {
-    return UYTThemeColor(@"kCustomCellColor", APP_THEME_IDX == 2 ? [UIColor colorWithWhite:0.13 alpha:1.0] : [UIColor secondarySystemGroupedBackgroundColor]);
+    if (APP_THEME_IDX == 2) return [UIColor colorWithWhite:0.13 alpha:1.0];
+    return [UIColor secondarySystemGroupedBackgroundColor];
 }
-- (UIColor *)ytTextColor { return UYTThemeColor(@"kCustomTextColor", [UIColor labelColor]); }
-- (UIColor *)ytAccentColor { return UYTThemeColor(@"kCustomTintColor", [UIColor systemBlueColor]); }
 
 @end
