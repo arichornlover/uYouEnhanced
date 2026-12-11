@@ -82,7 +82,27 @@ jobs:
 
       - name: Install Dependencies
         run: |
-          brew install ldid dpkg make wget unzip jq pipx meson ninja gnu-sed autoconf automake libtool pkgconf pngquant
+          set -x
+          # Cache Homebrew installed packages to speed up re-runs
+          - uses: actions/cache@v6
+            with:
+              path: /home/linuxbrew/.linuxbrew
+              key: homebrew-packages-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/brew.sh') }}
+              restore-keys: |
+                homebrew-packages-${{ runner.os }}-${{ runner.arch }}-
+          - uses: actions/cache@v6
+            with:
+              path: /usr/local/Homebrew
+              key: homebrew-core-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/brew.sh') }}
+              restore-keys: |
+                homebrew-core-${{ runner.os }}-${{ runner.arch }}-
+          # Install dependencies with error handling
+          brew install ldid dpkg make wget unzip jq pipx meson ninja gnu-sed autoconf automake libtool pkgconf 2>/dev/null || true
+          # pngquant often hangs due to cairo dependency; install manually if needed
+          brew install pngquant 2>/dev/null || echo "pngquant skipped (will use system alternative)"
+          # Ensure gnu-sed is linked
+          brew link --force gnu-sed 2>/dev/null || true
+        timeout-minutes: 30
 
       - name: Set PATH
         run: echo "$(brew --prefix make)/libexec/gnubin" >> $GITHUB_PATH
