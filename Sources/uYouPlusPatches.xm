@@ -15,9 +15,8 @@
 #define YT_BUNDLE_ID @"com.google.ios.youtube"
 #define YT_NAME @"YouTube"
 
-// Scope NSBundle main-bundle spoofing to callers inside the app bundle so
-// Apple system frameworks (notably UserNotifications.framework / usernotificationsd)
-// see the real installed bundle ID on sideloaded builds (#1037).
+// iOS itself has to see the real bundle ID, or it refuses to ask for notifications on
+// sideloaded installs (#1037). Only code inside the app gets the fake one.
 static char gMainBundlePrefix[PATH_MAX];
 static size_t gMainBundlePrefixLen = 0;
 
@@ -82,6 +81,38 @@ static NSString *accessGroupID() {
 
 # pragma mark - YouTube patches
 
+// uYou overrides these methods too, after us. So this starts once the app launches, to run before
+// uYou's version, and asks CoreFoundation for the real values, which nobody overrides.
+%group gRealBundleID
+%hook NSBundle
+- (NSString *)bundleIdentifier {
+    if ([self isEqual:NSBundle.mainBundle] && !UYTIsCallerInMainBundle(UYT_CALLER_ADDR()))
+        return (__bridge NSString *)CFBundleGetIdentifier(CFBundleGetMainBundle());
+    return %orig;
+}
+- (NSDictionary *)infoDictionary {
+    if ([self isEqual:NSBundle.mainBundle] && !UYTIsCallerInMainBundle(UYT_CALLER_ADDR()))
+        return (__bridge NSDictionary *)CFBundleGetInfoDictionary(CFBundleGetMainBundle());
+    return %orig;
+}
+- (id)objectForInfoDictionaryKey:(NSString *)key {
+    if (key && [self isEqual:NSBundle.mainBundle] && !UYTIsCallerInMainBundle(UYT_CALLER_ADDR()))
+        return (__bridge id)CFBundleGetValueForInfoDictionaryKey(CFBundleGetMainBundle(), (__bridge CFStringRef)key);
+    return %orig;
+}
+%end
+%end
+
+%group gBeforeLaunch
+%hook YTAppDelegate
+- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
+    UYTInitMainBundlePrefix();
+    if (gMainBundlePrefixLen) %init(gRealBundleID);
+    return %orig;
+}
+%end
+%end
+
 %group gPatches
 
 %hook NSBundle
@@ -93,16 +124,14 @@ static NSString *accessGroupID() {
     );
 }
 - (NSString *)bundleIdentifier {
-    void *caller = UYT_CALLER_ADDR();
-    if ([self isEqual:NSBundle.mainBundle] && UYTIsCallerInMainBundle(caller))
+    if ([self isEqual:NSBundle.mainBundle])
         return YT_BUNDLE_ID;
     return %orig;
 }
 - (NSDictionary *)infoDictionary {
-    void *caller = UYT_CALLER_ADDR();
     NSDictionary *dict = %orig;
-    if (!dict || ![self isEqual:NSBundle.mainBundle] || !UYTIsCallerInMainBundle(caller))
-        return dict;
+    if (![self isEqual:NSBundle.mainBundle])
+        return %orig;
     NSMutableDictionary *info = [dict mutableCopy];
     if (info[@"CFBundleIdentifier"]) info[@"CFBundleIdentifier"] = YT_BUNDLE_ID;
     if (info[@"CFBundleDisplayName"]) info[@"CFBundleDisplayName"] = YT_NAME;
@@ -110,13 +139,12 @@ static NSString *accessGroupID() {
     return info;
 }
 - (id)objectForInfoDictionaryKey:(NSString *)key {
-    void *caller = UYT_CALLER_ADDR();
     if (![self isEqual:NSBundle.mainBundle])
         return %orig;
-    BOOL isBundleId = [key isEqualToString:@"CFBundleIdentifier"];
-    BOOL isAppName = !isBundleId && ([key isEqualToString:@"CFBundleDisplayName"] || [key isEqualToString:@"CFBundleName"]);
-    if ((isBundleId || isAppName) && UYTIsCallerInMainBundle(caller))
-        return isBundleId ? YT_BUNDLE_ID : YT_NAME;
+    if ([key isEqualToString:@"CFBundleIdentifier"])
+        return YT_BUNDLE_ID;
+    if ([key isEqualToString:@"CFBundleDisplayName"] || [key isEqualToString:@"CFBundleName"])
+        return YT_NAME;
     return %orig;
 }
 %end
@@ -501,9 +529,9 @@ static BOOL UYTIsJailbroken(void) {
 }
 
 %ctor {
-    UYTInitMainBundlePrefix();
     %init;
     %init(gPatches);
+    %init(gBeforeLaunch);
     %init(gSideloadingPatches);
     %init(gNotificationFix);
     BOOL diFixEnabled = [[NSUserDefaults standardUserDefaults] boolForKey:kEnableDynamicIslandFix];
