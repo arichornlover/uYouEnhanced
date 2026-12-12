@@ -425,8 +425,8 @@ UIColor *customHexColor;
 %end
 
 // The App Icon picker and the uYouEnhanced Essential Menu are our own view
-// controllers, so YouTube's palette never reaches them. Give both the custom
-// background color directly.
+// controllers, so YouTube's palette never reaches them. Ask both to reapply
+// their theme colors so they follow the custom dark background.
 %hook AppIconOptionsController
 - (void)viewDidLoad {
     %orig;
@@ -441,17 +441,11 @@ UIColor *customHexColor;
 %hook RootOptionsController
 - (void)viewDidLoad {
     %orig;
-    if (customHexColor) {
-        self.view.backgroundColor = customHexColor;
-        self.tableView.backgroundColor = customHexColor;
-    }
+    [self uyt_applyThemeColors];
 }
 - (void)viewWillAppear:(BOOL)animated {
     %orig;
-    if (customHexColor) {
-        self.view.backgroundColor = customHexColor;
-        self.tableView.backgroundColor = customHexColor;
-    }
+    [self uyt_applyThemeColors];
 }
 %end
 
