@@ -3,6 +3,8 @@
 #import "UYTMediaKit.h"
 #import "DownloadPipeline.h"
 #import <AVFoundation/AVFoundation.h>
+#import <objc/message.h>
+#import <objc/runtime.h>
 
 // ---------------------------------------------------------------------------
 // UYTLog compat
@@ -241,6 +243,24 @@ static void refreshUYouAppearance() {
 }
 %end
 
+// uYou's speed label between - and + was empty: its button is 26 pt wide but
+// YouTube keeps 16 pt of padding on each side, so no room is left for text
+// like "1.5x". Make the button wider than its circle by that padding.
+%hook YTTransportControlsButtonView
+- (void)layoutSubviews {
+    %orig;
+    UIView *overlay = self.superview;
+    if (![overlay respondsToSelector:@selector(resetPlaybackRateButtonView)]) return;
+    if (((id (*)(id, SEL))objc_msgSend)(overlay, @selector(resetPlaybackRateButtonView)) != self) return;
+    if (![self respondsToSelector:@selector(button)]) return;
+    UIButton *button = ((id (*)(id, SEL))objc_msgSend)(self, @selector(button));
+    if (![button isKindOfClass:[UIButton class]] || CGRectIsEmpty(self.bounds)) return;
+    button.titleLabel.adjustsFontSizeToFitWidth = YES;
+    button.titleLabel.minimumScaleFactor = 0.7;
+    button.frame = CGRectInset(self.bounds, -16, 0);
+}
+%end
+
 %end // gYouFixes
 
 // Fix uYou varispeed controller fallback.
@@ -339,6 +359,61 @@ static BOOL UYTAudioStillWebm(id item) {
     }
 }
 
+// The audio leg is allowed to be empty when a download failed or was cancelled.
+// Running ffmpeg over a 0-byte file cannot succeed, so callers finalize the
+// video instead of waiting for a conversion that will never produce audio.
+static NSString *UYTAudioPathForItem(id item) {
+    @try {
+        uYouItem *uyouItem = [item valueForKey:@"uYouItem"];
+        if (!uyouItem) return nil;
+        NSString *audioPath = [uyouItem valueForKey:@"tmpAudioPath"];
+        if (!audioPath.length) audioPath = [uyouItem valueForKey:@"cachedAudioPath"];
+        return audioPath;
+    } @catch (NSException *e) {
+        return nil;
+    }
+}
+
+static BOOL UYTAudioLegHasBytes(id item) {
+    NSString *audioPath = UYTAudioPathForItem(item);
+    if (!audioPath.length) return NO;
+    NSDictionary *attrs = [[NSFileManager defaultManager] attributesOfItemAtPath:audioPath error:nil];
+    return attrs && [attrs fileSize] > 0;
+}
+
+// AVAssetExportSession merges into a silent mp4 when the audio leg is empty;
+// detect that case up front so the result is a muxed file rather than a stall.
+static void UYTFallbackToVideoOnly(id item);
+
+static BOOL UYTFinalizeWithoutMerge(id item, NSString *reason) {
+    UYTPatchWarn(@"[uYouPatches] %@ - finalizing without merge", reason ?: @"audio leg unusable");
+    UYTFallbackToVideoOnly(item);
+    return YES;
+}
+
+static BOOL UYTFileHasAudioTrack(NSString *path) {
+    if (!path.length) return NO;
+    @try {
+        AVURLAsset *asset = [AVURLAsset URLAssetWithURL:[NSURL fileURLWithPath:path] options:nil];
+        return [[asset tracksWithMediaType:AVMediaTypeAudio] count] > 0;
+    } @catch (NSException *e) {
+        return NO;
+    }
+}
+
+// A completion candidate must be a real, non-empty, natively playable file.
+// Zero-byte legs and raw WebM must never be presented as a finished download
+// (#997/#1024: "Completed" with null audio / 0-byte media).
+static BOOL UYTUsableFinalFile(NSString *path) {
+    if (!path.length) return NO;
+    NSFileManager *fm = [NSFileManager defaultManager];
+    BOOL isDirectory = NO;
+    if (![fm fileExistsAtPath:path isDirectory:&isDirectory] || isDirectory) return NO;
+    NSDictionary *attrs = [fm attributesOfItemAtPath:path error:nil];
+    if (!attrs || [attrs fileSize] <= 0) return NO;
+    return !UYTFileLooksLikeWebm(path);
+}
+
 // Finish the download gracefully instead of hanging. Prefers our pipeline's
 // muxed mp4 (video+audio) when available; otherwise falls back to uYou's
 // cached video-only stream.
@@ -357,13 +432,22 @@ static void UYTFallbackToVideoOnly(id item) {
         }
         NSFileManager *fm = [NSFileManager defaultManager];
 
-        // 1) Preferred: the muxed mp4 our modern pipeline downloaded (has audio).
+        // 1) Preferred: a completed pipeline file. uYou and our pipeline use
+        // different folders across versions, so check every known location.
         if (vid.length) {
             NSString *docs = [NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES) lastObject];
-            NSString *muxed = [docs stringByAppendingPathComponent:[NSString stringWithFormat:@"uYouDownloads/%@.mp4", vid]];
-            if ([fm fileExistsAtPath:muxed]) {
-                src = muxed;
-                usedMuxed = YES;
+            NSArray<NSString *> *relativeCandidates = @[
+                [NSString stringWithFormat:@"uYou/Downloaded/%@.mp4", vid],
+                [NSString stringWithFormat:@"uYouDownloads/%@.mp4", vid],
+                [NSString stringWithFormat:@"Downloaded/%@.mp4", vid],
+            ];
+            for (NSString *relative in relativeCandidates) {
+                NSString *candidate = [docs stringByAppendingPathComponent:relative];
+                if (UYTUsableFinalFile(candidate)) {
+                    src = candidate;
+                    usedMuxed = YES;
+                    break;
+                }
             }
         }
         // 2) Otherwise: uYou's cached video-only stream (silent, but playable).
@@ -380,13 +464,27 @@ static void UYTFallbackToVideoOnly(id item) {
             }
         } @catch (NSException *e) {}
 
-        if (src) {
-            if ([fm fileExistsAtPath:filePath]) [fm removeItemAtPath:filePath error:nil];
-            NSError *err = nil;
-            BOOL ok = [fm moveItemAtPath:src toPath:filePath error:&err];
-            if (!ok) ok = [fm copyItemAtPath:src toPath:filePath error:&err];
-            UYTPatchWarn(@"[uYouPatches] Completed without merge (%@): %@",
-                         usedMuxed ? @"muxed pipeline file" : @"video-only stream", filePath);
+        if (src && UYTUsableFinalFile(src)) {
+            BOOL sourceHasAudio = UYTFileHasAudioTrack(src);
+            BOOL alreadyInPlace = [[src stringByStandardizingPath]
+                isEqualToString:[filePath stringByStandardizingPath]];
+            BOOL ok = alreadyInPlace;
+            if (!alreadyInPlace) {
+                if ([fm fileExistsAtPath:filePath]) [fm removeItemAtPath:filePath error:nil];
+                NSError *err = nil;
+                ok = [fm moveItemAtPath:src toPath:filePath error:&err];
+                if (!ok) ok = [fm copyItemAtPath:src toPath:filePath error:&err];
+            }
+            if (ok && UYTUsableFinalFile(filePath)) {
+                UYTPatchWarn(@"[uYouPatches] Completed without merge (%@): %@",
+                             sourceHasAudio ? @"muxed stream keeps audio" :
+                                              (usedMuxed ? @"pipeline file" : @"video-only stream"),
+                             filePath);
+            } else {
+                UYTPatchErr(@"[uYouPatches] no-merge fallback produced an unusable file: %@", filePath);
+            }
+        } else {
+            UYTPatchErr(@"[uYouPatches] no-merge fallback found no usable candidate for %@", vid ?: @"unknown video");
         }
     } @catch (NSException *e) {
         UYTPatchWarn(@"[uYouPatches] no-merge fallback failed: %@", e);
@@ -425,7 +523,13 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
             if ([ui respondsToSelector:@selector(videoID)]) vid = [ui valueForKey:@"videoID"];
             if (vid.length) {
                 NSString *docs = [NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES) lastObject];
-                [candidates addObject:[docs stringByAppendingPathComponent:[NSString stringWithFormat:@"uYouDownloads/%@.mp4", vid]]];
+                for (NSString *relative in @[
+                    [NSString stringWithFormat:@"uYou/Downloaded/%@.mp4", vid],
+                    [NSString stringWithFormat:@"uYouDownloads/%@.mp4", vid],
+                    [NSString stringWithFormat:@"Downloaded/%@.mp4", vid],
+                ]) {
+                    [candidates addObject:[docs stringByAppendingPathComponent:relative]];
+                }
             }
             // Converted/downloaded audio (skip raw webm - unplayable natively)
             for (NSString *key in @[@"tmpAudioPath", @"cachedAudioPath"]) {
@@ -446,12 +550,15 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
             } @catch (NSException *e) {}
 
             for (NSString *cand in candidates) {
-                if (![fm fileExistsAtPath:cand]) continue;
-                if ([fm fileExistsAtPath:filePath]) [fm removeItemAtPath:filePath error:nil];
-                NSError *err = nil;
-                BOOL ok = [fm moveItemAtPath:cand toPath:filePath error:&err];
-                if (!ok) ok = [fm copyItemAtPath:cand toPath:filePath error:&err];
-                if (ok) {
+                if (!UYTUsableFinalFile(cand)) continue;
+                BOOL ok = [[cand stringByStandardizingPath]
+                    isEqualToString:[filePath stringByStandardizingPath]];
+                if (!ok) {
+                    if ([fm fileExistsAtPath:filePath]) [fm removeItemAtPath:filePath error:nil];
+                    ok = [fm moveItemAtPath:cand toPath:filePath error:nil];
+                    if (!ok) ok = [fm copyItemAtPath:cand toPath:filePath error:nil];
+                }
+                if (ok && UYTUsableFinalFile(filePath)) {
                     UYTPatchWarn(@"[uYouPatches] forced completion via %@", cand);
                     // Mimic uYou's native completion: it posts download/conversion
                     // notifications so cells + lists refresh. Object = the item.
@@ -464,12 +571,25 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
                     return;
                 }
             }
+            // No playable candidate: never report success (#997/#1024).
+            UYTPatchErr(@"[uYouPatches] stalled download has no usable file - refusing to mark Completed: %@", filePath);
+            dispatch_async(dispatch_get_main_queue(), ^{
+                [[NSNotificationCenter defaultCenter] postNotificationName:@"uYouDownloadMetadataFailed" object:strongItem];
+            });
         } @catch (NSException *e) {}
     });
 }
 
 %hook DownloadsManager
 - (void)getLinksLocallyPlayerItem:(id)item videoID:(id)videoID sourceView:(id)sourceView isShorts:(BOOL)isShorts {
+    // Modern Shorts (YouTube 21.x) no longer exposes the 2023 player-item layout
+    // this legacy path walks. The Shorts button now seeds the pipeline directly
+    // and calls startDownloadWithRequestItem:info:, so never re-enter the old
+    // Shorts link builder and crash on the modern controller.
+    if (isShorts) {
+        UYTPatchInfo(@"[uYouPatches] ignoring legacy Shorts link builder for %@", videoID);
+        return;
+    }
     // Prefetch working stream URLs (#1010): setRemoteURL: in DownloadPipeline.xm
     // swaps any broken URL for the resolved one. Best case fixes the HTTP 400
     // dead end; worst case uYou keeps its own URL.
@@ -555,6 +675,10 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
                      [item valueForKey:@"filePath"],
                      ui ? [ui valueForKey:@"tmpAudioPath"] : nil);
     } @catch (NSException *e) {}
+    if (!UYTAudioLegHasBytes(item)) {
+        UYTFinalizeWithoutMerge(item, @"audio leg is empty/missing");
+        return;
+    }
     // Pre-fix: convert webm audio to m4a if needed (#771, #465, #1010)
     @try {
         uYouItem *uyouItem = [item valueForKey:@"uYouItem"];
@@ -604,6 +728,10 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
                      ui ? [ui valueForKey:@"tmpAudioPath"] : nil,
                      ui ? [ui valueForKey:@"tmpVideoPath"] : nil);
     } @catch (NSException *e) {}
+    if (!UYTAudioLegHasBytes(item)) {
+        UYTFinalizeWithoutMerge(item, @"audio leg is empty/missing");
+        return;
+    }
     // Pre-fix: convert webm audio to m4a before the merge (#771, #465, #1010)
     @try {
         uYouItem *uyouItem = [item valueForKey:@"uYouItem"];
@@ -667,6 +795,10 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
                      ui ? [ui valueForKey:@"tmpAudioPath"] : nil,
                      ui ? [ui valueForKey:@"tmpVideoPath"] : nil);
     } @catch (NSException *e) {}
+    if (!UYTAudioLegHasBytes(item)) {
+        UYTFinalizeWithoutMerge(item, @"audio leg is empty/missing");
+        return;
+    }
     // Pre-fix: convert webm audio to m4a before the merge (#771, #465, #1010)
     @try {
         uYouItem *uyouItem = [item valueForKey:@"uYouItem"];
@@ -785,11 +917,72 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
 
 %end // gYouDownloadFixes
 
-// --- Speed overlay / auto-fullscreen regressions (#795, #681) ---
-%group gYouSpeedFixes
-
+// --- Speed overlay / auto-fullscreen regressions (#795, #681, #917, #956) ---
 // Persistent playback rate storage
 static float uYouSavedPlaybackRate = 0.0f;
+
+@protocol UYTPlaybackRateModelLike <NSObject>
+@optional
+- (float)effectivePlaybackRate;
+- (float)activeRate;
+- (float)rate;
+@end
+
+static void UYTSavePlaybackRate(float rate, BOOL allowNormalRate) {
+    if (rate <= 0.0f) return;
+    if (!allowNormalRate && rate == 1.0f) return;
+    uYouSavedPlaybackRate = rate;
+    [[NSUserDefaults standardUserDefaults] setFloat:rate forKey:@"uYouSavedPlaybackRate"];
+    [[NSUserDefaults standardUserDefaults] synchronize];
+}
+
+static float UYTRateFromModel(id<UYTPlaybackRateModelLike> model) {
+    if (!model) return 0.0f;
+    @try {
+        if ([model respondsToSelector:@selector(effectivePlaybackRate)]) {
+            return [model effectivePlaybackRate];
+        }
+        if ([model respondsToSelector:@selector(activeRate)]) {
+            return [model activeRate];
+        }
+        if ([model respondsToSelector:@selector(rate)]) {
+            return [model rate];
+        }
+    } @catch (NSException *e) {}
+    return 0.0f;
+}
+
+static float UYTHAMPlayerInternalRate(id player) {
+    if (!player) return 0.0f;
+    if ([player respondsToSelector:@selector(rate)]) {
+        return [(HAMPlayerInternal *)player rate];
+    }
+    Ivar rateIvar = class_getInstanceVariable([player class], "_rate");
+    if (rateIvar) {
+        return *(const float *)((const char *)(__bridge const void *)player + ivar_getOffset(rateIvar));
+    }
+    return 0.0f;
+}
+
+// Set while one of uYou's own speed buttons (-, reset, +) is handled, so a
+// pick of 1x there counts as the user's choice like in the native menu (#956).
+static BOOL gUYTSpeedButtonPressed = NO;
+
+static BOOL UYTIsMainVideoPlayer(id playerVC) {
+    if (!playerVC) return NO;
+    @try {
+        if ([playerVC respondsToSelector:@selector(contentVideoPlayerOverlay)]) {
+            id overlay = [playerVC valueForKey:@"contentVideoPlayerOverlay"];
+            Class mainOverlayClass = %c(YTMainAppVideoPlayerOverlayViewController);
+            if (overlay && mainOverlayClass && ![overlay isKindOfClass:mainOverlayClass]) {
+                return NO;
+            }
+        }
+    } @catch (NSException *e) {}
+    return YES;
+}
+
+%group gYouSpeedFixes
 
 // --- Prevent Speed Reset During Video Transitions (#681) ---
 %hook YTMainAppVideoPlayerOverlayViewController
@@ -797,11 +990,7 @@ static float uYouSavedPlaybackRate = 0.0f;
     %orig(rate);
 
     // Save the rate if user explicitly set it (not a system reset to 1.0)
-    if (rate != 1.0f) {
-        uYouSavedPlaybackRate = rate;
-        [[NSUserDefaults standardUserDefaults] setFloat:rate forKey:@"uYouSavedPlaybackRate"];
-        [[NSUserDefaults standardUserDefaults] synchronize];
-    }
+    UYTSavePlaybackRate((float)rate, NO);
 }
 
 - (CGFloat)currentPlaybackRate {
@@ -825,23 +1014,34 @@ static float uYouSavedPlaybackRate = 0.0f;
 // --- Enforce Speed on Player VC Level (#681, #795) ---
 %hook YTPlayerViewController
 - (void)setPlaybackRate:(float)rate {
-    %orig(rate);
-    if (rate != 1.0f) {
-        uYouSavedPlaybackRate = rate;
-        [[NSUserDefaults standardUserDefaults] setFloat:rate forKey:@"uYouSavedPlaybackRate"];
-        [[NSUserDefaults standardUserDefaults] synchronize];
+    if (gUYTSpeedButtonPressed) {
+        UYTSavePlaybackRate(rate, YES);
+    } else if (rate == 1.0f && uYouSavedPlaybackRate > 0.0f && uYouSavedPlaybackRate != 1.0f && UYTIsMainVideoPlayer(self)) {
+        // uYou resets every new video to 1x. Keep the saved speed, then set it
+        // once more from the top so uYou's own speed label shows it too.
+        float savedRate = uYouSavedPlaybackRate;
+        rate = savedRate;
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self setPlaybackRate:savedRate];
+        });
     }
+    %orig(rate);
+    UYTSavePlaybackRate(rate, NO);
 }
 
 - (void)viewDidAppear:(BOOL)animated {
     %orig(animated);
+
+    if (!UYTIsMainVideoPlayer(self)) return;
 
     // Restore saved playback rate when player appears (on next runloop)
     float savedRate = [[NSUserDefaults standardUserDefaults] floatForKey:@"uYouSavedPlaybackRate"];
     if (savedRate > 0.0f && savedRate != 1.0f) {
         dispatch_async(dispatch_get_main_queue(), ^{
             @try {
-                [self setPlaybackRate:savedRate];
+                if (UYTIsMainVideoPlayer(self)) {
+                    [self setPlaybackRate:savedRate];
+                }
             } @catch (NSException *e) {
                 UYTPatchWarn(@"[uYouPatches] Failed to restore playback rate on appear: %@", e);
             }
@@ -850,12 +1050,12 @@ static float uYouSavedPlaybackRate = 0.0f;
 }
 %end
 
-// --- Hook the HAM Player to maintain rate (#681) ---
+// --- Hook the HAM Player to maintain rate (#681, #917) ---
 %hook HAMPlayerInternal
 - (void)setRate:(float)rate {
     if (rate == 1.0f && uYouSavedPlaybackRate > 0.0f && uYouSavedPlaybackRate != 1.0f) {
         // Only block the reset if the player is actively playing (not pausing/resuming)
-        float currentRate = [self rate];
+        float currentRate = UYTHAMPlayerInternalRate(self);
         if (currentRate > 0.0f && currentRate != 1.0f) {
             %orig(uYouSavedPlaybackRate);
             return;
@@ -867,6 +1067,56 @@ static float uYouSavedPlaybackRate = 0.0f;
 
 %end // gYouSpeedFixes
 
+%group gUYouSpeedButtons
+%hook YTMainAppControlsOverlayView
+- (void)didPressDecreasePlaybackRate {
+    gUYTSpeedButtonPressed = YES;
+    %orig;
+    gUYTSpeedButtonPressed = NO;
+}
+- (void)didPressResetPlaybackRate {
+    gUYTSpeedButtonPressed = YES;
+    %orig;
+    gUYTSpeedButtonPressed = NO;
+}
+- (void)didPressIncreasePlaybackRate {
+    gUYTSpeedButtonPressed = YES;
+    %orig;
+    gUYTSpeedButtonPressed = NO;
+}
+%end
+%end // gUYouSpeedButtons
+
+// Explicit user speed picks via native speed controls (#956): update the saved
+// rate BEFORE %orig so HAMPlayerInternal -setRate: sees the new rate (including
+// an explicit switch back to 1.0x Normal) and does not block it.
+%group gVarispeedPersistence
+%hook YTPlayerViewController
+- (void)varispeedSwitchController:(id)controller didSelectRate:(float)rate {
+    UYTSavePlaybackRate(rate, YES);
+    %orig;
+}
+%end
+%end // gVarispeedPersistence
+
+%group gVarispeedOverlayPersistence
+%hook YTPlayerOverlayManager
+- (void)varispeedSwitchController:(id)controller didSelectRate:(float)rate {
+    UYTSavePlaybackRate(rate, YES);
+    %orig;
+}
+%end
+%end // gVarispeedOverlayPersistence
+
+%group gVarispeedOverlayModelPersistence
+%hook YTPlayerOverlayManager
+- (void)varispeedSwitchController:(id)controller didSelectRateModel:(id)model {
+    UYTSavePlaybackRate(UYTRateFromModel(model), YES);
+    %orig;
+}
+%end
+%end // gVarispeedOverlayModelPersistence
+
 %group gYouFullscreenFixes
 
 // --- Fix Swipe-to-Exit Fullscreen When Related Videos Disabled (#57) ---
@@ -877,7 +1127,7 @@ static float uYouSavedPlaybackRate = 0.0f;
 - (BOOL)isEnabled {
     // When noSuggestedVideo is enabled, completely disable the overlay
     // so it never appears and can't block swipe-to-dismiss
-    if (IS_ENABLED(@"noSuggestedVideo_enabled")) {
+    if (UYTHideSuggestedVideoEnabled()) {
         return NO;
     }
 
@@ -891,7 +1141,7 @@ static float uYouSavedPlaybackRate = 0.0f;
 %hook YTFullscreenEngagementOverlayView
 - (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
     // If noSuggestedVideo is enabled, pass touches through (don't consume them)
-    if (IS_ENABLED(@"noSuggestedVideo_enabled")) {
+    if (UYTHideSuggestedVideoEnabled()) {
         [self.nextResponder touchesBegan:touches withEvent:event];
         return;
     }
@@ -899,7 +1149,7 @@ static float uYouSavedPlaybackRate = 0.0f;
 }
 
 - (void)touchesMoved:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
-    if (IS_ENABLED(@"noSuggestedVideo_enabled")) {
+    if (UYTHideSuggestedVideoEnabled()) {
         [self.nextResponder touchesMoved:touches withEvent:event];
         return;
     }
@@ -907,7 +1157,7 @@ static float uYouSavedPlaybackRate = 0.0f;
 }
 
 - (void)touchesEnded:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
-    if (IS_ENABLED(@"noSuggestedVideo_enabled")) {
+    if (UYTHideSuggestedVideoEnabled()) {
         [self.nextResponder touchesEnded:touches withEvent:event];
         return;
     }
@@ -915,7 +1165,7 @@ static float uYouSavedPlaybackRate = 0.0f;
 }
 
 - (void)touchesCancelled:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
-    if (IS_ENABLED(@"noSuggestedVideo_enabled")) {
+    if (UYTHideSuggestedVideoEnabled()) {
         [self.nextResponder touchesCancelled:touches withEvent:event];
         return;
     }
@@ -924,6 +1174,22 @@ static float uYouSavedPlaybackRate = 0.0f;
 %end
 
 %end // gYouFullscreenFixes
+
+// YouTube opens the related videos at the end of a video in fullscreen through
+// these setters, which don't ask isEnabled above, so block them too (#1014).
+%group gYouFullscreenEngagementSetters
+%hook YTFullscreenEngagementOverlayController
+- (void)setEnabled:(BOOL)enabled {
+    %orig(UYTHideSuggestedVideoEnabled() ? NO : enabled);
+}
+- (void)setExpanded:(BOOL)expanded {
+    %orig(UYTHideSuggestedVideoEnabled() ? NO : expanded);
+}
+- (void)setRelatedVideosVisible:(BOOL)visible {
+    %orig(UYTHideSuggestedVideoEnabled() ? NO : visible);
+}
+%end
+%end
 
 // --- uYou "Reorder Tabs" integration ---------------------------------------
 // Class is declared in uYouPlusThemes.h; category adds the init signature.
@@ -952,6 +1218,409 @@ static float uYouSavedPlaybackRate = 0.0f;
 %end
 %end
 
+@interface YTFloatingPivotBarView : UIView
+- (void)setRenderer:(id)renderer;
+@end
+
+// Private type for the item we inject. Keep uYou's historical 999 renderer
+// alone so the legacy bar keeps whatever artwork uYou itself supplies.
+static int const UYUPivotUYouIconType = 996;
+static NSString * const UYUPivotUYouIdentifier = @"com.miro.uyou";
+static NSString * const UYUPivotUYouLegacyIdentifier = @"uYou";
+static NSString * const UYUPivotUYouTitle = @"uYou";
+
+static id UYUPivotGet(id obj, NSString *name) {
+    if (!obj || !name.length) return nil;
+    SEL sel = NSSelectorFromString(name);
+    if (![obj respondsToSelector:sel]) return nil;
+    return ((id (*)(id, SEL))objc_msgSend)(obj, sel);
+}
+
+static void UYUPivotSet(id obj, NSString *name, id value) {
+    if (!obj || !name.length) return;
+    SEL sel = NSSelectorFromString(name);
+    if ([obj respondsToSelector:sel]) {
+        ((void (*)(id, SEL, id))objc_msgSend)(obj, sel, value);
+        return;
+    }
+    NSString *key = name;
+    if ([key hasPrefix:@"set"] && key.length > 4) {
+        key = [key substringFromIndex:3];
+        if ([key hasSuffix:@":"]) key = [key substringToIndex:key.length - 1];
+        key = [[key substringToIndex:1].lowercaseString stringByAppendingString:[key substringFromIndex:1]];
+    }
+    @try {
+        [obj setValue:value forKey:key];
+    } @catch (NSException *exception) {}
+}
+
+static void UYUPivotSetInt(id obj, NSString *name, int value) {
+    if (!obj || !name.length) return;
+    SEL sel = NSSelectorFromString(name);
+    if ([obj respondsToSelector:sel]) {
+        ((void (*)(id, SEL, int))objc_msgSend)(obj, sel, value);
+        return;
+    }
+    NSString *key = name;
+    if ([key hasPrefix:@"set"] && key.length > 4) {
+        key = [key substringFromIndex:3];
+        if ([key hasSuffix:@":"]) key = [key substringToIndex:key.length - 1];
+        key = [[key substringToIndex:1].lowercaseString stringByAppendingString:[key substringFromIndex:1]];
+    }
+    @try {
+        [obj setValue:@(value) forKey:key];
+    } @catch (NSException *exception) {}
+}
+
+static NSArray *UYUPivotItems(id renderer, NSString **setterName) {
+    static NSArray *getters;
+    static NSArray *setters;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        getters = @[@"itemsArray", @"items", @"pivotBarItemsArray", @"pivotBarItems"];
+        setters = @[@"setItemsArray:", @"setItems:", @"setPivotBarItemsArray:", @"setPivotBarItems:"];
+    });
+    for (NSUInteger i = 0; i < getters.count; i++) {
+        id value = UYUPivotGet(renderer, getters[i]);
+        if ([value isKindOfClass:NSArray.class]) {
+            if (setterName) *setterName = setters[i];
+            return value;
+        }
+    }
+    return nil;
+}
+
+static NSString *UYUPivotToken(id item, NSUInteger depth) {
+    if (!item || depth > 3) return @"";
+
+    for (NSString *key in @[@"pivotIdentifier", @"tabIdentifier", @"browseId"]) {
+        id value = UYUPivotGet(item, key);
+        if ([value isKindOfClass:NSString.class] && [value length]) {
+            return ((NSString *)value).lowercaseString;
+        }
+    }
+
+    for (NSString *key in @[@"pivotBarItemRenderer", @"pivotBarIconOnlyItemRenderer", @"renderer", @"item", @"supportedRenderer"]) {
+        id nested = UYUPivotGet(item, key);
+        if (nested && nested != item) {
+            NSString *token = UYUPivotToken(nested, depth + 1);
+            if (token.length) return token;
+        }
+    }
+
+    id endpoint = UYUPivotGet(item, @"navigationEndpoint") ?: UYUPivotGet(item, @"navEndpoint") ?: UYUPivotGet(item, @"_navEndpoint");
+    id browse = UYUPivotGet(endpoint, @"browseEndpoint") ?: endpoint;
+    id browseId = UYUPivotGet(browse, @"browseId");
+    if ([browseId isKindOfClass:NSString.class] && [browseId length]) {
+        return ((NSString *)browseId).lowercaseString;
+    }
+    return @"";
+}
+
+static BOOL UYUUsesIconOnlyPivotItems(NSArray *items) {
+    NSUInteger iconOnlyCount = 0;
+    NSUInteger fullCount = 0;
+    for (id item in items) {
+        if (UYUPivotGet(item, @"pivotBarIconOnlyItemRenderer")) iconOnlyCount++;
+        else if (UYUPivotGet(item, @"pivotBarItemRenderer")) fullCount++;
+    }
+    return iconOnlyCount > fullCount;
+}
+
+static BOOL UYUIsUYouIdentifier(NSString *identifier) {
+    NSString *token = identifier.lowercaseString;
+    if (!token.length) return NO;
+    return [token isEqualToString:UYUPivotUYouIdentifier.lowercaseString]
+        || [token isEqualToString:UYUPivotUYouLegacyIdentifier.lowercaseString];
+}
+
+static NSString *UYUPivotTokenKey(NSString *token) {
+    NSString *value = token.lowercaseString;
+    if (!value.length) return nil;
+    if ([value containsString:@"com.miro.uyou"] || [value isEqualToString:@"uyou"]) return @"uyou";
+    if ([value containsString:@"fenotifications_inbox"] || [value isEqualToString:@"notifications"]) return @"fenotifications_inbox";
+    if ([value containsString:@"feshorts"] || [value isEqualToString:@"shorts"]) return @"feshorts";
+    if ([value containsString:@"feuploads"] || [value isEqualToString:@"create"]) return @"feuploads";
+    if ([value containsString:@"feexplore"] || [value isEqualToString:@"explore"]) return @"feexplore";
+    if ([value containsString:@"fesubscriptions"] || [value isEqualToString:@"subscriptions"]) return @"fesubscriptions";
+    if ([value containsString:@"feaccount"] || [value containsString:@"library"] || [value isEqualToString:@"you"]) return @"feaccount";
+    if ([value containsString:@"fetrending"] || [value isEqualToString:@"trending"]) return @"fetrending";
+    // uYou stores Home as FEwhat_to_watch. Missing this mapping made every
+    // unlisted item (including Home) fall through to the end of the bar after
+    // the Floaty Pivot Bar compatibility reorder.
+    NSString *compact = [value stringByReplacingOccurrencesOfString:@"_" withString:@""];
+    if ([value containsString:@"fewhat_to_watch"] || [compact containsString:@"fewhattowatch"] ||
+        [value containsString:@"fetopmost"] || [value isEqualToString:@"home"]) {
+        return @"fetopmost";
+    }
+    return nil;
+}
+
+static NSArray<NSString *> *UYUPivotReorderTokens(void) {
+    NSArray *order = [[NSUserDefaults standardUserDefaults] arrayForKey:@"reorderedTabs"];
+    if (!order.count) return @[];
+
+    NSMutableArray<NSString *> *tokens = [NSMutableArray arrayWithCapacity:order.count];
+    for (id value in order) {
+        NSString *candidate = nil;
+        if ([value isKindOfClass:NSString.class]) {
+            candidate = value;
+        } else if ([value isKindOfClass:NSDictionary.class]) {
+            candidate = value[@"id"] ?: value[@"value"] ?: value[@"identifier"] ?: value[@"title"];
+        }
+        NSString *token = UYUPivotTokenKey(candidate);
+        if (token) [tokens addObject:token];
+    }
+    return tokens.copy;
+}
+
+static NSDictionary<NSString *, NSString *> *UYUPivotHiddenTabKeys(void) {
+    static NSDictionary *keys;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        keys = @{
+            @"uyou": @"hideUYouTab",
+            @"feshorts": @"hideShortsTab",
+            @"feuploads": @"hideCreateTab",
+            @"feexplore": @"hideExploreTab",
+            @"fesubscriptions": @"hideSubscriptionsTab",
+            @"feaccount": @"hideLibraryTab",
+            @"fetrending": @"hideTrendingTab"
+        };
+    });
+    return keys;
+}
+
+static BOOL UYUIsPivotTabHidden(NSString *token) {
+    NSString *key = UYUPivotHiddenTabKeys()[token];
+    if (!key) return NO;
+    id value = [[NSUserDefaults standardUserDefaults] objectForKey:key];
+    return [value respondsToSelector:@selector(boolValue)] && [value boolValue];
+}
+
+static NSUInteger UYURemoveHiddenPivotTabs(NSMutableArray *items) {
+    if (!items.count) return 0;
+    NSMutableIndexSet *indexes = [NSMutableIndexSet indexSet];
+    [items enumerateObjectsUsingBlock:^(id item, NSUInteger idx, BOOL *stop) {
+        NSString *token = UYUPivotTokenKey(UYUPivotToken(item, 0));
+        if (token && UYUIsPivotTabHidden(token)) [indexes addIndex:idx];
+    }];
+    NSUInteger removed = indexes.count;
+    if (removed) [items removeObjectsAtIndexes:indexes];
+    return removed;
+}
+
+static NSArray *UYUPivotReorderedItems(NSArray *items) {
+    NSArray<NSString *> *order = UYUPivotReorderTokens();
+    if (!order.count) return items;
+
+    NSMutableArray *result = [NSMutableArray arrayWithCapacity:items.count];
+    NSMutableIndexSet *used = [NSMutableIndexSet indexSet];
+    for (NSString *token in order) {
+        [items enumerateObjectsUsingBlock:^(id item, NSUInteger idx, BOOL *stop) {
+            if ([used containsIndex:idx]) return;
+            if (![UYUPivotTokenKey(UYUPivotToken(item, 0)) isEqualToString:token]) return;
+            [result addObject:item];
+            [used addIndex:idx];
+            *stop = YES;
+        }];
+    }
+    [items enumerateObjectsUsingBlock:^(id item, NSUInteger idx, BOOL *stop) {
+        if (![used containsIndex:idx]) [result addObject:item];
+    }];
+    return result;
+}
+
+static id UYUMakeUYouBrowseCommand(void) {
+    Class endpointClass = %c(YTIBrowseEndpoint);
+    Class commandClass = %c(YTICommand);
+    if (!endpointClass || !commandClass) return nil;
+
+    id endpoint = [[endpointClass alloc] init];
+    UYUPivotSet(endpoint, @"setBrowseId:", UYUPivotUYouIdentifier);
+    id command = [[commandClass alloc] init];
+    UYUPivotSet(command, @"setBrowseEndpoint:", endpoint);
+    return command;
+}
+
+static BOOL UYUHasUYouPivotItem(NSArray *items) {
+    for (id item in items) {
+        if (UYUIsUYouIdentifier(UYUPivotToken(item, 0))) return YES;
+    }
+    return NO;
+}
+
+static BOOL UYUUYouTabHidden(void) {
+    return UYUIsPivotTabHidden(@"uyou");
+}
+
+UIImage *UYUUYouGlyphIcon(CGSize size, UIColor *color, BOOL filled) {
+    NSString *bundlePath = [[NSBundle mainBundle] pathForResource:@"uYouBundle" ofType:@"bundle"];
+    if (!bundlePath.length) {
+        for (NSString *candidate in @[@"/var/jb/Library/Application Support/uYouBundle.bundle",
+                                      @"/Library/Application Support/uYouBundle.bundle"]) {
+            if ([[NSFileManager defaultManager] fileExistsAtPath:candidate]) {
+                bundlePath = candidate;
+                break;
+            }
+        }
+    }
+    if (!bundlePath.length) return nil;
+
+    NSBundle *bundle = [NSBundle bundleWithPath:bundlePath];
+    // glyph = outlined uYou icon (unselected), glyph.filled = selected/filled variant
+    // icon_clipped = solid blob fallback (used when neither glyph resource is available)
+    NSString *resourceName = filled ? @"glyph.filled" : @"glyph";
+    UIImage *icon = [UIImage imageWithContentsOfFile:[bundle pathForResource:resourceName ofType:@"png"]];
+    if (!icon) {
+        icon = [UIImage imageWithContentsOfFile:[bundle pathForResource:@"icon_clipped" ofType:@"png"]];
+    }
+    if (!icon) return nil;
+
+    UIGraphicsBeginImageContextWithOptions(size, NO, 0.0);
+    [icon drawInRect:CGRectMake(0, 0, size.width, size.height)];
+    UIImage *resized = UIGraphicsGetImageFromCurrentImageContext();
+    UIGraphicsEndImageContext();
+    UIImage *base = resized ?: icon;
+    if (color) {
+        if ([base respondsToSelector:@selector(imageWithTintColor:renderingMode:)]) {
+            return [base imageWithTintColor:color renderingMode:UIImageRenderingModeAlwaysOriginal];
+        }
+        return [%c(QTMIcon) tintImage:base color:color] ?: [base imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
+    }
+    return [base imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
+}
+
+static UIImage *UYUUYouPivotIcon(UIColor *color, BOOL isSelected) {
+    return UYUUYouGlyphIcon(CGSizeMake(24, 24), color, isSelected);
+}
+
+static id UYUMakeUYouPivotItem(NSArray *items) {
+    id supported = nil;
+
+    if (UYUUsesIconOnlyPivotItems(items)) {
+        id itemBar = [[%c(YTIPivotBarIconOnlyItemRenderer) alloc] init];
+        UYUPivotSet(itemBar, @"setPivotIdentifier:", UYUPivotUYouIdentifier);
+        id icon = [[%c(YTIIcon) alloc] init];
+        UYUPivotSetInt(icon, @"setIconType:", UYUPivotUYouIconType);
+        UYUPivotSet(itemBar, @"setIcon:", icon);
+        supported = [[%c(YTIPivotBarSupportedRenderers) alloc] init];
+        UYUPivotSet(supported, @"setPivotBarIconOnlyItemRenderer:", itemBar);
+    }
+
+    if (!supported) {
+        Class rendererClass = %c(YTIPivotBarRenderer);
+        SEL factory = @selector(pivotSupportedRenderersWithBrowseId:title:iconType:);
+        if (rendererClass && [rendererClass respondsToSelector:factory]) {
+            supported = ((id (*)(id, SEL, id, id, int))objc_msgSend)(
+                rendererClass,
+                factory,
+                UYUPivotUYouIdentifier,
+                UYUPivotUYouTitle,
+                UYUPivotUYouIconType
+            );
+        }
+    }
+
+    if (!supported) {
+        id itemBar = [[%c(YTIPivotBarItemRenderer) alloc] init];
+        UYUPivotSet(itemBar, @"setPivotIdentifier:", UYUPivotUYouIdentifier);
+        id icon = [[%c(YTIIcon) alloc] init];
+        UYUPivotSetInt(icon, @"setIconType:", UYUPivotUYouIconType);
+        UYUPivotSet(itemBar, @"setIcon:", icon);
+        id command = UYUMakeUYouBrowseCommand();
+        if (command) UYUPivotSet(itemBar, @"setNavigationEndpoint:", command);
+        id formattedTitle = [%c(YTIFormattedString) formattedStringWithString:UYUPivotUYouTitle];
+        UYUPivotSet(itemBar, @"setTitle:", formattedTitle);
+        supported = [[%c(YTIPivotBarSupportedRenderers) alloc] init];
+        UYUPivotSet(supported, @"setPivotBarItemRenderer:", itemBar);
+    }
+
+    id nested = UYUPivotGet(supported, @"pivotBarItemRenderer")
+        ?: UYUPivotGet(supported, @"pivotBarIconOnlyItemRenderer");
+    UYUPivotSet(nested, @"setPivotIdentifier:", UYUPivotUYouIdentifier);
+    id icon = UYUPivotGet(nested, @"icon");
+    if (!icon) {
+        icon = [[%c(YTIIcon) alloc] init];
+        UYUPivotSetInt(icon, @"setIconType:", UYUPivotUYouIconType);
+        UYUPivotSet(nested, @"setIcon:", icon);
+    }
+    UYUPivotSetInt(icon, @"setIconType:", UYUPivotUYouIconType);
+
+    if (nested && !UYUPivotGet(nested, @"navigationEndpoint") && !UYUPivotGet(nested, @"navEndpoint")) {
+        id command = UYUMakeUYouBrowseCommand();
+        if (command) UYUPivotSet(nested, @"setNavigationEndpoint:", command);
+    }
+    UYTDebugInfo(@"[uYouPatches] built uYou pivot item with browseId %@", UYUPivotUYouIdentifier);
+    return supported;
+}
+
+static void UYUApplyUYouPivotItem(id bar, id renderer) {
+    @try {
+        NSString *setterName = nil;
+        NSArray *items = UYUPivotItems(renderer, &setterName);
+        if (!items) {
+            UYTDebugInfo(@"[uYouPatches] no pivot item array on %@", NSStringFromClass([bar class]));
+            return;
+        }
+        NSUInteger originalCount = items.count;
+
+        NSMutableArray *working = [items mutableCopy];
+        NSUInteger removed = UYURemoveHiddenPivotTabs(working);
+        if (!UYUUYouTabHidden() && !UYUHasUYouPivotItem(working)) {
+            id uYouItem = UYUMakeUYouPivotItem(working);
+            if (uYouItem) [working addObject:uYouItem];
+        }
+
+        NSArray *finalItems = UYUPivotReorderedItems(working);
+        BOOL changed = ![finalItems isEqualToArray:items];
+        if (changed) {
+            if ([items isKindOfClass:NSMutableArray.class]) {
+                [(NSMutableArray *)items setArray:finalItems];
+            } else if (setterName) {
+                UYUPivotSet(renderer, setterName, finalItems);
+            } else {
+                UYTPatchWarn(@"[uYouPatches] could not persist pivot bar changes on %@",
+                             NSStringFromClass([bar class]));
+            }
+        }
+
+        UYTPatchInfo(@"[uYouPatches] %@: %lu -> %lu item(s), changed=%d, removed %lu hidden tab(s), uYou=%d",
+                     NSStringFromClass([bar class]), (unsigned long)originalCount,
+                     (unsigned long)finalItems.count, (int)changed, (unsigned long)removed,
+                     (int)(UYUHasUYouPivotItem(finalItems) && !UYUUYouTabHidden()));
+    } @catch (NSException *exception) {
+        UYTPatchWarn(@"[uYouPatches] modern uYou tab injection failed on %@: %@",
+                     NSStringFromClass([bar class]), exception.reason);
+    }
+}
+
+%group gUYouPivotBarIcon
+%hook YTAppPivotBarItemStyle
+- (UIImage *)pivotBarItemIconImageWithIconType:(int)type color:(UIColor *)color useNewIcons:(BOOL)isNew selected:(BOOL)isSelected {
+    if (type == UYUPivotUYouIconType) return UYUUYouPivotIcon(color, isSelected);
+    return %orig;
+}
+- (UIImage *)pivotBarItemIconImageWithIconType:(int)type color:(UIColor *)color {
+    if (type == UYUPivotUYouIconType) return UYUUYouPivotIcon(color, NO);
+    return %orig;
+}
+%end
+%end
+
+// Only the Floaty Pivot Bar needs this compatibility pass. uYou itself already
+// handles YTPivotBarView (tab injection, hide/reorder, and its own icon
+// variants); hooking that class here replaced its behavior and broke Home
+// placement on the legacy bar.
+%group gUYouFloatingPivotBar
+%hook YTFloatingPivotBarView
+- (void)setRenderer:(id)renderer {
+    UYUApplyUYouPivotItem(self, renderer);
+    %orig(renderer);
+}
+%end
+%end
+
 %ctor {
     // Load saved playback rate
     float savedRate = [[NSUserDefaults standardUserDefaults] floatForKey:@"uYouSavedPlaybackRate"];
@@ -967,11 +1636,31 @@ static float uYouSavedPlaybackRate = 0.0f;
         %init(gReorderTabsIntegration);
     }
 
+    // Inject uYou's own tab into the Floaty Pivot Bar. The legacy bar is left
+    // entirely to uYou's own implementation.
+    Class pivotStyleClass = %c(YTAppPivotBarItemStyle);
+    if (pivotStyleClass && [pivotStyleClass instancesRespondToSelector:
+        @selector(pivotBarItemIconImageWithIconType:color:useNewIcons:selected:)]) {
+        %init(gUYouPivotBarIcon);
+    }
+    if (%c(YTFloatingPivotBarView) != Nil) {
+        %init(gUYouFloatingPivotBar);
+    }
+
     // Varispeed fallback: only when YTPlayerViewController really implements
     // varispeedController (otherwise %orig would be NULL -> null-IMP crash).
     Class playerVCClass = %c(YTPlayerViewController);
     if (playerVCClass && [playerVCClass instancesRespondToSelector:@selector(varispeedController)]) {
         %init(gVarispeedFallbackFix);
+    }
+    if (playerVCClass && [playerVCClass instancesRespondToSelector:
+        @selector(varispeedSwitchController:didSelectRate:)]) {
+        %init(gVarispeedPersistence);
+    }
+    Class overlayManagerClass = objc_getClass("YTPlayerOverlayManager");
+    if (overlayManagerClass && [overlayManagerClass instancesRespondToSelector:
+        @selector(varispeedSwitchController:didSelectRate:)]) {
+        %init(gVarispeedOverlayPersistence);
     }
 
     // Always on: downloads flow through these hooks regardless of the
@@ -979,8 +1668,10 @@ static float uYouSavedPlaybackRate = 0.0f;
     UYTPatchInfo(@"[uYouPatches] arming gYouDownloadFixes (toggle=%d)", (int)IS_ENABLED(kReplaceYTDownloadWithuYou));
     %init(gYouDownloadFixes);
 
-    // Speed fixes: only register when EVERY hooked selector exists on this
-    // YouTube build, or respondsToSelector: lies and the next caller SIGABRTs.
+    // Speed fixes: only register when hooked selectors exist on this YouTube
+    // build, or respondsToSelector: lies and the next caller SIGABRTs.
+    // Note: HAMPlayerInternal exposes _rate as an ivar (no -rate getter on
+    // modern YouTube), so UYTHAMPlayerInternalRate reads it safely.
     Class overlayVCClass = %c(YTMainAppVideoPlayerOverlayViewController);
     Class hamPlayerClass = %c(HAMPlayerInternal);
     BOOL speedFixesSafe =
@@ -990,14 +1681,32 @@ static float uYouSavedPlaybackRate = 0.0f;
         playerVCClass != nil &&
         [playerVCClass instancesRespondToSelector:@selector(setPlaybackRate:)] &&
         hamPlayerClass != nil &&
-        [hamPlayerClass instancesRespondToSelector:@selector(setRate:)] &&
-        [hamPlayerClass instancesRespondToSelector:@selector(rate)];
+        [hamPlayerClass instancesRespondToSelector:@selector(setRate:)];
     if (speedFixesSafe) {
         %init(gYouSpeedFixes);
+        // uYou adds its speed buttons when it starts, which is after this.
+        dispatch_async(dispatch_get_main_queue(), ^{
+            Class overlayClass = %c(YTMainAppControlsOverlayView);
+            if ([overlayClass instancesRespondToSelector:@selector(didPressDecreasePlaybackRate)] &&
+                [overlayClass instancesRespondToSelector:@selector(didPressResetPlaybackRate)] &&
+                [overlayClass instancesRespondToSelector:@selector(didPressIncreasePlaybackRate)]) {
+                %init(gUYouSpeedButtons);
+            }
+        });
     } else {
         UYTPatchWarn(@"[uYouPatches] Skipping gYouSpeedFixes: playback-rate selectors missing on this YouTube build");
     }
 
+    if (overlayManagerClass && [overlayManagerClass instancesRespondToSelector:@selector(varispeedSwitchController:didSelectRateModel:)]) {
+        %init(gVarispeedOverlayModelPersistence);
+    }
+
     // Initialize fullscreen fixes (always active when noSuggestedVideo is used)
     %init(gYouFullscreenFixes);
+    Class engagementClass = %c(YTFullscreenEngagementOverlayController);
+    if ([engagementClass instancesRespondToSelector:@selector(setEnabled:)] &&
+        [engagementClass instancesRespondToSelector:@selector(setExpanded:)] &&
+        [engagementClass instancesRespondToSelector:@selector(setRelatedVideosVisible:)]) {
+        %init(gYouFullscreenEngagementSetters);
+    }
 }

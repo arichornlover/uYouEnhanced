@@ -41,31 +41,31 @@
 "SLIDE_TO_SEEK_DESC" = "นำท่าทาง Slide to seek กลับมา";
 
 "DISABLE_DOUBLE_TAP_TO_SEEK" = "ปิดใช้งาน double tap to seek";
-"DISABLE_DOUBLE_TAP_TO_SEEK_DESC" = "";
+"DISABLE_DOUBLE_TAP_TO_SEEK_DESC" = "Prevent double-tapping the video from skipping forward or backward.";
 
 "SNAP_TO_CHAPTER" = "ปิดใช้งาน snap to chapter";
 "SNAP_TO_CHAPTER_DESC" = "ปิดการจับยึดอัตโนมัติที่บทเมื่อเลื่อนผ่านวิดีโอ";
 
 "PINCH_TO_ZOOM" = "ปิดใช้งาน pinch to zoom";
-"PINCH_TO_ZOOM_DESC" = "";
+"PINCH_TO_ZOOM_DESC" = "Prevent zooming the video with a pinch gesture. App restart is required.";
 
 "YT_MINIPLAYER" = "เปิดใช้งาน miniplayer สำหรับทุกวิดีโอ";
 "YT_MINIPLAYER_DESC" = "ไม่สามารถเปิดใช้งาน miniplayer สำหรับบางวิดีโอ (เช่น วิดีโอสำหรับเด็ก) ตัวเลือกนี้จะข้ามข้อจำกัดนี้";
 
 "HIDE_REMIX_BUTTON" = "ซ่อนปุ่ม Remix";
-"HIDE_REMIX_BUTTON_DESC" = "";
+"HIDE_REMIX_BUTTON_DESC" = "Hides the Remix Button under the video player.";
 
 "HIDE_CLIP_BUTTON" = "ซ่อนปุ่ม Clip";
-"HIDE_CLIP_BUTTON_DESC" = "";
+"HIDE_CLIP_BUTTON_DESC" = "Hides the Clip Button under the video player.";
 
 "HIDE_DOWNLOAD_BUTTON" = "ซ่อนปุ่มดาวน์โหลด";
-"HIDE_DOWNLOAD_BUTTON_DESC" = "";
+"HIDE_DOWNLOAD_BUTTON_DESC" = "Hides the Download Button under the video player.";
 
 "STOCK_VOLUME_HUD" = "ใช้ HUD ระดับเสียง iOS ต้นฉบับ";
-"STOCK_VOLUME_HUD_DESC" = "";
+"STOCK_VOLUME_HUD_DESC" = "Show the system volume overlay instead of YouTube's custom volume HUD. App restart is required.";
 
 "REPLACE_YT_DOWNLOAD_WITH_UYOU" = "แทนที่การดาวน์โหลดของ YouTube ด้วย uYou";
-"REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC" = "";
+"REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC" = "Open uYou's download menu instead of YouTube's when tapping Download.";
 
 // ตัวเลือกของวิดีโอควบคุมบนหน้าจอ
 "VIDEO_CONTROLS_OVERLAY_OPTIONS" = "📹 ตัวเลือกการควบคุมวิดีโอบนหน้าจอ";
@@ -117,6 +117,8 @@
 
 "HIDE_UYOU" = "ซ่อนแท็บ uYou";
 "HIDE_ISPONSORBLOCK" = "ซ่อนปุ่ม iSponsorBlock";
+"HIDE_MESSAGES_BUTTON" = "Hide Messages button";
+"HIDE_MESSAGES_BUTTON_DESC" = "Hides the Messages (DMs/connections) button in the top navigation bar.";
 
 "CAST_CONFIRM" = "YTCastConfirm";
 "CAST_CONFIRM_DESC" = "แสดงการแจ้งเตือนยืนยันก่อนการแคสต์";
@@ -128,6 +130,8 @@
 "MSG_CONFIRM" = "Confirm";
 "MSG_DONE" = "Done";
 "MSG_CONFIRM_PASTE_SETTINGS" = "Are you sure you want to paste the settings?";
+"MSG_NO_SETTINGS_TITLE" = "Nothing to paste";
+"MSG_NO_SETTINGS_DESC" = "No settings were found on the clipboard. Copy your settings first, then paste them.";
 
 "DISABLE_HINTS" = "ปิดใช้งานคำแนะนำ";
 "DISABLE_HINTS_DESC" = "ปิดคำแนะนำฟีเจอร์ YouTube ที่แสดงเมื่อแอปเพิ่งติดตั้ง";
@@ -140,6 +144,8 @@
 
 "HIDE_PLAY_NEXT_IN_QUEUE" = "ซ่อน 'เล่นถัดไปในคิว'";
 "HIDE_PLAY_NEXT_IN_QUEUE_DESC" = "";
+"SHOW_UPLOAD_DATE_IN_HISTORY" = "Show upload date in History";
+"SHOW_UPLOAD_DATE_IN_HISTORY_DESC" = "Shows when each video in your History was uploaded, at the bottom left of its thumbnail.";
 
 "IPHONE_LAYOUT" = "บังคับรูปแบบ iPhone";
 "IPHONE_LAYOUT_DESC" = "";
@@ -177,7 +183,7 @@
 
 "CUSTOM_DARK_THEME" = "ธีมมืดที่กำหนดเอง";
 
-"CUSTOM_DARK_THEME_DESC" = "In order to use Custom Themes, go to uYouEnhanced Essential Menu, you will need to press Custom Theme Color and than change the colors.";
+"CUSTOM_DARK_THEME_DESC" = "In order to use Custom Themes, go to uYouEnhanced Essential Menu, you will need to press Custom Theme Color and then change the colors.";
 
 "ENABLE_PORTRAIT_FULLSCREEN" = "เปิดโหมดเต็มหน้าจอแนวตั้ง";
 "ENABLE_PORTRAIT_FULLSCREEN_DESC" = "เปิดโหมดเต็มหน้าจอแนวตั้งในแอป YouTube ต้องรีสตาร์ทแอป";
@@ -280,14 +286,20 @@
 
 "SHOW_NOTIFICATIONS_TAB" = "Enable Notifications Tab";
 "SHOW_NOTIFICATIONS_TAB_DESC" = "Makes the Notifications Tab appear back onto the Pivot Bar, experimental: Testing customization options.";
+"FLOATY_PIVOT_BAR" = "Floaty Pivot Bar";
+"FLOATY_PIVOT_BAR_DESC" = "Enables YouTube's new floating Pivot Bar design for users stuck on the old Pivot Bar. App restart is required.";
+"FORCE_ORIGINAL_AUDIO_TRACK" = "Force original audio track";
+"FORCE_ORIGINAL_AUDIO_TRACK_DESC" = "Use the original audio track when a video offers multiple audio tracks.";
+"HIDE_WATCH_MORE_SHORTS" = "Hide Watch More Shorts";
+"HIDE_WATCH_MORE_SHORTS_DESC" = "Hides the \"Watch more Shorts\" shelf in feeds. App restart is required.";
+"HIDE_UPCOMING_STREAMS" = "Hide Upcoming Streams";
+"HIDE_UPCOMING_STREAMS_DESC" = "Hides upcoming streams and premieres from feeds. App restart is required.";
 "NOTIFICATIONS_TAB_CUSTOMIZATION" = "Notifications Tab nostalgic customization";
 "LOW_CONTRAST_MODE" = "โหมดคอนทราสต์ต่ำ";
 "LOW_CONTRAST_MODE_DESC" = "จะลดความคมชัดของสีในข้อความและปุ่ม คล้ายกับอินเตอร์เฟซแอป YouTube ก่อนปี 2020";
 "LOW_CONTRAST_MODE_SELECTOR" = "ตัวเลือกโหมดคอนทราสต์ต่ำ";
 "LOW_CONTRAST_MODE_ERROR_1" = "คุณกำลังใช้ v%@ ซึ่งเป็นเวอร์ชันที่เลิกใช้งานของ YouTube ซึ่งไม่ทำงานแล้ว โปรดใช้ v17.33.2-17.38.10 เพื่อใช้โหมด LowContrastMode";
 "LOW_CONTRAST_MODE_ERROR_2" = "โหมด LowContrastMode ใช้ได้เฉพาะกับเวอร์ชันแอป v17.33.2-v17.38.10 เท่านั้น \nคุณกำลังใช้ v%@ \nวิธีแก้ปัญหา: หากต้องการใช้โหมดนี้ ฉันแนะนำให้เปิดใช้งานตัวเลือก แก้ไข LowContrastMode";
-"CLASSIC_VIDEO_PLAYER" = "ผู้เล่นวิดีโอคลาสสิค";
-"CLASSIC_VIDEO_PLAYER_DESC" = "คืนค่าฟีเจอร์ผู้เล่นวิดีโอคลาสสิคจาก v16.xx.x รวมถึงการขยายหน้าจอด้วยการบีบ";
 "FIX_LOWCONTRASTMODE" = "แก้ไข LowContrastMode (เลิกใช้)";
 "FIX_LOWCONTRASTMODE_DESC" = "จะซ่อมแซมและเปิดใช้งานฟังก์ชัน LowContrastMode โดยการปลอมแปลงเป็น YouTube v17.38.10 ต้องรีสตาร์ทแอป";
 "DISABLE_MODERN_BUTTONS" = "ปิดการใช้งานปุ่มสมัยใหม่";
@@ -321,8 +333,6 @@
 "CENTER_YOUTUBE_LOGO_DESC" = "เปิดปิดตัวเลือกนี้เพื่อย้ายโลโก้ YouTube ไปยังกลางหน้าจอ ต้องรีสตาร์ทแอป";
 "HIDE_YOUTUBE_LOGO" = "ซ่อนโลโก้ YouTube";
 "HIDE_YOUTUBE_LOGO_DESC" = "เปิดปิดตัวเลือกนี้เพื่อซ่อนโลโก้ YouTube ในแอป YouTube";
-"STICK_NAVIGATION_BAR" = "ยึดแถบการนำทาง";
-"STICK_NAVIGATION_BAR_DESC" = "จะทำให้แถบการนำทางคงอยู่เมื่อเลื่อนผ่านแอป";
 "HIDE_COMMUNITY_POSTS" = "ซ่อนโพสต์ชุมชน";
 "HIDE_COMMUNITY_POSTS_DESC" = "ซ่อนโพสต์ชุมชน ต้องรีสตาร์ทแอป";
 "HIDE_HEADER_LINKS_UNDER_PROFILE" = "ซ่อนลิงก์หัวข้อใต้โปรไฟล์ช่อง";
@@ -331,8 +341,6 @@
 "AUTO_HIDE_HOME_INDICATOR_DESC" = "ซ่อนตัวชี้วัดหน้าแรกของ iOS เมื่อไม่ได้โต้ตอบกับแอป";
 "HIDE_INDICATORS" = "ซ่อนตัวชี้วัด";
 "HIDE_INDICATORS_DESC" = "ซ่อนตัวชี้วัดทั้งหมดในแอป";
-"NEW_SETTINGS_UI" = "ใช้ UI การตั้งค่าใหม่";
-"NEW_SETTINGS_UI_DESC" = "เปิดใช้งาน UI การตั้งค่าใหม่พร้อมหมวดหมู่การปรับแต่ง";
 
 // YouMod migration
 "YOU_MOD_GITHUB" = "YouMod on GitHub";

@@ -14,7 +14,7 @@ body:
   attributes:
     label: Have you read the Wiki?
     description: |
-      Please ensure you have read the [**Wiki**](https://github.com/arichornlover/uYouEnhanced/wiki)
+      Please ensure you have read the [**Wiki**](https://github.com/arichornlover/uYouEnhanced/wiki) before reporting an issue.
     options:
     - label: Yes, I have read the Wiki
       required: true
@@ -25,38 +25,43 @@ body:
 
 - type: input
   attributes:
-    label: iOS/iPadOS version
-    placeholder: iOS 27.0
+    label: iOS / iPadOS version
+    placeholder: iOS 27.3
   validations:
     required: true
 
 - type: input
   attributes:
-    label: Device model (iPad or iPhone, it depends on the issue, don't need both models, just one.)
+    label: Device model
+    description: Enter the model of the iPhone or iPad experiencing the issue (only one is needed).
     placeholder: iPad Pro (M5) / iPhone 18 Pro Max
   validations:
     required: true
 
 - type: input
   attributes:
-    label: YouTube version (optional, depends when building on a different YT version)
-    description: "Found in the uYouEnhanced settings header, or Settings → General → About inside YouTube. (Spoofed versions don't count)"
+    label: uYouEnhanced release version
+    description: |
+      Enter the exact uYouEnhanced release or codebase version you built from (e.g., `21.20.4-3.0.5` for QOL3 or `21.49.5-3.0.6`).
+      **Writing "latest" or "newest" is NOT a valid version number!**
+    placeholder: "21.xx.x-3.0.6"
+  validations:
+    required: true
+
+- type: input
+  attributes:
+    label: YouTube version (if built with a different IPA)
+    description: |
+      If you built using a different decrypted YouTube IPA version than the release's default (for example, building the `21.20.4-3.0.5` release with a YouTube `21.38.3` IPA), enter that YouTube IPA version here.
+      Found in the uYouEnhanced settings header or **Settings → General → About** inside YouTube (spoofed versions don't count).
     placeholder: "21.xx.x"
   validations:
     required: false
 
 - type: input
   attributes:
-    label: uYouEnhanced version
-    placeholder: "21.xx.x-3.0.5"
-    description: "**latest or newest is NOT a version number!**"
-  validations:
-    required: true
-
-- type: input
-  attributes:
     label: Sideload method
-    placeholder: SideStore, AltStore, Sideloadly, TrollStore, Signulous, ...
+    placeholder: SideStore, AltStore, Sideloadly, TrollStore, Signulous, LiveContainer, ...
   validations:
     required: true
 
@@ -64,9 +69,9 @@ body:
   attributes:
     label: When does the problem happen?
     options:
-      - The app crashes immediately on launch (instant, like around ~5 seconds upon launch)
+      - The app crashes immediately on launch (within ~5 seconds)
       - The app crashes after launch (during use)
-      - No crash — a feature just doesn't work correctly
+      - No crash — a feature doesn't work as expected
   validations:
     required: true
 
@@ -103,27 +108,44 @@ body:
 - type: textarea
   id: logs
   attributes:
-    label: Crash log (.ips file)
+    label: Crash log (.ips file) or uYouEnhanced Debug Logs
     description: |
       If the app crashes, attach the `.ips` file directly (drag it into this box).
-      Find it in **Settings → Privacy & Security → Analytics & Improvements → Analytics Data → YouTube-<date>-<time>.ips**
-      (use the entry matching the crash time).
+      Find it in **Settings → Privacy & Security → Analytics & Improvements → Analytics Data → YouTube-<date>-<time>.ips** (use the entry matching the crash time).
+      You can also export and attach logs from **Settings → uYouEnhanced → uYouEnhanced Debug Logs**.
     render: shell
   validations:
     required: false
 
 - type: checkboxes
   attributes:
-    label: Which optional tweaks are enabled? (check all that apply)
+    label: Which tweaks were included in your build? (check all that apply)
+    description: |
+      Match the tweak checkboxes selected in `buildapp.yml` (or omitted via `make package EXCLUDE="..."` if built locally).
+      **Note:** Helpers like `YTVideoOverlay` are bundled automatically when required by player button tweaks.
     options:
-    - label: iSponsorBlock
-    - label: YTUHD
-    - label: None of these / default configuration
+    - label: Default configuration (all tweaks marked "Enabled by default" below)
+    - label: iSponsorBlock (Off by default)
+    - label: YTUHD (Off by default)
+    - label: YouMute (Off by default)
+    - label: ReturnYouTubeDislikes (Enabled by default)
+    - label: YouPiP (Enabled by default)
+    - label: YouLoop (Enabled by default)
+    - label: YouQuality (Enabled by default)
+    - label: YouSpeed (Enabled by default)
+    - label: YouTimeStamp (Enabled by default)
+    - label: YTHoldForSpeed (Enabled by default)
+    - label: YouSlider (Enabled by default)
+    - label: DontEatMyContent (Enabled by default)
+    - label: YTweaks (Enabled by default)
+    - label: YTABConfig (Enabled by default)
+    - label: YTIcons (Enabled by default)
+    - label: FLEX (Enabled by default)
 
 - type: dropdown
   attributes:
     label: Are you using the newest version of uYouEnhanced?
-    description: Update to the [latest version](https://github.com/arichornlover/uYouEnhanced/releases) to see if it fixes your issue
+    description: Update to the [latest release](https://github.com/arichornlover/uYouEnhanced/releases) to see if it resolves your issue.
     options:
       - "Yes, I'm using the latest version"
       - "No, I'll explain at the end"
@@ -132,10 +154,10 @@ body:
 
 - type: dropdown
   attributes:
-    label: Does the issue happen with the official YouTube from the App Store?
+    label: Does the issue happen in the official YouTube app from the App Store?
     options:
-      - "No, I can't reproduce this issue in the official YouTube"
-      - "Yes, I can reproduce this issue in the official YouTube"
+      - "No, I can't reproduce this issue in the official YouTube app"
+      - "Yes, I can reproduce this issue in the official YouTube app"
   validations:
     required: true
 
@@ -144,8 +166,8 @@ body:
     label: How was this IPA built or obtained? (Optional)
     options:
       - buildapp.yml (GitHub Actions — as described in the [Wiki - Building](https://github.com/arichornlover/uYouEnhanced/wiki/Building))
-      - build.sh (Shell script)
-      - AltStore Source (from https://raw.githubusercontent.com/arichornlover/arichornlover.github.io/main/apps.json)
+      - Local build (`make package` / `build.sh`)
+      - AltStore Source (`https://raw.githubusercontent.com/arichornlover/arichornlover.github.io/main/apps.json`)
       - Other (untrusted or unofficial sources)
   validations:
     required: false
@@ -155,3 +177,4 @@ body:
     label: Additional context
   validations:
     required: false
+

@@ -10,7 +10,7 @@
     url = https://github.com/therealFoxster/DontEatMyContent.git
 [submodule "Tweaks/FLEXing"]
     path = Tweaks/FLEXing
-    url = https://github.com/PoomSmart/FLEXing.git
+    url = https://github.com/aricloverEXTRA/FLEXing.git
     branch = rootless
 [submodule "Tweaks/IAmYouTube"]
     path = Tweaks/IAmYouTube
@@ -59,7 +59,7 @@
     url = https://github.com/PoomSmart/YouTube-X.git
 [submodule "Tweaks/YouTubeHeader"]
     path = Tweaks/YouTubeHeader
-    url = https://github.com/aricloverEXTRA/YouTubeHeader.git
+    url = https://github.com/aricloverEXTRA/YouTubeHeaderPlus.git
     branch = main
 [submodule "Tweaks/YTABConfig"]
     path = Tweaks/YTABConfig
@@ -99,7 +99,7 @@
 	url = https://github.com/fosterbarnes/YTweaks.git
 [submodule "Tweaks/YouTubeLegacy"]
 	path = Tweaks/YouTubeLegacy
-	url = https://github.com/aricloverEXTRA/YouTubeLegacy.git
+	url = https://github.com/aricloverEXTRA/YouTubeLegacy-16.42.3-optimized.git
 [submodule "Tweaks/uYouUnofficial"]
 	path = Tweaks/uYouUnofficial
 	url = https://github.com/aricloverEXTRA/uYouUnofficial.git

@@ -23,9 +23,9 @@ Get-ChildItem "Vendor" -Directory | Where-Object {
     "	<key>CFBundlePackageType</key>"
     "	<string>FMWK</string>"
     "	<key>CFBundleShortVersionString</key>"
-    "	<string>9.0.0</string>"
+    "	<string>9.0.2</string>"
     "	<key>CFBundleVersion</key>"
-    "	<string>9.0.0</string>"
+    "	<string>9.0.2</string>"
     "	<key>MinimumOSVersion</key>"
     "	<string>12.1</string>"
     '</dict>'

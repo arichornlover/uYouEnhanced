@@ -41,7 +41,7 @@
 "SLIDE_TO_SEEK_DESC" = "Przywróć wyszukiwanie gestów za pomocą przesuwania.";
 
 "DISABLE_DOUBLE_TAP_TO_SEEK" = "Wyłącz podwójne kliknięcie aby szukać";
-"DISABLE_DOUBLE_TAP_TO_SEEK_DESC" = "";
+"DISABLE_DOUBLE_TAP_TO_SEEK_DESC" = "Prevent double-tapping the video from skipping forward or backward.";
 
 "SNAP_TO_CHAPTER" = "Wyłącz przyciąganie do rozdziału";
 "SNAP_TO_CHAPTER_DESC" = "Wyłącza przyciąganie do rozdziału w trakcie przeszukiwania filmu";
@@ -53,19 +53,19 @@
 "YT_MINIPLAYER_DESC" = "Np. filmów dla dzieci.";
 
 "HIDE_REMIX_BUTTON" = "Ukryj przycisk Remix";
-"HIDE_REMIX_BUTTON_DESC" = "";
+"HIDE_REMIX_BUTTON_DESC" = "Hides the Remix Button under the video player.";
 
 "HIDE_CLIP_BUTTON" = "Ukryj przycisk Clip";
-"HIDE_CLIP_BUTTON_DESC" = "";
+"HIDE_CLIP_BUTTON_DESC" = "Hides the Clip Button under the video player.";
 
 "HIDE_DOWNLOAD_BUTTON" = "Ukryj przycisk Pobierania";
-"HIDE_DOWNLOAD_BUTTON_DESC" = "";
+"HIDE_DOWNLOAD_BUTTON_DESC" = "Hides the Download Button under the video player.";
 
 "STOCK_VOLUME_HUD" = "Użyj systemowego paska głośności";
-"STOCK_VOLUME_HUD_DESC" = "";
+"STOCK_VOLUME_HUD_DESC" = "Show the system volume overlay instead of YouTube's custom volume HUD. App restart is required.";
 
-"REPLACE_YT_DOWNLOAD_WITH_UYOU" = "Replace YouTube's download with uYou's";
-"REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC" = "";
+"REPLACE_YT_DOWNLOAD_WITH_UYOU" = "Replace YouTube's download button with uYou's";
+"REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC" = "Open uYou's download menu instead of YouTube's when tapping Download.";
 
 // Video controls overlay options
 "VIDEO_CONTROLS_OVERLAY_OPTIONS" = "📹 Opcje wyglądu odtwarzacza video";
@@ -117,6 +117,8 @@
 
 "HIDE_UYOU" = "Ukryj zakładkę uYou";
 "HIDE_ISPONSORBLOCK" = "Ukryj przycisk iSponsorBlock";
+"HIDE_MESSAGES_BUTTON" = "Hide Messages button";
+"HIDE_MESSAGES_BUTTON_DESC" = "Hides the Messages (DMs/connections) button in the top navigation bar.";
 
 "CAST_CONFIRM" = "Alert przed przesyłaniem (YTCastConfirm)";
 "CAST_CONFIRM_DESC" = "Pokaż alert przed przesyłaniem aby nie łączyć się przez przypadek z telewizorem.";
@@ -128,6 +130,8 @@
 "MSG_CONFIRM" = "Confirm";
 "MSG_DONE" = "Done";
 "MSG_CONFIRM_PASTE_SETTINGS" = "Are you sure you want to paste the settings?";
+"MSG_NO_SETTINGS_TITLE" = "Nothing to paste";
+"MSG_NO_SETTINGS_DESC" = "No settings were found on the clipboard. Copy your settings first, then paste them.";
 
 "DISABLE_HINTS" = "Wyłącz wskazówki";
 "DISABLE_HINTS_DESC" = "Wyłącza podpowiedzi kiedy aplikacja zostanie ponownie zainstalowana";
@@ -140,6 +144,8 @@
 
 "HIDE_PLAY_NEXT_IN_QUEUE" = "Ukryj \"Otwórz jako następny w kolejce\"";
 "HIDE_PLAY_NEXT_IN_QUEUE_DESC" = "";
+"SHOW_UPLOAD_DATE_IN_HISTORY" = "Show upload date in History";
+"SHOW_UPLOAD_DATE_IN_HISTORY_DESC" = "Shows when each video in your History was uploaded, at the bottom left of its thumbnail.";
 
 "IPHONE_LAYOUT" = "Wymuś wygląd iPhone";
 "IPHONE_LAYOUT_DESC" = "";
@@ -177,12 +183,12 @@
 
 "CUSTOM_DARK_THEME" = "Niestandardowy ciemny mowym";
 
-"CUSTOM_DARK_THEME_DESC" = "In order to use Custom Themes, go to uYouEnhanced Essential Menu, you will need to press Custom Theme Color and than change the colors.";
+"CUSTOM_DARK_THEME_DESC" = "In order to use Custom Themes, go to uYouEnhanced Essential Menu, you will need to press Custom Theme Color and then change the colors.";
 
 "ENABLE_PORTRAIT_FULLSCREEN" = "Włącz portretowy pełny ekran";
 "ENABLE_PORTRAIT_FULLSCREEN_DESC" = "Wymaga ponownego uruchomienia aplikacji.";
-"FULLSCREEN_TO_THE_RIGHT" = "Fullscreen to the Right";
-"FULLSCREEN_TO_THE_RIGHT_DESC" = "Force the video to always go to landscape right. App restart is required.";
+"FULLSCREEN_TO_THE_RIGHT" = "Force fullscreen to the right";
+"FULLSCREEN_TO_THE_RIGHT_DESC" = "Always rotate fullscreen videos to landscape, facing right. App restart is required.";
 "ENABLE_TAP_TO_SEEK" = "Włącz dotknij aby przejść";
 "ENABLE_TAP_TO_SEEK_DESC" = "Skocz do dowolnego fragmentu po przyciśnięciu na pasku postępu";
 "DISABLE_PULL_TO_FULLSCREEN_GESTURE" = "Wyłącz gest przeciągnięcia na pełny ekran";
@@ -280,14 +286,20 @@
 
 "SHOW_NOTIFICATIONS_TAB" = "Enable Notifications Tab";
 "SHOW_NOTIFICATIONS_TAB_DESC" = "Makes the Notifications Tab appear back onto the Pivot Bar, experimental: Testing customization options.";
+"FLOATY_PIVOT_BAR" = "Floaty Pivot Bar";
+"FLOATY_PIVOT_BAR_DESC" = "Enables YouTube's new floating Pivot Bar design for users stuck on the old Pivot Bar. App restart is required.";
+"FORCE_ORIGINAL_AUDIO_TRACK" = "Force original audio track";
+"FORCE_ORIGINAL_AUDIO_TRACK_DESC" = "Use the original audio track when a video offers multiple audio tracks.";
+"HIDE_WATCH_MORE_SHORTS" = "Hide Watch More Shorts";
+"HIDE_WATCH_MORE_SHORTS_DESC" = "Hides the \"Watch more Shorts\" shelf in feeds. App restart is required.";
+"HIDE_UPCOMING_STREAMS" = "Hide Upcoming Streams";
+"HIDE_UPCOMING_STREAMS_DESC" = "Hides upcoming streams and premieres from feeds. App restart is required.";
 "NOTIFICATIONS_TAB_CUSTOMIZATION" = "Notifications Tab nostalgic customization";
 "LOW_CONTRAST_MODE" = "Tryb niskiego kontrastu";
 "LOW_CONTRAST_MODE_DESC" = "Spowoduje to zmniejszenie kontrastu kolorów tekstów i przycisków, podobnie jak w interfejsie aplikacji YouTube sprzed 2020 roku.";
 "LOW_CONTRAST_MODE_SELECTOR" = "Wybór trybu niskiego kontrastu";
 "LOW_CONTRAST_MODE_ERROR_1" = "Używasz v%@, czyli wycofanej wersji YouTube, która już nie działa. Aby korzystać z trybu LowContrastMode, użyj wersji 17.33.2-17.38.10.";
 "LOW_CONTRAST_MODE_ERROR_2" = "Tryb LowContrastMode jest dostępny tylko dla wersji aplikacji 17.33.2–17.38.10. \nObecnie używasz v%@. \nRozwiązanie: jeśli chcesz z tego skorzystać, zalecane włączenie opcji „Napraw tryb niskiego kontrastu”.";
-"CLASSIC_VIDEO_PLAYER" = "Classic Video Player";
-"CLASSIC_VIDEO_PLAYER_DESC" = "Restores the classic video player features from v16.xx.x, including pinch-to-fullscreen.";
 "FIX_LOWCONTRASTMODE" = "Napraw tryb niskiego kontrastu";
 "FIX_LOWCONTRASTMODE_DESC" = "Spowoduje to naprawienie i włączenie funkcji LowContrastMode poprzez zmianę wersji YouTube do 17.38.10. Wymagane jest ponowne uruchomienie aplikacji.";
 "DISABLE_MODERN_BUTTONS" = "Wyłącz nowoczesne przyciski";
@@ -321,8 +333,6 @@
 "CENTER_YOUTUBE_LOGO_DESC" = "Włącz tę opcję aby przenieść oficjalne logo YouTube na środek. Wymagane jest ponowne uruchomienie aplikacji.";
 "HIDE_YOUTUBE_LOGO" = "Ukryj logo YouTube";
 "HIDE_YOUTUBE_LOGO_DESC" = "Ukrywa logo YouTube w aplikacji";
-"STICK_NAVIGATION_BAR" = "Przypnij menu";
-"STICK_NAVIGATION_BAR_DESC" = "Doczepia pasek nawigacyjny zawsze na górze aplikacji, nawet gdy przewijasz polecane.";
 "HIDE_COMMUNITY_POSTS" = "Ukryj wpisy społeczności";
 "HIDE_COMMUNITY_POSTS_DESC" = "Wymagany restart aplikacji.";
 "HIDE_HEADER_LINKS_UNDER_PROFILE" = "Ukryj linki w profilach użytkowników";
@@ -331,8 +341,6 @@
 "AUTO_HIDE_HOME_INDICATOR_DESC" = "";
 "HIDE_INDICATORS" = "Ukryj podpowiedzi";
 "HIDE_INDICATORS_DESC" = "Ukrywa wszystkie podpowiedzi w aplikacji.";
-"NEW_SETTINGS_UI" = "Nowy wygląd ustawień";
-"NEW_SETTINGS_UI_DESC" = "Uruchamia nowy interfejs ustawieć z podziałem rozszerzeń.";
 
 // YouMod migration
 "YOU_MOD_GITHUB" = "YouMod on GitHub";

@@ -37,35 +37,38 @@
 // Video player options
 "VIDEO_PLAYER_OPTIONS" = "⏯️ Video player options";
 
-"SLIDE_TO_SEEK" = "Enable Slide to seek";
-"SLIDE_TO_SEEK_DESC" = "Bring back the Slide to seek gesture.";
+"SLIDE_TO_SEEK" = "Enable slide to seek";
+"SLIDE_TO_SEEK_DESC" = "Restore the slide-to-seek gesture on the progress bar. App restart is required.";
 
-"DISABLE_DOUBLE_TAP_TO_SEEK" = "Disable double tap to seek";
-"DISABLE_DOUBLE_TAP_TO_SEEK_DESC" = "";
+"DISABLE_DOUBLE_TAP_TO_SEEK" = "Disable double-tap to seek";
+"DISABLE_DOUBLE_TAP_TO_SEEK_DESC" = "Prevent double-tapping the video from skipping forward or backward.";
 
-"SNAP_TO_CHAPTER" = "Disable snap to chapter";
-"SNAP_TO_CHAPTER_DESC" = "Disables auto snap to chapter when seeking through videos";
+"SNAP_TO_CHAPTER" = "Disable snap to chapters";
+"SNAP_TO_CHAPTER_DESC" = "Stop the seek bar from snapping to chapter markers or the current position while scrubbing.";
+
+"FORCE_ORIGINAL_AUDIO_TRACK" = "Force original audio track";
+"FORCE_ORIGINAL_AUDIO_TRACK_DESC" = "Use the original audio track when a video offers multiple audio tracks.";
 
 "PINCH_TO_ZOOM" = "Disable pinch to zoom";
-"PINCH_TO_ZOOM_DESC" = "";
+"PINCH_TO_ZOOM_DESC" = "Prevent zooming the video with a pinch gesture. App restart is required.";
 
 "YT_MINIPLAYER" = "Enable miniplayer for all videos";
-"YT_MINIPLAYER_DESC" = "The miniplayer cannot be activated for certain videos (e.g., kids videos). This option bypasses that";
+"YT_MINIPLAYER_DESC" = "Bypass YouTube's restriction that prevents the miniplayer on some videos (e.g., kids videos). App restart is required.";
 
-"HIDE_REMIX_BUTTON" = "Hides Remix button";
-"HIDE_REMIX_BUTTON_DESC" = "";
+"HIDE_REMIX_BUTTON" = "Hide the Remix Button under player";
+"HIDE_REMIX_BUTTON_DESC" = "Hides the Remix Button under the video player.";
 
-"HIDE_CLIP_BUTTON" = "Hide Clip button";
-"HIDE_CLIP_BUTTON_DESC" = "";
+"HIDE_CLIP_BUTTON" = "Hide the Clip Button under player";
+"HIDE_CLIP_BUTTON_DESC" = "Hides the Clip Button under the video player.";
 
-"HIDE_DOWNLOAD_BUTTON" = "Hide Download button";
-"HIDE_DOWNLOAD_BUTTON_DESC" = "";
+"HIDE_DOWNLOAD_BUTTON" = "Hide the Download Button under player";
+"HIDE_DOWNLOAD_BUTTON_DESC" = "Hides the Download Button under the video player.";
 
 "STOCK_VOLUME_HUD" = "Use stock iOS volume HUD";
-"STOCK_VOLUME_HUD_DESC" = "";
+"STOCK_VOLUME_HUD_DESC" = "Show the system volume overlay instead of YouTube's custom volume HUD. App restart is required.";
 
-"REPLACE_YT_DOWNLOAD_WITH_UYOU" = "Replace YouTube's download with uYou's";
-"REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC" = "";
+"REPLACE_YT_DOWNLOAD_WITH_UYOU" = "Replace YouTube's download button with uYou's";
+"REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC" = "Open uYou's download menu instead of YouTube's when tapping Download.";
 
 // Video controls overlay options
 "VIDEO_CONTROLS_OVERLAY_OPTIONS" = "📹 Video controls overlay options";
@@ -117,6 +120,8 @@
 
 "HIDE_UYOU" = "Hide uYou tab";
 "HIDE_ISPONSORBLOCK" = "Hide iSponsorBlock button";
+"HIDE_MESSAGES_BUTTON" = "Hide Messages button";
+"HIDE_MESSAGES_BUTTON_DESC" = "Hides the Messages (DMs/connections) button in the top navigation bar.";
 
 "CAST_CONFIRM" = "YTCastConfirm";
 "CAST_CONFIRM_DESC" = "Shows a confirmation alert before casting";
@@ -128,6 +133,8 @@
 "MSG_CONFIRM" = "Confirm";
 "MSG_DONE" = "Done";
 "MSG_CONFIRM_PASTE_SETTINGS" = "Are you sure you want to paste the settings?";
+"MSG_NO_SETTINGS_TITLE" = "Nothing to paste";
+"MSG_NO_SETTINGS_DESC" = "No settings were found on the clipboard. Copy your settings first, then paste them.";
 
 "DISABLE_HINTS" = "Disable hints";
 "DISABLE_HINTS_DESC" = "Disables YouTube feature hints that are displayed when the app is newly installed";
@@ -140,6 +147,8 @@
 
 "HIDE_PLAY_NEXT_IN_QUEUE" = "Hide \"Play next in queue\"";
 "HIDE_PLAY_NEXT_IN_QUEUE_DESC" = "";
+"SHOW_UPLOAD_DATE_IN_HISTORY" = "Show upload date in History";
+"SHOW_UPLOAD_DATE_IN_HISTORY_DESC" = "Shows when each video in your History was uploaded, at the bottom left of its thumbnail.";
 
 "IPHONE_LAYOUT" = "Force iPhone layout";
 "IPHONE_LAYOUT_DESC" = "";
@@ -177,29 +186,29 @@
 
 "CUSTOM_DARK_THEME" = "Custom Dark Theme";
 
-"CUSTOM_DARK_THEME_DESC" = "In order to use Custom Themes, go to uYouEnhanced Essential Menu, you will need to press Custom Theme Color and than change the colors.";
+"CUSTOM_DARK_THEME_DESC" = "In order to use Custom Themes, go to uYouEnhanced Essential Menu, you will need to press Custom Theme Color and then change the colors.";
 
-"ENABLE_PORTRAIT_FULLSCREEN" = "Enable Portrait Fullscreen";
-"ENABLE_PORTRAIT_FULLSCREEN_DESC" = "Enables Portrait Fullscreen on the YouTube App. App restart is required.";
-"FULLSCREEN_TO_THE_RIGHT" = "Fullscreen to the Right";
-"FULLSCREEN_TO_THE_RIGHT_DESC" = "Force the video to always go to landscape right. App restart is required.";
-"ENABLE_TAP_TO_SEEK" = "Enable Tap To Seek";
-"ENABLE_TAP_TO_SEEK_DESC" = "Jump to anywhere in a video by single-tapping the seek bar";
+"ENABLE_PORTRAIT_FULLSCREEN" = "Enable portrait fullscreen";
+"ENABLE_PORTRAIT_FULLSCREEN_DESC" = "Allow videos to stay in portrait orientation during fullscreen. App restart is required.";
+"FULLSCREEN_TO_THE_RIGHT" = "Force fullscreen to the right";
+"FULLSCREEN_TO_THE_RIGHT_DESC" = "Always rotate fullscreen videos to landscape, facing right. App restart is required.";
+"ENABLE_TAP_TO_SEEK" = "Enable tap to seek";
+"ENABLE_TAP_TO_SEEK_DESC" = "Jump anywhere in a video by tapping the seek bar. App restart is required.";
 "DISABLE_PULL_TO_FULLSCREEN_GESTURE" = "Disable pull-to-fullscreen gesture";
-"DISABLE_PULL_TO_FULLSCREEN_GESTURE_DESC" = "Disable the drag gesture to enter vertical fullscreen. Only applies to landscape videos.";
-"DISABLE_DOUBLE_TAP_TO_SKIP_CHAPTER" = "Disable Double tap to skip chapter";
-"DISABLE_DOUBLE_TAP_TO_SKIP_CHAPTER_DESC" = "Disable the 2-finger double tap gesture that skips forward/backward by a chapter.";
-"ALWAYS_USE_REMAINING_TIME" = "Always use remaining time";
-"ALWAYS_USE_REMAINING_TIME_DESC" = "Change the default to show time remaining in the player bar.";
-"DISABLE_TOGGLE_TIME_REMAINING" = "Disable toggle time remaining";
-"DISABLE_TOGGLE_TIME_REMAINING_DESC" = "Disables changing time elapsed to time remaining. Use with other setting to always show remaining time.";
+"DISABLE_PULL_TO_FULLSCREEN_GESTURE_DESC" = "Disable dragging the player upward to enter fullscreen. Only affects landscape videos. App restart is required.";
+"DISABLE_DOUBLE_TAP_TO_SKIP_CHAPTER" = "Disable two-finger double-tap to skip chapters";
+"DISABLE_DOUBLE_TAP_TO_SKIP_CHAPTER_DESC" = "Disable the two-finger double-tap gesture that skips forward or backward by one chapter.";
+"ALWAYS_USE_REMAINING_TIME" = "Always show remaining time";
+"ALWAYS_USE_REMAINING_TIME_DESC" = "Show the remaining time instead of elapsed time in the player bar by default.";
+"DISABLE_TOGGLE_TIME_REMAINING" = "Disable time-remaining toggle";
+"DISABLE_TOGGLE_TIME_REMAINING_DESC" = "Prevent switching the player bar between elapsed and remaining time. Pair with \"Always show remaining time\" to lock it.";
 
 "ENABLE_SHARE_BUTTON" = "Enable Share Button";
 "ENABLE_SHARE_BUTTON_DESC" = "Enable the Share Button in video controls overlay.";
 "ENABLE_SAVE_TO_PLAYLIST_BUTTON" = "Enable Save To Playlist Button";
 "ENABLE_SAVE_TO_PLAYLIST_BUTTON_DESC" = "Enable the Save To Playlist Button in video controls overlay.";
-"HIDE_YTMUSIC_BUTTON" = "Hide Youtube Music button";
-"HIDE_YTMUSIC_BUTTON_DESC" = "Hides Youtube Music button that appears with Premium";
+"HIDE_YTMUSIC_BUTTON" = "Hide YouTube Music button";
+"HIDE_YTMUSIC_BUTTON_DESC" = "Hides YouTube Music button that appears with Premium";
 "HIDE_VIDEO_TITLE_IN_FULLSCREEN" = "Hide Video Title in Fullscreen";
 "HIDE_VIDEO_TITLE_IN_FULLSCREEN_DESC" = "Hides the Video Title along with the functionality in the Top Left of the Fullscreen Video Player.";
 "HIDE_COLLAPSE_BUTTON" = "Hide Collapse Button";
@@ -272,7 +281,7 @@
 "HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "Hide `Your data in YouTube` Section";
 "HIDE_PRIVACY_SECTION" = "Hide `Privacy` Section";
 "HIDE_LIVE_CHAT_SECTION" = "Hide `Live Chat` Section";
-"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "Hide `Get Youtube Premium` Section";
+"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "Hide `Get YouTube Premium` Section";
 
 "UI_INTERFACE_OPTIONS" = "UI Interface Options";
 
@@ -280,18 +289,20 @@
 
 "SHOW_NOTIFICATIONS_TAB" = "Enable Notifications Tab";
 "SHOW_NOTIFICATIONS_TAB_DESC" = "Makes the Notifications Tab appear back onto the Pivot Bar, experimental: Testing customization options.";
+
+"FLOATY_PIVOT_BAR" = "Floaty Pivot Bar";
+"FLOATY_PIVOT_BAR_DESC" = "Enables YouTube's new floating Pivot Bar design for users stuck on the old Pivot Bar. App restart is required.";
+
 "NOTIFICATIONS_TAB_CUSTOMIZATION" = "Notifications Tab nostalgic customization";
 "LOW_CONTRAST_MODE" = "Low Contrast Mode";
 "LOW_CONTRAST_MODE_DESC" = "This will lower the color contrast on texts and buttons, similar to YouTube's pre-2020 App Interface.";
 "LOW_CONTRAST_MODE_SELECTOR" = "Low Contrast Mode Selector";
 "LOW_CONTRAST_MODE_ERROR_1" = "You are using v%@ which is a discontinued version of YouTube that no longer works. Please use v17.33.2-17.38.10 in order to use LowContrastMode.";
 "LOW_CONTRAST_MODE_ERROR_2" = "LowContrastMode is only available for app versions v17.33.2-v17.38.10. \nYou are currently using v%@. \nWorkaround: if you want to use this then I recommend enabling \"Fix LowContrastMode\" Option.";
-"CLASSIC_VIDEO_PLAYER" = "Classic Video Player";
-"CLASSIC_VIDEO_PLAYER_DESC" = "Restores the classic video player features from v16.xx.x, including pinch-to-fullscreen.";
 "FIX_LOWCONTRASTMODE" = "Fix LowContrastMode (Deprecated)";
 "FIX_LOWCONTRASTMODE_DESC" = "This will fix and enable the LowContrastMode functionality by Spoofing to YouTube v17.38.10. App restart is required.";
 "DISABLE_MODERN_BUTTONS" = "Disable Modern Buttons";
-"DISABLE_MODERN_BUTTONS_DESC" = "This will remove the some of the new Modern/Chip Buttons in the YouTube App. App restart is required.";
+"DISABLE_MODERN_BUTTONS_DESC" = "This will remove some of the new Modern/Chip Buttons in the YouTube App. App restart is required.";
 "DISABLE_ROUNDED_CORNERS_ON_HINTS" = "Disable Rounded Corners on Hints";
 "DISABLE_ROUNDED_CORNERS_ON_HINTS_DESC" = "This will make the Hints in the App to not include Rounded Corners. App restart is required.";
 "DISABLE_MODERN_FLAGS" = "Disable Modern A/B Flags";
@@ -299,7 +310,7 @@
 "YTNOMODERNUI" = "Enable Specific UI Related Options (YTNoModernUI)";
 "YTNOMODERNUI_DESC" = "This will specifically enable other options to make the app look and feel less-modern. App restart is required.";
 "ENABLE_APP_VERSION_SPOOFER" = "Enable App Version Spoofer";
-"ENABLE_APP_VERSION_SPOOFER_DESC" = "Enable this to use the Version Spoofer and select your perferred version below. App restart is required.";
+"ENABLE_APP_VERSION_SPOOFER_DESC" = "Enable this to use the Version Spoofer and select your preferred version below. App restart is required.";
 "VERSION_SPOOFER_SELECTOR" = "Version spoofer selector";
 
 "ADBLOCK_WORKAROUND_LITE" = "AdBlock Workaround (Lite)";
@@ -321,18 +332,20 @@
 "CENTER_YOUTUBE_LOGO_DESC" = "Toggle this to reposition the official YouTube Logo to the Center. App restart is required.";
 "HIDE_YOUTUBE_LOGO" = "Hide YouTube Logo";
 "HIDE_YOUTUBE_LOGO_DESC" = "Toggle this to hide the YouTube Logo in the YouTube App.";
-"STICK_NAVIGATION_BAR" = "Stick Navigation Bar";
-"STICK_NAVIGATION_BAR_DESC" = "This will make the Navigation Bar stay when scrolling throughout the App.";
 "HIDE_COMMUNITY_POSTS" = "Hide Community Posts";
 "HIDE_COMMUNITY_POSTS_DESC" = "Hides the Community Posts. App restart is required.";
+
+"HIDE_WATCH_MORE_SHORTS" = "Hide Watch More Shorts";
+"HIDE_WATCH_MORE_SHORTS_DESC" = "Hides the \"Watch more Shorts\" shelf in feeds. App restart is required.";
+
+"HIDE_UPCOMING_STREAMS" = "Hide Upcoming Streams";
+"HIDE_UPCOMING_STREAMS_DESC" = "Hides upcoming streams and premieres from feeds. App restart is required.";
 "HIDE_HEADER_LINKS_UNDER_PROFILE" = "Hide Header Links under channel profile";
 "HIDE_HEADER_LINKS_UNDER_PROFILE_DESC" = "Hides the Header Links under any channel profile.";
 "AUTO_HIDE_HOME_INDICATOR" = "Auto-Hide Home Indicator";
 "AUTO_HIDE_HOME_INDICATOR_DESC" = "Automatically Hides the iOS Home Indicator when not interacting with the App.";
 "HIDE_INDICATORS" = "Hide Indicators";
 "HIDE_INDICATORS_DESC" = "Hides all Indicators that are currently in the App.";
-"NEW_SETTINGS_UI" = "Use New Settings UI";
-"NEW_SETTINGS_UI_DESC" = "Enables the new Settings UI with tweak categories and a frosted glass blur effect (mimics the pivot bar's translucent style).";
 
 // YouMod migration
 "YOU_MOD_GITHUB" = "YouMod on GitHub";

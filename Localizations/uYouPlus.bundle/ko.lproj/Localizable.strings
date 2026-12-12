@@ -41,31 +41,31 @@
 "SLIDE_TO_SEEK_DESC" = "밀기 동작으로 탐색하는 기능을 복원합니다.";
 
 "DISABLE_DOUBLE_TAP_TO_SEEK" = "두번 탭하여 탐색 사용하지 않음";
-"DISABLE_DOUBLE_TAP_TO_SEEK_DESC" = "";
+"DISABLE_DOUBLE_TAP_TO_SEEK_DESC" = "Prevent double-tapping the video from skipping forward or backward.";
 
 "SNAP_TO_CHAPTER" = "챕터 스냅 사용하지 않음";
 "SNAP_TO_CHAPTER_DESC" = "비디오 탐색시 챕터표시에 스냅되는 기능을 끕니다.";
 
 "PINCH_TO_ZOOM" = "핀치 투 줌 사용하지 않음";
-"PINCH_TO_ZOOM_DESC" = "";
+"PINCH_TO_ZOOM_DESC" = "Prevent zooming the video with a pinch gesture. App restart is required.";
 
 "YT_MINIPLAYER" = "모든 YouTube 영상에서 미니 플레이어 활성화";
 "YT_MINIPLAYER_DESC" = "특정 영상에서 미니플레이어가 활성화되지 않습니다. (유튜브 키즈의 영상 같은 경우)";
 
 "HIDE_REMIX_BUTTON" = "리믹스 버튼 숨기기";
-"HIDE_REMIX_BUTTON_DESC" = "";
+"HIDE_REMIX_BUTTON_DESC" = "Hides the Remix Button under the video player.";
 
 "HIDE_CLIP_BUTTON" = "클립 버튼 숨기기";
-"HIDE_CLIP_BUTTON_DESC" = "";
+"HIDE_CLIP_BUTTON_DESC" = "Hides the Clip Button under the video player.";
 
 "HIDE_DOWNLOAD_BUTTON" = "다운로드 버튼 숨기기";
-"HIDE_DOWNLOAD_BUTTON_DESC" = "";
+"HIDE_DOWNLOAD_BUTTON_DESC" = "Hides the Download Button under the video player.";
 
 "STOCK_VOLUME_HUD" = "iOS 기본 음량 표시기 사용";
-"STOCK_VOLUME_HUD_DESC" = "";
+"STOCK_VOLUME_HUD_DESC" = "Show the system volume overlay instead of YouTube's custom volume HUD. App restart is required.";
 
-"REPLACE_YT_DOWNLOAD_WITH_UYOU" = "Replace YouTube's download with uYou's";
-"REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC" = "";
+"REPLACE_YT_DOWNLOAD_WITH_UYOU" = "Replace YouTube's download button with uYou's";
+"REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC" = "Open uYou's download menu instead of YouTube's when tapping Download.";
 
 // Video controls overlay options
 "VIDEO_CONTROLS_OVERLAY_OPTIONS" = "📹 비디오 재생 오버레이 설정";
@@ -117,6 +117,8 @@
 
 "HIDE_UYOU" = "uYou 탭 숨기기";
 "HIDE_ISPONSORBLOCK" = "iSponsorBlock 버튼 숨기기";
+"HIDE_MESSAGES_BUTTON" = "Hide Messages button";
+"HIDE_MESSAGES_BUTTON_DESC" = "Hides the Messages (DMs/connections) button in the top navigation bar.";
 
 "CAST_CONFIRM" = "장치 전송 알림 (YTCastConfirm)";
 "CAST_CONFIRM_DESC" = "의도치 않게 다른 장치로 영상을 전송하지 않도록 보내기 전에 확인 메시지를 표시합니다.";
@@ -128,6 +130,8 @@
 "MSG_CONFIRM" = "Confirm";
 "MSG_DONE" = "Done";
 "MSG_CONFIRM_PASTE_SETTINGS" = "Are you sure you want to paste the settings?";
+"MSG_NO_SETTINGS_TITLE" = "Nothing to paste";
+"MSG_NO_SETTINGS_DESC" = "No settings were found on the clipboard. Copy your settings first, then paste them.";
 
 "DISABLE_HINTS" = "힌트 표시하지 않음";
 "DISABLE_HINTS_DESC" = "앱을 새로 설치하는 경우 표시되는 앱의 몇몇 기능에 대한 설명이 표시되지 않도록 합니다.";
@@ -140,6 +144,8 @@
 
 "HIDE_PLAY_NEXT_IN_QUEUE" = "\"다음에 재생할 목록에 추가\" 숨기기";
 "HIDE_PLAY_NEXT_IN_QUEUE_DESC" = "";
+"SHOW_UPLOAD_DATE_IN_HISTORY" = "Show upload date in History";
+"SHOW_UPLOAD_DATE_IN_HISTORY_DESC" = "Shows when each video in your History was uploaded, at the bottom left of its thumbnail.";
 
 "IPHONE_LAYOUT" = "아이폰 화면배치";
 "IPHONE_LAYOUT_DESC" = "";
@@ -177,12 +183,12 @@
 
 "CUSTOM_DARK_THEME" = "사용자 다크 모드 테마";
 
-"CUSTOM_DARK_THEME_DESC" = "In order to use Custom Themes, go to uYouEnhanced Essential Menu, you will need to press Custom Theme Color and than change the colors.";
+"CUSTOM_DARK_THEME_DESC" = "In order to use Custom Themes, go to uYouEnhanced Essential Menu, you will need to press Custom Theme Color and then change the colors.";
 
 "ENABLE_PORTRAIT_FULLSCREEN" = "세로 영상 전체화면 활성화";
 "ENABLE_PORTRAIT_FULLSCREEN_DESC" = "YouTube 앱에서 세로 영상의 전체화면 보기를 활성화합니다. 앱을 다시 시작해야 합니다.";
-"FULLSCREEN_TO_THE_RIGHT" = "Fullscreen to the Right";
-"FULLSCREEN_TO_THE_RIGHT_DESC" = "Force the video to always go to landscape right. App restart is required.";
+"FULLSCREEN_TO_THE_RIGHT" = "Force fullscreen to the right";
+"FULLSCREEN_TO_THE_RIGHT_DESC" = "Always rotate fullscreen videos to landscape, facing right. App restart is required.";
 "ENABLE_TAP_TO_SEEK" = "탭하여 탐색하기";
 "ENABLE_TAP_TO_SEEK_DESC" = "탐색 막대를 한번 탭하여 원하는 지점으로 이동합니다.";
 "DISABLE_PULL_TO_FULLSCREEN_GESTURE" = "화면 밀어서 전체화면 전환 사용하지 않음";
@@ -198,8 +204,8 @@
 "ENABLE_SHARE_BUTTON_DESC" = "비디오 재생 오버레이에 공유 버튼을 사용합니다.";
 "ENABLE_SAVE_TO_PLAYLIST_BUTTON" = "재생목록에 저장 버튼 사용";
 "ENABLE_SAVE_TO_PLAYLIST_BUTTON_DESC" = "비디오 재생 오버레이에서 재생목록에 저장 버튼을 사용합니다.";
-"HIDE_YTMUSIC_BUTTON" = "Youtube 뮤직 버튼 숨기기";
-"HIDE_YTMUSIC_BUTTON_DESC" = "프리미엄과 함께 나타나는 Youtube 뮤직 버튼을 숨깁니다";
+"HIDE_YTMUSIC_BUTTON" = "YouTube 뮤직 버튼 숨기기";
+"HIDE_YTMUSIC_BUTTON_DESC" = "프리미엄과 함께 나타나는 YouTube 뮤직 버튼을 숨깁니다";
 "HIDE_VIDEO_TITLE_IN_FULLSCREEN" = "전체화면에서 비디오 제목 숨기기";
 "HIDE_VIDEO_TITLE_IN_FULLSCREEN_DESC" = "전체화면 재생 화면의 왼쪽 위에 보이는 영상 제목과 기능을 숨깁니다.";
 "HIDE_COLLAPSE_BUTTON" = "모두 보이기 버튼 숨기기";
@@ -272,7 +278,7 @@
 "HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "`YouTube의 내 데이터` 섹션 숨기기";
 "HIDE_PRIVACY_SECTION" = "`공개 설정` 섹션 숨기기";
 "HIDE_LIVE_CHAT_SECTION" = "`실시간 채팅` 섹션 숨기기";
-"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "`Youtube Premium 가입` 섹션 숨기기";
+"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "`YouTube Premium 가입` 섹션 숨기기";
 
 "UI_INTERFACE_OPTIONS" = "UI 선택사항";
 
@@ -280,14 +286,20 @@
 
 "SHOW_NOTIFICATIONS_TAB" = "Enable Notifications Tab";
 "SHOW_NOTIFICATIONS_TAB_DESC" = "Makes the Notifications Tab appear back onto the Pivot Bar, experimental: Testing customization options.";
+"FLOATY_PIVOT_BAR" = "Floaty Pivot Bar";
+"FLOATY_PIVOT_BAR_DESC" = "Enables YouTube's new floating Pivot Bar design for users stuck on the old Pivot Bar. App restart is required.";
+"FORCE_ORIGINAL_AUDIO_TRACK" = "Force original audio track";
+"FORCE_ORIGINAL_AUDIO_TRACK_DESC" = "Use the original audio track when a video offers multiple audio tracks.";
+"HIDE_WATCH_MORE_SHORTS" = "Hide Watch More Shorts";
+"HIDE_WATCH_MORE_SHORTS_DESC" = "Hides the \"Watch more Shorts\" shelf in feeds. App restart is required.";
+"HIDE_UPCOMING_STREAMS" = "Hide Upcoming Streams";
+"HIDE_UPCOMING_STREAMS_DESC" = "Hides upcoming streams and premieres from feeds. App restart is required.";
 "NOTIFICATIONS_TAB_CUSTOMIZATION" = "Notifications Tab nostalgic customization";
 "LOW_CONTRAST_MODE" = "콘트래스트 낮춤 모드";
 "LOW_CONTRAST_MODE_DESC" = "텍스트와 버튼에 사용된 색상의 콘트래스트를 낮추어 2020년 이전 YouTube 앱과 비슷하게 합니다.";
 "LOW_CONTRAST_MODE_SELECTOR" = "콘트래스트 모드 선택";
 "LOW_CONTRAST_MODE_ERROR_1" = "현재 사용중인 v%@ 버전은 더 이상 지원되지 않습니다. 콘트래스트 낮춤 모드를 사용하려면 v17.33.2-17.38.10 버전을 사용하세요.";
 "LOW_CONTRAST_MODE_ERROR_2" = "콘트래스트 낮춤 모드를 사용하려면 v17.33.2-17.38.10을 사용해야 합니다. \n현재 버전은 v%@입니다. \n해결방법: 이 기능을 사용하고 싶으면 \"콘트래스트 낮춤 모드 수정\" 설정을 사용하기를 추천합니다.";
-"CLASSIC_VIDEO_PLAYER" = "Classic Video Player";
-"CLASSIC_VIDEO_PLAYER_DESC" = "Restores the classic video player features from v16.xx.x, including pinch-to-fullscreen.";
 "FIX_LOWCONTRASTMODE" = "콘트래스트 낮춤 모드 수정";
 "FIX_LOWCONTRASTMODE_DESC" = "이 설정은 앱의 버전을 v17.38.10으로 속여 콘트래스트 낮춤 모드를 사용할 수 있게 합니다. 앱을 다시 시작해야 합니다.";
 "DISABLE_MODERN_BUTTONS" = "모던 버튼 사용하지 않음";
@@ -321,8 +333,6 @@
 "CENTER_YOUTUBE_LOGO_DESC" = "공식 YouTube 로고를 가운데로 재배치합니다. 앱을 다시 시작해야 합니다.";
 "HIDE_YOUTUBE_LOGO" = "YouTube 로고 숨기기";
 "HIDE_YOUTUBE_LOGO_DESC" = "앱에서 YouTube 로고를 숨깁니다.";
-"STICK_NAVIGATION_BAR" = "네비게이션 막대 고정";
-"STICK_NAVIGATION_BAR_DESC" = "앱에서 스크롤할 때 네비게이션 막대가 고정된 위치에 있도록 만듭니다.";
 "HIDE_COMMUNITY_POSTS" = "커뮤니티 게시글 숨기기";
 "HIDE_COMMUNITY_POSTS_DESC" = "커뮤니티의 게시글을 숨깁니다. 앱을 다시 시작해야 합니다.";
 "HIDE_HEADER_LINKS_UNDER_PROFILE" = "채널 프로필 제목 링크 숨기기";
@@ -331,8 +341,6 @@
 "AUTO_HIDE_HOME_INDICATOR_DESC" = "앱을 조작하지 않을 때 iOS의 홈 표시기를 자동으로 숨깁니다.";
 "HIDE_INDICATORS" = "표시기 숨기기";
 "HIDE_INDICATORS_DESC" = "앱의 모든 표시기를 숨깁니다.";
-"NEW_SETTINGS_UI" = "새로운 설정 UI 사용";
-"NEW_SETTINGS_UI_DESC" = "새로운 설정 UI를 사용합니다.";
 
 // YouMod migration
 "YOU_MOD_GITHUB" = "YouMod on GitHub";

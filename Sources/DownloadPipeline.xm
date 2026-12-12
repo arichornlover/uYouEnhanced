@@ -59,6 +59,14 @@ static NSString *UYTIOSModel(void) {
 #import "YTSigDecipher.h"
 
 @implementation UYTStreamFormat
+- (instancetype)init {
+    self = [super init];
+    if (self) {
+        _containerRank = -1;
+        _codecRank = -1;
+    }
+    return self;
+}
 @end
 
 // hasVideo/hasAudio come from WHICH LIST the format arrived in, not a
@@ -71,6 +79,18 @@ static UYTStreamFormat *UYTStreamFormatFromDict(NSDictionary *f, NSString *url, 
     sf.mimeType = f[@"mimeType"];
     sf.bitrate = [f[@"bitrate"] longLongValue];
     sf.qualityLabel = f[@"qualityLabel"];
+    // Videos with auto-dubbed languages list one audio stream per language, all
+    // with the same itag/bitrate. Without this the first one (often a dub) wins.
+    NSString *xtags = @"";
+    NSURLComponents *urlParts = [NSURLComponents componentsWithString:url ?: @""];
+    for (NSURLQueryItem *q in urlParts.queryItems ?: @[]) {
+        if ([q.name isEqualToString:@"xtags"]) { xtags = q.value ?: @""; break; }
+    }
+    NSDictionary *track = [f[@"audioTrack"] isKindOfClass:[NSDictionary class]] ? f[@"audioTrack"] : nil;
+    BOOL isDefault = [track[@"audioIsDefault"] boolValue];
+    BOOL isDubbed = [track[@"isAutoDubbed"] boolValue] || [xtags containsString:@"acont=dubbed"];
+    sf.isOriginalAudio = !isDubbed && (isDefault || !track || [xtags containsString:@"acont=original"]);
+    sf.isDRCAudio = [xtags containsString:@"drc=1"];
     NSString *m = (sf.mimeType ?: @"").lowercaseString;
     if (fromMuxedList) {
         sf.hasVideo = YES;
@@ -83,6 +103,90 @@ static UYTStreamFormat *UYTStreamFormatFromDict(NSDictionary *f, NSString *url, 
         sf.hasAudio = NO;
     }
     return sf;
+}
+
+// Lightweight media-host probe: cancels immediately once HTTP response headers
+// arrive, so we catch googlevideo.com HTTP 403 without downloading body bytes.
+// Asks for the whole file: a blocked URL still answers a small Range with 206.
+@interface UYTProbeSessionDelegate : NSObject <NSURLSessionDataDelegate>
+- (void)registerCallback:(void (^)(NSInteger statusCode, NSError *error))cb forTaskID:(NSUInteger)taskID;
+@end
+
+@implementation UYTProbeSessionDelegate {
+    NSMutableDictionary<NSNumber *, void (^)(NSInteger statusCode, NSError *error)> *_callbacks;
+}
+
+- (instancetype)init {
+    self = [super init];
+    if (self) {
+        _callbacks = [NSMutableDictionary dictionary];
+    }
+    return self;
+}
+
+- (void)registerCallback:(void (^)(NSInteger, NSError *))cb forTaskID:(NSUInteger)taskID {
+    if (!cb) return;
+    @synchronized(self) {
+        _callbacks[@(taskID)] = [cb copy];
+    }
+}
+
+- (void (^)(NSInteger, NSError *))takeCallbackForTaskID:(NSUInteger)taskID {
+    @synchronized(self) {
+        NSNumber *key = @(taskID);
+        void (^cb)(NSInteger, NSError *) = _callbacks[key];
+        if (cb) [_callbacks removeObjectForKey:key];
+        return cb;
+    }
+}
+
+- (void)URLSession:(NSURLSession *)session
+          dataTask:(NSURLSessionDataTask *)dataTask
+didReceiveResponse:(NSURLResponse *)response
+ completionHandler:(void (^)(NSURLSessionResponseDisposition disposition))completionHandler {
+    NSInteger status = [response isKindOfClass:[NSHTTPURLResponse class]]
+        ? (NSInteger)((NSHTTPURLResponse *)response).statusCode : 0;
+    void (^cb)(NSInteger, NSError *) = [self takeCallbackForTaskID:dataTask.taskIdentifier];
+    completionHandler(NSURLSessionResponseCancel);
+    if (cb) cb(status, nil);
+}
+
+- (void)URLSession:(NSURLSession *)session
+              task:(NSURLSessionTask *)task
+didCompleteWithError:(NSError *)error {
+    void (^cb)(NSInteger, NSError *) = [self takeCallbackForTaskID:task.taskIdentifier];
+    if (cb) cb(0, error);
+}
+
+@end
+
+static void UYTProbeMediaURL(NSString *urlString, void (^completion)(NSInteger statusCode, NSError *error)) {
+    NSURL *url = urlString.length ? [NSURL URLWithString:urlString] : nil;
+    if (!url) {
+        if (completion) completion(0, nil);
+        return;
+    }
+    static UYTProbeSessionDelegate *delegate = nil;
+    static NSURLSession *probeSession = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        delegate = [UYTProbeSessionDelegate new];
+        NSURLSessionConfiguration *cfg = [NSURLSessionConfiguration ephemeralSessionConfiguration];
+        cfg.timeoutIntervalForRequest = 8.0;
+        cfg.timeoutIntervalForResource = 10.0;
+        probeSession = [NSURLSession sessionWithConfiguration:cfg delegate:delegate delegateQueue:nil];
+    });
+    NSMutableURLRequest *req = [NSMutableURLRequest requestWithURL:url
+                                                       cachePolicy:NSURLRequestReloadIgnoringLocalCacheData
+                                                   timeoutInterval:8.0];
+    req.HTTPMethod = @"GET";
+    NSURLSessionDataTask *task = [probeSession dataTaskWithRequest:req];
+    if (!task) {
+        if (completion) completion(0, nil);
+        return;
+    }
+    [delegate registerCallback:completion forTaskID:task.taskIdentifier];
+    [task resume];
 }
 
 static NSInteger UYTFormatContainerRank(UYTStreamFormat *f);
@@ -109,71 +213,64 @@ static NSArray<NSDictionary *> *UYTClientProfiles(void) {
             iosVersion, UYTIOSModel(),
             [UYTIOSVersion() stringByReplacingOccurrencesOfString:@"." withString:@"_"]];
 
-        // Ordered best -> worst. Rotation walks this list in this order.
+        // Ordered best -> worst. PO-token-free, JS-less clients go first so
+        // adaptive media URLs do not 403 on googlevideo.com (#1024).
         NSArray *rows = @[
-            // 0 - the running app's own identity. Only client guaranteed to
-            //     match the installed binary, so it goes first.
-            @{@"name": @"IOS", @"version": iosVersion, @"ua": iosUA,
+            // 0 - visionOS: no JS player or GVS PO token required; full format ladder.
+            //     "Made for kids" videos are unavailable here, so IOS_PRODUCER follows.
+            @{@"name": @"VISIONOS", @"clientId": @"101", @"version": @"1.02",
+              @"ua": @"Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15",
+              @"make": @"Apple", @"model": @"RealityDevice17,1",
+              @"osName": @"visionOS", @"osVersion": @"26.5.23O471"},
+
+            // 1 - iOS Producer: no JS player or GVS PO token required, works on
+            //     "Made for kids" videos, and returns H.264 + mp4a streams.
+            @{@"name": @"IOS_PRODUCER", @"clientId": @"92", @"version": @"0.147.945",
+              @"ua": @"com.google.ios.youtubeproducer/0.147.945 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)",
+              @"make": @"Apple", @"model": @"iPhone16,2",
+              @"osName": @"iPhone", @"osVersion": @"18.3.2.22D82"},
+
+            // 2 - running app's own iOS identity (fallback: adaptive streams
+            //     currently require a GVS PO token and return HTTP 403 without one).
+            @{@"name": @"IOS", @"clientId": @"5", @"version": iosVersion, @"ua": iosUA,
               @"make": @"Apple", @"model": UYTIOSModel(),
               @"osName": @"iPhone", @"osVersion": UYTIOSVersion()},
 
-            // 1 - current Android release. Version MUST be an Android version.
-            @{@"name": @"ANDROID", @"version": @"20.10.38",
-              @"ua": @"com.google.android.youtube/20.10.38 (Linux; U; Android 15; SM-S928B Build/BP1A.250305.009; en_US)",
-              @"make": @"samsung", @"model": @"SM-S928B",
-              @"osName": @"Android", @"osVersion": @"15"},
-
-            // 2 - older Android release, throttled on a different schedule.
-            @{@"name": @"ANDROID", @"version": @"19.09.39",
-              @"ua": @"com.google.android.youtube/19.09.39 (Linux; U; Android 14; SM-S928B Build/UP1A.231005.007; en_US)",
-              @"make": @"samsung", @"model": @"SM-S928B",
-              @"osName": @"Android", @"osVersion": @"14"},
-
-            // 3 - Android VR is a separate client with its own format ladder,
-            //     so it still works when ANDROID starts returning 400.
-            @{@"name": @"ANDROID_VR", @"version": @"1.60.19",
-              @"ua": @"com.google.android.apps.youtube.vr.oculus/1.60.19 (Linux; U; Android 12; SM-G991B Build/SQ3A.220605.009.A1; en_US)",
-              @"make": @"samsung", @"model": @"SM-G991B",
-              @"osName": @"Android", @"osVersion": @"12"},
-
-            // 4 - Android test harness. Rarely rate-limited: a good backstop
-            //     when every real client has started 400ing.
-            @{@"name": @"ANDROID_TESTSUITE", @"version": @"1.9",
-              @"ua": @"com.google.android.youtube/1.9 (Linux; U; Android 14; Pixel 7 Build/UQ1A.240105.004; en_US)",
+            // 3 - current Android release fallback.
+            @{@"name": @"ANDROID", @"clientId": @"3", @"version": @"21.26.364",
+              @"ua": @"com.google.android.youtube/21.26.364 (Linux; U; Android 11) gzip",
               @"make": @"Google", @"model": @"Pixel 7",
-              @"osName": @"Android", @"osVersion": @"14"},
+              @"osName": @"Android", @"osVersion": @"11", @"androidSdkVersion": @30},
 
-            // 5 - TV web player. hls/m3u8 heavy, so it still returns something
-            //     useful when the mobile clients are gated behind a PO token.
-            @{@"name": @"TVHTML5_SIMPLY_EMBEDDED_PLAYER", @"version": @"2.0",
-              @"ua": @"Mozilla/5.0 (PlayStation; PlayStation 4/12.00) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Safari/605.1.15",
-              @"make": @"Sony", @"model": @"PlayStation 4",
-              @"osName": @"PlayStation", @"osVersion": @"12.00"},
-
-            // 6 - mobile web. Most likely to need a PO token, hence last.
-            @{@"name": @"MWEB", @"version": iosVersion, @"ua": iosUA,
-              @"make": @"Apple", @"model": UYTIOSModel(),
-              @"osName": @"iPhone", @"osVersion": UYTIOSVersion()},
+            // 4 - Android VR fallback.
+            @{@"name": @"ANDROID_VR", @"clientId": @"28", @"version": @"1.65.10",
+              @"ua": @"com.google.android.apps.youtube.vr.oculus/1.65.10 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip",
+              @"make": @"Oculus", @"model": @"Quest 3",
+              @"osName": @"Android", @"osVersion": @"12L", @"androidSdkVersion": @32},
         ];
 
         NSMutableArray *built = [NSMutableArray arrayWithCapacity:rows.count];
         for (NSDictionary *r in rows) {
+            NSMutableDictionary *client = [@{
+                @"clientName": r[@"name"],
+                @"clientVersion": r[@"version"],
+                @"deviceMake": r[@"make"],
+                @"deviceModel": r[@"model"],
+                @"osName": r[@"osName"],
+                @"osVersion": r[@"osVersion"],
+                @"userAgent": r[@"ua"],
+                @"hl": @"en",
+                @"timeZone": @"UTC",
+                @"utcOffsetMinutes": @0
+            } mutableCopy];
+            if (r[@"androidSdkVersion"]) client[@"androidSdkVersion"] = r[@"androidSdkVersion"];
             [built addObject:@{
                 @"name": r[@"name"],
+                @"clientId": r[@"clientId"],
                 @"version": r[@"version"],
                 @"userAgent": r[@"ua"],
                 @"context": @{
-                    @"context": @{@"client": @{
-                        @"clientName": r[@"name"],
-                        @"clientVersion": r[@"version"],
-                        @"deviceMake": r[@"make"],
-                        @"deviceModel": r[@"model"],
-                        @"osName": r[@"osName"],
-                        @"osVersion": r[@"osVersion"],
-                        @"hl": @"en",
-                        @"timeZone": @"UTC",
-                        @"utcOffsetMinutes": @0
-                    }},
+                    @"context": @{@"client": [client copy]},
                     @"contentCheckOk": @YES,
                     @"racyCheckOk": @YES
                 }
@@ -263,7 +360,11 @@ static NSArray<NSNumber *> *UYTClientOrder(void) {
     NSMutableArray<NSNumber *> *cooling = [NSMutableArray array];
 
     int lastGood = UYTLastGoodClientIndex();
-    if (lastGood >= 0 && lastGood < count) [ready addObject:@(lastGood)];
+    if (lastGood >= 0 && lastGood < count && !UYTClientInCooldown(lastGood)) {
+        [ready addObject:@(lastGood)];
+    } else {
+        lastGood = -1;
+    }
     for (NSInteger i = 0; i < count; i++) {
         if (i == lastGood) continue;
         if (UYTClientInCooldown((int)i)) [cooling addObject:@(i)];
@@ -317,10 +418,52 @@ static NSArray<NSNumber *> *UYTClientOrder(void) {
     }
 }
 
++ (void)probeFormats:(NSArray<UYTStreamFormat *> *)formats
+           forClient:(int)idx
+             videoID:(NSString *)videoID
+          completion:(void (^)(NSArray<UYTStreamFormat *> *formats, NSError *error))completion {
+    if (!completion) return;
+    NSString *clientName = [self clientNameForIndex:idx];
+    // Probe an adaptive stream first: itag 18 (muxed) can occasionally bypass
+    // GVS PO token enforcement even when adaptive itags (140/137) return 403.
+    UYTStreamFormat *probe = [self bestAudioFormat:formats]
+                          ?: [self bestVideoFormat:formats]
+                          ?: [self bestMuxedFormat:formats];
+    if (!probe.url.length) {
+        completion(formats, nil);
+        return;
+    }
+    UYTProbeMediaURL(probe.url, ^(NSInteger statusCode, NSError *probeErr) {
+        if (statusCode >= 400 && statusCode < 500) {
+            UYTPenalizeClient(idx, 2);
+            UYTDebugErr(@"probe %@ (client %d) REJECTED HTTP %ld on itag=%ld for %@",
+                        clientName, idx, (long)statusCode, (long)probe.itag, videoID);
+            completion(@[], [NSError errorWithDomain:@"UYTDownload" code:-1003 userInfo:@{
+                NSLocalizedDescriptionKey: [NSString stringWithFormat:@"%@ media host rejected itag %ld (HTTP %ld)",
+                                            clientName, (long)probe.itag, (long)statusCode],
+                @"UYTHTTPStatus": @(statusCode),
+                @"UYTClientName": clientName
+            }]);
+            return;
+        }
+        if (probeErr || statusCode >= 500) {
+            UYTDebugWarn(@"probe %@ (client %d) inconclusive (status=%ld err=%@) on itag=%ld for %@",
+                         clientName, idx, (long)statusCode,
+                         probeErr.localizedDescription ?: @"none", (long)probe.itag, videoID);
+        } else {
+            UYTDebugInfo(@"probe %@ (client %d) OK HTTP %ld on itag=%ld for %@ (%lu formats)",
+                         clientName, idx, (long)statusCode, (long)probe.itag, videoID,
+                         (unsigned long)formats.count);
+        }
+        completion(formats, nil);
+    });
+}
+
 + (void)tryClient:(int)idx
           onVideo:(NSString *)videoID
          progress:(void (^)(double frac, unsigned long long bytes))progress
        completion:(void (^)(NSArray<UYTStreamFormat *> *formats, NSError *error))completion {
+    NSDictionary *profile = [self clientProfileForIndex:idx];
     NSString *clientName = [self clientNameForIndex:idx];
     NSMutableDictionary *body = [[self clientContextForIndex:idx] mutableCopy];
     body[@"videoId"] = videoID;
@@ -331,6 +474,13 @@ static NSArray<NSNumber *> *UYTClientOrder(void) {
     req.HTTPMethod = @"POST";
     [req setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];
     [req setValue:[self userAgentForClientIndex:idx] forHTTPHeaderField:@"User-Agent"];
+    [req setValue:@"https://www.youtube.com" forHTTPHeaderField:@"Origin"];
+    if ([profile[@"clientId"] isKindOfClass:[NSString class]] && [profile[@"clientId"] length]) {
+        [req setValue:profile[@"clientId"] forHTTPHeaderField:@"X-YouTube-Client-Name"];
+    }
+    if ([profile[@"version"] isKindOfClass:[NSString class]] && [profile[@"version"] length]) {
+        [req setValue:profile[@"version"] forHTTPHeaderField:@"X-YouTube-Client-Version"];
+    }
     req.HTTPBody = [NSJSONSerialization dataWithJSONObject:body options:0 error:nil];
 
     if (progress) progress(0.0, 0);
@@ -375,20 +525,27 @@ static NSArray<NSNumber *> *UYTClientOrder(void) {
             NSMutableArray *out = [NSMutableArray array];
             NSMutableArray<NSDictionary *> *ciphered = [NSMutableArray array];
             NSMutableArray<NSNumber *> *cipheredIsMuxed = [NSMutableArray array];
-            NSDictionary *json = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
-            if (json) {
-                NSArray *streams = json[@"streamingData"][@"adaptiveFormats"];
-                NSArray *muxed = json[@"streamingData"][@"formats"];
+            id rawJson = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
+            NSDictionary *json = [rawJson isKindOfClass:[NSDictionary class]] ? rawJson : nil;
+            NSDictionary *streamingData = [json[@"streamingData"] isKindOfClass:[NSDictionary class]]
+                ? json[@"streamingData"] : nil;
+            if (streamingData) {
+                NSArray *streams = [streamingData[@"adaptiveFormats"] isKindOfClass:[NSArray class]]
+                    ? streamingData[@"adaptiveFormats"] : nil;
+                NSArray *muxed = [streamingData[@"formats"] isKindOfClass:[NSArray class]]
+                    ? streamingData[@"formats"] : nil;
                 NSArray *lists[2] = {streams ?: @[], muxed ?: @[]};
                 for (int li = 0; li < 2; li++) {
-                    for (NSDictionary *f in lists[li]) {
-                        NSString *u = f[@"url"];
-                        if (u) {
-                            [out addObject:UYTStreamFormatFromDict(f, u, li == 1)];
+                    for (id item in lists[li]) {
+                        if (![item isKindOfClass:[NSDictionary class]]) continue;
+                        NSDictionary *f = (NSDictionary *)item;
+                        id rawURL = f[@"url"];
+                        if ([rawURL isKindOfClass:[NSString class]] && [(NSString *)rawURL length]) {
+                            [out addObject:UYTStreamFormatFromDict(f, (NSString *)rawURL, li == 1)];
                             continue;
                         }
-                        NSString *cipher = f[@"signatureCipher"] ?: f[@"cipher"];
-                        if (cipher) {
+                        id rawCipher = f[@"signatureCipher"] ?: f[@"cipher"];
+                        if ([rawCipher isKindOfClass:[NSString class]] && [(NSString *)rawCipher length]) {
                             [ciphered addObject:f];
                             [cipheredIsMuxed addObject:@(li == 1)];
                         }
@@ -408,9 +565,9 @@ static NSArray<NSNumber *> *UYTClientOrder(void) {
                 return;
             }
             if (!ciphered.count) {
-                UYTDebugInfo(@"fetch %@ (client %d) OK: %lu formats for %@", clientName, idx,
-                             (unsigned long)out.count, videoID);
-                completion(out, nil);
+                UYTDebugInfo(@"fetch %@ (client %d) OK: %lu formats for %@ — probing media host",
+                             clientName, idx, (unsigned long)out.count, videoID);
+                [self probeFormats:out forClient:idx videoID:videoID completion:completion];
                 return;
             }
             UYTDebugInfo(@"[UYTPipeline] client %d (%@): %lu direct + %lu ciphered for %@", idx,
@@ -421,7 +578,7 @@ static NSArray<NSNumber *> *UYTClientOrder(void) {
                                 sigErr.localizedDescription ?: @"no player context");
                     // NOT penalising here: decipher failure is client-independent.
                     if (out.count) {
-                        completion(out, nil);
+                        [self probeFormats:out forClient:idx videoID:videoID completion:completion];
                     } else {
                         completion(@[], sigErr ?: [NSError errorWithDomain:@"UYTDownload" code:-1002 userInfo:@{
                             NSLocalizedDescriptionKey: @"signature decipher unavailable",
@@ -443,8 +600,9 @@ static NSArray<NSNumber *> *UYTClientOrder(void) {
                 UYTDebugInfo(@"[UYTPipeline] deciphered %lu/%lu ciphered for %@", (unsigned long)deciphered,
                              (unsigned long)ciphered.count, videoID);
                 if (out.count) {
-                    UYTDebugInfo(@"fetch client %d OK: %lu formats for %@", idx, (unsigned long)out.count, videoID);
-                    completion(out, nil);
+                    UYTDebugInfo(@"fetch client %d OK: %lu formats for %@ — probing media host",
+                                 idx, (unsigned long)out.count, videoID);
+                    [self probeFormats:out forClient:idx videoID:videoID completion:completion];
                 } else {
                     completion(@[], [NSError errorWithDomain:@"UYTDownload" code:-1002 userInfo:@{NSLocalizedDescriptionKey: @"all formats undecipherable"}]);
                 }
@@ -458,14 +616,14 @@ static NSArray<NSNumber *> *UYTClientOrder(void) {
           order:(NSArray<NSNumber *> *)order
         onVideo:(NSString *)videoID
        progress:(void (^)(double frac, unsigned long long bytes))progress
-     completion:(void (^)(NSArray<UYTStreamFormat *> *formats, NSError *error))completion
-     lastError:(NSError *)lastError {
+completionWithClient:(void (^)(NSArray<UYTStreamFormat *> *formats, int clientIdx, NSError *error))completion
+      lastError:(NSError *)lastError {
     if (n >= order.count) {
         NSString *tried = [order componentsJoinedByString:@", "];
         UYTDebugErr(@"all %lu clients failed for %@ (tried indices: %@; last: %@)",
                     (unsigned long)order.count, videoID, tried,
                     lastError.localizedDescription ?: @"no formats");
-        completion(@[], lastError ?: [NSError errorWithDomain:@"UYTDownload" code:-1 userInfo:@{
+        completion(@[], -1, lastError ?: [NSError errorWithDomain:@"UYTDownload" code:-1 userInfo:@{
             NSLocalizedDescriptionKey: @"no client produced formats"
         }]);
         return;
@@ -478,24 +636,35 @@ static NSArray<NSNumber *> *UYTClientOrder(void) {
             UYTRewardClient(idx);
             UYTDebugInfo(@"[UYTPipeline] %@ (client %d) served %@ with %lu formats",
                          [self clientNameForIndex:idx], idx, videoID, (unsigned long)formats.count);
-            completion(formats, nil);
+            completion(formats, idx, nil);
         } else {
             [self attempt:(n + 1) order:order onVideo:videoID progress:progress
-                completion:completion lastError:error ?: lastError];
+                completionWithClient:completion lastError:error ?: lastError];
         }
     }];
 }
 
 + (void)fetchFormatsForVideoID:(NSString *)videoID
-                     isShorts:(BOOL)isShorts
-                     progress:(void (^)(double frac, unsigned long long bytes))progress
-                   completion:(void (^)(NSArray<UYTStreamFormat *> *, NSError *))completion {
+                      isShorts:(BOOL)isShorts
+                      progress:(void (^)(double frac, unsigned long long bytes))progress
+          completionWithClient:(void (^)(NSArray<UYTStreamFormat *> *, int, NSError *))completion {
     (void)isShorts;
     // Order is recomputed per call, so a retry lands on a different client.
     NSArray<NSNumber *> *order = UYTClientOrder();
     UYTDebugInfo(@"[UYTPipeline] resolving %@ via clients: %@", videoID,
                  [order componentsJoinedByString:@", "]);
-    [self attempt:0 order:order onVideo:videoID progress:progress completion:completion lastError:nil];
+    [self attempt:0 order:order onVideo:videoID progress:progress completionWithClient:completion lastError:nil];
+}
+
++ (void)fetchFormatsForVideoID:(NSString *)videoID
+                      isShorts:(BOOL)isShorts
+                      progress:(void (^)(double frac, unsigned long long bytes))progress
+                    completion:(void (^)(NSArray<UYTStreamFormat *> *, NSError *))completion {
+    [self fetchFormatsForVideoID:videoID isShorts:isShorts progress:progress
+            completionWithClient:^(NSArray<UYTStreamFormat *> *formats, int clientIdx, NSError *error) {
+        (void)clientIdx;
+        if (completion) completion(formats, error);
+    }];
 }
 
 + (void)fetchFormatsForVideoID:(NSString *)videoID
@@ -524,17 +693,44 @@ static NSArray<NSNumber *> *UYTClientOrder(void) {
     return best;
 }
 
+// #973: preferred quality may include an FPS suffix that YouTube omits from
+// qualityLabel (for example 1440p60 requested on a 1440p50-only video).
+static NSString *UYTRequestedResolution(NSString *qualityLabel) {
+    if (!qualityLabel.length) return nil;
+    static NSRegularExpression *regex;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        regex = [NSRegularExpression regularExpressionWithPattern:@"([0-9]{3,4})p"
+                                                          options:NSRegularExpressionCaseInsensitive
+                                                            error:nil];
+    });
+    NSTextCheckingResult *match = [regex firstMatchInString:qualityLabel
+                                                    options:0
+                                                      range:NSMakeRange(0, qualityLabel.length)];
+    if (!match || match.numberOfRanges < 2) return nil;
+    return [qualityLabel substringWithRange:[match rangeAtIndex:1]];
+}
+
 + (UYTStreamFormat *)bestVideoFormat:(NSArray<UYTStreamFormat *> *)formats
-                       qualityLabel:(NSString *)qualityLabel {
+                        qualityLabel:(NSString *)qualityLabel {
     if (!qualityLabel.length) return [self bestVideoFormat:formats];
-    UYTStreamFormat *best = nil;
+    UYTStreamFormat *exact = nil;
+    UYTStreamFormat *sameResolution = nil;
+    NSString *wantedResolution = UYTRequestedResolution(qualityLabel);
     for (UYTStreamFormat *f in formats) {
         if (!f.hasVideo || f.hasAudio) continue;
         NSString *ql = f.qualityLabel.length ? f.qualityLabel
             : [NSString stringWithFormat:@"%ldp", (long)f.itag];
-        if ([ql isEqualToString:qualityLabel] && UYTFormatIsBetter(f, best)) best = f;
+        if ([ql isEqualToString:qualityLabel]) {
+            if (UYTFormatIsBetter(f, exact)) exact = f;
+        }
+        NSString *candidateResolution = UYTRequestedResolution(ql);
+        if (wantedResolution.length && [candidateResolution isEqualToString:wantedResolution] &&
+            UYTFormatIsBetter(f, sameResolution)) {
+            sameResolution = f;
+        }
     }
-    return best ?: [self bestVideoFormat:formats];
+    return exact ?: sameResolution ?: [self bestVideoFormat:formats];
 }
 
 // mp4 (avc1+mp4a) is stream-copyable; webm forces a transcode that kept
@@ -569,6 +765,12 @@ static NSInteger UYTFormatContainerRank(UYTStreamFormat *f) {
 
  static BOOL UYTFormatIsBetter(UYTStreamFormat *candidate, UYTStreamFormat *current) {
     if (!current) return YES;
+    // Downloads must pick the original-language track, not an auto-dub, and
+    // prefer the untouched mix over the loudness-compressed (DRC) variant.
+    if (candidate.hasAudio && !candidate.hasVideo && current.hasAudio && !current.hasVideo) {
+        if (candidate.isOriginalAudio != current.isOriginalAudio) return candidate.isOriginalAudio;
+        if (candidate.isDRCAudio != current.isDRCAudio) return !candidate.isDRCAudio;
+    }
     NSInteger cc = UYTFormatContainerRank(candidate), cu = UYTFormatContainerRank(current);
     if (cc != cu) return cc < cu;
     NSInteger kc = UYTFormatCodecRank(candidate), ku = UYTFormatCodecRank(current);
@@ -578,8 +780,9 @@ static NSInteger UYTFormatContainerRank(UYTStreamFormat *f) {
 
 static NSString *UYTFormatDesc(UYTStreamFormat *f) {
     if (!f) return @"nil";
-    return [NSString stringWithFormat:@"itag=%ld %@ %@ %lldkbps", (long)f.itag,
-            f.qualityLabel.length ? f.qualityLabel : @"-", f.mimeType ?: @"-", f.bitrate / 1000];
+    return [NSString stringWithFormat:@"itag=%ld %@ %@ %lldkbps orig=%d drc=%d", (long)f.itag,
+            f.qualityLabel.length ? f.qualityLabel : @"-", f.mimeType ?: @"-", f.bitrate / 1000,
+            f.isOriginalAudio, f.isDRCAudio];
 }
 
 @end
@@ -587,7 +790,8 @@ static NSString *UYTFormatDesc(UYTStreamFormat *f) {
 void UYTRefreshResolvedURLsForVideo(NSString *vid) {
     if (!vid.length) return;
     UYTDebugInfo(@"refreshing resolved URLs for %@ (client rotation)", vid);
-    [UYTDownloadPipeline fetchFormatsForVideoID:vid isShorts:NO progress:nil completion:^(NSArray<UYTStreamFormat *> *formats, NSError *error) {
+    [UYTDownloadPipeline fetchFormatsForVideoID:vid isShorts:NO progress:nil
+                           completionWithClient:^(NSArray<UYTStreamFormat *> *formats, int clientIdx, NSError *error) {
         @try {
             if (!formats.count) {
                 UYTDebugErr(@"refresh: still no formats for %@ (%@)", vid, error.localizedDescription ?: @"none");
@@ -596,13 +800,15 @@ void UYTRefreshResolvedURLsForVideo(NSString *vid) {
             UYTStreamFormat *muxed = [UYTDownloadPipeline bestMuxedFormat:formats];
             UYTStreamFormat *audio = [UYTDownloadPipeline bestAudioFormat:formats];
             UYTStreamFormat *video = [UYTDownloadPipeline bestVideoFormat:formats];
-            UYTDebugInfo(@"[UYTPipeline] refresh pick for %@: muxed=%@ audio=%@ video=%@", vid,
-                         UYTFormatDesc(muxed), UYTFormatDesc(audio), UYTFormatDesc(video));
+            UYTDebugInfo(@"[UYTPipeline] refresh pick for %@ (client %d): muxed=%@ audio=%@ video=%@", vid,
+                         clientIdx, UYTFormatDesc(muxed), UYTFormatDesc(audio), UYTFormatDesc(video));
             if (UYTIsAudioOnly(vid)) {
                 UYTStoreResolvedURLs(vid, nil, audio.url, nil);
             } else {
                 UYTStoreResolvedURLs(vid, muxed.url, audio.url, video.url);
             }
+            UYTResolvedEntrySet(vid, @"formats", [formats copy]);
+            if (clientIdx >= 0) UYTResolvedEntrySet(vid, @"clientIndex", @(clientIdx));
             if (audio.mimeType.length) UYTResolvedEntrySet(vid, @"audioMime", audio.mimeType);
             UYTRegisterRemoteURLForVideoID(vid, video.url);
             UYTRegisterRemoteURLForVideoID(vid, audio.url);
@@ -669,8 +875,21 @@ void UYTStoreResolvedURLs(NSString *vid, NSString *muxedURL, NSString *audioURL,
 
 void UYTRegisterRemoteURLForVideoID(NSString *vid, NSString *url) {
     @try {
-        if (vid.length && url.length) {
-            UYTResolvedEntrySet(vid, @"remote", url);
+        if (!vid.length || !url.length) return;
+        UYTEnsureResolvedStoreLock();
+        @synchronized(UYTResolvedStoreLock) {
+            NSMutableDictionary *entry = UYTResolvedStore[vid];
+            if (!entry) {
+                entry = [NSMutableDictionary dictionary];
+                UYTResolvedStore[vid] = entry;
+            }
+            entry[@"remote"] = url;
+            NSMutableSet *urls = entry[@"urls"];
+            if (![urls isKindOfClass:[NSMutableSet class]]) {
+                urls = [NSMutableSet set];
+                entry[@"urls"] = urls;
+            }
+            [urls addObject:url];
         }
     } @catch (NSException *e) {}
 }
@@ -682,14 +901,40 @@ NSString *UYTResolvedVideoURL(NSString *vid) {
         if (staged.length) return UYTFileURLString(staged);
         NSDictionary *entry = UYTResolvedEntrySnapshot(vid);
         if (!entry) return nil;
-        NSString *muxed = entry[@"muxed"];
-        if ([muxed isKindOfClass:[NSString class]] && [muxed length]) return muxed;
         NSString *video = entry[@"video"];
+        NSString *audio = entry[@"audio"];
+        NSString *muxed = entry[@"muxed"];
+        // When both adaptive video and audio are available, prefer adaptive video
+        // over 360p muxed itag 18 so HD downloads keep their selected quality.
+        if ([video isKindOfClass:[NSString class]] && [video length] &&
+            [audio isKindOfClass:[NSString class]] && [audio length]) {
+            return video;
+        }
+        if ([muxed isKindOfClass:[NSString class]] && [muxed length]) return muxed;
         if ([video isKindOfClass:[NSString class]] && [video length]) return video;
         return nil;
     } @catch (NSException *e) {
         return nil;
     }
+}
+
+static NSString *UYTResolvedVideoURLForQuality(NSString *vid, NSString *qualityLabel) {
+    @try {
+        if (!vid.length) return nil;
+        NSString *staged = UYTStagedCanonicalPathFor(vid, @"mp4");
+        if (staged.length) return UYTFileURLString(staged);
+        if (qualityLabel.length) {
+            NSDictionary *entry = UYTResolvedEntrySnapshot(vid);
+            NSArray<UYTStreamFormat *> *formats = entry[@"formats"];
+            NSString *audio = entry[@"audio"];
+            if ([formats isKindOfClass:[NSArray class]] && formats.count &&
+                [audio isKindOfClass:[NSString class]] && audio.length) {
+                UYTStreamFormat *matched = [UYTDownloadPipeline bestVideoFormat:formats qualityLabel:qualityLabel];
+                if (matched.url.length) return matched.url;
+            }
+        }
+    } @catch (NSException *e) {}
+    return UYTResolvedVideoURL(vid);
 }
 
 NSString *UYTResolvedURLForVideo(NSString *vid, BOOL audio) {
@@ -872,9 +1117,67 @@ static NSString *UYTURLItag(NSURL *url) {
     return nil;
 }
 
+// Map a failing media URL back to its video so a googlevideo 403/zero-byte
+// response can invalidate the cached URL and trigger exactly one re-resolve.
+static NSString *UYTVideoIDForMediaURL(NSURL *url) {
+    NSString *abs = url.absoluteString;
+    if (!abs.length) return nil;
+    UYTEnsureResolvedStoreLock();
+    @synchronized(UYTResolvedStoreLock) {
+        for (NSString *vid in UYTResolvedStore) {
+            NSDictionary *entry = UYTResolvedStore[vid];
+            NSSet *urls = entry[@"urls"];
+            if ([urls isKindOfClass:[NSSet class]] && [urls containsObject:abs]) return vid;
+            for (NSString *key in @[@"remote", @"muxed", @"audio", @"video"]) {
+                id value = entry[key];
+                if ([value isKindOfClass:[NSString class]] && [value isEqualToString:abs]) return vid;
+            }
+            NSArray *formats = entry[@"formats"];
+            if ([formats isKindOfClass:[NSArray class]]) {
+                for (UYTStreamFormat *f in formats) {
+                    if ([f isKindOfClass:[UYTStreamFormat class]] && [f.url isEqualToString:abs]) return vid;
+                }
+            }
+        }
+    }
+    return nil;
+}
+
+static void UYTClearResolvedURLsForVideo(NSString *vid) {
+    if (!vid.length) return;
+    UYTEnsureResolvedStoreLock();
+    @synchronized(UYTResolvedStoreLock) {
+        NSMutableDictionary *entry = UYTResolvedStore[vid];
+        for (NSString *key in @[@"remote", @"urls", @"muxed", @"audio", @"video", @"audioMime", @"formats", @"clientIndex"]) {
+            [entry removeObjectForKey:key];
+        }
+    }
+}
+
 // Where uYou's own bytes land (or fail): AF reports every task outcome here.
 // Without this the tweak could not tell "task failed" from "task still going".
 %hook AFURLSessionManagerTaskDelegate
+
+// Prevent AFNetworking from moving a 0-byte HTTP 403 error response onto
+// tmpAudioPath / tmpVideoPath before didCompleteWithError: runs (#1024).
+- (void)URLSession:(NSURLSession *)session
+      downloadTask:(NSURLSessionDownloadTask *)downloadTask
+didFinishDownloadingToURL:(NSURL *)location {
+    @try {
+        NSURL *url = downloadTask.originalRequest.URL ?: downloadTask.currentRequest.URL;
+        NSInteger status = [downloadTask.response isKindOfClass:[NSHTTPURLResponse class]]
+            ? (NSInteger)((NSHTTPURLResponse *)downloadTask.response).statusCode : 0;
+        BOOL isGoogleVideo = [url.host containsString:@"googlevideo.com"];
+        unsigned long long fileSize = location.isFileURL ? UYTSizeOfFile(location.path) : 0;
+        if (status >= 400 || (isGoogleVideo && location.isFileURL && fileSize == 0)) {
+            UYTDebugErr(@"[UYTPipeline] dropping bad download file itag=%@ status=%ld size=%llu",
+                        UYTURLItag(url), (long)status, fileSize);
+            return;
+        }
+    } @catch (NSException *e) {}
+    %orig;
+}
+
 - (void)URLSession:(NSURLSession *)session task:(NSURLSessionTask *)task didCompleteWithError:(NSError *)error {
     @try {
         NSURL *url = task.originalRequest.URL ?: task.currentRequest.URL;
@@ -885,12 +1188,46 @@ static NSString *UYTURLItag(NSURL *url) {
             }
             long long got = task.countOfBytesReceived;
             long long expected = task.countOfBytesExpectedToReceive;
-            if (error || status >= 400) {
+            BOOL userCancelled = error && [error.domain isEqualToString:NSURLErrorDomain] &&
+                                 error.code == NSURLErrorCancelled;
+            BOOL emptyDownload = [task isKindOfClass:[NSURLSessionDownloadTask class]] && got == 0;
+            if (!userCancelled && (error || status >= 400 || emptyDownload)) {
                 UYTDebugErr(@"[UYTPipeline] task FAILED itag=%@ status=%ld err=%ld %@ (got %lld/%lld)",
                             UYTURLItag(url), (long)status,
                             (long)(error ? error.code : 0),
                             error.localizedDescription ?: @"no NSError", got, expected);
-            } else {
+                // #1024: a media-host 403/0-byte response invalidates the
+                // resolved URL. Drop it and re-resolve once per cooldown window
+                // instead of letting uYou report a false "Completed".
+                NSString *vid = UYTVideoIDForMediaURL(url);
+                if (vid.length) {
+                    static NSMutableDictionary<NSString *, NSDate *> *lastFailure;
+                    static dispatch_once_t onceToken;
+                    dispatch_once(&onceToken, ^{ lastFailure = [NSMutableDictionary dictionary]; });
+                    BOOL shouldRefresh = NO;
+                    @synchronized (lastFailure) {
+                        NSDate *last = lastFailure[vid];
+                        if (!last || -last.timeIntervalSinceNow > 30.0) {
+                            lastFailure[vid] = [NSDate date];
+                            shouldRefresh = YES;
+                        }
+                    }
+                    if (shouldRefresh) {
+                        if (status >= 400 || emptyDownload) {
+                            NSDictionary *snap = UYTResolvedEntrySnapshot(vid);
+                            NSNumber *clientIdx = snap[@"clientIndex"];
+                            if ([clientIdx isKindOfClass:[NSNumber class]]) {
+                                UYTPenalizeClient(clientIdx.intValue, 2);
+                                UYTDebugWarn(@"[UYTPipeline] penalized client %d after media-host HTTP %ld (got %lld bytes)",
+                                             clientIdx.intValue, (long)status, got);
+                            }
+                        }
+                        UYTClearResolvedURLsForVideo(vid);
+                        UYTDebugInfo(@"[UYTPipeline] re-resolving %@ after media-host failure", vid);
+                        UYTRefreshResolvedURLsForVideo(vid);
+                    }
+                }
+            } else if (!userCancelled) {
                 UYTDebugInfo(@"[UYTPipeline] task done itag=%@ status=%ld (got %lld/%lld)",
                              UYTURLItag(url), (long)status, got, expected);
             }
@@ -936,12 +1273,20 @@ static void *UYTDownloadItemAudioLegKey = &UYTDownloadItemAudioLegKey;
                        ? (NSString *)downloadID : [downloadID description] ?: @"";
         NSString *path = [filePath respondsToSelector:@selector(hasSuffix:)]
                        ? (NSString *)filePath : [filePath description] ?: @"";
-        if ([base rangeOfString:@"Video"].location != NSNotFound ||
-            [path rangeOfString:@"Video"].location != NSNotFound) {
-            audioLeg = NO;
-        } else if ([base rangeOfString:@"Audio"].location != NSNotFound ||
-                   [path rangeOfString:@"Audio"].location != NSNotFound) {
+        // uYou names its two legs …_Audio / …_Video. Check the suffix first so a
+        // title or path fragment containing "Video" cannot misattribute the leg.
+        if ([base hasSuffix:@"_Audio"]) {
             audioLeg = YES;
+        } else if ([base hasSuffix:@"_Video"]) {
+            audioLeg = NO;
+        } else if ([base rangeOfString:@"Audio"].location != NSNotFound) {
+            audioLeg = YES;
+        } else if ([base rangeOfString:@"Video"].location != NSNotFound) {
+            audioLeg = NO;
+        } else if ([path hasSuffix:@"_Audio"] || [path rangeOfString:@"_Audio"].location != NSNotFound) {
+            audioLeg = YES;
+        } else if ([path hasSuffix:@"_Video"] || [path rangeOfString:@"_Video"].location != NSNotFound) {
+            audioLeg = NO;
         }
 
         // uYouItem derives its own tmpAudioPath/cachedAudioPath (…_Audio.webm)
@@ -978,7 +1323,20 @@ static void *UYTDownloadItemAudioLegKey = &UYTDownloadItemAudioLegKey;
     BOOL audioOnly = UYTIsAudioOnly(vid);
     if (url.absoluteString.length) UYTRegisterRemoteURLForVideoID(vid, url.absoluteString);
 
-    NSString *working = (isAudioLeg || audioOnly) ? UYTAudioOnlyURL(vid) : UYTGetResolvedURL(vid);
+    NSString *qualityLabel = nil;
+    if (!isAudioLeg && !audioOnly) {
+        @try {
+            id ui = [self valueForKey:@"uYouItem"];
+            if ([ui respondsToSelector:@selector(qualityLabel)]) {
+                id ql = [ui valueForKey:@"qualityLabel"];
+                if ([ql isKindOfClass:[NSString class]]) qualityLabel = ql;
+            }
+        } @catch (NSException *e) {}
+    }
+
+    NSString *working = (isAudioLeg || audioOnly)
+        ? UYTAudioOnlyURL(vid)
+        : (qualityLabel.length ? UYTResolvedVideoURLForQuality(vid, qualityLabel) : UYTGetResolvedURL(vid));
     if (working.length) {
         NSURL *fixed = [NSURL URLWithString:working];
         if (fixed) {
@@ -996,11 +1354,14 @@ static void *UYTDownloadItemAudioLegKey = &UYTDownloadItemAudioLegKey;
     }
 
     if (isAudioLeg || audioOnly) {
-        // Refuse uYou's URL here (recreates the audio-is-really-the-video bug);
-        // the stall watchdog still finalizes the item instead of hanging.
-        UYTDebugErr(@"[UYTPipeline] %@ %@ has no audio stream - refusing %@",
-                    isAudioLeg ? @"audio leg" : @"audio-only request", vid,
-                    url.path.length ? url.path : @"(nil)");
+        // The resolved store can be empty for a moment while the refresh task is
+        // still running. Refusing here produced a 0-byte audio leg (#1030), so
+        // trust uYou's URL as the last resort instead. If it is muxed, the ffmpeg
+        // conversion extracts its audio track with -map 0:a:0.
+        UYTDebugWarn(@"[UYTPipeline] %@ %@ has no resolved audio URL - using uYou's URL %@",
+                     isAudioLeg ? @"audio leg" : @"audio-only request", vid,
+                     url.path.length ? url.path : @"(nil)");
+        %orig;
         return;
     }
 

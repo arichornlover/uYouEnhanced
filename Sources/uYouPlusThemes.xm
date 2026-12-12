@@ -1,9 +1,14 @@
 #import "uYouPlus.h"
+#import "AppIconOptionsController.h"
+#import "RootOptionsController.h"
 
 #define IS_DARK_APPEARANCE_ENABLED ([[NSUserDefaults standardUserDefaults] integerForKey:@"page_style"] == 1)
 #define IS_OLD_DARK_THEME_SELECTED (APP_THEME_IDX == 1)
 #define IS_OLED_DARK_THEME_SELECTED (APP_THEME_IDX == 2)
 #define IS_CUSTOM_DARK_THEME_SELECTED (APP_THEME_IDX == 3)
+
+@interface YTFloatingPivotBarView : UIView
+@end
 
 static inline BOOL themePageStyleIsDark(id palette) {
     if (palette && [palette respondsToSelector:@selector(pageStyle)]) {
@@ -74,8 +79,10 @@ static inline BOOL themePageStyleIsDark(id palette) {
 %hook _ASDisplayView
 - (void)didMoveToWindow {
     %orig;
-    if ([self.accessibilityIdentifier isEqualToString:@"id.elements.components.comment_composer"]) { self.backgroundColor = [UIColor clearColor]; }
+    if ([self.accessibilityIdentifier isEqualToString:@"id.elements.components.comment_composer"]) { self.backgroundColor = [UIColor colorWithRed:0.129 green:0.129 blue:0.129 alpha:1.0]; }
     if ([self.accessibilityIdentifier isEqualToString:@"id.elements.components.video_list_entry"]) { self.backgroundColor = [UIColor clearColor]; }
+    if ([self.accessibilityIdentifier isEqualToString:@"id.comment.timed_comments_welcome"]) { self.superview.backgroundColor = self.backgroundColor = [UIColor colorWithRed:0.129 green:0.129 blue:0.129 alpha:1.0]; }
+    if ([self.accessibilityIdentifier isEqualToString:@"id.comment.channel_guidelines_entry_banner_container"]) { self.superview.backgroundColor = self.backgroundColor = [UIColor colorWithRed:0.129 green:0.129 blue:0.129 alpha:1.0]; }
 }
 %end
 
@@ -356,6 +363,44 @@ UIColor *customHexColor;
 - (UIColor *)generalBackgroundA {
     return themePageStyleIsDark(self) ? customHexColor : %orig;
 }
+// #1025: modern comment sheets/ELM panels use the newer palette selectors,
+// not the legacy ones above. Override both so comments follow the custom color.
+- (UIColor *)background1 {
+    return themePageStyleIsDark(self) ? customHexColor : %orig;
+}
+- (UIColor *)background2 {
+    return themePageStyleIsDark(self) ? customHexColor : %orig;
+}
+- (UIColor *)background3 {
+    return themePageStyleIsDark(self) ? customHexColor : %orig;
+}
+- (UIColor *)generalBackgroundB {
+    return themePageStyleIsDark(self) ? customHexColor : %orig;
+}
+- (UIColor *)generalBackgroundC {
+    return themePageStyleIsDark(self) ? customHexColor : %orig;
+}
+- (UIColor *)menuBackground {
+    return themePageStyleIsDark(self) ? customHexColor : %orig;
+}
+- (UIColor *)overlayBackgroundSolid {
+    return themePageStyleIsDark(self) ? customHexColor : %orig;
+}
+- (UIColor *)overlayBackgroundHeavy {
+    return themePageStyleIsDark(self) ? customHexColor : %orig;
+}
+- (UIColor *)overlayBackgroundMedium {
+    return themePageStyleIsDark(self) ? customHexColor : %orig;
+}
+- (UIColor *)overlayBackgroundMediumLight {
+    return themePageStyleIsDark(self) ? customHexColor : %orig;
+}
+- (UIColor *)overlayBackgroundLight {
+    return themePageStyleIsDark(self) ? customHexColor : %orig;
+}
+- (UIColor *)themedOverlayBackground {
+    return themePageStyleIsDark(self) ? customHexColor : %orig;
+}
 %end
 
 %hook settingsReorderTable
@@ -376,6 +421,31 @@ UIColor *customHexColor;
 - (void)viewDidLayoutSubviews {
     %orig;
     self.tableView.backgroundColor = customHexColor;
+}
+%end
+
+// The App Icon picker and the uYouEnhanced Essential Menu are our own view
+// controllers, so YouTube's palette never reaches them. Ask both to reapply
+// their theme colors so they follow the custom dark background.
+%hook AppIconOptionsController
+- (void)viewDidLoad {
+    %orig;
+    [self uyt_applyThemeColors];
+}
+- (void)viewWillAppear:(BOOL)animated {
+    %orig;
+    [self uyt_applyThemeColors];
+}
+%end
+
+%hook RootOptionsController
+- (void)viewDidLoad {
+    %orig;
+    [self uyt_applyThemeColors];
+}
+- (void)viewWillAppear:(BOOL)animated {
+    %orig;
+    [self uyt_applyThemeColors];
 }
 %end
 
@@ -779,6 +849,45 @@ static void UYTApplyCellBackgroundColor(id cell, UIColor *color) {
 %end
 %end
 
+static UIColor *UYTFloatingPivotBarThemeColor(void) {
+    if (IS_OLD_DARK_THEME_SELECTED) return [UIColor colorWithRed:0.129 green:0.129 blue:0.129 alpha:1.0];
+    if (IS_OLED_DARK_THEME_SELECTED) return [UIColor blackColor];
+    if (IS_CUSTOM_DARK_THEME_SELECTED) return customHexColor;
+    return nil;
+}
+
+static void UYTTintFloatingPivotBar(UIView *view, UIColor *themeColor) {
+    if (!view || !themeColor) return;
+    UIColor *tint = [themeColor colorWithAlphaComponent:0.85];
+    @try {
+        for (UIView *subview in view.subviews) {
+            if ([subview isKindOfClass:[UIVisualEffectView class]]) {
+                ((UIVisualEffectView *)subview).contentView.backgroundColor = tint;
+            } else if ([subview respondsToSelector:@selector(setOverlayColor:)]) {
+                [subview performSelector:@selector(setOverlayColor:) withObject:tint];
+            }
+            UYTTintFloatingPivotBar(subview, themeColor);
+        }
+    } @catch (NSException *e) {}
+}
+
+%group gFloatingPivotBarTheme
+%hook YTFloatingPivotBarView
+- (void)setBackgroundColor:(UIColor *)color {
+    UIColor *themeColor = UYTFloatingPivotBarThemeColor();
+    %orig(themeColor ? [themeColor colorWithAlphaComponent:0.85] : color);
+}
+
+- (void)layoutSubviews {
+    %orig;
+    UIColor *themeColor = UYTFloatingPivotBarThemeColor();
+    if (!themeColor) return;
+    self.backgroundColor = [themeColor colorWithAlphaComponent:0.85];
+    UYTTintFloatingPivotBar(self, themeColor);
+}
+%end
+%end
+
 %ctor {
     Class paletteClass = %c(YTCommonColorPalette);
     BOOL pageStyleAvailable = paletteClass && [paletteClass instancesRespondToSelector:@selector(pageStyle)];
@@ -797,17 +906,33 @@ static void UYTApplyCellBackgroundColor(id cell, UIColor *color) {
         %init(gOldDarkTheme)
     }
     if (IS_CUSTOM_DARK_THEME_SELECTED && pageStyleAvailable) {
-        NSData *colorData = [[NSUserDefaults standardUserDefaults] objectForKey:@"kCustomThemeColor"];
-        NSKeyedUnarchiver *unarchiver = [[NSKeyedUnarchiver alloc] initForReadingFromData:colorData error:nil];
-        [unarchiver setRequiresSecureCoding:NO];
-        NSString *hexString = [unarchiver decodeObjectForKey:NSKeyedArchiveRootObjectKey];
-        if (hexString != nil) {
-            customHexColor = [unarchiver decodeObjectForKey:NSKeyedArchiveRootObjectKey];
+        UIColor *decodedCustomColor = nil;
+        @try {
+            NSData *colorData = [[NSUserDefaults standardUserDefaults] objectForKey:@"kCustomThemeColor"];
+            if ([colorData isKindOfClass:[NSData class]] && colorData.length) {
+                NSKeyedUnarchiver *unarchiver = [[NSKeyedUnarchiver alloc] initForReadingFromData:colorData error:nil];
+                [unarchiver setRequiresSecureCoding:NO];
+                id decoded = [unarchiver decodeObjectForKey:NSKeyedArchiveRootObjectKey];
+                [unarchiver finishDecoding];
+                if ([decoded isKindOfClass:[UIColor class]]) decodedCustomColor = decoded;
+            }
+        } @catch (NSException *exception) {
+            decodedCustomColor = nil;
+        }
+        if (decodedCustomColor) {
+            customHexColor = decodedCustomColor;
             %init(gCustomTheme);
             if (cellLayoutAPIPresent) {
                 %init(gCustomCellTint);
             }
         }
+    }
+
+    // The pivot bar draws on a frosted-glass surface rather than the shared
+    // palette, so tint it separately and independently of -pageStyle.
+    if ((IS_OLD_DARK_THEME_SELECTED || IS_OLED_DARK_THEME_SELECTED || IS_CUSTOM_DARK_THEME_SELECTED)
+        && %c(YTFloatingPivotBarView) != Nil) {
+        %init(gFloatingPivotBarTheme);
     }
 
     if (IS_ENABLED(@"oledKeyBoard_enabled")) {

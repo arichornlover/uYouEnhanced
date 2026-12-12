@@ -1,4 +1,3 @@
-
 name: Crash Analysis
 
 on:
@@ -8,8 +7,8 @@ on:
         description: "Actions run ID of the build that uploaded the IPA artifact"
         required: true
         type: string
-      offsets:
-        description: "Crash frame offsets into the tweak dylib (.ips imageOffset), comma-separated, e.g. 81012 or 0x13C94"
+      ips_json:
+        description: "Paste raw .ips snippet (or comma-separated offsets like 164208, 18675000)"
         required: false
         type: string
       app_binary_name:
@@ -20,8 +19,8 @@ on:
 
 jobs:
   analyze:
-    name: Analyze IPA statically
-    runs-on: macos-latest
+    name: Analyze IPA & Pinpoint Crash
+    runs-on: macos-26-intel
     permissions:
       contents: read
       actions: read
@@ -41,9 +40,8 @@ jobs:
           FOUND=$(find artifact -type f -name '*.ipa' | head -n1)
           [ -n "$FOUND" ] || { echo "::error::No .ipa in that run's artifacts"; exit 1; }
           cp "$FOUND" ipa/uYouEnhanced.ipa
-          ls -la ipa/
 
-      - name: Extract IPA
+      - name: Extract IPA & Index All Binaries (Including Module_Framework)
         run: |
           set -euo pipefail
           mkdir -p work
@@ -51,62 +49,100 @@ jobs:
           APP_BIN=$(find work -type f -path '*Payload/*.app/*' -name '${{ inputs.app_binary_name }}' | head -n1)
           [ -n "$APP_BIN" ] || { echo "::error::App binary '${{ inputs.app_binary_name }}' not found in Payload"; exit 1; }
           echo "APP_BIN=$APP_BIN" >> $GITHUB_ENV
-          DYLIBS=$(find work -type f -name '*.dylib' || true)
-          echo "Injected dylibs:"
+
+          # Find all dylibs AND Frameworks (like Module_Framework) safely under set -e
+          DYLIBS=$(find work -type f \( -name '*.dylib' -o -path '*.framework/*' \) | while IFS= read -r f; do
+            if file -b "$f" | grep -q "Mach-O"; then
+              echo "$f"
+            fi
+          done)
+
+          echo "Indexed Mach-O binaries:"
           echo "$DYLIBS"
+
           {
             echo "DYLIBS<<EOF"
             echo "$DYLIBS"
             echo "EOF"
           } >> $GITHUB_ENV
 
-      - name: Symbolicate crash offsets (if provided)
-        if: ${{ inputs.offsets != '' }}
+      - name: Parse .ips, Symbolicate & Reveal Redacted Selector
+        if: ${{ inputs.ips_json != '' }}
+        env:
+          RAW_INPUT: ${{ inputs.ips_json }}
         run: |
           set -uo pipefail
           REPORT=analysis_report.txt
           : > "$REPORT"
-          OFFSETS=$(echo "${{ inputs.offsets }}" | tr ',;' '  ')
-          for DY in $DYLIBS; do
-            echo "=== symbolicate $DY (offsets: $OFFSETS) ===" | tee -a "$REPORT"
-            python3 Scripts/crash_analyzer.py info "$DY" 2>&1 | tee -a "$REPORT"
-            python3 Scripts/crash_analyzer.py symbolicate "$DY" $OFFSETS 2>&1 | tee -a "$REPORT"
+
+          # Extract ONLY offsets from frames where Apple hid the symbol
+          OFFSETS=$(python3 -c '
+          import os, json, re
+          raw = os.environ["RAW_INPUT"]
+          try:
+              snippet = raw.strip().rstrip(",")
+              if not snippet.startswith("{"):
+                  snippet = "{" + snippet + "}"
+              data = json.loads(snippet)
+              frames = data.get("lastExceptionBacktrace", [])
+              unsymbolicated = [str(f["imageOffset"]) for f in frames if "symbol" not in f]
+              if unsymbolicated:
+                  print(" ".join(dict.fromkeys(unsymbolicated)))
+                  raise SystemExit
+          except Exception:
+              pass
+          nums = re.findall(r"\"imageOffset\"\s*:\s*(\d+)", raw) or re.findall(r"0x[0-9a-fA-F]+|\d+", raw)
+          print(" ".join(dict.fromkeys(nums[:8])))
+          ')
+
+          echo "Target Unsymbolicated Offsets: $OFFSETS" | tee -a "$REPORT"
+
+          # Unfilter names across YouTube, Module_Framework, and *uYou* dylibs
+          for TARGET in "$APP_BIN" $DYLIBS; do
+            BASE=$(basename "$TARGET")
+            if [[ "$TARGET" == "$APP_BIN" || "$BASE" == "Module_Framework" || "$BASE" == *"uYou"* ]]; then
+              echo "" | tee -a "$REPORT"
+              echo "=== symbolicate $BASE ===" | tee -a "$REPORT"
+              python3 Scripts/crash-analysis/crash_analyzer.py symbolicate "$TARGET" $OFFSETS 2>&1 | tee -a "$REPORT"
+
+              # Safely reveal the hidden "%s" selector at tweak offsets without huge dumps
+              if [[ "$BASE" == *"uYou"* ]]; then
+                for OFF in $OFFSETS; do
+                  DEC=$((OFF))
+                  if [ "$DEC" -lt 5000000 ]; then
+                    HEX=$(printf "0x%x" "$DEC")
+                    START=$(printf "0x%x" $((DEC > 128 ? DEC - 128 : 0)))
+                    END=$(printf "0x%x" $((DEC + 64)))
+                    echo "--- Instructions around $HEX in $BASE ---" | tee -a "$REPORT"
+                    objdump -d --macho --start-address="$START" --stop-address="$END" "$TARGET" 2>&1 | head -n 80 | tee -a "$REPORT" || true
+                  fi
+                done
+              fi
+            fi
           done
 
-      - name: Audit tweak selectors vs YouTube binary
+      - name: Audit uYou & uYouEnhanced Selectors vs YouTube + Module_Framework
         run: |
           set -uo pipefail
           REPORT=analysis_report.txt
           touch "$REPORT"
+          MOD_FW=$(find work -type f -name 'Module_Framework' | head -n1)
           for DY in $DYLIBS; do
-            echo "" | tee -a "$REPORT"
-            echo "=== audit: $DY vs $APP_BIN ===" | tee -a "$REPORT"
-            python3 Scripts/crash_analyzer.py audit "$APP_BIN" "$DY" 2>&1 | tee -a "$REPORT"
-          done
-
-      - name: Dump reference data (selectors/symbols) for offline digging
-        run: |
-          set -uo pipefail
-          REPORT=analysis_report.txt
-          touch "$REPORT"
-          mkdir -p refdata
-          echo "" >> "$REPORT"
-          echo "=== YouTube selector count ===" >> "$REPORT"
-          python3 Scripts/crash_analyzer.py selectors "$APP_BIN" > refdata/youtube_selectors.txt 2>&1 || true
-          wc -l refdata/youtube_selectors.txt >> "$REPORT"
-          i=0
-          for DY in $DYLIBS; do
-            i=$((i+1))
-            python3 Scripts/crash_analyzer.py selectors "$DY" > "refdata/dylib${i}_defined_selectors.txt" 2>&1 || true
-            python3 Scripts/crash_analyzer.py syms "$DY"       > "refdata/dylib${i}_symbols.txt" 2>&1 || true
-            python3 Scripts/crash_analyzer.py funcstarts "$DY" > "refdata/dylib${i}_funcstarts.txt" 2>&1 || true
+            BASE=$(basename "$DY")
+            if [[ "$BASE" == *"uYou"* ]]; then
+              echo "" | tee -a "$REPORT"
+              echo "=== audit: $BASE vs YouTube ===" | tee -a "$REPORT"
+              python3 Scripts/crash-analysis/crash_analyzer.py audit "$APP_BIN" "$DY" 2>&1 | tee -a "$REPORT"
+              if [ -n "$MOD_FW" ]; then
+                echo "=== audit: $BASE vs Module_Framework ===" | tee -a "$REPORT"
+                python3 Scripts/crash-analysis/crash_analyzer.py audit "$MOD_FW" "$DY" 2>&1 | tee -a "$REPORT"
+              fi
+            fi
           done
 
       - name: Upload analysis report
         uses: actions/upload-artifact@v7
         with:
           name: crash-analysis-report
-          path: |
-            analysis_report.txt
-            refdata/
+          path: analysis_report.txt
           if-no-files-found: error

@@ -41,7 +41,7 @@
 "SLIDE_TO_SEEK_DESC" = "Bring back the Slide to seek gesture";
 
 "DISABLE_DOUBLE_TAP_TO_SEEK" = "禁用双击快进和快退";
-"DISABLE_DOUBLE_TAP_TO_SEEK_DESC" = "";
+"DISABLE_DOUBLE_TAP_TO_SEEK_DESC" = "Prevent double-tapping the video from skipping forward or backward.";
 
 "SNAP_TO_CHAPTER" = "禁用进度条章节吸附";
 "SNAP_TO_CHAPTER_DESC" = "禁用进度条在手动移动时自动吸附至章节分隔处的行为。更改本设置后需要重启 App。";
@@ -53,19 +53,19 @@
 "YT_MINIPLAYER_DESC" = "例如：面向儿童的视频。";
 
 "HIDE_REMIX_BUTTON" = "隐藏 Remix 按钮";
-"HIDE_REMIX_BUTTON_DESC" = "";
+"HIDE_REMIX_BUTTON_DESC" = "Hides the Remix Button under the video player.";
 
 "HIDE_CLIP_BUTTON" = "隐藏 Clip 按钮";
-"HIDE_CLIP_BUTTON_DESC" = "";
+"HIDE_CLIP_BUTTON_DESC" = "Hides the Clip Button under the video player.";
 
 "HIDE_DOWNLOAD_BUTTON" = "隐藏下载按钮";
-"HIDE_DOWNLOAD_BUTTON_DESC" = "";
+"HIDE_DOWNLOAD_BUTTON_DESC" = "Hides the Download Button under the video player.";
 
 "STOCK_VOLUME_HUD" = "使用 iOS 自带音量指示";
-"STOCK_VOLUME_HUD_DESC" = "";
+"STOCK_VOLUME_HUD_DESC" = "Show the system volume overlay instead of YouTube's custom volume HUD. App restart is required.";
 
 "REPLACE_YT_DOWNLOAD_WITH_UYOU" = "用uYou的下载功能替换YouTube原生下载功能";
-"REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC" = "";
+"REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC" = "Open uYou's download menu instead of YouTube's when tapping Download.";
 
 // Video controls overlay options
 "VIDEO_CONTROLS_OVERLAY_OPTIONS" = "📹 视频播放器控制界面选项";
@@ -117,6 +117,8 @@
 
 "HIDE_UYOU" = "隐藏 uYou 标签页";
 "HIDE_ISPONSORBLOCK" = "隐藏 iSponsorBlock 按钮";
+"HIDE_MESSAGES_BUTTON" = "Hide Messages button";
+"HIDE_MESSAGES_BUTTON_DESC" = "Hides the Messages (DMs/connections) button in the top navigation bar.";
 
 "CAST_CONFIRM" = "投屏前确认 （YTCastConfirm）";
 "CAST_CONFIRM_DESC" = "在投屏前显示确认对话框以防意外劫屏。";
@@ -128,6 +130,8 @@
 "MSG_CONFIRM" = "Confirm";
 "MSG_DONE" = "Done";
 "MSG_CONFIRM_PASTE_SETTINGS" = "Are you sure you want to paste the settings?";
+"MSG_NO_SETTINGS_TITLE" = "Nothing to paste";
+"MSG_NO_SETTINGS_DESC" = "No settings were found on the clipboard. Copy your settings first, then paste them.";
 
 "DISABLE_HINTS" = "禁用首开介绍";
 "DISABLE_HINTS_DESC" = "禁用首次打开 App 时出现的功能探索提示。";
@@ -140,6 +144,8 @@
 
 "HIDE_PLAY_NEXT_IN_QUEUE" = "隐藏 \"Play next in queue\"";
 "HIDE_PLAY_NEXT_IN_QUEUE_DESC" = "";
+"SHOW_UPLOAD_DATE_IN_HISTORY" = "Show upload date in History";
+"SHOW_UPLOAD_DATE_IN_HISTORY_DESC" = "Shows when each video in your History was uploaded, at the bottom left of its thumbnail.";
 
 "IPHONE_LAYOUT" = "iPhone 视图";
 "IPHONE_LAYOUT_DESC" = "在 iPad 上使用 iPhone 版本的应用布局，以便查看社区贴子和使用短片创作功能。更改本设置后需要重启 App。";
@@ -177,12 +183,12 @@
 
 "CUSTOM_DARK_THEME" = "自定义暗色模式主题";
 
-"CUSTOM_DARK_THEME_DESC" = "In order to use Custom Themes, go to uYouEnhanced Essential Menu, you will need to press Custom Theme Color and than change the colors.";
+"CUSTOM_DARK_THEME_DESC" = "In order to use Custom Themes, go to uYouEnhanced Essential Menu, you will need to press Custom Theme Color and then change the colors.";
 
 "ENABLE_PORTRAIT_FULLSCREEN" = "在YouTube应用启用 Portrait Fullscreen";
 "ENABLE_PORTRAIT_FULLSCREEN_DESC" = "更改后需要重启应用";
-"FULLSCREEN_TO_THE_RIGHT" = "Fullscreen to the Right";
-"FULLSCREEN_TO_THE_RIGHT_DESC" = "Force the video to always go to landscape right. App restart is required.";
+"FULLSCREEN_TO_THE_RIGHT" = "Force fullscreen to the right";
+"FULLSCREEN_TO_THE_RIGHT_DESC" = "Always rotate fullscreen videos to landscape, facing right. App restart is required.";
 "ENABLE_TAP_TO_SEEK" = "启用点击进度条跳转";
 "ENABLE_TAP_TO_SEEK_DESC" = "通过轻点进度条跳转到视频的任意位置";
 "DISABLE_PULL_TO_FULLSCREEN_GESTURE" = "禁用拖拽全屏手势";
@@ -191,15 +197,15 @@
 "DISABLE_DOUBLE_TAP_TO_SKIP_CHAPTER_DESC" = "禁用双指双击手势以免向前/后跳过一章节。";
 "ALWAYS_USE_REMAINING_TIME" = "总是显示视频剩余时间";
 "ALWAYS_USE_REMAINING_TIME_DESC" = "改变默认选项以便在播放器控件上显示视频剩余时间";
-"DISABLE_TOGGLE_TIME_REMAINING" = "Disable toggle time remaining";
-"DISABLE_TOGGLE_TIME_REMAINING_DESC" = "Disables changing time elapsed to time remaining. Use with other setting to always show remaining time.";
+"DISABLE_TOGGLE_TIME_REMAINING" = "Disable time-remaining toggle";
+"DISABLE_TOGGLE_TIME_REMAINING_DESC" = "Prevent switching the player bar between elapsed and remaining time. Pair with \"Always show remaining time\" to lock it.";
 
 "ENABLE_SHARE_BUTTON" = "启用分享按钮";
 "ENABLE_SHARE_BUTTON_DESC" = "在播放器控制器层启用分享按钮。";
 "ENABLE_SAVE_TO_PLAYLIST_BUTTON" = "启用保存到播放列表按钮";
 "ENABLE_SAVE_TO_PLAYLIST_BUTTON_DESC" = "在播放器控制器层启用保存到播放列表按钮。";
-"HIDE_YTMUSIC_BUTTON" = "隐藏Youtube Music按钮";
-"HIDE_YTMUSIC_BUTTON_DESC" = "隐藏 Youtube Music 这个随YouTube Premium出现的按钮";
+"HIDE_YTMUSIC_BUTTON" = "隐藏YouTube Music按钮";
+"HIDE_YTMUSIC_BUTTON_DESC" = "隐藏 YouTube Music 这个随YouTube Premium出现的按钮";
 "HIDE_VIDEO_TITLE_IN_FULLSCREEN" = "全屏时隐藏视频标题";
 "HIDE_VIDEO_TITLE_IN_FULLSCREEN_DESC" = "隐藏在全屏视频播放器左上角的视频标题及其功能性控件。";
 "HIDE_COLLAPSE_BUTTON" = "隐藏“收起”按钮";
@@ -272,7 +278,7 @@
 "HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "隐藏 `你在YouTube的数据` 项";
 "HIDE_PRIVACY_SECTION" = "隐藏 `隐私` 项";
 "HIDE_LIVE_CHAT_SECTION" = "隐藏 `Live Chat` 项";
-"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "隐藏 `获取 Youtube Premium` 项";
+"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "隐藏 `获取 YouTube Premium` 项";
 
 "UI_INTERFACE_OPTIONS" = "UI Interface Options";
 
@@ -280,14 +286,20 @@
 
 "SHOW_NOTIFICATIONS_TAB" = "Enable Notifications Tab";
 "SHOW_NOTIFICATIONS_TAB_DESC" = "Makes the Notifications Tab appear back onto the Pivot Bar, experimental: Testing customization options.";
+"FLOATY_PIVOT_BAR" = "Floaty Pivot Bar";
+"FLOATY_PIVOT_BAR_DESC" = "Enables YouTube's new floating Pivot Bar design for users stuck on the old Pivot Bar. App restart is required.";
+"FORCE_ORIGINAL_AUDIO_TRACK" = "Force original audio track";
+"FORCE_ORIGINAL_AUDIO_TRACK_DESC" = "Use the original audio track when a video offers multiple audio tracks.";
+"HIDE_WATCH_MORE_SHORTS" = "Hide Watch More Shorts";
+"HIDE_WATCH_MORE_SHORTS_DESC" = "Hides the \"Watch more Shorts\" shelf in feeds. App restart is required.";
+"HIDE_UPCOMING_STREAMS" = "Hide Upcoming Streams";
+"HIDE_UPCOMING_STREAMS_DESC" = "Hides upcoming streams and premieres from feeds. App restart is required.";
 "NOTIFICATIONS_TAB_CUSTOMIZATION" = "Notifications Tab nostalgic customization";
 "LOW_CONTRAST_MODE" = "低对比度模式";
 "LOW_CONTRAST_MODE_DESC" = "这会降低按钮与文本的色彩对比度， 类似于YouTube的2020年之前的应用程序界面。";
 "LOW_CONTRAST_MODE_SELECTOR" = "低对比度模式选择器";
 "LOW_CONTRAST_MODE_ERROR_1" = "你正使用 v%@ 版本的YouTube。这个版本不再受支持，这个选项也不再能工作。请使用v17.33.2-17.38.10 以便使用低对比度模式。";
 "LOW_CONTRAST_MODE_ERROR_2" = "LowContrastMode仅适用于版本为v17.33.2-v17.38.10的YouTube。 \n您目前正在使用 v%@. \n解决方法：如果你想使用这个，那么我建议启用 \"修复低对比度模式\" 选项。";
-"CLASSIC_VIDEO_PLAYER" = "Classic Video Player";
-"CLASSIC_VIDEO_PLAYER_DESC" = "Restores the classic video player features from v16.xx.x, including pinch-to-fullscreen.";
 "FIX_LOWCONTRASTMODE" = "修复低对比度模式";
 "FIX_LOWCONTRASTMODE_DESC" = "这将通过欺骗YouTube版本为v17.38.10以修复并启用低对比度模式功能。更改后需要重启应用。";
 "DISABLE_MODERN_BUTTONS" = "禁用现代按钮";
@@ -321,8 +333,6 @@
 "CENTER_YOUTUBE_LOGO_DESC" = " 更改后需要重启应用。";
 "HIDE_YOUTUBE_LOGO" = "在YouTube App隐藏 YouTube Logo";
 "HIDE_YOUTUBE_LOGO_DESC" = "";
-"STICK_NAVIGATION_BAR" = "Stick Navigation Bar";
-"STICK_NAVIGATION_BAR_DESC" = "This will make the Navigation Bar stay when scrolling throughout the App.";
 "HIDE_COMMUNITY_POSTS" = "隐藏 Community Posts";
 "HIDE_COMMUNITY_POSTS_DESC" = "隐藏Community Posts. 更改后需要重启应用。";
 "HIDE_HEADER_LINKS_UNDER_PROFILE" = "隐藏 Header Links under channel profile";
@@ -331,8 +341,6 @@
 "AUTO_HIDE_HOME_INDICATOR_DESC" = "当不与应用程序交互时自动隐藏 iOS 自动隐藏主页面小白条。";
 "HIDE_INDICATORS" = "隐藏 Indicators";
 "HIDE_INDICATORS_DESC" = "Hides all Indicators that are currently in the App.";
-"NEW_SETTINGS_UI" = "使用新版设置UI";
-"NEW_SETTINGS_UI_DESC" = "通过调整某些项目启用新版设置UI。";
 
 // YouMod migration
 "YOU_MOD_GITHUB" = "YouMod on GitHub";

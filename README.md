@@ -386,6 +386,8 @@ On [this repo's issue tracker](https://github.com/arichornlover/uYouEnhanced/iss
 See [arichornlover/Building - Wiki](https://github.com/arichornlover/uYouEnhanced/wiki/Building)
 or [qnblackcat/Building - Wiki](https://github.com/qnblackcat/uYouPlus/wiki/Building).
 
+**Choosing tweaks:** on the **Run workflow** page, untick the tweaks you don't want. If you build it yourself, leave them out with `make package EXCLUDE="YouPiP YTIcons"`.
+
 # Installation
 
 See [Installation - Wiki](https://github.com/qnblackcat/uYouPlus/wiki/Installation).

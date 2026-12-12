@@ -1,9 +1,29 @@
 #import "uYouPlusPatches.h"
+#import <dlfcn.h>
 #import <fcntl.h>
+#import <limits.h>
+#import <stdlib.h>
+#import <string.h>
 #import <unistd.h>
+#if defined(__has_feature) && __has_feature(ptrauth_calls)
+#import <ptrauth.h>
+#define UYT_CALLER_ADDR() ptrauth_strip(__builtin_return_address(0), ptrauth_key_return_address)
+#else
+#define UYT_CALLER_ADDR() __builtin_return_address(0)
+#endif
 
 #define YT_BUNDLE_ID @"com.google.ios.youtube"
 #define YT_NAME @"YouTube"
+
+// Notifications only work when iOS's notification code sees the real bundle ID (#1037).
+// All other code must keep seeing YouTube's: with the real one, Google refuses to sign in.
+static BOOL UYTCallerNeedsRealID(void *returnAddress) {
+    Dl_info info = {0};
+    if (!returnAddress || dladdr(returnAddress, &info) == 0 || !info.dli_fname) return NO;
+    const char *slash = strrchr(info.dli_fname, '/');
+    const char *image = slash ? slash + 1 : info.dli_fname;
+    return strcmp(image, "UserNotifications") == 0 || strcmp(image, "PushKit") == 0;
+}
 
 static NSString *accessGroupID() {
     NSDictionary *query = [NSDictionary dictionaryWithObjectsAndKeys:
@@ -30,6 +50,48 @@ static NSString *accessGroupID() {
 @end
 
 # pragma mark - YouTube patches
+
+// uYou overrides these methods too, after us. So this starts once the app launches, to run before
+// uYou's version, and asks CoreFoundation for the real values, which nobody overrides.
+static id UYTRealInfo(NSString *key) {
+    return (__bridge id)CFBundleGetValueForInfoDictionaryKey(CFBundleGetMainBundle(), (__bridge CFStringRef)key);
+}
+
+static BOOL UYTIsSpoofedKey(NSString *key) {
+    return [key isEqualToString:@"CFBundleIdentifier"] || [key isEqualToString:@"CFBundleDisplayName"] || [key isEqualToString:@"CFBundleName"];
+}
+
+%group gRealBundleID
+%hook NSBundle
+- (NSString *)bundleIdentifier {
+    if ([self isEqual:NSBundle.mainBundle] && UYTCallerNeedsRealID(UYT_CALLER_ADDR()))
+        return UYTRealInfo(@"CFBundleIdentifier");
+    return %orig;
+}
+- (NSDictionary *)infoDictionary {
+    if (![self isEqual:NSBundle.mainBundle] || !UYTCallerNeedsRealID(UYT_CALLER_ADDR()))
+        return %orig;
+    NSMutableDictionary *info = [%orig mutableCopy];
+    for (NSString *key in info.allKeys)
+        if (UYTIsSpoofedKey(key)) info[key] = UYTRealInfo(key);
+    return info;
+}
+- (id)objectForInfoDictionaryKey:(NSString *)key {
+    if (UYTIsSpoofedKey(key) && [self isEqual:NSBundle.mainBundle] && UYTCallerNeedsRealID(UYT_CALLER_ADDR()))
+        return UYTRealInfo(key);
+    return %orig;
+}
+%end
+%end
+
+%group gBeforeLaunch
+%hook YTAppDelegate
+- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
+    %init(gRealBundleID);
+    return %orig;
+}
+%end
+%end
 
 %group gPatches
 
@@ -424,6 +486,17 @@ static BOOL showNativeShareSheet(NSString *serializedShareEntity, UIView *source
 %end
 %end
 
+%group gNotificationFix
+%hook UNUserNotificationCenter
++ (id)currentNotificationCenter {
+    id center = %orig;
+    if ([center respondsToSelector:@selector(setNotificationCategories:)]) {
+    }
+    return center;
+}
+%end
+%end
+
 static BOOL UYTIsJailbroken(void) {
     static BOOL result = NO;
     static dispatch_once_t onceToken;
@@ -438,7 +511,9 @@ static BOOL UYTIsJailbroken(void) {
 %ctor {
     %init;
     %init(gPatches);
+    %init(gBeforeLaunch);
     %init(gSideloadingPatches);
+    %init(gNotificationFix);
     BOOL diFixEnabled = [[NSUserDefaults standardUserDefaults] boolForKey:kEnableDynamicIslandFix];
     if (!UYTIsJailbroken() && diFixEnabled) {
         %init(gDynamicIslandFix);
@@ -460,4 +535,3 @@ static BOOL UYTIsJailbroken(void) {
     [[NSUserDefaults standardUserDefaults] setBool:NO forKey:@"disableAgeRestriction"];
 
 }
-

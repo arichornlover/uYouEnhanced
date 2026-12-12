@@ -19,6 +19,7 @@
 #define HideAutoPlayToggle @"YouModHideAutoPlayToggle"
 #define HideCaptionsButton @"YouModHideCaptionsButton"
 #define HideNextAndPrevButtons @"YouModHideNextAndPrevButtons"
+#define HideMessages @"YouModHideMessagesButton"
 #define RemoveDarkOverlay @"YouModRemoveDarkOverlay"
 #define RemoveAmbiant @"YouModRemoveAmbiantColors"
 #define HideEndScreenCards @"YouModHideEndScreenCards"
@@ -133,7 +134,7 @@ static void UYMCopyInverted(NSUserDefaults *defaults, NSString *oldKey, NSString
         kHideShortsRemixButton: RemoveShortsRemixButton,
         kShortsQualityPicker: EnablesShortsQuality,
         kFixPlaybackIssues: FixPlaybackIssues,
-        kStickNavigationBar: StickyNavBar,
+        kHideMessagesButton: HideMessages,
         kHideRelatedWatchNexts: HideRelatedVideos,
         kHideCommunityPosts: HideCommunityButtonPanel,
         kYTTapToSeek: TapToSeek,
