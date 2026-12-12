@@ -144,6 +144,8 @@
 
 "HIDE_PLAY_NEXT_IN_QUEUE" = "\"다음에 재생할 목록에 추가\" 숨기기";
 "HIDE_PLAY_NEXT_IN_QUEUE_DESC" = "";
+"SHOW_UPLOAD_DATE_IN_HISTORY" = "Show upload date in History";
+"SHOW_UPLOAD_DATE_IN_HISTORY_DESC" = "Shows when each video in your History was uploaded, at the bottom left of its thumbnail.";
 
 "IPHONE_LAYOUT" = "아이폰 화면배치";
 "IPHONE_LAYOUT_DESC" = "";

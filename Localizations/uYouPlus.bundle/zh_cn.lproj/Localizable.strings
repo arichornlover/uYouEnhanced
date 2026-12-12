@@ -144,6 +144,8 @@
 
 "HIDE_PLAY_NEXT_IN_QUEUE" = "隐藏 \"Play next in queue\"";
 "HIDE_PLAY_NEXT_IN_QUEUE_DESC" = "";
+"SHOW_UPLOAD_DATE_IN_HISTORY" = "Show upload date in History";
+"SHOW_UPLOAD_DATE_IN_HISTORY_DESC" = "Shows when each video in your History was uploaded, at the bottom left of its thumbnail.";
 
 "IPHONE_LAYOUT" = "iPhone 视图";
 "IPHONE_LAYOUT_DESC" = "在 iPad 上使用 iPhone 版本的应用布局，以便查看社区贴子和使用短片创作功能。更改本设置后需要重启 App。";

@@ -173,6 +173,7 @@ static NSString *const kHideMessagesButton = @"hideMessagesButton_enabled";
 static NSString *const kHideChipBar = @"hideChipBar_enabled";
 static NSString *const kShowNotificationsTab = @"showNotificationsTab_enabled";
 static NSString *const kHidePlayNextInQueue = @"hidePlayNextInQueue_enabled";
+static NSString *const kShowUploadDateInHistory = @"showUploadDateInHistory_enabled";
 static NSString *const kHideCommunityPosts = @"hideCommunityPosts_enabled";
 static NSString *const kHideChannelHeaderLinks = @"hideChannelHeaderLinks_enabled";
 static NSString *const kiPhoneLayout = @"iPhoneLayout_enabled";
