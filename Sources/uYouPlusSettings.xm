@@ -1024,6 +1024,7 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
     ];
     [sectionItems addObject:notificationIconStyle];
     SWITCH(LOC(@"HIDE_PLAY_NEXT_IN_QUEUE"), LOC(@"HIDE_PLAY_NEXT_IN_QUEUE_DESC"), kHidePlayNextInQueue);
+    SWITCH(LOC(@"SHOW_UPLOAD_DATE_IN_HISTORY"), LOC(@"SHOW_UPLOAD_DATE_IN_HISTORY_DESC"), kShowUploadDateInHistory);
     SWITCH2(LOC(@"HIDE_COMMUNITY_POSTS"), LOC(@"HIDE_COMMUNITY_POSTS_DESC"), kHideCommunityPosts);
     SWITCH2(LOC(@"HIDE_WATCH_MORE_SHORTS"), LOC(@"HIDE_WATCH_MORE_SHORTS_DESC"), kHideWatchMoreShorts);
     SWITCH2(LOC(@"HIDE_UPCOMING_STREAMS"), LOC(@"HIDE_UPCOMING_STREAMS_DESC"), kHideUpcomingStreams);
