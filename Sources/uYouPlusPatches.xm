@@ -15,44 +15,14 @@
 #define YT_BUNDLE_ID @"com.google.ios.youtube"
 #define YT_NAME @"YouTube"
 
-// iOS itself has to see the real bundle ID, or it refuses to ask for notifications on
-// sideloaded installs (#1037). Only code inside the app gets the fake one.
-static char gMainBundlePrefix[PATH_MAX];
-static size_t gMainBundlePrefixLen = 0;
-
-static const char *UYTStripPrivatePrefix(const char *path) {
-    if (path && strncmp(path, "/private/", 9) == 0) {
-        return path + 8;
-    }
-    return path;
-}
-
-static void UYTInitMainBundlePrefix(void) {
-    NSString *bundlePath = [[NSBundle mainBundle] bundlePath];
-    if (!bundlePath.length) return;
-    const char *rawPath = bundlePath.fileSystemRepresentation;
-    if (!rawPath) return;
-
-    char resolvedPath[PATH_MAX];
-    const char *basePath = realpath(rawPath, resolvedPath) ? resolvedPath : rawPath;
-    const char *normPath = UYTStripPrivatePrefix(basePath);
-    size_t len = strlen(normPath);
-    while (len > 1 && normPath[len - 1] == '/') {
-        len--;
-    }
-    if (len + 2 > sizeof(gMainBundlePrefix)) return;
-    memcpy(gMainBundlePrefix, normPath, len);
-    gMainBundlePrefix[len] = '/';
-    gMainBundlePrefix[len + 1] = '\0';
-    gMainBundlePrefixLen = len + 1;
-}
-
-static BOOL UYTIsCallerInMainBundle(void *returnAddress) {
-    if (!returnAddress || gMainBundlePrefixLen == 0) return NO;
+// Notifications only work when iOS's notification code sees the real bundle ID (#1037).
+// All other code must keep seeing YouTube's: with the real one, Google refuses to sign in.
+static BOOL UYTCallerNeedsRealID(void *returnAddress) {
     Dl_info info = {0};
-    if (dladdr(returnAddress, &info) == 0 || !info.dli_fname) return NO;
-    const char *callerPath = UYTStripPrivatePrefix(info.dli_fname);
-    return strncmp(callerPath, gMainBundlePrefix, gMainBundlePrefixLen) == 0;
+    if (!returnAddress || dladdr(returnAddress, &info) == 0 || !info.dli_fname) return NO;
+    const char *slash = strrchr(info.dli_fname, '/');
+    const char *image = slash ? slash + 1 : info.dli_fname;
+    return strcmp(image, "UserNotifications") == 0 || strcmp(image, "PushKit") == 0;
 }
 
 static NSString *accessGroupID() {
@@ -94,12 +64,12 @@ static BOOL UYTIsSpoofedKey(NSString *key) {
 %group gRealBundleID
 %hook NSBundle
 - (NSString *)bundleIdentifier {
-    if ([self isEqual:NSBundle.mainBundle] && !UYTIsCallerInMainBundle(UYT_CALLER_ADDR()))
+    if ([self isEqual:NSBundle.mainBundle] && UYTCallerNeedsRealID(UYT_CALLER_ADDR()))
         return UYTRealInfo(@"CFBundleIdentifier");
     return %orig;
 }
 - (NSDictionary *)infoDictionary {
-    if (![self isEqual:NSBundle.mainBundle] || UYTIsCallerInMainBundle(UYT_CALLER_ADDR()))
+    if (![self isEqual:NSBundle.mainBundle] || !UYTCallerNeedsRealID(UYT_CALLER_ADDR()))
         return %orig;
     NSMutableDictionary *info = [%orig mutableCopy];
     for (NSString *key in info.allKeys)
@@ -107,7 +77,7 @@ static BOOL UYTIsSpoofedKey(NSString *key) {
     return info;
 }
 - (id)objectForInfoDictionaryKey:(NSString *)key {
-    if (UYTIsSpoofedKey(key) && [self isEqual:NSBundle.mainBundle] && !UYTIsCallerInMainBundle(UYT_CALLER_ADDR()))
+    if (UYTIsSpoofedKey(key) && [self isEqual:NSBundle.mainBundle] && UYTCallerNeedsRealID(UYT_CALLER_ADDR()))
         return UYTRealInfo(key);
     return %orig;
 }
@@ -117,8 +87,7 @@ static BOOL UYTIsSpoofedKey(NSString *key) {
 %group gBeforeLaunch
 %hook YTAppDelegate
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
-    UYTInitMainBundlePrefix();
-    if (gMainBundlePrefixLen) %init(gRealBundleID);
+    %init(gRealBundleID);
     return %orig;
 }
 %end
