@@ -258,10 +258,13 @@ static NSString *UYTIconErrorDetails(NSError *error) {
     ]];
 }
 
-- (void)viewWillLayoutSubviews {
-    [super viewWillLayoutSubviews];
+// After layout, so the collection view already has its width. Before that it is 0, which made
+// the tiles negative in size and crashed drawing their previews.
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
     UICollectionViewFlowLayout *layout = (UICollectionViewFlowLayout *)self.collectionView.collectionViewLayout;
     CGFloat width = self.collectionView.bounds.size.width - layout.sectionInset.left - layout.sectionInset.right;
+    if (width <= 0) return;
     NSUInteger columns = MAX(3, MIN(6, (NSUInteger)(width / 140.0)));
     CGFloat spacing = layout.minimumInteritemSpacing * (columns - 1);
     CGFloat side = floorf((width - spacing) / columns);
@@ -323,8 +326,8 @@ static NSString *UYTIconErrorDetails(NSError *error) {
     } else {
         NSString *path = UYTIconFilePath(name);
         UIImage *full = path ? [UIImage imageWithContentsOfFile:path] : [UIImage imageNamed:name];
-        if (full) {
-            CGSize box = CGSizeMake(tileSize - 32, tileSize - 32);
+        CGSize box = CGSizeMake(tileSize - 32, tileSize - 32);
+        if (full && box.width > 0) {
             UIGraphicsBeginImageContextWithOptions(box, NO, 1.0);
             [[UIColor blackColor] setFill];
             UIRectFill(CGRectMake(0, 0, box.width, box.height));
