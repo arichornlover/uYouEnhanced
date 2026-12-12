@@ -1,4 +1,6 @@
 #import "uYouPlus.h"
+#import "AppIconOptionsController.h"
+#import "RootOptionsController.h"
 
 #define IS_DARK_APPEARANCE_ENABLED ([[NSUserDefaults standardUserDefaults] integerForKey:@"page_style"] == 1)
 #define IS_OLD_DARK_THEME_SELECTED (APP_THEME_IDX == 1)
@@ -419,6 +421,37 @@ UIColor *customHexColor;
 - (void)viewDidLayoutSubviews {
     %orig;
     self.tableView.backgroundColor = customHexColor;
+}
+%end
+
+// The App Icon picker and the uYouEnhanced Essential Menu are our own view
+// controllers, so YouTube's palette never reaches them. Give both the custom
+// background color directly.
+%hook AppIconOptionsController
+- (void)viewDidLoad {
+    %orig;
+    [self uyt_applyThemeColors];
+}
+- (void)viewWillAppear:(BOOL)animated {
+    %orig;
+    [self uyt_applyThemeColors];
+}
+%end
+
+%hook RootOptionsController
+- (void)viewDidLoad {
+    %orig;
+    if (customHexColor) {
+        self.view.backgroundColor = customHexColor;
+        self.tableView.backgroundColor = customHexColor;
+    }
+}
+- (void)viewWillAppear:(BOOL)animated {
+    %orig;
+    if (customHexColor) {
+        self.view.backgroundColor = customHexColor;
+        self.tableView.backgroundColor = customHexColor;
+    }
 }
 %end
 
@@ -879,12 +912,21 @@ static void UYTTintFloatingPivotBar(UIView *view, UIColor *themeColor) {
         %init(gOldDarkTheme)
     }
     if (IS_CUSTOM_DARK_THEME_SELECTED && pageStyleAvailable) {
-        NSData *colorData = [[NSUserDefaults standardUserDefaults] objectForKey:@"kCustomThemeColor"];
-        NSKeyedUnarchiver *unarchiver = [[NSKeyedUnarchiver alloc] initForReadingFromData:colorData error:nil];
-        [unarchiver setRequiresSecureCoding:NO];
-        NSString *hexString = [unarchiver decodeObjectForKey:NSKeyedArchiveRootObjectKey];
-        if (hexString != nil) {
-            customHexColor = [unarchiver decodeObjectForKey:NSKeyedArchiveRootObjectKey];
+        UIColor *decodedCustomColor = nil;
+        @try {
+            NSData *colorData = [[NSUserDefaults standardUserDefaults] objectForKey:@"kCustomThemeColor"];
+            if ([colorData isKindOfClass:[NSData class]] && colorData.length) {
+                NSKeyedUnarchiver *unarchiver = [[NSKeyedUnarchiver alloc] initForReadingFromData:colorData error:nil];
+                [unarchiver setRequiresSecureCoding:NO];
+                id decoded = [unarchiver decodeObjectForKey:NSKeyedArchiveRootObjectKey];
+                [unarchiver finishDecoding];
+                if ([decoded isKindOfClass:[UIColor class]]) decodedCustomColor = decoded;
+            }
+        } @catch (NSException *exception) {
+            decodedCustomColor = nil;
+        }
+        if (decodedCustomColor) {
+            customHexColor = decodedCustomColor;
             %init(gCustomTheme);
             if (cellLayoutAPIPresent) {
                 %init(gCustomCellTint);
