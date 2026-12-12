@@ -12,7 +12,7 @@ DISPLAY_NAME ?= YouTube
 BUNDLE_ID ?= com.google.ios.youtube
 
 ifndef YOUTUBE_VERSION
-YOUTUBE_VERSION = 21.43.5
+YOUTUBE_VERSION = 21.49.5
 endif
 # UYOU_BASE_VERSION is the upstream deb we download; UYOU_VERSION is the
 # unofficial release label written into the package and rebranded binary.

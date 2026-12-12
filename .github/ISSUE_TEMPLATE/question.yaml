@@ -13,7 +13,7 @@ body:
 - type: input
   attributes:
     label: uYouEnhanced release version
-    description: Enter the exact uYouEnhanced release or codebase version you built from (e.g., `21.20.4-3.0.5` for QOL3 or `21.43.5-3.0.6`).
+    description: Enter the exact uYouEnhanced release or codebase version you built from (e.g., `21.20.4-3.0.5` for QOL3 or `21.49.5-3.0.6`).
     placeholder: "21.xx.x-3.0.6"
   validations:
     required: false
