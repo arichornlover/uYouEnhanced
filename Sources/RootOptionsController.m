@@ -154,7 +154,7 @@ static UIVisualEffect *UYTLiquidGlassEffect(void) {
         pill = glassView;
         host = glassView.contentView;
     } else {
-        pill = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 220, 52)];
+        pill = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 280, 52)];
         pill.backgroundColor = [UIColor secondarySystemGroupedBackgroundColor];
         host = pill;
     }
@@ -168,10 +168,11 @@ static UIVisualEffect *UYTLiquidGlassEffect(void) {
     pill.layer.shadowRadius = 12;
     pill.layer.shadowOffset = CGSizeMake(0, 4);
 
-    NSArray *icons = @[@"slider.horizontal.3", @"drop.fill", @"trash"];
-    NSArray *actions = @[@"openThemeColor", @"openTintColor", @"clearCacheTapped"];
+    NSArray *icons = @[@"slider.horizontal.3", @"drop.fill", @"app.badge", @"trash"];
+    NSArray *actions = @[@"openThemeColor", @"openTintColor", @"openAppIcon", @"clearCacheTapped"];
     NSMutableArray<UIButton *> *buttons = [NSMutableArray array];
-    CGFloat bw = 220 / icons.count;
+    CGFloat pillWidth = 280.0;
+    CGFloat bw = pillWidth / icons.count;
     for (NSUInteger i = 0; i < icons.count; i++) {
         UIButton *b = [UIButton buttonWithType:UIButtonTypeSystem];
         b.frame = CGRectMake(bw * i, 0, bw, 52);
@@ -188,7 +189,7 @@ static UIVisualEffect *UYTLiquidGlassEffect(void) {
     [NSLayoutConstraint activateConstraints:@[
         [pill.centerXAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.centerXAnchor],
         [pill.bottomAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.bottomAnchor constant:-16],
-        [pill.widthAnchor constraintEqualToConstant:220],
+        [pill.widthAnchor constraintEqualToConstant:pillWidth],
         [pill.heightAnchor constraintEqualToConstant:52]
     ]];
 }
@@ -216,6 +217,17 @@ static UIVisualEffect *UYTLiquidGlassEffect(void) {
     UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:vc];
     nav.modalPresentationStyle = UIModalPresentationFormSheet;
     [self presentViewController:nav animated:YES completion:nil];
+}
+
+- (void)openAppIcon {
+    AppIconOptionsController *vc = [[AppIconOptionsController alloc] init];
+    if (self.navigationController) {
+        [self.navigationController pushViewController:vc animated:YES];
+    } else {
+        UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:vc];
+        nav.modalPresentationStyle = UIModalPresentationFormSheet;
+        [self presentViewController:nav animated:YES completion:nil];
+    }
 }
 
 - (void)clearCacheTapped {
