@@ -1,4 +1,5 @@
 #import "uYouPlus.h"
+#import "UYTLog.h"
 #import <objc/message.h>
 
 // Show upload date in History: a badge at the bottom left of each History thumbnail that says
@@ -84,9 +85,11 @@ static NSString *UYTUDAgeText(NSDate *date, BOOL shortForm) {
 
 static void UYTUDShow(UIView *thumbnail, NSString *videoID);
 
-static void UYTUDFetch(NSString *videoID) {
+// A request that fails is tried twice more, after 5 and 10 seconds; after that only when
+// the video shows up again, a minute later at the earliest.
+static void UYTUDFetch(NSString *videoID, NSUInteger attempt) {
     NSDate *askedAt = gAskedAt[videoID];
-    if (askedAt && -askedAt.timeIntervalSinceNow < 60) return;
+    if (attempt == 0 && askedAt && -askedAt.timeIntervalSinceNow < 60) return;
     gAskedAt[videoID] = [NSDate date];
 
     static NSURLSession *session;
@@ -122,7 +125,15 @@ static void UYTUDFetch(NSString *videoID) {
             date = UYTUDParseDate(text);
             break;
         }
-        if (!date) return;
+        if (!date) {
+            UYTDebugWarn(@"[uYouEnhanced] no upload date for %@ (try %lu): HTTP %ld %@", videoID, (unsigned long)attempt + 1,
+                         (long)([response isKindOfClass:[NSHTTPURLResponse class]] ? ((NSHTTPURLResponse *)response).statusCode : 0),
+                         error.localizedDescription ?: @"");
+            if (attempt < 2) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)((attempt + 1) * 5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                UYTUDFetch(videoID, attempt + 1);
+            });
+            return;
+        }
         dispatch_async(dispatch_get_main_queue(), ^{
             gUploadDates[videoID] = date;
             [gAskedAt removeObjectForKey:videoID];
@@ -162,7 +173,7 @@ static void UYTUDShow(UIView *thumbnail, NSString *videoID) {
     if (!date) {
         badge.hidden = YES;
         [gWaiting setObject:videoID forKey:thumbnail];
-        UYTUDFetch(videoID);
+        UYTUDFetch(videoID, 0);
         return;
     }
     [gWaiting removeObjectForKey:thumbnail];
@@ -231,24 +242,28 @@ static void UYTUDUpdateRow(UIView *row) {
 }
 
 // The You tab's History shelf: video cards built from YouTube's elements, whose thumbnail
-// image (i.ytimg.com/vi/<video ID>/...) tells which video it is.
-static UIView *UYTUDFindView(UIView *view, NSString *identifier) {
-    if ([view.accessibilityIdentifier isEqualToString:identifier]) return view;
-    if ([view isKindOfClass:[UICollectionView class]]) return nil;  // other cells handle themselves
-    for (UIView *subview in view.subviews) {
-        UIView *found = UYTUDFindView(subview, identifier);
-        if (found) return found;
+// image (i.ytimg.com/vi/<video ID>/...) tells which video it is. One cell can hold one card
+// or, in YouTube's newer You tab, the whole shelf.
+static void UYTUDFindViews(UIView *view, NSString *identifier, NSMutableArray<UIView *> *found) {
+    if ([view.accessibilityIdentifier isEqualToString:identifier]) {
+        [found addObject:view];
+        return;
     }
+    if ([view isKindOfClass:[UICollectionView class]]) return;  // other cells handle themselves
+    for (UIView *subview in view.subviews) UYTUDFindViews(subview, identifier, found);
+}
+
+static NSString *UYTUDVideoIDFromURL(NSURL *url) {
+    if (![url isKindOfClass:[NSURL class]] || ![url.host hasSuffix:@"ytimg.com"]) return nil;
+    NSArray<NSString *> *parts = url.pathComponents;
+    for (NSUInteger i = 0; i + 1 < parts.count; i++)
+        if ([parts[i] isEqualToString:@"vi"] || [parts[i] isEqualToString:@"vi_webp"]) return parts[i + 1];
     return nil;
 }
 
 static NSString *UYTUDVideoIDFromNode(id node, int depth) {
-    NSURL *url = [node respondsToSelector:@selector(URL)] ? UYTUDCall(node, @"URL") : nil;
-    if ([url isKindOfClass:[NSURL class]] && [url.host hasSuffix:@"ytimg.com"]) {
-        NSArray<NSString *> *parts = url.pathComponents;
-        for (NSUInteger i = 0; i + 1 < parts.count; i++)
-            if ([parts[i] isEqualToString:@"vi"] || [parts[i] isEqualToString:@"vi_webp"]) return parts[i + 1];
-    }
+    NSString *found = [node respondsToSelector:@selector(URL)] ? UYTUDVideoIDFromURL(UYTUDCall(node, @"URL")) : nil;
+    if (found) return found;
     if (depth > 3) return nil;
     id subnodes = UYTUDCall(node, @"subnodes");
     for (id subnode in [subnodes isKindOfClass:[NSArray class]] ? subnodes : @[]) {
@@ -258,16 +273,38 @@ static NSString *UYTUDVideoIDFromNode(id node, int depth) {
     return nil;
 }
 
-static void UYTUDUpdateCard(ASDisplayNode *cellNode) {
+static void UYTUDUpdateThumbnail(UIView *thumbnail, NSString *videoID) {
+    if (IS_ENABLED(kShowUploadDateInHistory) && videoID.length) UYTUDShow(thumbnail, videoID);
+    else UYTUDRemove(thumbnail);
+}
+
+static void UYTUDUpdateCards(ASDisplayNode *cellNode) {
     if (![NSThread isMainThread] || !cellNode.isNodeLoaded) return;
     UIView *view = cellNode.view;
     if (!view.window || !UYTUDInHistory(view)) return;
-    UIView *card = UYTUDFindView(view, @"eml.video_card");
-    UIView *thumbnail = card ? UYTUDFindView(card, @"eml.thumbnail") : nil;
-    if (!thumbnail) return;
-    NSString *videoID = UYTUDVideoIDFromNode(UYTUDCall(thumbnail, @"asyncdisplaykit_node"), 0);
-    if (IS_ENABLED(kShowUploadDateInHistory) && videoID.length) UYTUDShow(thumbnail, videoID);
-    else UYTUDRemove(thumbnail);
+    NSMutableArray<UIView *> *cards = [NSMutableArray array];
+    UYTUDFindViews(view, @"eml.video_card", cards);
+    for (UIView *card in cards) {
+        NSMutableArray<UIView *> *thumbnails = [NSMutableArray array];
+        UYTUDFindViews(card, @"eml.thumbnail", thumbnails);
+        UIView *thumbnail = thumbnails.firstObject;
+        if (thumbnail) UYTUDUpdateThumbnail(thumbnail, UYTUDVideoIDFromNode(UYTUDCall(thumbnail, @"asyncdisplaykit_node"), 0));
+    }
+}
+
+// A card's thumbnail image coming into view, wherever its card is.
+static void UYTUDUpdateImage(ASDisplayNode *imageNode) {
+    if (![NSThread isMainThread]) return;
+    NSString *videoID = UYTUDVideoIDFromURL(UYTUDCall(imageNode, @"URL"));
+    if (!videoID) return;
+    ASDisplayNode *node = UYTUDCall(imageNode, @"supernode");
+    for (int depth = 0; node && depth < 4; depth++, node = UYTUDCall(node, @"supernode")) {
+        if (!node.isNodeLoaded || node.isLayerBacked) continue;
+        UIView *view = node.view;
+        if (![view.accessibilityIdentifier isEqualToString:@"eml.thumbnail"]) continue;
+        if (view.window && UYTUDInHistory(view)) UYTUDUpdateThumbnail(view, videoID);
+        return;
+    }
 }
 
 %hook YTGridVideoView
@@ -288,11 +325,18 @@ static void UYTUDUpdateCard(ASDisplayNode *cellNode) {
 %hook ELMCellNode
 - (void)didEnterHierarchy {
     %orig;
-    UYTUDUpdateCard(self);
+    UYTUDUpdateCards(self);
 }
 - (void)layoutDidFinish {
     %orig;
-    UYTUDUpdateCard(self);
+    UYTUDUpdateCards(self);
+}
+%end
+
+%hook ELMImageNode
+- (void)didEnterVisibleState {
+    %orig;
+    UYTUDUpdateImage((ASDisplayNode *)self);
 }
 %end
 
