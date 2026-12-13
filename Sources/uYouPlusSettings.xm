@@ -214,13 +214,15 @@ extern NSBundle *uYouPlusBundle();
     #pragma mark - Actions and pickers
 
     YTSettingsSectionItem *version = [%c(YTSettingsSectionItem)
-        itemWithTitle:LOC(@"SETTINGS_VERSION")
+        itemWithTitle:LOC(@"APP_NAME")
         titleDescription:nil
         accessibilityIdentifier:nil
         detailTextBlock:^NSString *() {
             return VERSION_STRING;
         }
-        selectBlock:nil
+        selectBlock:^BOOL (YTSettingsCell *cell, NSUInteger arg1) {
+            return [%c(YTUIUtils) openURL:[NSURL URLWithString:@""]];
+        }
     ];
 
     YTSettingsSectionItem *bug = [%c(YTSettingsSectionItem)
@@ -296,8 +298,8 @@ extern NSBundle *uYouPlusBundle();
     ];
 
     YTSettingsSectionItem *debugLogs = [%c(YTSettingsSectionItem)
-        itemWithTitle:LOC(@"SETTINGS_LOGS")
-        titleDescription:nil
+        itemWithTitle:@"uYouEnhanced Debug Logs"
+        titleDescription:[NSString stringWithFormat:@"Pipeline errors tracked: %lu — tap to export the log file", (unsigned long)UYTDebugErrorCount()]
         accessibilityIdentifier:nil
         detailTextBlock:nil
         selectBlock:^BOOL (YTSettingsCell *cell, NSUInteger arg1) {
@@ -347,9 +349,10 @@ extern NSBundle *uYouPlusBundle();
         }
     ];
 
+NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
     YTSettingsSectionItem *clearCache = [%c(YTSettingsSectionItem)
-        itemWithTitle:LOC(@"SETTINGS_CACHE")
-        titleDescription:GetCacheSize()
+        itemWithTitle:@"Clear Cache"
+        titleDescription:cacheDescription
         accessibilityIdentifier:nil
         detailTextBlock:nil
         selectBlock:^BOOL (YTSettingsCell *cell, NSUInteger arg1) {
@@ -434,8 +437,8 @@ extern NSBundle *uYouPlusBundle();
                 ]
             ];
             YTSettingsPickerViewController *picker = [[%c(YTSettingsPickerViewController) alloc]
-                initWithNavTitle:LOC(@"DARK_THEME")
-                pickerSectionTitle:nil
+                initWithNavTitle:LOC(@"THEME_OPTIONS")
+                pickerSectionTitle:[LOC(@"THEME_OPTIONS") uppercaseString]
                 rows:rows selectedItemIndex:APP_THEME_IDX
                 parentResponder:[self parentResponder]
             ];
@@ -806,19 +809,19 @@ extern NSBundle *uYouPlusBundle();
         }
     ];
 
+    NSInteger notifPos = [[NSUserDefaults standardUserDefaults] integerForKey:@"FENotificationsTabIndex"];
+    NSString *notifPosLabel = (notifPos < 0 || notifPos > 4)
+        ? @"End"
+        : @[@"1st", @"2nd", @"3rd", @"4th", @"5th"][notifPos];
     YTSettingsSectionItem *notifPosition = [%c(YTSettingsSectionItem)
-        itemWithTitle:LOC(@"SETTINGS_TAB_POSITION")
-        titleDescription:LOC(@"SETTINGS_TAB_POSITION_DESC")
+        itemWithTitle:@"Notifications Tab Position"
+        titleDescription:[NSString stringWithFormat:@"Currently: %@ — tap to cycle (reopen settings to refresh). Reorderable via uYouEnhanced, no conflict with uYou's Reorder Tabs.", notifPosLabel]
         accessibilityIdentifier:nil
-        detailTextBlock:^NSString *() {
-            NSInteger pos = [[NSUserDefaults standardUserDefaults] integerForKey:@"FENotificationsTabIndex"];
-            return (pos < 0 || pos > 4) ? LOC(@"SETTINGS_TAB_END") : [@(pos + 1) stringValue];
-        }
+        detailTextBlock:nil
         selectBlock:^BOOL (YTSettingsCell *cell, NSUInteger arg1) {
             NSInteger pos = [[NSUserDefaults standardUserDefaults] integerForKey:@"FENotificationsTabIndex"];
             pos = (pos + 1) % 6;
             [[NSUserDefaults standardUserDefaults] setInteger:(pos == 5 ? -1 : pos) forKey:@"FENotificationsTabIndex"];
-            [UYESettingsPage reloadSettings:settingsViewController];
             return YES;
         }
     ];
@@ -926,15 +929,14 @@ extern NSBundle *uYouPlusBundle();
     );
 
     group = [page addGroup:LOC(@"SETTINGS_HIDE_BUTTONS")];
-    group.searchFormat = LOC(@"SETTINGS_HIDE_BUTTONS_FORMAT");
-    SWITCH(LOC(@"HIDE_CONNECT_BUTTON"), nil, kHideConnectButton);
-    SWITCH(LOC(@"HIDE_SHARE_BUTTON"), nil, kHideShareButton);
-    SWITCH(LOC(@"HIDE_REMIX_BUTTON"), nil, kHideRemixButton);
-    SWITCH(LOC(@"HIDE_THANKS_BUTTON"), nil, kHideThanksButton);
-    SWITCH(LOC(@"HIDE_DOWNLOAD_BUTTON"), nil, kHideDownloadButton);
-    SWITCH(LOC(@"HIDE_CLIP_BUTTON"), nil, kHideClipButton);
-    SWITCH(LOC(@"HIDE_SAVE_BUTTON"), nil, kHideSaveToPlaylistButton);
-    SWITCH(LOC(@"HIDE_REPORT_BUTTON"), nil, kHideReportButton);
+    SWITCH(LOC(@"HIDE_CONNECT_BUTTON"), LOC(@"HIDE_CONNECT_BUTTON_DESC"), kHideConnectButton);
+    SWITCH(LOC(@"HIDE_SHARE_BUTTON"), LOC(@"HIDE_SHARE_BUTTON_DESC"), kHideShareButton);
+    SWITCH(LOC(@"HIDE_REMIX_BUTTON"), LOC(@"HIDE_REMIX_BUTTON_DESC"), kHideRemixButton);
+    SWITCH(LOC(@"HIDE_THANKS_BUTTON"), LOC(@"HIDE_THANKS_BUTTON_DESC"), kHideThanksButton);
+    SWITCH(LOC(@"HIDE_DOWNLOAD_BUTTON"), LOC(@"HIDE_DOWNLOAD_BUTTON_DESC"), kHideDownloadButton);
+    SWITCH(LOC(@"HIDE_CLIP_BUTTON"), LOC(@"HIDE_CLIP_BUTTON_DESC"), kHideClipButton);
+    SWITCH(LOC(@"HIDE_SAVE_BUTTON"), LOC(@"HIDE_SAVE_BUTTON_DESC"), kHideSaveToPlaylistButton);
+    SWITCH(LOC(@"HIDE_REPORT_BUTTON"), LOC(@"HIDE_REPORT_BUTTON_DESC"), kHideReportButton);
 
     page = [UYESettingsPage pageWithTitle:LOC(@"SETTINGS_SHORTS") subtitle:LOC(@"SETTINGS_SHORTS_DESC") icon:(YTIcon)769];
     [pages addObject:page];
@@ -945,13 +947,12 @@ extern NSBundle *uYouPlusBundle();
     SWITCH2(LOC(@"SHORTS_PROGRESS_BAR"), LOC(@"SHORTS_PROGRESS_BAR_DESC"), kShortsProgressBar);
 
     group = [page addGroup:LOC(@"SETTINGS_HIDE_SHORTS")];
-    group.searchFormat = LOC(@"SETTINGS_HIDE_SHORTS_FORMAT");
-    SWITCH(LOC(@"HIDE_SUPER_THANKS"), nil, kHideBuySuperThanks);
-    SWITCH(LOC(@"HIDE_SUBCRIPTIONS"), nil, kHideSubscriptions);
-    SWITCH(LOC(@"HIDE_SHORTS_CLIP_BUTTON"), nil, kHideShortsClipButton);
-    SWITCH(LOC(@"HIDE_SHORTS_DOWNLOAD_BUTTON"), nil, kHideShortsDownloadButton);
-    SWITCH(LOC(@"HIDE_SHORTS_REMIX_BUTTON"), nil, kHideShortsRemixButton);
-    SWITCH(LOC(@"HIDE_SHORTS_STATS_BUTTON"), nil, kHideShortsStatsButton);
+    SWITCH(LOC(@"HIDE_SUPER_THANKS"), LOC(@"HIDE_SUPER_THANKS_DESC"), kHideBuySuperThanks);
+    SWITCH(LOC(@"HIDE_SUBCRIPTIONS"), LOC(@"HIDE_SUBCRIPTIONS_DESC"), kHideSubscriptions);
+    SWITCH(LOC(@"HIDE_SHORTS_CLIP_BUTTON"), LOC(@"HIDE_SHORTS_CLIP_BUTTON_DESC"), kHideShortsClipButton);
+    SWITCH(LOC(@"HIDE_SHORTS_DOWNLOAD_BUTTON"), LOC(@"HIDE_SHORTS_DOWNLOAD_BUTTON_DESC"), kHideShortsDownloadButton);
+    SWITCH(LOC(@"HIDE_SHORTS_REMIX_BUTTON"), LOC(@"HIDE_SHORTS_REMIX_BUTTON_DESC"), kHideShortsRemixButton);
+    SWITCH(LOC(@"HIDE_SHORTS_STATS_BUTTON"), LOC(@"HIDE_SHORTS_STATS_BUTTON_DESC"), kHideShortsStatsButton);
 
     page = [UYESettingsPage pageWithTitle:LOC(@"SETTINGS_FEED") subtitle:LOC(@"SETTINGS_FEED_DESC") icon:YT_TAB_HOME];
     [pages addObject:page];
@@ -982,7 +983,7 @@ extern NSBundle *uYouPlusBundle();
     if (floatyPivotSupported) {
         SWITCH2(LOC(@"FLOATY_PIVOT_BAR"), LOC(@"FLOATY_PIVOT_BAR_DESC"), kFloatyPivotBar);
     }
-    SWITCH2(LOC(@"HIDE_HOME_TAB"), nil, kHideHomeTab);
+    SWITCH2(LOC(@"HIDE_HOME_TAB"), LOC(@"RESTART_REQUIRED"), kHideHomeTab);
     SWITCH2(LOC(@"HIDE_INDICATORS"), LOC(@"HIDE_INDICATORS_DESC"), kHideSubscriptionsNotificationBadge);
 
     group = [page addGroup:LOC(@"SETTINGS_NOTIFICATIONS_TAB")];
@@ -998,7 +999,7 @@ extern NSBundle *uYouPlusBundle();
     page = [UYESettingsPage pageWithTitle:LOC(@"SETTINGS_APPEARANCE") subtitle:LOC(@"SETTINGS_APPEARANCE_DESC") icon:YT_BRIGHTNESS];
     [pages addObject:page];
 
-    group = [page addGroup:LOC(@"SETTINGS_THEME")];
+    group = [page addGroup:LOC(@"THEME_OPTIONS")];
     [group addItem:themeGroup];
     [group addLink:customAppMenu];
     SWITCH3(
@@ -1099,19 +1100,17 @@ extern NSBundle *uYouPlusBundle();
     page = [UYESettingsPage pageWithTitle:LOC(@"SETTINGS_YOUTUBE") subtitle:LOC(@"SETTINGS_YOUTUBE_DESC") icon:(YTIcon)426];
     [pages addObject:page];
 
-    group = [page addGroup:LOC(@"SETTINGS_HIDE_SECTIONS")];
-    group.note = LOC(@"RESTART_YOUTUBE");
-    group.searchFormat = LOC(@"SETTINGS_HIDE_SECTIONS_FORMAT");
-    SWITCH2(LOC(@"HIDE_ACCOUNT_SECTION"), nil, kDisableAccountSection);
-    SWITCH2(LOC(@"HIDE_AUTOPLAY_SECTION"), nil, kDisableAutoplaySection);
-    SWITCH2(LOC(@"HIDE_TRY_NEW_FEATURES_SECTION"), nil, kDisableTryNewFeaturesSection);
-    SWITCH2(LOC(@"HIDE_VIDEO_QUALITY_PREFERENCES_SECTION"), nil, kDisableVideoQualityPreferencesSection);
-    SWITCH2(LOC(@"HIDE_NOTIFICATIONS_SECTION"), nil, kDisableNotificationsSection);
-    SWITCH2(LOC(@"HIDE_MANAGE_ALL_HISTORY_SECTION"), nil, kDisableManageAllHistorySection);
-    SWITCH2(LOC(@"HIDE_YOUR_DATA_IN_YOUTUBE_SECTION"), nil, kDisableYourDataInYouTubeSection);
-    SWITCH2(LOC(@"HIDE_PRIVACY_SECTION"), nil, kDisablePrivacySection);
-    SWITCH2(LOC(@"HIDE_LIVE_CHAT_SECTION"), nil, kDisableLiveChatSection);
-    SWITCH2(LOC(@"HIDE_GET_YOUTUBE_PREMIUM_SECTION"), nil, kHidePremiumPromos);
+    group = [page addGroup:LOC(@"APP_SETTINGS_OVERLAY_OPTIONS")];
+    SWITCH2(LOC(@"HIDE_ACCOUNT_SECTION"), LOC(@"RESTART_REQUIRED"), kDisableAccountSection);
+    SWITCH2(LOC(@"HIDE_AUTOPLAY_SECTION"), LOC(@"RESTART_REQUIRED"), kDisableAutoplaySection);
+    SWITCH2(LOC(@"HIDE_TRY_NEW_FEATURES_SECTION"), LOC(@"RESTART_REQUIRED"), kDisableTryNewFeaturesSection);
+    SWITCH2(LOC(@"HIDE_VIDEO_QUALITY_PREFERENCES_SECTION"), LOC(@"RESTART_REQUIRED"), kDisableVideoQualityPreferencesSection);
+    SWITCH2(LOC(@"HIDE_NOTIFICATIONS_SECTION"), LOC(@"RESTART_REQUIRED"), kDisableNotificationsSection);
+    SWITCH2(LOC(@"HIDE_MANAGE_ALL_HISTORY_SECTION"), LOC(@"RESTART_REQUIRED"), kDisableManageAllHistorySection);
+    SWITCH2(LOC(@"HIDE_YOUR_DATA_IN_YOUTUBE_SECTION"), LOC(@"RESTART_REQUIRED"), kDisableYourDataInYouTubeSection);
+    SWITCH2(LOC(@"HIDE_PRIVACY_SECTION"), LOC(@"RESTART_REQUIRED"), kDisablePrivacySection);
+    SWITCH2(LOC(@"HIDE_LIVE_CHAT_SECTION"), LOC(@"RESTART_REQUIRED"), kDisableLiveChatSection);
+    SWITCH2(LOC(@"HIDE_GET_YOUTUBE_PREMIUM_SECTION"), LOC(@"RESTART_REQUIRED"), kHidePremiumPromos);
 
     page = [UYESettingsPage pageWithTitle:LOC(@"SETTINGS_ADVANCED") subtitle:nil icon:YT_SETTINGS];
     [pages addObject:page];
@@ -1153,9 +1152,9 @@ extern NSBundle *uYouPlusBundle();
     if ([settingsViewController respondsToSelector:@selector(setSectionItems:forCategory:title:icon:titleDescription:headerHidden:)]) {
         YTIIcon *icon = [%c(UYESettingsIcon) new];
         icon.iconType = YT_SETTINGS;
-        [settingsViewController setSectionItems:sectionItems forCategory:uYouPlusSection title:LOC(@"APP_NAME") icon:icon titleDescription:nil headerHidden:YES];
+        [settingsViewController setSectionItems:sectionItems forCategory:uYouPlusSection title:LOC(@"APP_NAME") icon:icon titleDescription:LOC(@"UYOUENHANCED_SECTION_DESC") headerHidden:YES];
     } else
-        [settingsViewController setSectionItems:sectionItems forCategory:uYouPlusSection title:LOC(@"APP_NAME") titleDescription:nil headerHidden:YES];
+        [settingsViewController setSectionItems:sectionItems forCategory:uYouPlusSection title:LOC(@"APP_NAME") titleDescription:LOC(@"UYOUENHANCED_SECTION_DESC") headerHidden:YES];
 }
 
 - (void)updateSectionForCategory:(NSUInteger)category withEntry:(id)entry {

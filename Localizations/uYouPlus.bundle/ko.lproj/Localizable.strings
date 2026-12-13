@@ -16,7 +16,6 @@
 // App appearance
 "APP_THEME" = "🎨 앱 테마";
 
-"APP_PERSONALIZATION" = "📺 App Personalization";
 "THEME_OPTIONS" = "테마 설정";
 
 "DARK_THEME" = "다크 모드 테마";
@@ -35,7 +34,6 @@
 "OLED_KEYBOARD_DESC" = "";
 
 // Video player options
-"VIDEO_PLAYER_OPTIONS" = "⏯️ 비디오 재생 설정";
 
 "SLIDE_TO_SEEK" = "밀어서 탐색하기 사용";
 "SLIDE_TO_SEEK_DESC" = "밀기 동작으로 탐색하는 기능을 복원합니다.";
@@ -44,7 +42,7 @@
 "DISABLE_DOUBLE_TAP_TO_SEEK_DESC" = "Prevent double-tapping the video from skipping forward or backward.";
 
 "SNAP_TO_CHAPTER" = "챕터 스냅 사용하지 않음";
-"SNAP_TO_CHAPTER_DESC" = "챕터 시작점에 맞춰지지 않고 원하는 위치로 이동할 수 있습니다.";
+"SNAP_TO_CHAPTER_DESC" = "비디오 탐색시 챕터표시에 스냅되는 기능을 끕니다.";
 
 "PINCH_TO_ZOOM" = "핀치 투 줌 사용하지 않음";
 "PINCH_TO_ZOOM_DESC" = "Prevent zooming the video with a pinch gesture. App restart is required.";
@@ -52,13 +50,13 @@
 "YT_MINIPLAYER" = "모든 YouTube 영상에서 미니 플레이어 활성화";
 "YT_MINIPLAYER_DESC" = "특정 영상에서 미니플레이어가 활성화되지 않습니다. (유튜브 키즈의 영상 같은 경우)";
 
-"HIDE_REMIX_BUTTON" = "리믹스";
+"HIDE_REMIX_BUTTON" = "리믹스 버튼 숨기기";
 "HIDE_REMIX_BUTTON_DESC" = "Hides the Remix Button under the video player.";
 
-"HIDE_CLIP_BUTTON" = "클립";
+"HIDE_CLIP_BUTTON" = "클립 버튼 숨기기";
 "HIDE_CLIP_BUTTON_DESC" = "Hides the Clip Button under the video player.";
 
-"HIDE_DOWNLOAD_BUTTON" = "오프라인 저장";
+"HIDE_DOWNLOAD_BUTTON" = "다운로드 버튼 숨기기";
 "HIDE_DOWNLOAD_BUTTON_DESC" = "Hides the Download Button under the video player.";
 
 "STOCK_VOLUME_HUD" = "iOS 기본 음량 표시기 사용";
@@ -68,7 +66,6 @@
 "REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC" = "Open uYou's download menu instead of YouTube's when tapping Download.";
 
 // Video controls overlay options
-"VIDEO_CONTROLS_OVERLAY_OPTIONS" = "📹 비디오 재생 오버레이 설정";
 
 "HIDE_AUTOPLAY_SWITCH" = "자동재생 스위치 숨기기";
 "HIDE_AUTOPLAY_SWITCH_DESC" = "";
@@ -86,7 +83,7 @@
 "HIDE_CHANNEL_WATERMARK_DESC" = "";
 
 "HIDE_PREVIOUS_AND_NEXT_BUTTON" = "이전, 다음 재생 버튼 숨기기";
-"HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "재생목록에서도 이 버튼들을 숨깁니다.";
+"HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "재생목록을 포함하여 모든 영상에서 숨깁니다.";
 
 "REPLACE_PREVIOUS_NEXT_BUTTON" = "빨리감기, 되감기 버튼 사용";
 "REPLACE_PREVIOUS_NEXT_BUTTON_DESC" = "이전 재생, 다음 재생 버튼을 빨리 감기, 되감기 버튼으로 교체합니다.";
@@ -98,22 +95,20 @@
 "HIDE_HOVER_CARD_DESC" = "영상의 끝 부분에서 게시자가 표시한 영상 썸네일을 숨깁니다.";
 
 "HIDE_RIGHT_PANEL" = "전체화면 모드에서 오른쪽 패널 숨기기";
-"HIDE_RIGHT_PANEL_DESC" = "댓글과 실시간 채팅도 포함됩니다.";
+"HIDE_RIGHT_PANEL_DESC" = "가로모드에서 오른쪽 패널 (댓글, 실시간 채팅 등...)을 숨깁니다.";
 
 // Shorts controls overlay options
-"SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 Shorts 재생 오버레이 설정";
 
-"HIDE_SUPER_THANKS" = "Super Thanks 배너";
+"HIDE_SUPER_THANKS" = "'Super Thanks 구매' 배너 숨기기";
 "HIDE_SUPER_THANKS_DESC" = "";
 
-"HIDE_SUBCRIPTIONS" = "구독 버튼";
+"HIDE_SUBCRIPTIONS" = "구독 버튼 숨기기";
 "HIDE_SUBCRIPTIONS_DESC" = "";
 
 "DISABLE_RESUME_TO_SHORTS" = "Shorts 복원 사용하지 않음";
 "DISABLE_RESUME_TO_SHORTS_DESC" = "Shorts를 시청하는 도중 앱을 닫을 때, 다시 앱을 열어도 Shorts 영상이 자동재생되지 않도록 합니다.";
 
 // Miscellaneous
-"MISCELLANEOUS" = "🔎 기타 설정";
 
 "HIDE_UYOU" = "uYou 탭 숨기기";
 "HIDE_ISPONSORBLOCK" = "iSponsorBlock 버튼 숨기기";
@@ -153,7 +148,7 @@
 
 
 "ENABLE_FLEX" = "FLEX 사용";
-"ENABLE_FLEX_DESC" = "YouTube를 다시 시작하면 화면 위에 개발자 도구가 표시됩니다.";
+"ENABLE_FLEX_DESC" = "디버그를 위해 FLEX를 사용하도록 설정합니다";
 
 "FIX_GOOGLE_SIGNIN" = "구글 로그인 문제 수정 (TrollStore 사용자만 해당)";
 "FIX_GOOGLE_SIGNIN_DESC" = "TrollStore를 통해 앱을 설치했을때만 구글 계정으로 로그인할 수 없으면 이 옵션을 켜세요. 정상적으로 로그인할 수 있으면 끈 채로 두세요. 앱을 다시 시작해야 합니다.";
@@ -163,7 +158,7 @@
 
 "SUPPORT_THE_DEVELOPERS_DESC" = "MiRO92, PoomSmart, level3tjg, BandarHL, julioverne & Galactic-dev";
 "COPY_SETTINGS" = "설정 복사";
-"COPY_SETTINGS_DESC" = "변경한 설정을 클립보드에 복사합니다.";
+"COPY_SETTINGS_DESC" = "현재 설정을 클립보드에 복사합니다";
 "PASTE_SETTINGS" = "설정 붙여넣기";
 "PASTE_SETTINGS_DESC" = "클립보드에 복사된 설정을 붙여넣고 적용합니다";
 "EXPORT_SETTINGS" = "설정 내보내기";
@@ -237,30 +232,28 @@
 "SHORTS_PROGRESS_BAR" = "Shorts Progress Bar";
 "SHORTS_PROGRESS_BAR_DESC" = "Enables the progress bar on Shorts videos (YTShortsProgress)";
 
-"HIDE_SHORTS_CLIP_BUTTON" = "클립";
+"HIDE_SHORTS_CLIP_BUTTON" = "Hide Clip Button on Shorts";
 "HIDE_SHORTS_CLIP_BUTTON_DESC" = "Hides the Clip button when a Short is paused.";
-"HIDE_SHORTS_DOWNLOAD_BUTTON" = "오프라인 저장";
+"HIDE_SHORTS_DOWNLOAD_BUTTON" = "Hide Download Button on Shorts";
 "HIDE_SHORTS_DOWNLOAD_BUTTON_DESC" = "Hides the Download button when a Short is paused.";
-"HIDE_SHORTS_REMIX_BUTTON" = "리믹스";
+"HIDE_SHORTS_REMIX_BUTTON" = "Hide Remix Button on Shorts";
 "HIDE_SHORTS_REMIX_BUTTON_DESC" = "Hides the Remix button when a Short is paused.";
-"HIDE_SHORTS_STATS_BUTTON" = "전문 통계";
+"HIDE_SHORTS_STATS_BUTTON" = "Hide Stats for Nerds Button on Shorts";
 "HIDE_SHORTS_STATS_BUTTON_DESC" = "Hides the Stats for Nerds button when a Short is paused.";
-
-"VIDEO_PLAYER_BUTTON_OPTIONS" = "비디오 재생 버튼 선택사항";
 
 "RED_SUBSCRIBE_BUTTON" = "빨간색 구독 버튼";
 "RED_SUBSCRIBE_BUTTON_DESC" = "구독 버튼의 색상을 빨간색으로 되돌립니다.";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER" = "재생기 아래 버튼모음 숨기기";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER_DESC" = "비디오 재생기 아래의 버튼모음을 숨깁니다.";
-"HIDE_CONNECT_BUTTON" = "연결";
+"HIDE_CONNECT_BUTTON" = "비디오 아래 연결 버튼 숨기기";
 "HIDE_CONNECT_BUTTON_DESC" = "비디오 재생기 아래 연결 버튼을 숨깁니다.";
-"HIDE_SHARE_BUTTON" = "공유";
+"HIDE_SHARE_BUTTON" = "비디오 아래 공유 버튼 숨기기";
 "HIDE_SHARE_BUTTON_DESC" = "비디오 재생기 아래 공유 버튼을 숨깁니다.";
-"HIDE_THANKS_BUTTON" = "Thanks";
+"HIDE_THANKS_BUTTON" = "비디오 아래 Thanks 버튼 숨기기";
 "HIDE_THANKS_BUTTON_DESC" = "비디오 재생기 아래 Thanks 버튼을 숨깁니다.";
-"HIDE_SAVE_BUTTON" = "저장";
+"HIDE_SAVE_BUTTON" = "비디오 아래 저장 버튼 숨기기";
 "HIDE_SAVE_BUTTON_DESC" = "비디오 재생기 아래 저장 버튼을 숨깁니다.";
-"HIDE_REPORT_BUTTON" = "신고";
+"HIDE_REPORT_BUTTON" = "비디오 아래 신고 버튼 숨기기";
 "HIDE_REPORT_BUTTON_DESC" = "비디오 재생기 아래 신고 버튼을 숨깁니다.";
 "HIDE_COMMENT_PREVIEWS_UNDER_PLAYER" = "비디오 아래 댓글 미리보기 숨기기";
 "HIDE_COMMENT_PREVIEWS_UNDER_PLAYER_DESC" = "비디오 아래 댓글 미리보기를 보이지 않게 합니다.";
@@ -269,18 +262,16 @@
 
 "APP_SETTINGS_OVERLAY_OPTIONS" = "앱 오버레이 선택사항";
 
-"HIDE_ACCOUNT_SECTION" = "계정";
-"HIDE_AUTOPLAY_SECTION" = "자동재생";
-"HIDE_TRY_NEW_FEATURES_SECTION" = "새로운 기능 사용해 보기";
-"HIDE_VIDEO_QUALITY_PREFERENCES_SECTION" = "동영상 화질 환경설정";
-"HIDE_NOTIFICATIONS_SECTION" = "알림";
-"HIDE_MANAGE_ALL_HISTORY_SECTION" = "모든 기록 관리";
-"HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "YouTube의 내 데이터";
-"HIDE_PRIVACY_SECTION" = "개인정보 보호";
-"HIDE_LIVE_CHAT_SECTION" = "실시간 채팅";
-"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "YouTube Premium 가입";
-
-"UI_INTERFACE_OPTIONS" = "UI 선택사항";
+"HIDE_ACCOUNT_SECTION" = "`계정` 섹션 숨기기";
+"HIDE_AUTOPLAY_SECTION" = "`자동재생` 섹션 숨기기";
+"HIDE_TRY_NEW_FEATURES_SECTION" = "`새 기능 사용해보기` 섹션 숨기기";
+"HIDE_VIDEO_QUALITY_PREFERENCES_SECTION" = "`비디오 화질 설정` 섹션 숨기기";
+"HIDE_NOTIFICATIONS_SECTION" = "`알림` 섹션 숨기기";
+"HIDE_MANAGE_ALL_HISTORY_SECTION" = "`전체 기록 관리` 섹션 숨기기";
+"HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "`YouTube의 내 데이터` 섹션 숨기기";
+"HIDE_PRIVACY_SECTION" = "`공개 설정` 섹션 숨기기";
+"HIDE_LIVE_CHAT_SECTION" = "`실시간 채팅` 섹션 숨기기";
+"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "`YouTube Premium 가입` 섹션 숨기기";
 
 "HIDE_HOME_TAB" = "홈 탭 숨기기";
 
@@ -311,7 +302,7 @@
 "YTNOMODERNUI" = "특정 UI 관련 변경 사용 (YTNoModernUI)";
 "YTNOMODERNUI_DESC" = "새로 변경된 앱의 선택사항을 변경해 예전 버전처럼 보이게 합니다. 앱을 다시 시작해야 합니다.";
 "ENABLE_APP_VERSION_SPOOFER" = "앱 버전 속이기";
-"ENABLE_APP_VERSION_SPOOFER_DESC" = "YouTube가 다른 앱 버전을 보고하도록 합니다.";
+"ENABLE_APP_VERSION_SPOOFER_DESC" = "앱의 버전을 속여 선호하는 버전을 아래에서 선택할 수 있게 합니다. 앱을 다시 시작해야 합니다.";
 "VERSION_SPOOFER_SELECTOR" = "버전 선택";
 
 "ADBLOCK_WORKAROUND_LITE" = "AdBlock 해결 (Lite)";
@@ -322,7 +313,7 @@
 "ADBLOCK_WORKAROUND_DESC" = "더 강력한 광고차단 코드를 사용합니다.";
 
 "FIX_PLAYBACK_ISSUES" = "Fix playback issues";
-"FIX_PLAYBACK_ISSUES_DESC" = "일부 오류가 발생하면 자동으로 재생을 다시 시도합니다.";
+"FIX_PLAYBACK_ISSUES_DESC" = "Automatically recovers playback when a video stops or errors out mid-playback (e.g. after about a minute). Recommended for everyone.";
 "FAKE_PREMIUM" = "가짜 Premium";
 "FAKE_PREMIUM_DESC" = "You 탭에 프리미엄 로고와 가짜 버튼을 보여줍니다.";
 "FAKE_PREMIUM_WARNING" = "*You* 탭은 v%@ 버전에는 없으므로 가자 버튼을 표시할 수 없습니다.\n하지만 *가짜 프리미엄 로고*는 보여줍니다.";
@@ -396,19 +387,8 @@
 "SETTINGS_BOTTOM_BAR" = "하단 표시줄";
 "SETTINGS_NOTIFICATIONS_TAB" = "알림 탭";
 "SETTINGS_OTHER_CONTROLS" = "기타 컨트롤";
-"SETTINGS_THEME" = "테마";
 "SETTINGS_APP" = "앱";
 "SETTINGS_LOGO" = "YouTube 로고";
-"SETTINGS_HIDE_SECTIONS" = "항목 숨기기";
 "SETTINGS_SETTINGS" = "설정";
 "SETTINGS_TROUBLESHOOTING" = "문제 해결";
 "SETTINGS_MOVE_TO_YOUMOD" = "YouMod로 이전";
-"SETTINGS_HIDE_SECTIONS_FORMAT" = "설정에서 %@ 숨기기";
-"SETTINGS_HIDE_BUTTONS_FORMAT" = "동영상 아래 %@ 버튼 숨기기";
-"SETTINGS_HIDE_SHORTS_FORMAT" = "Shorts에서 %@ 숨기기";
-"SETTINGS_VERSION" = "버전";
-"SETTINGS_LOGS" = "디버그 로그 내보내기";
-"SETTINGS_CACHE" = "캐시 삭제";
-"SETTINGS_TAB_POSITION" = "알림 탭 위치";
-"SETTINGS_TAB_POSITION_DESC" = "탭하여 위치를 변경하세요.";
-"SETTINGS_TAB_END" = "마지막";

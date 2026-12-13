@@ -3,9 +3,6 @@
 #import <YouTubeHeader/YTSettingsViewController.h>
 
 @interface UYESettingsGroup : NSObject
-@property(nonatomic, copy) NSString *note;
-// Give short labels like "Share" their context back outside this group.
-@property(nonatomic, copy) NSString *searchFormat;
 - (void)addLink:(YTSettingsSectionItem *)item;
 - (void)addItem:(YTSettingsSectionItem *)item;
 - (void)addSwitch:(NSString *)title description:(NSString *)description key:(NSString *)key
