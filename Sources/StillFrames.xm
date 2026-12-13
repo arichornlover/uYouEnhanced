@@ -1,5 +1,6 @@
 #import "uYouPlus.h"
 #import "UYTLog.h"
+#import <objc/runtime.h>
 
 // Issue #1061: replace creator covers with one of YouTube's own auto-generated
 // still frames. i.ytimg.com exposes three landscape frames per video (hq1/hq2/
@@ -8,6 +9,15 @@
 // URL swap Clickbait Remover performs in the browser, so no extra network calls
 // or DeArrow account are needed. Opt-in only; the original cover is untouched
 // while the toggle is off.
+//
+// The hook lives on ELMImageNode, the image node behind every Element (ELM) feed
+// cell: Home, Subscriptions, Search, Channel, History, Related, Playlists and
+// Shorts cards. Rewriting in -downloadImageWithURL:... and
+// -cachedImageWithURL:... catches the exact URL the node fetches or looks up in
+// its cache. A global NSURL hook misses YouTube 17+ URLs built through
+// NSURLComponents or +URLWithString:encodingInvalidCharacters:, and the node can
+// still hit its own cache under the original cover URL. UIView/_ASDisplayView
+// only host the node; they never see the image URL themselves.
 //
 // The frame names are the ones the browser extension recognises. Chapter covers
 // ("hqdefault_26000.jpg") and live-stream covers are left alone because they do
@@ -64,21 +74,58 @@ static NSString *UYTStillFrameURLString(NSString *string) {
     return [NSString stringWithFormat:@"%@%@2.%@%@", prefix, kind, extension, query];
 }
 
-%hook NSURL
+static NSURL *UYTStillFrameValue(id URL) {
+    NSString *string = nil;
+    if ([URL isKindOfClass:[NSURL class]]) {
+        string = [(NSURL *)URL absoluteString];
+    } else if ([URL isKindOfClass:[NSString class]]) {
+        string = (NSString *)URL;
+    }
 
-+ (instancetype)URLWithString:(NSString *)URLString {
-    if (IS_ENABLED(kReplaceThumbnailsWithStillFrames)) {
-        NSString *replacement = UYTStillFrameURLString(URLString);
-        if (replacement) {
-            static BOOL logged;
-            if (!logged) {
-                logged = YES;
-                UYTDebugInfo(@"[StillFrames] rewriting thumbnails, e.g. %@ -> %@", URLString, replacement);
-            }
-            return %orig(replacement);
+    NSString *replacementString = UYTStillFrameURLString(string);
+    if (replacementString.length == 0) return nil;
+
+    NSURL *replacement = [NSURL URLWithString:replacementString];
+    if (replacement != nil) {
+        static BOOL logged;
+        if (!logged) {
+            logged = YES;
+            UYTDebugInfo(@"[StillFrames] rewriting thumbnails, e.g. %@ -> %@", string, replacementString);
         }
     }
-    return %orig;
+    return replacement;
+}
+
+%group gStillFramesELM
+
+%hook ELMImageNode
+
+- (id)downloadImageWithURL:(id)URL shouldRetry:(BOOL)shouldRetry callbackQueue:(id)callbackQueue downloadProgress:(id)progress completion:(id)completion {
+    if (!IS_ENABLED(kReplaceThumbnailsWithStillFrames)) {
+        return %orig;
+    }
+    id replacement = UYTStillFrameValue(URL);
+    return %orig(replacement ?: URL, shouldRetry, callbackQueue, progress, completion);
+}
+
+- (void)cachedImageWithURL:(id)URL callbackQueue:(id)callbackQueue completion:(id)completion {
+    if (!IS_ENABLED(kReplaceThumbnailsWithStillFrames)) {
+        %orig;
+        return;
+    }
+    id replacement = UYTStillFrameValue(URL);
+    %orig(replacement ?: URL, callbackQueue, completion);
 }
 
 %end
+%end
+
+%ctor {
+    Class imageNodeClass = objc_getClass("ELMImageNode");
+    if (imageNodeClass != Nil &&
+        class_getInstanceMethod(imageNodeClass, @selector(downloadImageWithURL:shouldRetry:callbackQueue:downloadProgress:completion:)) != NULL) {
+        %init(gStillFramesELM);
+    } else {
+        UYTDebugWarn(@"[StillFrames] ELMImageNode download method is unavailable; still frames disabled");
+    }
+}
