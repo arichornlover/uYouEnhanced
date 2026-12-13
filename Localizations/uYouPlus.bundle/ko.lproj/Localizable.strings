@@ -16,7 +16,6 @@
 // App appearance
 "APP_THEME" = "🎨 앱 테마";
 
-"APP_PERSONALIZATION" = "📺 App Personalization";
 "THEME_OPTIONS" = "테마 설정";
 
 "DARK_THEME" = "다크 모드 테마";
@@ -35,7 +34,6 @@
 "OLED_KEYBOARD_DESC" = "";
 
 // Video player options
-"VIDEO_PLAYER_OPTIONS" = "⏯️ 비디오 재생 설정";
 
 "SLIDE_TO_SEEK" = "밀어서 탐색하기 사용";
 "SLIDE_TO_SEEK_DESC" = "밀기 동작으로 탐색하는 기능을 복원합니다.";
@@ -68,7 +66,6 @@
 "REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC" = "Open uYou's download menu instead of YouTube's when tapping Download.";
 
 // Video controls overlay options
-"VIDEO_CONTROLS_OVERLAY_OPTIONS" = "📹 비디오 재생 오버레이 설정";
 
 "HIDE_AUTOPLAY_SWITCH" = "자동재생 스위치 숨기기";
 "HIDE_AUTOPLAY_SWITCH_DESC" = "";
@@ -101,7 +98,6 @@
 "HIDE_RIGHT_PANEL_DESC" = "가로모드에서 오른쪽 패널 (댓글, 실시간 채팅 등...)을 숨깁니다.";
 
 // Shorts controls overlay options
-"SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 Shorts 재생 오버레이 설정";
 
 "HIDE_SUPER_THANKS" = "'Super Thanks 구매' 배너 숨기기";
 "HIDE_SUPER_THANKS_DESC" = "";
@@ -113,7 +109,6 @@
 "DISABLE_RESUME_TO_SHORTS_DESC" = "Shorts를 시청하는 도중 앱을 닫을 때, 다시 앱을 열어도 Shorts 영상이 자동재생되지 않도록 합니다.";
 
 // Miscellaneous
-"MISCELLANEOUS" = "🔎 기타 설정";
 
 "HIDE_UYOU" = "uYou 탭 숨기기";
 "HIDE_ISPONSORBLOCK" = "iSponsorBlock 버튼 숨기기";
@@ -246,8 +241,6 @@
 "HIDE_SHORTS_STATS_BUTTON" = "Hide Stats for Nerds Button on Shorts";
 "HIDE_SHORTS_STATS_BUTTON_DESC" = "Hides the Stats for Nerds button when a Short is paused.";
 
-"VIDEO_PLAYER_BUTTON_OPTIONS" = "비디오 재생 버튼 선택사항";
-
 "RED_SUBSCRIBE_BUTTON" = "빨간색 구독 버튼";
 "RED_SUBSCRIBE_BUTTON_DESC" = "구독 버튼의 색상을 빨간색으로 되돌립니다.";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER" = "재생기 아래 버튼모음 숨기기";
@@ -279,8 +272,6 @@
 "HIDE_PRIVACY_SECTION" = "`공개 설정` 섹션 숨기기";
 "HIDE_LIVE_CHAT_SECTION" = "`실시간 채팅` 섹션 숨기기";
 "HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "`YouTube Premium 가입` 섹션 숨기기";
-
-"UI_INTERFACE_OPTIONS" = "UI 선택사항";
 
 "HIDE_HOME_TAB" = "홈 탭 숨기기";
 
@@ -360,3 +351,44 @@
 
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "썸네일을 정지 화면으로 바꾸기";
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "피드와 동영상 목록에서 제작자의 썸네일 대신 동영상에서 자동 생성된 정지 화면을 표시합니다. 클릭베이트를 피하는 데 도움이 됩니다. 앱을 다시 시작해야 합니다.";
+
+// Settings categories
+"SETTINGS_PLAYBACK" = "재생";
+"SETTINGS_PLAYER_CONTROLS" = "플레이어 컨트롤";
+"SETTINGS_BELOW_VIDEO" = "동영상 아래";
+"SETTINGS_SHORTS" = "Shorts";
+"SETTINGS_FEED" = "피드 및 기록";
+"SETTINGS_NAVIGATION" = "탭 및 탐색";
+"SETTINGS_APPEARANCE" = "화면 모양";
+"SETTINGS_YOUTUBE" = "YouTube 설정";
+"SETTINGS_ADVANCED" = "고급 설정 및 백업";
+"SETTINGS_HELP" = "도움말 및 정보";
+"SETTINGS_PLAYBACK_DESC" = "오디오, 전체 화면, 제스처 및 미니플레이어";
+"SETTINGS_PLAYER_CONTROLS_DESC" = "동영상 위의 버튼 및 오버레이";
+"SETTINGS_BELOW_VIDEO_DESC" = "작업, 댓글 및 추천 동영상";
+"SETTINGS_SHORTS_DESC" = "재생, 화질 및 버튼";
+"SETTINGS_FEED_DESC" = "썸네일, 업로드 날짜 및 필터";
+"SETTINGS_NAVIGATION_DESC" = "알림, 하단 표시줄 및 메뉴";
+"SETTINGS_APPEARANCE_DESC" = "테마, 색상 및 앱 아이콘";
+"SETTINGS_YOUTUBE_DESC" = "숨길 항목 선택";
+"SETTINGS_AUDIO_TIME" = "오디오 및 시간";
+"SETTINGS_MINIPLAYER" = "미니플레이어";
+"SETTINGS_SEEKING" = "탐색";
+"SETTINGS_FULLSCREEN" = "전체 화면";
+"SETTINGS_BUTTONS" = "버튼";
+"SETTINGS_PROGRESS" = "진행률 표시줄";
+"SETTINGS_OVERLAYS" = "오버레이";
+"SETTINGS_VIDEO_PAGE" = "동영상 페이지";
+"SETTINGS_HIDE_BUTTONS" = "버튼 숨기기";
+"SETTINGS_HIDE_SHORTS" = "Shorts에서 숨기기";
+"SETTINGS_THUMBNAILS" = "썸네일";
+"SETTINGS_FEED_FILTERS" = "피드 필터";
+"SETTINGS_MENUS_CHANNELS" = "메뉴 및 채널";
+"SETTINGS_BOTTOM_BAR" = "하단 표시줄";
+"SETTINGS_NOTIFICATIONS_TAB" = "알림 탭";
+"SETTINGS_OTHER_CONTROLS" = "기타 컨트롤";
+"SETTINGS_APP" = "앱";
+"SETTINGS_LOGO" = "YouTube 로고";
+"SETTINGS_SETTINGS" = "설정";
+"SETTINGS_TROUBLESHOOTING" = "문제 해결";
+"SETTINGS_MOVE_TO_YOUMOD" = "YouMod로 이전";

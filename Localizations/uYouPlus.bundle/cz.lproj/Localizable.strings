@@ -16,7 +16,6 @@
 // App appearance
 "APP_THEME" = "🎨 App appearance";
 
-"APP_PERSONALIZATION" = "📺 App Personalization";
 "THEME_OPTIONS" = "Theme Options";
 
 "DARK_THEME" = "Dark theme";
@@ -35,7 +34,6 @@
 "OLED_KEYBOARD_DESC" = "Mohou se vyskytnout chyby. Je potřeba restart aplikace.";
 
 // Video player options
-"VIDEO_PLAYER_OPTIONS" = "⏯️ Video player options";
 
 "SLIDE_TO_SEEK" = "Enable slide to seek";
 "SLIDE_TO_SEEK_DESC" = "Restore the slide-to-seek gesture on the progress bar. App restart is required.";
@@ -68,7 +66,6 @@
 "REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC" = "Open uYou's download menu instead of YouTube's when tapping Download.";
 
 // Video controls overlay options
-"VIDEO_CONTROLS_OVERLAY_OPTIONS" = "📹 Video Controls Overlay Options";
 
 "HIDE_AUTOPLAY_SWITCH" = "Skrýt přepínač automatického přehrávání";
 "HIDE_AUTOPLAY_SWITCH_DESC" = "Skryje přepínač automatického přehrávání v překrytí ovládání videa.";
@@ -101,7 +98,6 @@
 "HIDE_RIGHT_PANEL_DESC" = "Hides right panels (e.g., comments, live chat, etc.) in landscape";
 
 // Shorts controls overlay options
-"SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 Shorts controls overlay options";
 
 "HIDE_SUPER_THANKS" = "Hide \"Buy Super Thanks\" banner";
 "HIDE_SUPER_THANKS_DESC" = "";
@@ -113,7 +109,6 @@
 "DISABLE_RESUME_TO_SHORTS_DESC" = "If you close YouTube while watching Shorts, this prevents it from automatically resuming the next time you reopen the app";
 
 // Miscellaneous
-"MISCELLANEOUS" = "🔎 Miscellaneous";
 
 "HIDE_UYOU" = "Hide uYou tab";
 "HIDE_ISPONSORBLOCK" = "Hide iSponsorBlock button";
@@ -246,8 +241,6 @@
 "HIDE_SHORTS_STATS_BUTTON" = "Hide Stats for Nerds Button on Shorts";
 "HIDE_SHORTS_STATS_BUTTON_DESC" = "Hides the Stats for Nerds button when a Short is paused.";
 
-"VIDEO_PLAYER_BUTTON_OPTIONS" = "Video Player Button Options";
-
 "RED_SUBSCRIBE_BUTTON" = "Red Subscribe Button";
 "RED_SUBSCRIBE_BUTTON_DESC" = "Restores the Subscribe Button Color to be Red.";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER" = "Hide Button Containers under player";
@@ -279,8 +272,6 @@
 "HIDE_PRIVACY_SECTION" = "Hide `Privacy` Section";
 "HIDE_LIVE_CHAT_SECTION" = "Hide `Live Chat` Section";
 "HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "Hide `Get YouTube Premium` Section";
-
-"UI_INTERFACE_OPTIONS" = "UI Interface Options";
 
 "HIDE_HOME_TAB" = "Hide Home Tab";
 
@@ -360,3 +351,44 @@
 
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "Nahradit miniatury statickými snímky";
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "Zobrazí automaticky vytvořený statický snímek z videa místo miniatury od tvůrce ve feedech a seznamech videí. Pomáhá vyhnout se clickbaitům. Je vyžadován restart aplikace.";
+
+// Settings categories
+"SETTINGS_PLAYBACK" = "Přehrávání";
+"SETTINGS_PLAYER_CONTROLS" = "Ovládání přehrávače";
+"SETTINGS_BELOW_VIDEO" = "Pod videem";
+"SETTINGS_SHORTS" = "Shorts";
+"SETTINGS_FEED" = "Kanál a historie";
+"SETTINGS_NAVIGATION" = "Karty a navigace";
+"SETTINGS_APPEARANCE" = "Vzhled";
+"SETTINGS_YOUTUBE" = "Nastavení YouTube";
+"SETTINGS_ADVANCED" = "Pokročilé a zálohování";
+"SETTINGS_HELP" = "Nápověda a informace";
+"SETTINGS_PLAYBACK_DESC" = "Zvuk, celá obrazovka, gesta a minipřehrávač";
+"SETTINGS_PLAYER_CONTROLS_DESC" = "Tlačítka a překryvné prvky ve videu";
+"SETTINGS_BELOW_VIDEO_DESC" = "Akce, komentáře a doporučená videa";
+"SETTINGS_SHORTS_DESC" = "Přehrávání, kvalita a tlačítka";
+"SETTINGS_FEED_DESC" = "Miniatury, data nahrání a filtry";
+"SETTINGS_NAVIGATION_DESC" = "Oznámení, dolní lišta a nabídky";
+"SETTINGS_APPEARANCE_DESC" = "Motiv, barvy a ikona aplikace";
+"SETTINGS_YOUTUBE_DESC" = "Vyberte sekce, které chcete skrýt";
+"SETTINGS_AUDIO_TIME" = "Zvuk a čas";
+"SETTINGS_MINIPLAYER" = "Minipřehrávač";
+"SETTINGS_SEEKING" = "Posouvání";
+"SETTINGS_FULLSCREEN" = "Celá obrazovka";
+"SETTINGS_BUTTONS" = "Tlačítka";
+"SETTINGS_PROGRESS" = "Ukazatel průběhu";
+"SETTINGS_OVERLAYS" = "Překryvné prvky";
+"SETTINGS_VIDEO_PAGE" = "Stránka videa";
+"SETTINGS_HIDE_BUTTONS" = "Skrýt tlačítka";
+"SETTINGS_HIDE_SHORTS" = "Skrýt v Shorts";
+"SETTINGS_THUMBNAILS" = "Miniatury";
+"SETTINGS_FEED_FILTERS" = "Filtry obsahu";
+"SETTINGS_MENUS_CHANNELS" = "Nabídky a kanály";
+"SETTINGS_BOTTOM_BAR" = "Dolní lišta";
+"SETTINGS_NOTIFICATIONS_TAB" = "Karta Oznámení";
+"SETTINGS_OTHER_CONTROLS" = "Další ovládací prvky";
+"SETTINGS_APP" = "Aplikace";
+"SETTINGS_LOGO" = "Logo YouTube";
+"SETTINGS_SETTINGS" = "Nastavení";
+"SETTINGS_TROUBLESHOOTING" = "Řešení problémů";
+"SETTINGS_MOVE_TO_YOUMOD" = "Přechod na YouMod";

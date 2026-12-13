@@ -16,7 +16,6 @@
 // App appearance
 "APP_THEME" = "🎨 App 主题";
 
-"APP_PERSONALIZATION" = "📺 App Personalization";
 "THEME_OPTIONS" = "主题选项";
 
 "DARK_THEME" = "深色模式主题";
@@ -35,7 +34,6 @@
 "OLED_KEYBOARD_DESC" = "在某些情况下可能不会正常工作。更改本设置后需要重启 App。";
 
 // Video player options
-"VIDEO_PLAYER_OPTIONS" = "⏯️ 视频播放器选项";
 
 "SLIDE_TO_SEEK" = "启用Slide以搜索";
 "SLIDE_TO_SEEK_DESC" = "Bring back the Slide to seek gesture";
@@ -68,7 +66,6 @@
 "REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC" = "Open uYou's download menu instead of YouTube's when tapping Download.";
 
 // Video controls overlay options
-"VIDEO_CONTROLS_OVERLAY_OPTIONS" = "📹 视频播放器控制界面选项";
 
 "HIDE_AUTOPLAY_SWITCH" = "隐藏自动播放模式开关";
 "HIDE_AUTOPLAY_SWITCH_DESC" = "隐藏视频播放器控制界面上的自动播放开关。";
@@ -101,7 +98,6 @@
 "HIDE_RIGHT_PANEL_DESC" = "更改本设置后需要重启App。";
 
 // Shorts controls overlay options
-"SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 Shorts 短片播放器选项";
 
 "HIDE_SUPER_THANKS" = "隐藏“购买超级感谢”横幅";
 "HIDE_SUPER_THANKS_DESC" = "隐藏出现在部分 Shorts 短片中的“购买超级感谢”横幅。";
@@ -113,7 +109,6 @@
 "DISABLE_RESUME_TO_SHORTS_DESC" = "若您在观看 Shorts 短片时关闭了 YouTube，下次启动时将不再自动进入 Shorts 短片分区。";
 
 // Miscellaneous
-"MISCELLANEOUS" = "🔎 其它选项";
 
 "HIDE_UYOU" = "隐藏 uYou 标签页";
 "HIDE_ISPONSORBLOCK" = "隐藏 iSponsorBlock 按钮";
@@ -246,8 +241,6 @@
 "HIDE_SHORTS_STATS_BUTTON" = "Hide Stats for Nerds Button on Shorts";
 "HIDE_SHORTS_STATS_BUTTON_DESC" = "Hides the Stats for Nerds button when a Short is paused.";
 
-"VIDEO_PLAYER_BUTTON_OPTIONS" = "视频播放按钮修改选项";
-
 "RED_SUBSCRIBE_BUTTON" = "关注按钮恢复成红色";
 "RED_SUBSCRIBE_BUTTON_DESC" = "";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER" = "Hide Button Containers under player";
@@ -279,8 +272,6 @@
 "HIDE_PRIVACY_SECTION" = "隐藏 `隐私` 项";
 "HIDE_LIVE_CHAT_SECTION" = "隐藏 `Live Chat` 项";
 "HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "隐藏 `获取 YouTube Premium` 项";
-
-"UI_INTERFACE_OPTIONS" = "UI Interface Options";
 
 "HIDE_HOME_TAB" = "隐藏 Home Tab";
 
@@ -360,3 +351,44 @@
 
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "用静态画面替换缩略图";
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "在动态和视频列表中显示视频自动生成的静态画面，而不是创作者的缩略图。有助于避免标题党。需要重启应用。";
+
+// Settings categories
+"SETTINGS_PLAYBACK" = "播放";
+"SETTINGS_PLAYER_CONTROLS" = "播放器控件";
+"SETTINGS_BELOW_VIDEO" = "视频下方";
+"SETTINGS_SHORTS" = "Shorts";
+"SETTINGS_FEED" = "动态与历史记录";
+"SETTINGS_NAVIGATION" = "标签页与导航";
+"SETTINGS_APPEARANCE" = "外观";
+"SETTINGS_YOUTUBE" = "YouTube 设置";
+"SETTINGS_ADVANCED" = "高级设置与备份";
+"SETTINGS_HELP" = "帮助与关于";
+"SETTINGS_PLAYBACK_DESC" = "音频、全屏、手势和迷你播放器";
+"SETTINGS_PLAYER_CONTROLS_DESC" = "视频上的按钮和叠加内容";
+"SETTINGS_BELOW_VIDEO_DESC" = "操作、评论和推荐视频";
+"SETTINGS_SHORTS_DESC" = "播放、画质和按钮";
+"SETTINGS_FEED_DESC" = "缩略图、上传日期和过滤器";
+"SETTINGS_NAVIGATION_DESC" = "通知、底栏和菜单";
+"SETTINGS_APPEARANCE_DESC" = "主题、颜色和应用图标";
+"SETTINGS_YOUTUBE_DESC" = "选择要隐藏的设置项";
+"SETTINGS_AUDIO_TIME" = "音频和时间";
+"SETTINGS_MINIPLAYER" = "迷你播放器";
+"SETTINGS_SEEKING" = "快进与快退";
+"SETTINGS_FULLSCREEN" = "全屏";
+"SETTINGS_BUTTONS" = "按钮";
+"SETTINGS_PROGRESS" = "进度条";
+"SETTINGS_OVERLAYS" = "叠加内容";
+"SETTINGS_VIDEO_PAGE" = "视频页面";
+"SETTINGS_HIDE_BUTTONS" = "隐藏按钮";
+"SETTINGS_HIDE_SHORTS" = "在 Shorts 中隐藏";
+"SETTINGS_THUMBNAILS" = "缩略图";
+"SETTINGS_FEED_FILTERS" = "动态过滤器";
+"SETTINGS_MENUS_CHANNELS" = "菜单和频道";
+"SETTINGS_BOTTOM_BAR" = "底栏";
+"SETTINGS_NOTIFICATIONS_TAB" = "通知标签页";
+"SETTINGS_OTHER_CONTROLS" = "其他控件";
+"SETTINGS_APP" = "应用";
+"SETTINGS_LOGO" = "YouTube 徽标";
+"SETTINGS_SETTINGS" = "设置";
+"SETTINGS_TROUBLESHOOTING" = "故障排除";
+"SETTINGS_MOVE_TO_YOUMOD" = "迁移到 YouMod";

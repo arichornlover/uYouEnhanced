@@ -16,7 +16,6 @@
 // App appearance
 "APP_THEME" = "🎨 Giao diện của ứng dụng";
 
-"APP_PERSONALIZATION" = "📺 App Personalization";
 "THEME_OPTIONS" = "Tùy chọn giao diện";
 
 "DARK_THEME" = "Giao diện tối";
@@ -35,7 +34,6 @@
 "OLED_KEYBOARD_DESC" = "";
 
 // Video player options
-"VIDEO_PLAYER_OPTIONS" = "⏯️ Tùy chọn trình phát video";
 
 "SLIDE_TO_SEEK" = "Vuốt để tua";
 "SLIDE_TO_SEEK_DESC" = "Đem lại cử chỉ vuốt để tua như trước đây.";
@@ -68,7 +66,6 @@
 "REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC" = "Open uYou's download menu instead of YouTube's when tapping Download.";
 
 // Video controls overlay options
-"VIDEO_CONTROLS_OVERLAY_OPTIONS" = "📹 Tùy chọn hiển thị trong trình phát video";
 
 "HIDE_AUTOPLAY_SWITCH" = "Ẩn nút Tự động phát";
 "HIDE_AUTOPLAY_SWITCH_DESC" = "Ẩn nút Tự động phát trong trình phát video.";
@@ -101,7 +98,6 @@
 "HIDE_RIGHT_PANEL_DESC" = "Ẩn bảng điều khiển bên phải khi ở chế độ toàn màn hình. Cần khởi động lại ứng dụng.";
 
 // Shorts controls overlay options
-"SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 Tùy chọn hiển thị trong Shorts";
 
 "HIDE_SUPER_THANKS" = "Ẩn biểu ngữ 'Mua ảnh động Super Thanks'";
 "HIDE_SUPER_THANKS_DESC" = "Ẩn biểu ngữ 'Mua ảnh động Super Thanks'.";
@@ -113,7 +109,6 @@
 "DISABLE_RESUME_TO_SHORTS_DESC" = "Nếu bạn thoát YouTube trong khi đang xem video Shorts, video Shorts đó sẽ không tự động phát khi bạn mở lại YouTube.";
 
 // Miscellaneous
-"MISCELLANEOUS" = "🔎 Cài đặt khác";
 
 "HIDE_UYOU" = "Hide uYou tab";
 "HIDE_ISPONSORBLOCK" = "Hide iSponsorBlock button";
@@ -246,8 +241,6 @@
 "HIDE_SHORTS_STATS_BUTTON" = "Hide Stats for Nerds Button on Shorts";
 "HIDE_SHORTS_STATS_BUTTON_DESC" = "Hides the Stats for Nerds button when a Short is paused.";
 
-"VIDEO_PLAYER_BUTTON_OPTIONS" = "Video Player Button Options";
-
 "RED_SUBSCRIBE_BUTTON" = "Red Subscribe Button";
 "RED_SUBSCRIBE_BUTTON_DESC" = "Restores the Subscribe Button Color to be Red.";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER" = "Hide Button Containers under player";
@@ -279,8 +272,6 @@
 "HIDE_PRIVACY_SECTION" = "Hide `Privacy` Section";
 "HIDE_LIVE_CHAT_SECTION" = "Hide `Live Chat` Section";
 "HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "Hide `Get YouTube Premium` Section";
-
-"UI_INTERFACE_OPTIONS" = "UI Interface Options";
 
 "HIDE_HOME_TAB" = "Hide Home Tab";
 
@@ -360,3 +351,44 @@
 
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "Thay thế hình thu nhỏ bằng khung hình tĩnh";
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "Hiển thị khung hình tĩnh được tạo tự động từ video thay vì hình thu nhỏ của người sáng tạo trong bảng tin và danh sách video. Giúp tránh tiêu đề giật gân. Cần khởi động lại ứng dụng.";
+
+// Settings categories
+"SETTINGS_PLAYBACK" = "Phát video";
+"SETTINGS_PLAYER_CONTROLS" = "Điều khiển trình phát";
+"SETTINGS_BELOW_VIDEO" = "Bên dưới video";
+"SETTINGS_SHORTS" = "Shorts";
+"SETTINGS_FEED" = "Trang nội dung và nhật ký";
+"SETTINGS_NAVIGATION" = "Thẻ và điều hướng";
+"SETTINGS_APPEARANCE" = "Giao diện";
+"SETTINGS_YOUTUBE" = "Cài đặt YouTube";
+"SETTINGS_ADVANCED" = "Nâng cao và sao lưu";
+"SETTINGS_HELP" = "Trợ giúp và giới thiệu";
+"SETTINGS_PLAYBACK_DESC" = "Âm thanh, toàn màn hình, cử chỉ và trình phát thu nhỏ";
+"SETTINGS_PLAYER_CONTROLS_DESC" = "Nút và lớp phủ trên video";
+"SETTINGS_BELOW_VIDEO_DESC" = "Thao tác, bình luận và video đề xuất";
+"SETTINGS_SHORTS_DESC" = "Phát, chất lượng và các nút";
+"SETTINGS_FEED_DESC" = "Hình thu nhỏ, ngày tải lên và bộ lọc";
+"SETTINGS_NAVIGATION_DESC" = "Thông báo, thanh dưới cùng và trình đơn";
+"SETTINGS_APPEARANCE_DESC" = "Giao diện, màu sắc và biểu tượng ứng dụng";
+"SETTINGS_YOUTUBE_DESC" = "Chọn các mục cần ẩn";
+"SETTINGS_AUDIO_TIME" = "Âm thanh và thời gian";
+"SETTINGS_MINIPLAYER" = "Trình phát thu nhỏ";
+"SETTINGS_SEEKING" = "Tua";
+"SETTINGS_FULLSCREEN" = "Toàn màn hình";
+"SETTINGS_BUTTONS" = "Nút";
+"SETTINGS_PROGRESS" = "Thanh tiến trình";
+"SETTINGS_OVERLAYS" = "Lớp phủ";
+"SETTINGS_VIDEO_PAGE" = "Trang video";
+"SETTINGS_HIDE_BUTTONS" = "Ẩn các nút";
+"SETTINGS_HIDE_SHORTS" = "Ẩn trên Shorts";
+"SETTINGS_THUMBNAILS" = "Hình thu nhỏ";
+"SETTINGS_FEED_FILTERS" = "Bộ lọc nội dung";
+"SETTINGS_MENUS_CHANNELS" = "Trình đơn và kênh";
+"SETTINGS_BOTTOM_BAR" = "Thanh dưới cùng";
+"SETTINGS_NOTIFICATIONS_TAB" = "Thẻ Thông báo";
+"SETTINGS_OTHER_CONTROLS" = "Điều khiển khác";
+"SETTINGS_APP" = "Ứng dụng";
+"SETTINGS_LOGO" = "Biểu trưng YouTube";
+"SETTINGS_SETTINGS" = "Cài đặt";
+"SETTINGS_TROUBLESHOOTING" = "Khắc phục sự cố";
+"SETTINGS_MOVE_TO_YOUMOD" = "Chuyển sang YouMod";

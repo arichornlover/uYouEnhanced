@@ -16,7 +16,6 @@
 // App appearance
 "APP_THEME" = "🎨 App appearance";
 
-"APP_PERSONALIZATION" = "📺 App Personalization";
 "THEME_OPTIONS" = "Theme options";
 
 "DARK_THEME" = "Dark theme";
@@ -35,7 +34,6 @@
 "OLED_KEYBOARD_DESC" = "";
 
 // Video player options
-"VIDEO_PLAYER_OPTIONS" = "⏯️ Video player options";
 
 "SLIDE_TO_SEEK" = "Enable slide to seek";
 "SLIDE_TO_SEEK_DESC" = "Restore the slide-to-seek gesture on the progress bar. App restart is required.";
@@ -68,7 +66,6 @@
 "REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC" = "Open uYou's download menu instead of YouTube's when tapping Download.";
 
 // Video controls overlay options
-"VIDEO_CONTROLS_OVERLAY_OPTIONS" = "📹 Video controls overlay options";
 
 "HIDE_AUTOPLAY_SWITCH" = "הסתר את כפתור ההפעלה האוטומטית";
 "HIDE_AUTOPLAY_SWITCH_DESC" = "הסתר את כפתור ההפעלה האוטומטית בתצוגת השליטה בסרטון.";
@@ -101,7 +98,6 @@
 "HIDE_RIGHT_PANEL_DESC" = "Hides right panels (e.g., comments, live chat, etc.) in landscape";
 
 // Shorts controls overlay options
-"SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 Shorts controls overlay options";
 
 "HIDE_SUPER_THANKS" = "Hide \"Buy Super Thanks\" banner";
 "HIDE_SUPER_THANKS_DESC" = "";
@@ -113,7 +109,6 @@
 "DISABLE_RESUME_TO_SHORTS_DESC" = "If you close YouTube while watching Shorts, this prevents it from automatically resuming the next time you reopen the app";
 
 // Miscellaneous
-"MISCELLANEOUS" = "🔎 Miscellaneous";
 
 "HIDE_UYOU" = "Hide uYou tab";
 "HIDE_ISPONSORBLOCK" = "Hide iSponsorBlock button";
@@ -246,8 +241,6 @@
 "HIDE_SHORTS_STATS_BUTTON" = "Hide Stats for Nerds Button on Shorts";
 "HIDE_SHORTS_STATS_BUTTON_DESC" = "Hides the Stats for Nerds button when a Short is paused.";
 
-"VIDEO_PLAYER_BUTTON_OPTIONS" = "Video Player Button Options";
-
 "RED_SUBSCRIBE_BUTTON" = "Red Subscribe Button";
 "RED_SUBSCRIBE_BUTTON_DESC" = "Restores the Subscribe Button Color to be Red.";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER" = "Hide Button Containers under player";
@@ -279,8 +272,6 @@
 "HIDE_PRIVACY_SECTION" = "Hide `Privacy` Section";
 "HIDE_LIVE_CHAT_SECTION" = "Hide `Live Chat` Section";
 "HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "Hide `Get YouTube Premium` Section";
-
-"UI_INTERFACE_OPTIONS" = "UI Interface Options";
 
 "HIDE_HOME_TAB" = "Hide Home Tab";
 
@@ -360,3 +351,44 @@
 
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "החלפת תמונות ממוזערות בתמונות נייחות";
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "מציג תמונה נייחת שנוצרה אוטומטית מהסרטון במקום התמונה הממוזערת של היוצר בפידים וברשימות סרטונים. עוזר להימנע מקליקבייט. נדרשת הפעלה מחדש של האפליקציה.";
+
+// Settings categories
+"SETTINGS_PLAYBACK" = "הפעלה";
+"SETTINGS_PLAYER_CONTROLS" = "פקדי הנגן";
+"SETTINGS_BELOW_VIDEO" = "מתחת לסרטון";
+"SETTINGS_SHORTS" = "Shorts";
+"SETTINGS_FEED" = "פיד והיסטוריה";
+"SETTINGS_NAVIGATION" = "כרטיסיות וניווט";
+"SETTINGS_APPEARANCE" = "מראה";
+"SETTINGS_YOUTUBE" = "הגדרות YouTube";
+"SETTINGS_ADVANCED" = "אפשרויות מתקדמות וגיבוי";
+"SETTINGS_HELP" = "עזרה ומידע";
+"SETTINGS_PLAYBACK_DESC" = "שמע, מסך מלא, מחוות ונגן ממוזער";
+"SETTINGS_PLAYER_CONTROLS_DESC" = "לחצנים ושכבות מעל הסרטון";
+"SETTINGS_BELOW_VIDEO_DESC" = "פעולות, תגובות וסרטונים מוצעים";
+"SETTINGS_SHORTS_DESC" = "הפעלה, איכות ולחצנים";
+"SETTINGS_FEED_DESC" = "תמונות ממוזערות, תאריכי העלאה ומסננים";
+"SETTINGS_NAVIGATION_DESC" = "התראות, סרגל תחתון ותפריטים";
+"SETTINGS_APPEARANCE_DESC" = "עיצוב, צבעים וסמל האפליקציה";
+"SETTINGS_YOUTUBE_DESC" = "בחירת הקטעים להסתרה";
+"SETTINGS_AUDIO_TIME" = "שמע וזמן";
+"SETTINGS_MINIPLAYER" = "נגן ממוזער";
+"SETTINGS_SEEKING" = "דילוג בסרטון";
+"SETTINGS_FULLSCREEN" = "מסך מלא";
+"SETTINGS_BUTTONS" = "לחצנים";
+"SETTINGS_PROGRESS" = "סרגל התקדמות";
+"SETTINGS_OVERLAYS" = "שכבות";
+"SETTINGS_VIDEO_PAGE" = "דף הסרטון";
+"SETTINGS_HIDE_BUTTONS" = "הסתרת לחצנים";
+"SETTINGS_HIDE_SHORTS" = "הסתרה ב-Shorts";
+"SETTINGS_THUMBNAILS" = "תמונות ממוזערות";
+"SETTINGS_FEED_FILTERS" = "מסנני פיד";
+"SETTINGS_MENUS_CHANNELS" = "תפריטים וערוצים";
+"SETTINGS_BOTTOM_BAR" = "סרגל תחתון";
+"SETTINGS_NOTIFICATIONS_TAB" = "כרטיסיית ההתראות";
+"SETTINGS_OTHER_CONTROLS" = "פקדים נוספים";
+"SETTINGS_APP" = "אפליקציה";
+"SETTINGS_LOGO" = "לוגו YouTube";
+"SETTINGS_SETTINGS" = "הגדרות";
+"SETTINGS_TROUBLESHOOTING" = "פתרון בעיות";
+"SETTINGS_MOVE_TO_YOUMOD" = "מעבר אל YouMod";

@@ -16,7 +16,6 @@
 // App appearance
 "APP_THEME" = "🎨 アプリのテーマ";
 
-"APP_PERSONALIZATION" = "📺 App Personalization";
 "THEME_OPTIONS" = "テーマの設定";
 
 "DARK_THEME" = "ダークテーマ";
@@ -35,7 +34,6 @@
 "OLED_KEYBOARD_DESC" = "";
 
 // Video player options
-"VIDEO_PLAYER_OPTIONS" = "⏯️ 動画コントロールのオーバーレイ設定";
 
 "SLIDE_TO_SEEK" = "スライドシークを有効化";
 "SLIDE_TO_SEEK_DESC" = "スライドシークジェスチャーを有効にします。";
@@ -68,7 +66,6 @@
 "REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC" = "YouTube のダウンロード機能を uYou のものに置き換えます。";
 
 // Video controls overlay options
-"VIDEO_CONTROLS_OVERLAY_OPTIONS" = "📹 動画コントロールのオーバーレイ設定";
 
 "HIDE_AUTOPLAY_SWITCH" = "自動再生ボタンを非表示";
 "HIDE_AUTOPLAY_SWITCH_DESC" = "";
@@ -101,7 +98,6 @@
 "HIDE_RIGHT_PANEL_DESC" = "全画面表示で、右パネル(概要欄やチャットなど)を非表示にします。";
 
 // Shorts controls overlay options
-"SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 ショートのオーバーレイ設定";
 
 "HIDE_SUPER_THANKS" = "[Super Thanks を購入] バナーを非表示";
 "HIDE_SUPER_THANKS_DESC" = "[Super Thanks を購入] バナーを非表示にします";
@@ -113,7 +109,6 @@
 "DISABLE_RESUME_TO_SHORTS_DESC" = "ショートを視聴中にアプリを終了し、再度開いた際にショートが再開されるのを防ぎます。";
 
 // Miscellaneous
-"MISCELLANEOUS" = "🔎 その他";
 
 "HIDE_UYOU" = "uYou タブを非表示";
 "HIDE_ISPONSORBLOCK" = "iSponsorBlock ボタンを非表示";
@@ -246,8 +241,6 @@
 "HIDE_SHORTS_STATS_BUTTON" = "ショートの [統計情報] ボタンを非表示";
 "HIDE_SHORTS_STATS_BUTTON_DESC" = "ショートの一時停止中に表示される [統計情報] ボタンを非表示にします。";
 
-"VIDEO_PLAYER_BUTTON_OPTIONS" = "プレーヤーのボタンの設定";
-
 "RED_SUBSCRIBE_BUTTON" = "赤いチャンネル登録ボタン";
 "RED_SUBSCRIBE_BUTTON_DESC" = "[チャンネル登録] ボタンの色を赤に戻します。";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER" = "ボタンコンテナを非表示";
@@ -279,8 +272,6 @@
 "HIDE_PRIVACY_SECTION" = "[プライバシー] メニューを非表示";
 "HIDE_LIVE_CHAT_SECTION" = "[チャット] メニューを非表示";
 "HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "[YouTube Premium を入手] メニューを非表示";
-
-"UI_INTERFACE_OPTIONS" = "UI インターフェースの設定";
 
 "HIDE_HOME_TAB" = "ホームタブを非表示";
 
@@ -360,3 +351,44 @@
 
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "サムネイルを静止フレームに置き換える";
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "フィードや動画リストで、クリエイターのサムネイルの代わりに動画から自動生成された静止フレームを表示します。クリックベイトの回避に役立ちます。アプリの再起動が必要です。";
+
+// Settings categories
+"SETTINGS_PLAYBACK" = "再生";
+"SETTINGS_PLAYER_CONTROLS" = "プレーヤーの操作";
+"SETTINGS_BELOW_VIDEO" = "動画の下";
+"SETTINGS_SHORTS" = "ショート";
+"SETTINGS_FEED" = "フィードと履歴";
+"SETTINGS_NAVIGATION" = "タブとナビゲーション";
+"SETTINGS_APPEARANCE" = "外観";
+"SETTINGS_YOUTUBE" = "YouTube の設定";
+"SETTINGS_ADVANCED" = "詳細設定とバックアップ";
+"SETTINGS_HELP" = "ヘルプと情報";
+"SETTINGS_PLAYBACK_DESC" = "音声、全画面、ジェスチャー、ミニプレーヤー";
+"SETTINGS_PLAYER_CONTROLS_DESC" = "動画上のボタンと表示項目";
+"SETTINGS_BELOW_VIDEO_DESC" = "操作、コメント、おすすめ動画";
+"SETTINGS_SHORTS_DESC" = "再生、画質、ボタン";
+"SETTINGS_FEED_DESC" = "サムネイル、投稿日、フィルタ";
+"SETTINGS_NAVIGATION_DESC" = "通知、下部バー、メニュー";
+"SETTINGS_APPEARANCE_DESC" = "テーマ、色、アプリアイコン";
+"SETTINGS_YOUTUBE_DESC" = "非表示にする項目を選択";
+"SETTINGS_AUDIO_TIME" = "音声と時間";
+"SETTINGS_MINIPLAYER" = "ミニプレーヤー";
+"SETTINGS_SEEKING" = "シーク";
+"SETTINGS_FULLSCREEN" = "全画面";
+"SETTINGS_BUTTONS" = "ボタン";
+"SETTINGS_PROGRESS" = "進行状況バー";
+"SETTINGS_OVERLAYS" = "オーバーレイ";
+"SETTINGS_VIDEO_PAGE" = "動画ページ";
+"SETTINGS_HIDE_BUTTONS" = "非表示にするボタン";
+"SETTINGS_HIDE_SHORTS" = "ショートで非表示";
+"SETTINGS_THUMBNAILS" = "サムネイル";
+"SETTINGS_FEED_FILTERS" = "フィードのフィルタ";
+"SETTINGS_MENUS_CHANNELS" = "メニューとチャンネル";
+"SETTINGS_BOTTOM_BAR" = "下部バー";
+"SETTINGS_NOTIFICATIONS_TAB" = "通知タブ";
+"SETTINGS_OTHER_CONTROLS" = "その他の操作";
+"SETTINGS_APP" = "アプリ";
+"SETTINGS_LOGO" = "YouTube ロゴ";
+"SETTINGS_SETTINGS" = "設定";
+"SETTINGS_TROUBLESHOOTING" = "トラブルシューティング";
+"SETTINGS_MOVE_TO_YOUMOD" = "YouMod に移行";

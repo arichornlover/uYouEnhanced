@@ -16,7 +16,6 @@
 // ลักษณะของแอป
 "APP_THEME" = "🎨 ลักษณะของแอป";
 
-"APP_PERSONALIZATION" = "📺 App Personalization";
 "THEME_OPTIONS" = "ตัวเลือกธีม";
 
 "DARK_THEME" = "ธีมมืด";
@@ -35,7 +34,6 @@
 "OLED_KEYBOARD_DESC" = "";
 
 // ตัวเลือกของเครื่องเล่นวิดีโอ
-"VIDEO_PLAYER_OPTIONS" = "⏯️ ตัวเลือกของเครื่องเล่นวิดีโอ";
 
 "SLIDE_TO_SEEK" = "เปิดใช้งาน Slide to seek";
 "SLIDE_TO_SEEK_DESC" = "นำท่าทาง Slide to seek กลับมา";
@@ -68,7 +66,6 @@
 "REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC" = "Open uYou's download menu instead of YouTube's when tapping Download.";
 
 // ตัวเลือกของวิดีโอควบคุมบนหน้าจอ
-"VIDEO_CONTROLS_OVERLAY_OPTIONS" = "📹 ตัวเลือกการควบคุมวิดีโอบนหน้าจอ";
 
 "HIDE_AUTOPLAY_SWITCH" = "ซ่อนสวิตช์ autoplay";
 "HIDE_AUTOPLAY_SWITCH_DESC" = "";
@@ -101,7 +98,6 @@
 "HIDE_RIGHT_PANEL_DESC" = "ซ่อนแผงด้านขวา (เช่น ความคิดเห็น, แชทสด, ฯลฯ) ในโหมดแนวนอน";
 
 // ตัวเลือกควบคุมของ Shorts
-"SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 ตัวเลือกควบคุมของ Shorts";
 
 "HIDE_SUPER_THANKS" = "ซ่อนแบนเนอร์ 'ซื้อ Super Thanks'";
 "HIDE_SUPER_THANKS_DESC" = "";
@@ -113,7 +109,6 @@
 "DISABLE_RESUME_TO_SHORTS_DESC" = "หากคุณปิดแอป YouTube ขณะดู Shorts ตัวเลือกนี้จะป้องกันไม่ให้แอปเริ่มเล่นต่อในครั้งถัดไป";
 
 // อื่นๆ
-"MISCELLANEOUS" = "🔎 อื่นๆ";
 
 "HIDE_UYOU" = "ซ่อนแท็บ uYou";
 "HIDE_ISPONSORBLOCK" = "ซ่อนปุ่ม iSponsorBlock";
@@ -246,8 +241,6 @@
 "HIDE_SHORTS_STATS_BUTTON" = "Hide Stats for Nerds Button on Shorts";
 "HIDE_SHORTS_STATS_BUTTON_DESC" = "Hides the Stats for Nerds button when a Short is paused.";
 
-"VIDEO_PLAYER_BUTTON_OPTIONS" = "ตัวเลือกปุ่มผู้เล่นวิดีโอ";
-
 "RED_SUBSCRIBE_BUTTON" = "ปุ่มสมัครสีแดง";
 "RED_SUBSCRIBE_BUTTON_DESC" = "คืนค่าปุ่มสมัครสมาชิกให้เป็นสีแดง";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER" = "ซ่อนภาชนะปุ่มใต้ผู้เล่น";
@@ -279,8 +272,6 @@
 "HIDE_PRIVACY_SECTION" = "ซ่อนส่วน ความเป็นส่วนตัว";
 "HIDE_LIVE_CHAT_SECTION" = "ซ่อนส่วน แชทสด";
 "HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "ซ่อนส่วน สมัคร YouTube Premium";
-
-"UI_INTERFACE_OPTIONS" = "ตัวเลือกอินเตอร์เฟซ UI";
 
 "HIDE_HOME_TAB" = "ซ่อนแท็บหน้าแรก";
 
@@ -360,3 +351,44 @@
 
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "แทนที่ภาพขนาดย่อด้วยภาพนิ่ง";
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "แสดงภาพนิ่งที่สร้างขึ้นอัตโนมัติจากวิดีโอแทนภาพขนาดย่อของผู้สร้างในฟีดและรายการวิดีโอ ช่วยหลีกเลี่ยงคลิกเบต ต้องรีสตาร์ทแอป";
+
+// Settings categories
+"SETTINGS_PLAYBACK" = "การเล่น";
+"SETTINGS_PLAYER_CONTROLS" = "การควบคุมวิดีโอ";
+"SETTINGS_BELOW_VIDEO" = "ใต้วิดีโอ";
+"SETTINGS_SHORTS" = "Shorts";
+"SETTINGS_FEED" = "ฟีดและประวัติ";
+"SETTINGS_NAVIGATION" = "แท็บและการนำทาง";
+"SETTINGS_APPEARANCE" = "รูปลักษณ์";
+"SETTINGS_YOUTUBE" = "การตั้งค่า YouTube";
+"SETTINGS_ADVANCED" = "ขั้นสูงและสำรองข้อมูล";
+"SETTINGS_HELP" = "ความช่วยเหลือและเกี่ยวกับ";
+"SETTINGS_PLAYBACK_DESC" = "เสียง เต็มหน้าจอ ท่าทาง และโปรแกรมเล่นขนาดเล็ก";
+"SETTINGS_PLAYER_CONTROLS_DESC" = "ปุ่มและส่วนซ้อนทับบนวิดีโอ";
+"SETTINGS_BELOW_VIDEO_DESC" = "การดำเนินการ ความคิดเห็น และวิดีโอแนะนำ";
+"SETTINGS_SHORTS_DESC" = "การเล่น คุณภาพ และปุ่ม";
+"SETTINGS_FEED_DESC" = "ภาพขนาดย่อ วันที่อัปโหลด และตัวกรอง";
+"SETTINGS_NAVIGATION_DESC" = "การแจ้งเตือน แถบด้านล่าง และเมนู";
+"SETTINGS_APPEARANCE_DESC" = "ธีม สี และไอคอนแอป";
+"SETTINGS_YOUTUBE_DESC" = "เลือกส่วนที่ต้องการซ่อน";
+"SETTINGS_AUDIO_TIME" = "เสียงและเวลา";
+"SETTINGS_MINIPLAYER" = "โปรแกรมเล่นขนาดเล็ก";
+"SETTINGS_SEEKING" = "การเลื่อนเวลา";
+"SETTINGS_FULLSCREEN" = "เต็มหน้าจอ";
+"SETTINGS_BUTTONS" = "ปุ่ม";
+"SETTINGS_PROGRESS" = "แถบความคืบหน้า";
+"SETTINGS_OVERLAYS" = "ส่วนซ้อนทับ";
+"SETTINGS_VIDEO_PAGE" = "หน้าวิดีโอ";
+"SETTINGS_HIDE_BUTTONS" = "ซ่อนปุ่ม";
+"SETTINGS_HIDE_SHORTS" = "ซ่อนใน Shorts";
+"SETTINGS_THUMBNAILS" = "ภาพขนาดย่อ";
+"SETTINGS_FEED_FILTERS" = "ตัวกรองฟีด";
+"SETTINGS_MENUS_CHANNELS" = "เมนูและช่อง";
+"SETTINGS_BOTTOM_BAR" = "แถบด้านล่าง";
+"SETTINGS_NOTIFICATIONS_TAB" = "แท็บการแจ้งเตือน";
+"SETTINGS_OTHER_CONTROLS" = "การควบคุมอื่นๆ";
+"SETTINGS_APP" = "แอป";
+"SETTINGS_LOGO" = "โลโก้ YouTube";
+"SETTINGS_SETTINGS" = "การตั้งค่า";
+"SETTINGS_TROUBLESHOOTING" = "แก้ปัญหา";
+"SETTINGS_MOVE_TO_YOUMOD" = "ย้ายไปยัง YouMod";

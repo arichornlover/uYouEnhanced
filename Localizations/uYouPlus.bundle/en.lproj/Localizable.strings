@@ -16,7 +16,6 @@
 // App appearance
 "APP_THEME" = "🎨 App appearance";
 
-"APP_PERSONALIZATION" = "📺 App Personalization";
 "THEME_OPTIONS" = "Theme options";
 
 "DARK_THEME" = "Dark theme";
@@ -35,7 +34,6 @@
 "OLED_KEYBOARD_DESC" = "";
 
 // Video player options
-"VIDEO_PLAYER_OPTIONS" = "⏯️ Video player options";
 
 "SLIDE_TO_SEEK" = "Enable slide to seek";
 "SLIDE_TO_SEEK_DESC" = "Restore the slide-to-seek gesture on the progress bar. App restart is required.";
@@ -71,7 +69,6 @@
 "REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC" = "Open uYou's download menu instead of YouTube's when tapping Download.";
 
 // Video controls overlay options
-"VIDEO_CONTROLS_OVERLAY_OPTIONS" = "📹 Video controls overlay options";
 
 "HIDE_AUTOPLAY_SWITCH" = "Hide autoplay switch";
 "HIDE_AUTOPLAY_SWITCH_DESC" = "";
@@ -104,7 +101,6 @@
 "HIDE_RIGHT_PANEL_DESC" = "Hides right panels (e.g., comments, live chat, etc.) in landscape";
 
 // Shorts controls overlay options
-"SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 Shorts controls overlay options";
 
 "HIDE_SUPER_THANKS" = "Hide \"Buy Super Thanks\" banner";
 "HIDE_SUPER_THANKS_DESC" = "";
@@ -116,7 +112,6 @@
 "DISABLE_RESUME_TO_SHORTS_DESC" = "If you close YouTube while watching Shorts, this prevents it from automatically resuming the next time you reopen the app";
 
 // Miscellaneous
-"MISCELLANEOUS" = "🔎 Miscellaneous";
 
 "HIDE_UYOU" = "Hide uYou tab";
 "HIDE_ISPONSORBLOCK" = "Hide iSponsorBlock button";
@@ -249,8 +244,6 @@
 "HIDE_SHORTS_STATS_BUTTON" = "Hide Stats for Nerds Button on Shorts";
 "HIDE_SHORTS_STATS_BUTTON_DESC" = "Hides the Stats for Nerds button when a Short is paused.";
 
-"VIDEO_PLAYER_BUTTON_OPTIONS" = "Video Player Button Options";
-
 "RED_SUBSCRIBE_BUTTON" = "Red Subscribe Button";
 "RED_SUBSCRIBE_BUTTON_DESC" = "Restores the Subscribe Button Color to be Red.";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER" = "Hide Button Containers under player";
@@ -282,8 +275,6 @@
 "HIDE_PRIVACY_SECTION" = "Hide `Privacy` Section";
 "HIDE_LIVE_CHAT_SECTION" = "Hide `Live Chat` Section";
 "HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "Hide `Get YouTube Premium` Section";
-
-"UI_INTERFACE_OPTIONS" = "UI Interface Options";
 
 "HIDE_HOME_TAB" = "Hide Home Tab";
 
@@ -365,3 +356,44 @@
 "FAILED" = "Failed";
 "NEW_MINIPLAYER_STYLE" = "BigYTMiniPlayer";
 "NEW_MINIPLAYER_STYLE_DESC" = "New mini player bar style";
+
+// Settings categories
+"SETTINGS_PLAYBACK" = "Playback";
+"SETTINGS_PLAYER_CONTROLS" = "Player controls";
+"SETTINGS_BELOW_VIDEO" = "Below the video";
+"SETTINGS_SHORTS" = "Shorts";
+"SETTINGS_FEED" = "Feed & history";
+"SETTINGS_NAVIGATION" = "Tabs & navigation";
+"SETTINGS_APPEARANCE" = "Appearance";
+"SETTINGS_YOUTUBE" = "YouTube settings";
+"SETTINGS_ADVANCED" = "Advanced & backup";
+"SETTINGS_HELP" = "Help & about";
+"SETTINGS_PLAYBACK_DESC" = "Audio, fullscreen, gestures and miniplayer";
+"SETTINGS_PLAYER_CONTROLS_DESC" = "Buttons and overlays on the video";
+"SETTINGS_BELOW_VIDEO_DESC" = "Actions, comments and suggested videos";
+"SETTINGS_SHORTS_DESC" = "Playback, quality and buttons";
+"SETTINGS_FEED_DESC" = "Thumbnails, upload dates and filters";
+"SETTINGS_NAVIGATION_DESC" = "Notifications, bottom bar and menus";
+"SETTINGS_APPEARANCE_DESC" = "Theme, colors and app icon";
+"SETTINGS_YOUTUBE_DESC" = "Choose which sections to hide";
+"SETTINGS_AUDIO_TIME" = "Audio & time";
+"SETTINGS_MINIPLAYER" = "Miniplayer";
+"SETTINGS_SEEKING" = "Seeking";
+"SETTINGS_FULLSCREEN" = "Fullscreen";
+"SETTINGS_BUTTONS" = "Buttons";
+"SETTINGS_PROGRESS" = "Progress bar";
+"SETTINGS_OVERLAYS" = "Overlays";
+"SETTINGS_VIDEO_PAGE" = "Video page";
+"SETTINGS_HIDE_BUTTONS" = "Hide buttons";
+"SETTINGS_HIDE_SHORTS" = "Hide on Shorts";
+"SETTINGS_THUMBNAILS" = "Thumbnails";
+"SETTINGS_FEED_FILTERS" = "Feed filters";
+"SETTINGS_MENUS_CHANNELS" = "Menus & channels";
+"SETTINGS_BOTTOM_BAR" = "Bottom bar";
+"SETTINGS_NOTIFICATIONS_TAB" = "Notifications tab";
+"SETTINGS_OTHER_CONTROLS" = "Other controls";
+"SETTINGS_APP" = "App";
+"SETTINGS_LOGO" = "YouTube logo";
+"SETTINGS_SETTINGS" = "Settings";
+"SETTINGS_TROUBLESHOOTING" = "Troubleshooting";
+"SETTINGS_MOVE_TO_YOUMOD" = "Move to YouMod";

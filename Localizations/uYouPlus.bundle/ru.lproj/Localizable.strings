@@ -16,7 +16,6 @@
 // App appearance
 "APP_THEME" = "🎨 App appearance";
 
-"APP_PERSONALIZATION" = "📺 App Personalization";
 "THEME_OPTIONS" = "Параметры темы";
 
 "DARK_THEME" = "Dark theme";
@@ -35,7 +34,6 @@
 "OLED_KEYBOARD_DESC" = "Возможно, на некоторых устройствах будет работать криво. Потребуется перезагрузка.";
 
 // Video player options
-"VIDEO_PLAYER_OPTIONS" = "⏯️ Параметры видеоплеера";
 
 "SLIDE_TO_SEEK" = "Enable slide to seek";
 "SLIDE_TO_SEEK_DESC" = "Restore the slide-to-seek gesture on the progress bar. App restart is required.";
@@ -68,7 +66,6 @@
 "REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC" = "Open uYou's download menu instead of YouTube's when tapping Download.";
 
 // Video controls overlay options
-"VIDEO_CONTROLS_OVERLAY_OPTIONS" = "📹 Параметры элементов оверлея видеоплеера";
 
 "HIDE_AUTOPLAY_SWITCH" = "Скрыть «Автовоспроизведение»";
 "HIDE_AUTOPLAY_SWITCH_DESC" = "Убирает тумблер «Автовоспроизведение» с оверлея плеера.";
@@ -101,7 +98,6 @@
 "HIDE_RIGHT_PANEL_DESC" = "Требуется перезапуск приложения.";
 
 // Shorts controls overlay options
-"SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 Параметры элементов оверлея в Shorts";
 
 "HIDE_SUPER_THANKS" = "Скрыть баннер 'Купить суперспасибо'";
 "HIDE_SUPER_THANKS_DESC" = "Скрывает баннер 'Купить суперспасибо' в Shorts.";
@@ -113,7 +109,6 @@
 "DISABLE_RESUME_TO_SHORTS_DESC" = "Если закрыть YouTube во время просмотра видео Shorts, то при следующем запуске YouTube видео Shorts не будет автоматически воспроизводиться.";
 
 // Miscellaneous
-"MISCELLANEOUS" = "🔎 Другое";
 
 "HIDE_UYOU" = "Hide uYou tab";
 "HIDE_ISPONSORBLOCK" = "Hide iSponsorBlock button";
@@ -246,8 +241,6 @@
 "HIDE_SHORTS_STATS_BUTTON" = "Hide Stats for Nerds Button on Shorts";
 "HIDE_SHORTS_STATS_BUTTON_DESC" = "Hides the Stats for Nerds button when a Short is paused.";
 
-"VIDEO_PLAYER_BUTTON_OPTIONS" = "Video Player Button Options";
-
 "RED_SUBSCRIBE_BUTTON" = "Red Subscribe Button";
 "RED_SUBSCRIBE_BUTTON_DESC" = "Restores the Subscribe Button Color to be Red.";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER" = "Hide Button Containers under player";
@@ -279,8 +272,6 @@
 "HIDE_PRIVACY_SECTION" = "Hide `Privacy` Section";
 "HIDE_LIVE_CHAT_SECTION" = "Hide `Live Chat` Section";
 "HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "Hide `Get YouTube Premium` Section";
-
-"UI_INTERFACE_OPTIONS" = "UI Interface Options";
 
 "HIDE_HOME_TAB" = "Hide Home Tab";
 
@@ -360,3 +351,44 @@
 
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "Заменять миниатюры статичными кадрами";
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "Показывает автоматически созданный статичный кадр из видео вместо миниатюры автора в лентах и списках видео. Помогает избежать кликбейта. Требуется перезапуск приложения.";
+
+// Settings categories
+"SETTINGS_PLAYBACK" = "Воспроизведение";
+"SETTINGS_PLAYER_CONTROLS" = "Управление плеером";
+"SETTINGS_BELOW_VIDEO" = "Под видео";
+"SETTINGS_SHORTS" = "Shorts";
+"SETTINGS_FEED" = "Лента и история";
+"SETTINGS_NAVIGATION" = "Вкладки и навигация";
+"SETTINGS_APPEARANCE" = "Оформление";
+"SETTINGS_YOUTUBE" = "Настройки YouTube";
+"SETTINGS_ADVANCED" = "Дополнительно и резервная копия";
+"SETTINGS_HELP" = "Справка и информация";
+"SETTINGS_PLAYBACK_DESC" = "Звук, полноэкранный режим, жесты и мини-плеер";
+"SETTINGS_PLAYER_CONTROLS_DESC" = "Кнопки и элементы поверх видео";
+"SETTINGS_BELOW_VIDEO_DESC" = "Действия, комментарии и рекомендации";
+"SETTINGS_SHORTS_DESC" = "Воспроизведение, качество и кнопки";
+"SETTINGS_FEED_DESC" = "Обложки, даты загрузки и фильтры";
+"SETTINGS_NAVIGATION_DESC" = "Уведомления, нижняя панель и меню";
+"SETTINGS_APPEARANCE_DESC" = "Тема, цвета и значок приложения";
+"SETTINGS_YOUTUBE_DESC" = "Выберите разделы, которые нужно скрыть";
+"SETTINGS_AUDIO_TIME" = "Звук и время";
+"SETTINGS_MINIPLAYER" = "Мини-плеер";
+"SETTINGS_SEEKING" = "Перемотка";
+"SETTINGS_FULLSCREEN" = "Полноэкранный режим";
+"SETTINGS_BUTTONS" = "Кнопки";
+"SETTINGS_PROGRESS" = "Шкала воспроизведения";
+"SETTINGS_OVERLAYS" = "Поверх видео";
+"SETTINGS_VIDEO_PAGE" = "Страница видео";
+"SETTINGS_HIDE_BUTTONS" = "Скрыть кнопки";
+"SETTINGS_HIDE_SHORTS" = "Скрыть в Shorts";
+"SETTINGS_THUMBNAILS" = "Обложки";
+"SETTINGS_FEED_FILTERS" = "Фильтры ленты";
+"SETTINGS_MENUS_CHANNELS" = "Меню и каналы";
+"SETTINGS_BOTTOM_BAR" = "Нижняя панель";
+"SETTINGS_NOTIFICATIONS_TAB" = "Вкладка уведомлений";
+"SETTINGS_OTHER_CONTROLS" = "Другие элементы";
+"SETTINGS_APP" = "Приложение";
+"SETTINGS_LOGO" = "Логотип YouTube";
+"SETTINGS_SETTINGS" = "Настройки";
+"SETTINGS_TROUBLESHOOTING" = "Устранение неполадок";
+"SETTINGS_MOVE_TO_YOUMOD" = "Переход на YouMod";

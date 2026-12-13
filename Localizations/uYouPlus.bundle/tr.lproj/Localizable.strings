@@ -16,7 +16,6 @@
 // App appearance
 "APP_THEME" = "🎨 Uygulama görünümü";
 
-"APP_PERSONALIZATION" = "📺 App Personalization";
 "THEME_OPTIONS" = "Tema seçenekleri";
 
 "DARK_THEME" = "Koyu tema";
@@ -35,7 +34,6 @@
 "OLED_KEYBOARD_DESC" = "";
 
 // Video player options
-"VIDEO_PLAYER_OPTIONS" = "⏯️ Video oynatıcı seçenekleri";
 
 "SLIDE_TO_SEEK" = "Sürükleyerek aramayı etkinleştir";
 "SLIDE_TO_SEEK_DESC" = "Sürükleyerek arama hareketini geri getirin.";
@@ -68,7 +66,6 @@
 "REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC" = "Open uYou's download menu instead of YouTube's when tapping Download.";
 
 // Video controls overlay options
-"VIDEO_CONTROLS_OVERLAY_OPTIONS" = "📹 Video kontrolleri kaplama seçenekleri";
 
 "HIDE_AUTOPLAY_SWITCH" = "Otomatik oynatma anahtarını gizle";
 "HIDE_AUTOPLAY_SWITCH_DESC" = "";
@@ -101,7 +98,6 @@
 "HIDE_RIGHT_PANEL_DESC" = "Manzara modunda sağ panelleri (ör. yorumlar, canlı sohbet, vb.) gizler";
 
 // Shorts controls overlay options
-"SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 Shorts kontrolleri kaplama seçenekleri";
 
 "HIDE_SUPER_THANKS" = "\"Süper Teşekkürler Satın Al\" bandını gizle";
 "HIDE_SUPER_THANKS_DESC" = "";
@@ -113,7 +109,6 @@
 "DISABLE_RESUME_TO_SHORTS_DESC" = "YouTube'u Shorts izlerken kapatırsanız, uygulamayı bir dahaki açışınızda otomatik olarak Shorts'a devam etmesini engeller";
 
 // Miscellaneous
-"MISCELLANEOUS" = "🔎 Çeşitli";
 
 "HIDE_UYOU" = "uYou sekmesini gizle";
 "HIDE_ISPONSORBLOCK" = "iSponsorBlock düğmesini gizle";
@@ -246,8 +241,6 @@
 "HIDE_SHORTS_STATS_BUTTON" = "Hide Stats for Nerds Button on Shorts";
 "HIDE_SHORTS_STATS_BUTTON_DESC" = "Hides the Stats for Nerds button when a Short is paused.";
 
-"VIDEO_PLAYER_BUTTON_OPTIONS" = "Video Oynatıcı Düğme Seçenekleri";
-
 "RED_SUBSCRIBE_BUTTON" = "Kırmızı Abone Ol Düğmesi";
 "RED_SUBSCRIBE_BUTTON_DESC" = "Abone Ol düğmesinin rengini kırmızı olarak geri getirir.";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER" = "Oynatıcının Altındaki Düğme Kaplarını Gizle";
@@ -279,8 +272,6 @@
 "HIDE_PRIVACY_SECTION" = "`Gizlilik` Bölümünü Gizle";
 "HIDE_LIVE_CHAT_SECTION" = "`Canlı Sohbet` Bölümünü Gizle";
 "HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "`YouTube Premium Edinin` Bölümünü Gizle";
-
-"UI_INTERFACE_OPTIONS" = "Kullanıcı Arayüzü Seçenekleri";
 
 "HIDE_HOME_TAB" = "Ana Sekmeyi Gizle";
 
@@ -360,3 +351,44 @@
 
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "Küçük resimleri sabit karelerle değiştir";
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "Feed'lerde ve video listelerinde oluşturucunun küçük resmi yerine videodan otomatik olarak oluşturulan sabit bir kare gösterir. Clickbait'ten kaçınmaya yardımcı olur. Uygulamanın yeniden başlatılması gerekir.";
+
+// Settings categories
+"SETTINGS_PLAYBACK" = "Oynatma";
+"SETTINGS_PLAYER_CONTROLS" = "Oynatıcı kontrolleri";
+"SETTINGS_BELOW_VIDEO" = "Videonun altı";
+"SETTINGS_SHORTS" = "Shorts";
+"SETTINGS_FEED" = "Akış ve geçmiş";
+"SETTINGS_NAVIGATION" = "Sekmeler ve gezinme";
+"SETTINGS_APPEARANCE" = "Görünüm";
+"SETTINGS_YOUTUBE" = "YouTube ayarları";
+"SETTINGS_ADVANCED" = "Gelişmiş ayarlar ve yedekleme";
+"SETTINGS_HELP" = "Yardım ve hakkında";
+"SETTINGS_PLAYBACK_DESC" = "Ses, tam ekran, hareketler ve mini oynatıcı";
+"SETTINGS_PLAYER_CONTROLS_DESC" = "Video üzerindeki düğmeler ve katmanlar";
+"SETTINGS_BELOW_VIDEO_DESC" = "İşlemler, yorumlar ve önerilen videolar";
+"SETTINGS_SHORTS_DESC" = "Oynatma, kalite ve düğmeler";
+"SETTINGS_FEED_DESC" = "Küçük resimler, yükleme tarihleri ve filtreler";
+"SETTINGS_NAVIGATION_DESC" = "Bildirimler, alt çubuk ve menüler";
+"SETTINGS_APPEARANCE_DESC" = "Tema, renkler ve uygulama simgesi";
+"SETTINGS_YOUTUBE_DESC" = "Gizlenecek bölümleri seçin";
+"SETTINGS_AUDIO_TIME" = "Ses ve süre";
+"SETTINGS_MINIPLAYER" = "Mini oynatıcı";
+"SETTINGS_SEEKING" = "İleri ve geri sarma";
+"SETTINGS_FULLSCREEN" = "Tam ekran";
+"SETTINGS_BUTTONS" = "Düğmeler";
+"SETTINGS_PROGRESS" = "İlerleme çubuğu";
+"SETTINGS_OVERLAYS" = "Katmanlar";
+"SETTINGS_VIDEO_PAGE" = "Video sayfası";
+"SETTINGS_HIDE_BUTTONS" = "Düğmeleri gizle";
+"SETTINGS_HIDE_SHORTS" = "Shorts’ta gizle";
+"SETTINGS_THUMBNAILS" = "Küçük resimler";
+"SETTINGS_FEED_FILTERS" = "Akış filtreleri";
+"SETTINGS_MENUS_CHANNELS" = "Menüler ve kanallar";
+"SETTINGS_BOTTOM_BAR" = "Alt çubuk";
+"SETTINGS_NOTIFICATIONS_TAB" = "Bildirimler sekmesi";
+"SETTINGS_OTHER_CONTROLS" = "Diğer kontroller";
+"SETTINGS_APP" = "Uygulama";
+"SETTINGS_LOGO" = "YouTube logosu";
+"SETTINGS_SETTINGS" = "Ayarlar";
+"SETTINGS_TROUBLESHOOTING" = "Sorun giderme";
+"SETTINGS_MOVE_TO_YOUMOD" = "YouMod’a geç";

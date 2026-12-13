@@ -16,7 +16,6 @@
 // App appearance
 "APP_THEME" = "🎨 Aspecto de la aplicación";
 
-"APP_PERSONALIZATION" = "📺 App Personalization";
 "THEME_OPTIONS" = "Opciones de Temas";
 
 "DARK_THEME" = "Tema oscuro";
@@ -35,7 +34,6 @@
 "OLED_KEYBOARD_DESC" = "Puede no funcionar correctamente en algunos casos. Requiere reiniciar la app.";
 
 // Video player options
-"VIDEO_PLAYER_OPTIONS" = "⏯️ Opciones del reproductor de vídeo";
 
 "SLIDE_TO_SEEK" = "Activar el deslizamiento para buscar";
 "SLIDE_TO_SEEK_DESC" = "Traer de vuelta la diapositiva para buscar el gesto.";
@@ -68,7 +66,6 @@
 "REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC" = "Open uYou's download menu instead of YouTube's when tapping Download.";
 
 // Video controls overlay options
-"VIDEO_CONTROLS_OVERLAY_OPTIONS" = "📹 Opciones de superposición de controles de vídeo";
 
 "HIDE_AUTOPLAY_SWITCH" = "Ocultar interruptor de Reproducir automáticamente";
 "HIDE_AUTOPLAY_SWITCH_DESC" = "Ocultar el interruptor de Reproducir automáticamente en los botones superpuestos.";
@@ -101,7 +98,6 @@
 "HIDE_RIGHT_PANEL_DESC" = "Es necesario reiniciar la aplicación.";
 
 // Shorts controls overlay options
-"SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 Configurar superposición de Shorts";
 
 "HIDE_SUPER_THANKS" = "Ocultar banner 'Comprar Supergracias";
 "HIDE_SUPER_THANKS_DESC" = "Oculta el banner 'Comprar Supergracias' en Shorts.";
@@ -113,7 +109,6 @@
 "DISABLE_RESUME_TO_SHORTS_DESC" = "Si cierras YouTube mientras ves Shorts, éstos no se reproducirán automáticamente la próxima vez que inicies YouTube.";
 
 // Miscellaneous
-"MISCELLANEOUS" = "🔎 Varios";
 
 "HIDE_UYOU" = "Ocultar pestaña uYou";
 "HIDE_ISPONSORBLOCK" = "Ocultar botón iSponsorBlock";
@@ -246,8 +241,6 @@
 "HIDE_SHORTS_STATS_BUTTON" = "Hide Stats for Nerds Button on Shorts";
 "HIDE_SHORTS_STATS_BUTTON_DESC" = "Hides the Stats for Nerds button when a Short is paused.";
 
-"VIDEO_PLAYER_BUTTON_OPTIONS" = "Opciones del Reproductor de Vídeo";
-
 "RED_SUBSCRIBE_BUTTON" = "Botón de Suscripción Rojo";
 "RED_SUBSCRIBE_BUTTON_DESC" = "Restaura el color Rojo al Botón de Suscripción.";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER" = "Ocultar Contenedor de Botones bajo Reproductor";
@@ -279,8 +272,6 @@
 "HIDE_PRIVACY_SECTION" = "Ocultar Sección `Privacidad`";
 "HIDE_LIVE_CHAT_SECTION" = "Ocultar Sección `Chat en directo`";
 "HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "Ocultar Sección `Consigue YouTube Premium`";
-
-"UI_INTERFACE_OPTIONS" = "UI Interface Options";
 
 "HIDE_HOME_TAB" = "Hide Home Tab";
 
@@ -360,3 +351,44 @@
 
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "Reemplazar miniaturas con fotogramas fijos";
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "Muestra un fotograma fijo generado automáticamente del vídeo en lugar de la miniatura del creador en feeds y listas de vídeos. Ayuda a evitar el clickbait. Es necesario reiniciar la aplicación.";
+
+// Settings categories
+"SETTINGS_PLAYBACK" = "Reproducción";
+"SETTINGS_PLAYER_CONTROLS" = "Controles del reproductor";
+"SETTINGS_BELOW_VIDEO" = "Debajo del vídeo";
+"SETTINGS_SHORTS" = "Shorts";
+"SETTINGS_FEED" = "Feed e historial";
+"SETTINGS_NAVIGATION" = "Pestañas y navegación";
+"SETTINGS_APPEARANCE" = "Apariencia";
+"SETTINGS_YOUTUBE" = "Ajustes de YouTube";
+"SETTINGS_ADVANCED" = "Avanzado y copias";
+"SETTINGS_HELP" = "Ayuda e información";
+"SETTINGS_PLAYBACK_DESC" = "Audio, pantalla completa, gestos y minirreproductor";
+"SETTINGS_PLAYER_CONTROLS_DESC" = "Botones y elementos sobre el vídeo";
+"SETTINGS_BELOW_VIDEO_DESC" = "Acciones, comentarios y sugerencias";
+"SETTINGS_SHORTS_DESC" = "Reproducción, calidad y botones";
+"SETTINGS_FEED_DESC" = "Miniaturas, fechas de subida y filtros";
+"SETTINGS_NAVIGATION_DESC" = "Notificaciones, barra inferior y menús";
+"SETTINGS_APPEARANCE_DESC" = "Tema, colores e icono de la aplicación";
+"SETTINGS_YOUTUBE_DESC" = "Elige qué secciones ocultar";
+"SETTINGS_AUDIO_TIME" = "Audio y tiempo";
+"SETTINGS_MINIPLAYER" = "Minirreproductor";
+"SETTINGS_SEEKING" = "Avance y retroceso";
+"SETTINGS_FULLSCREEN" = "Pantalla completa";
+"SETTINGS_BUTTONS" = "Botones";
+"SETTINGS_PROGRESS" = "Barra de progreso";
+"SETTINGS_OVERLAYS" = "Elementos superpuestos";
+"SETTINGS_VIDEO_PAGE" = "Página del vídeo";
+"SETTINGS_HIDE_BUTTONS" = "Ocultar botones";
+"SETTINGS_HIDE_SHORTS" = "Ocultar en Shorts";
+"SETTINGS_THUMBNAILS" = "Miniaturas";
+"SETTINGS_FEED_FILTERS" = "Filtros del feed";
+"SETTINGS_MENUS_CHANNELS" = "Menús y canales";
+"SETTINGS_BOTTOM_BAR" = "Barra inferior";
+"SETTINGS_NOTIFICATIONS_TAB" = "Pestaña Notificaciones";
+"SETTINGS_OTHER_CONTROLS" = "Otros controles";
+"SETTINGS_APP" = "Aplicación";
+"SETTINGS_LOGO" = "Logotipo de YouTube";
+"SETTINGS_SETTINGS" = "Ajustes";
+"SETTINGS_TROUBLESHOOTING" = "Solución de problemas";
+"SETTINGS_MOVE_TO_YOUMOD" = "Cambiar a YouMod";

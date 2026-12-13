@@ -16,7 +16,6 @@
 // App appearance
 "APP_THEME" = "🎨 App appearance";
 
-"APP_PERSONALIZATION" = "📺 App Personalization";
 "THEME_OPTIONS" = "خيارات سِمة التطبيق";
 
 "DARK_THEME" = "Dark theme";
@@ -35,7 +34,6 @@
 "OLED_KEYBOARD_DESC" = "قد لا تعمل بشكل صحيح في بعض الحالات. تتطلب إعادة تشغيل التطبيق.";
 
 // Video player options
-"VIDEO_PLAYER_OPTIONS" = "⏯️ خيارات مشغِّل الفيديو";
 
 "SLIDE_TO_SEEK" = "Enable slide to seek";
 "SLIDE_TO_SEEK_DESC" = "Restore the slide-to-seek gesture on the progress bar. App restart is required.";
@@ -68,7 +66,6 @@
 "REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC" = "Open uYou's download menu instead of YouTube's when tapping Download.";
 
 // Video controls overlay options
-"VIDEO_CONTROLS_OVERLAY_OPTIONS" = "📹 أزرار التحكم على الطبقة فوق الفيديو";
 
 "HIDE_AUTOPLAY_SWITCH" = "إخفاء زر التشغيل التلقائي";
 "HIDE_AUTOPLAY_SWITCH_DESC" = "إخفاء زر التشغيل التلقائي من أزرار التحكم على الفيديو.";
@@ -101,7 +98,6 @@
 "HIDE_RIGHT_PANEL_DESC" = "تتطلب إعادة تشغيل التطبيق.";
 
 // Shorts controls overlay options
-"SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 خيارات طبقة التحكم بمقاطع Shorts";
 
 "HIDE_SUPER_THANKS" = "إخفاء عبارة 'شراء سوبر شكراً' في المقاطع القصيرة";
 "HIDE_SUPER_THANKS_DESC" = "إخفاء لافتة 'Buy Super Thanks' من مقاطع Shorts.";
@@ -113,7 +109,6 @@
 "DISABLE_RESUME_TO_SHORTS_DESC" = "إذا أغلقت تطبيق يوتيوب أثناء مشاهدة مقطع Shorts, لن يتم استئناف الشماهدة في المرة القادمة التي تفتح فيها التطبيق.";
 
 // Miscellaneous
-"MISCELLANEOUS" = "🔎 خيارات متنوعة";
 
 "HIDE_UYOU" = "Hide uYou tab";
 "HIDE_ISPONSORBLOCK" = "Hide iSponsorBlock button";
@@ -246,8 +241,6 @@
 "HIDE_SHORTS_STATS_BUTTON" = "Hide Stats for Nerds Button on Shorts";
 "HIDE_SHORTS_STATS_BUTTON_DESC" = "Hides the Stats for Nerds button when a Short is paused.";
 
-"VIDEO_PLAYER_BUTTON_OPTIONS" = "Video Player Button Options";
-
 "RED_SUBSCRIBE_BUTTON" = "Red Subscribe Button";
 "RED_SUBSCRIBE_BUTTON_DESC" = "Restores the Subscribe Button Color to be Red.";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER" = "Hide Button Containers under player";
@@ -279,8 +272,6 @@
 "HIDE_PRIVACY_SECTION" = "Hide `Privacy` Section";
 "HIDE_LIVE_CHAT_SECTION" = "Hide `Live Chat` Section";
 "HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "Hide `Get YouTube Premium` Section";
-
-"UI_INTERFACE_OPTIONS" = "UI Interface Options";
 
 "HIDE_HOME_TAB" = "Hide Home Tab";
 
@@ -360,3 +351,44 @@
 
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "استبدال الصور المصغرة بإطارات ثابتة";
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "يعرض إطارًا ثابتًا تم إنشاؤه تلقائيًا من الفيديو بدلاً من صورة المنشئ المصغرة في خلاصات الفيديو وقوائم الفيديوهات. يساعد على تجنب العناوين المضللة. يلزم إعادة تشغيل التطبيق.";
+
+// Settings categories
+"SETTINGS_PLAYBACK" = "التشغيل";
+"SETTINGS_PLAYER_CONTROLS" = "عناصر تحكّم المشغّل";
+"SETTINGS_BELOW_VIDEO" = "أسفل الفيديو";
+"SETTINGS_SHORTS" = "Shorts";
+"SETTINGS_FEED" = "الخلاصة والسجلّ";
+"SETTINGS_NAVIGATION" = "علامات التبويب والتنقّل";
+"SETTINGS_APPEARANCE" = "المظهر";
+"SETTINGS_YOUTUBE" = "إعدادات YouTube";
+"SETTINGS_ADVANCED" = "خيارات متقدّمة ونسخ احتياطي";
+"SETTINGS_HELP" = "المساعدة ولمحة عن التطبيق";
+"SETTINGS_PLAYBACK_DESC" = "الصوت وملء الشاشة والإيماءات والمشغّل المصغّر";
+"SETTINGS_PLAYER_CONTROLS_DESC" = "الأزرار والعناصر التي تظهر على الفيديو";
+"SETTINGS_BELOW_VIDEO_DESC" = "الإجراءات والتعليقات والفيديوهات المقترحة";
+"SETTINGS_SHORTS_DESC" = "التشغيل والجودة والأزرار";
+"SETTINGS_FEED_DESC" = "الصور المصغّرة وتواريخ التحميل والفلاتر";
+"SETTINGS_NAVIGATION_DESC" = "الإشعارات والشريط السفلي والقوائم";
+"SETTINGS_APPEARANCE_DESC" = "المظهر والألوان وأيقونة التطبيق";
+"SETTINGS_YOUTUBE_DESC" = "اختيار الأقسام المطلوب إخفاؤها";
+"SETTINGS_AUDIO_TIME" = "الصوت والوقت";
+"SETTINGS_MINIPLAYER" = "المشغّل المصغّر";
+"SETTINGS_SEEKING" = "التقديم والترجيع";
+"SETTINGS_FULLSCREEN" = "ملء الشاشة";
+"SETTINGS_BUTTONS" = "الأزرار";
+"SETTINGS_PROGRESS" = "شريط التقدّم";
+"SETTINGS_OVERLAYS" = "العناصر المتراكبة";
+"SETTINGS_VIDEO_PAGE" = "صفحة الفيديو";
+"SETTINGS_HIDE_BUTTONS" = "إخفاء الأزرار";
+"SETTINGS_HIDE_SHORTS" = "إخفاء في Shorts";
+"SETTINGS_THUMBNAILS" = "الصور المصغّرة";
+"SETTINGS_FEED_FILTERS" = "فلاتر الخلاصة";
+"SETTINGS_MENUS_CHANNELS" = "القوائم والقنوات";
+"SETTINGS_BOTTOM_BAR" = "الشريط السفلي";
+"SETTINGS_NOTIFICATIONS_TAB" = "علامة تبويب الإشعارات";
+"SETTINGS_OTHER_CONTROLS" = "عناصر تحكّم أخرى";
+"SETTINGS_APP" = "التطبيق";
+"SETTINGS_LOGO" = "شعار YouTube";
+"SETTINGS_SETTINGS" = "الإعدادات";
+"SETTINGS_TROUBLESHOOTING" = "تحديد المشاكل وحلّها";
+"SETTINGS_MOVE_TO_YOUMOD" = "الانتقال إلى YouMod";

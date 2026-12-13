@@ -16,7 +16,6 @@
 // App appearance
 "APP_THEME" = "🎨 App appearance";
 
-"APP_PERSONALIZATION" = "📺 App Personalization";
 "THEME_OPTIONS" = "Theme Optionen";
 
 "DARK_THEME" = "Dark theme";
@@ -35,7 +34,6 @@
 "OLED_KEYBOARD_DESC" = "Könnte in manchen Fällen nicht richtig funktionieren. App-Neustart erforderlich!";
 
 // Video player options
-"VIDEO_PLAYER_OPTIONS" = "⏯️ Video-Player-Optionen";
 
 "SLIDE_TO_SEEK" = "Enable slide to seek";
 "SLIDE_TO_SEEK_DESC" = "Restore the slide-to-seek gesture on the progress bar. App restart is required.";
@@ -68,7 +66,6 @@
 "REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC" = "Open uYou's download menu instead of YouTube's when tapping Download.";
 
 // Video controls overlay options
-"VIDEO_CONTROLS_OVERLAY_OPTIONS" = "📹 Video Controls Overlay Optionen";
 
 "HIDE_AUTOPLAY_SWITCH" = "Autoplay-Schalter ausblenden";
 "HIDE_AUTOPLAY_SWITCH_DESC" = "Autoplay-Schalter vom Videoplayer ausblenden.";
@@ -101,7 +98,6 @@
 "HIDE_RIGHT_PANEL_DESC" = "App-Neustart erforderlich.";
 
 // Shorts controls overlay options
-"SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 Shorts Controls Overlay-Optionen";
 
 "HIDE_SUPER_THANKS" = "'Buy Super Thanks'-Banner ausblenden";
 "HIDE_SUPER_THANKS_DESC" = "Ausblenden des \"Buy Super Thanks\"-Banners in bestimmten Shorts.";
@@ -113,7 +109,6 @@
 "DISABLE_RESUME_TO_SHORTS_DESC" = "Wenn Sie YouTube beenden, während Sie Shorts ansehen, werden Shorts beim nächsten Start von YouTube nicht automatisch abgespielt.";
 
 // Miscellaneous
-"MISCELLANEOUS" = "🔎 Sonstiges";
 
 "HIDE_UYOU" = "Hide uYou tab";
 "HIDE_ISPONSORBLOCK" = "Hide iSponsorBlock button";
@@ -246,8 +241,6 @@
 "HIDE_SHORTS_STATS_BUTTON" = "Hide Stats for Nerds Button on Shorts";
 "HIDE_SHORTS_STATS_BUTTON_DESC" = "Hides the Stats for Nerds button when a Short is paused.";
 
-"VIDEO_PLAYER_BUTTON_OPTIONS" = "Video Player Button Options";
-
 "RED_SUBSCRIBE_BUTTON" = "Red Subscribe Button";
 "RED_SUBSCRIBE_BUTTON_DESC" = "Restores the Subscribe Button Color to be Red.";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER" = "Hide Button Containers under player";
@@ -279,8 +272,6 @@
 "HIDE_PRIVACY_SECTION" = "Hide `Privacy` Section";
 "HIDE_LIVE_CHAT_SECTION" = "Hide `Live Chat` Section";
 "HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "Hide `Get YouTube Premium` Section";
-
-"UI_INTERFACE_OPTIONS" = "UI Interface Options";
 
 "HIDE_HOME_TAB" = "Hide Home Tab";
 
@@ -360,3 +351,44 @@
 
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "Miniaturansichten durch Standbilder ersetzen";
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "Zeigt ein automatisch erzeugtes Standbild aus dem Video anstelle der Miniaturansicht des Erstellers in Feeds und Videolisten. Hilft, Clickbait zu vermeiden. Ein Neustart der App ist erforderlich.";
+
+// Settings categories
+"SETTINGS_PLAYBACK" = "Wiedergabe";
+"SETTINGS_PLAYER_CONTROLS" = "Videosteuerung";
+"SETTINGS_BELOW_VIDEO" = "Unter dem Video";
+"SETTINGS_SHORTS" = "Shorts";
+"SETTINGS_FEED" = "Feed & Verlauf";
+"SETTINGS_NAVIGATION" = "Tabs & Navigation";
+"SETTINGS_APPEARANCE" = "Darstellung";
+"SETTINGS_YOUTUBE" = "YouTube-Einstellungen";
+"SETTINGS_ADVANCED" = "Erweitert & Sicherung";
+"SETTINGS_HELP" = "Hilfe & Info";
+"SETTINGS_PLAYBACK_DESC" = "Ton, Vollbild, Gesten und Miniplayer";
+"SETTINGS_PLAYER_CONTROLS_DESC" = "Schaltflächen und Einblendungen im Video";
+"SETTINGS_BELOW_VIDEO_DESC" = "Aktionen, Kommentare und Videovorschläge";
+"SETTINGS_SHORTS_DESC" = "Wiedergabe, Qualität und Schaltflächen";
+"SETTINGS_FEED_DESC" = "Vorschaubilder, Uploaddatum und Filter";
+"SETTINGS_NAVIGATION_DESC" = "Benachrichtigungen, Tab-Leiste und Menüs";
+"SETTINGS_APPEARANCE_DESC" = "Design, Farben und App-Symbol";
+"SETTINGS_YOUTUBE_DESC" = "Bereiche zum Ausblenden auswählen";
+"SETTINGS_AUDIO_TIME" = "Ton & Zeit";
+"SETTINGS_MINIPLAYER" = "Miniplayer";
+"SETTINGS_SEEKING" = "Spulen";
+"SETTINGS_FULLSCREEN" = "Vollbild";
+"SETTINGS_BUTTONS" = "Schaltflächen";
+"SETTINGS_PROGRESS" = "Fortschrittsbalken";
+"SETTINGS_OVERLAYS" = "Einblendungen";
+"SETTINGS_VIDEO_PAGE" = "Videoseite";
+"SETTINGS_HIDE_BUTTONS" = "Schaltflächen ausblenden";
+"SETTINGS_HIDE_SHORTS" = "In Shorts ausblenden";
+"SETTINGS_THUMBNAILS" = "Vorschaubilder";
+"SETTINGS_FEED_FILTERS" = "Feed-Filter";
+"SETTINGS_MENUS_CHANNELS" = "Menüs & Kanäle";
+"SETTINGS_BOTTOM_BAR" = "Untere Leiste";
+"SETTINGS_NOTIFICATIONS_TAB" = "Benachrichtigungen";
+"SETTINGS_OTHER_CONTROLS" = "Weitere Steuerelemente";
+"SETTINGS_APP" = "App";
+"SETTINGS_LOGO" = "YouTube-Logo";
+"SETTINGS_SETTINGS" = "Einstellungen";
+"SETTINGS_TROUBLESHOOTING" = "Fehlerbehebung";
+"SETTINGS_MOVE_TO_YOUMOD" = "Zu YouMod wechseln";
