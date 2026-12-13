@@ -1526,19 +1526,20 @@ static void UYTLaunchShortsDownload(UIView *sourceView) {
     return NO;
 }
 
-// Floaty Pivot Bar: enable both A/B flags for users stuck on the old bar.
+// Enable the floating tab bar for users still on the old bar.
 - (BOOL)mainAppCoreClientIosEnablePositionedFloatyBars {
     if (IS_ENABLED(kFloatyPivotBar)) return YES;
     return %orig;
 }
 
-- (BOOL)mainAppCoreClientIosHideLabelsOnFloatyBars {
-    if (IS_ENABLED(kFloatyPivotBar)) return YES;
-    return %orig;
-}
+%end
+%end
 
-%end
-%end
+// Only older YouTube versions have a separate A/B flag for hiding tab labels.
+static BOOL (*UYEOriginalHideFloatyLabels)(id, SEL);
+static BOOL UYEHideFloatyLabels(id config, SEL selector) {
+    return IS_ENABLED(kFloatyPivotBar) || UYEOriginalHideFloatyLabels(config, selector);
+}
 
 %group gMisc1c
 
@@ -3231,7 +3232,29 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredUpcomingStreamArray(NS
 %end
 
 #pragma mark - [4] Constructor
+// YouTube 21.50.4 moved the duration label to WatchTimestampView.
+// iSponsorBlock still asks the player bar for it when showing the adjusted time.
+@interface YTInlinePlayerBarContainerView (UYETimestamp)
+@property (nonatomic, readonly) UIView *timestampGestureView;
+@end
+
+static UILabel *UYEDurationLabel(YTInlinePlayerBarContainerView *bar, SEL _cmd) {
+    if (![bar respondsToSelector:@selector(timestampGestureView)]) return nil;
+    id timestamp = bar.timestampGestureView;
+    return [timestamp respondsToSelector:@selector(durationLabel)] ? [timestamp durationLabel] : nil;
+}
+
 %ctor {
+    Class playerBar = %c(YTInlinePlayerBarContainerView);
+    if (playerBar && ![playerBar instancesRespondToSelector:@selector(durationLabel)]) {
+        class_addMethod(playerBar, @selector(durationLabel), (IMP)UYEDurationLabel, "@@:");
+    }
+
+    Class coldConfig = %c(YTColdConfig);
+    SEL hideLabels = NSSelectorFromString(@"mainAppCoreClientIosHideLabelsOnFloatyBars");
+    if ([coldConfig instancesRespondToSelector:hideLabels]) {
+        MSHookMessageEx(coldConfig, hideLabels, (IMP)UYEHideFloatyLabels, (IMP *)&UYEOriginalHideFloatyLabels);
+    }
 
 // Load uYou first so its functions are available for hooks.
 // dlopen([[NSString stringWithFormat:@"%@/Frameworks/uYou.dylib", [[NSBundle mainBundle] bundlePath]] UTF8String], RTLD_LAZY);
