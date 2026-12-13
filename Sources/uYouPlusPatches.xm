@@ -247,7 +247,7 @@ static BOOL showNativeShareSheet(NSString *serializedShareEntity, UIView *source
     UIViewController *topViewController = [%c(YTUIUtils) topViewControllerForPresenting];
     if (activityViewController.popoverPresentationController) {
         if (sourceView) {
-            activityViewController.popoverPresentationController.sourceView = sourceView;
+            activityViewController.popoverPresentationController.sourceView = topViewController.view;
             activityViewController.popoverPresentationController.sourceRect = [sourceView convertRect:sourceView.bounds toView:topViewController.view];
         } else {
             activityViewController.popoverPresentationController.sourceView = topViewController.view;
