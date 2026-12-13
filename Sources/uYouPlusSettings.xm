@@ -147,6 +147,15 @@ static const NSInteger uYouPlusSection = 500;
 
 extern NSBundle *uYouPlusBundle();
 
+// Only the uYouEnhanced row gets this artwork. YouTube supplies the current theme's tint.
+%subclass UYESettingsIcon : YTIIcon
+- (UIImage *)iconImageWithColor:(UIColor *)color {
+    UIImage *image = [UIImage imageNamed:@"UI/uye_settings_24pt.png" inBundle:uYouPlusBundle() compatibleWithTraitCollection:nil];
+    if (!image) return %orig;
+    return [image imageWithTintColor:color ?: UIColor.labelColor renderingMode:UIImageRenderingModeAlwaysOriginal];
+}
+%end
+
 %hook YTSettingsViewController
 - (void)loadWithModel:(id)model fromView:(UIView *)view {
     %orig;
@@ -1141,9 +1150,11 @@ extern NSBundle *uYouPlusBundle();
     [group addItem:developers];
 
     NSMutableArray *sectionItems = [UYESettingsPage menuForPages:pages controller:settingsViewController];
-    if ([settingsViewController respondsToSelector:@selector(setSectionItems:forCategory:title:icon:titleDescription:headerHidden:)])
-        [settingsViewController setSectionItems:sectionItems forCategory:uYouPlusSection title:LOC(@"APP_NAME") icon:nil titleDescription:nil headerHidden:YES];
-    else
+    if ([settingsViewController respondsToSelector:@selector(setSectionItems:forCategory:title:icon:titleDescription:headerHidden:)]) {
+        YTIIcon *icon = [%c(UYESettingsIcon) new];
+        icon.iconType = YT_SETTINGS;
+        [settingsViewController setSectionItems:sectionItems forCategory:uYouPlusSection title:LOC(@"APP_NAME") icon:icon titleDescription:nil headerHidden:YES];
+    } else
         [settingsViewController setSectionItems:sectionItems forCategory:uYouPlusSection title:LOC(@"APP_NAME") titleDescription:nil headerHidden:YES];
 }
 
