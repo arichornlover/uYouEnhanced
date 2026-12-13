@@ -357,3 +357,6 @@
 "FAILED" = "Failed";
 "NEW_MINIPLAYER_STYLE" = "Novo estilo de barra de miniplayer (BigYTMiniPlayer)";
 "NEW_MINIPLAYER_STYLE_DESC" = "A reinicialização do app é necessária.";
+
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "Substituir miniaturas por quadros estáticos";
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "Mostra um quadro estático gerado automaticamente a partir do vídeo em vez da miniatura do criador em feeds e listas de vídeos. Ajuda a evitar clickbait. É necessário reiniciar a aplicação.";

@@ -357,3 +357,6 @@
 "FAILED" = "Failed";
 "NEW_MINIPLAYER_STYLE" = "Neuer Miniplayer Style (BigYTMiniPlayer)";
 "NEW_MINIPLAYER_STYLE_DESC" = "App-Neustart erforderlich!";
+
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "Miniaturansichten durch Standbilder ersetzen";
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "Zeigt ein automatisch erzeugtes Standbild aus dem Video anstelle der Miniaturansicht des Erstellers in Feeds und Videolisten. Hilft, Clickbait zu vermeiden. Ein Neustart der App ist erforderlich.";

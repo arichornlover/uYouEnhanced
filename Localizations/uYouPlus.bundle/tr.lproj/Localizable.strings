@@ -357,3 +357,6 @@
 "FAILED" = "Failed";
 "NEW_MINIPLAYER_STYLE" = "Yeni Mini Oynatıcı Tarzı";
 "NEW_MINIPLAYER_STYLE_DESC" = "Yeni mini oynatıcı çubuğu tarzı";
+
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "Küçük resimleri sabit karelerle değiştir";
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "Feed'lerde ve video listelerinde oluşturucunun küçük resmi yerine videodan otomatik olarak oluşturulan sabit bir kare gösterir. Clickbait'ten kaçınmaya yardımcı olur. Uygulamanın yeniden başlatılması gerekir.";

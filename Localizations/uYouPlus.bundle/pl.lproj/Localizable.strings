@@ -357,3 +357,6 @@
 "FAILED" = "Failed";
 "NEW_MINIPLAYER_STYLE" = "Nowy styl miniodtwarzacza (BigYTMiniPlayer)";
 "NEW_MINIPLAYER_STYLE_DESC" = "Restart aplikacji jest wymagany.";
+
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "Zastąp miniatury klatkami statycznymi";
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "Pokazuje automatycznie wygenerowaną klatkę statyczną z filmu zamiast miniatury twórcy w kanałach i listach filmów. Pomaga uniknąć clickbaitu. Wymagane jest ponowne uruchomienie aplikacji.";

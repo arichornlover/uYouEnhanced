@@ -357,3 +357,6 @@
 "FAILED" = "Failed";
 "NEW_MINIPLAYER_STYLE" = "Új minilejátszó sáv (BigYTMiniPlayer)";
 "NEW_MINIPLAYER_STYLE_DESC" = "Az alkalmazás újraindítása szükséges.";
+
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "Bélyegképek cseréje állóképekre";
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "Automatikusan előállított állóképet jelenít meg a videóból a készítő bélyegképe helyett a hírfolyamokban és videólistákban. Segít elkerülni a clickbaitet. Az alkalmazás újraindítása szükséges.";

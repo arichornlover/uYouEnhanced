@@ -357,3 +357,6 @@
 "FAILED" = "Failed";
 "NEW_MINIPLAYER_STYLE" = "Nuovo stile per la barra del miniplayer (BigYTMiniPlayer)";
 "NEW_MINIPLAYER_STYLE_DESC" = "È richiesto un riavvio dell'app.";
+
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "Sostituisci le miniature con fotogrammi fissi";
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "Mostra un fotogramma fisso generato automaticamente dal video invece della miniatura del creatore nei feed e negli elenchi di video. Aiuta a evitare il clickbait. È necessario riavviare l'app.";

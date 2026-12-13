@@ -357,3 +357,6 @@
 "FAILED" = "Failed";
 "NEW_MINIPLAYER_STYLE" = "新迷你播放器风格 （BigYTMiniPlayer）";
 "NEW_MINIPLAYER_STYLE_DESC" = "更改本设置后需要重启 App。";
+
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "用静态画面替换缩略图";
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "在动态和视频列表中显示视频自动生成的静态画面，而不是创作者的缩略图。有助于避免标题党。需要重启应用。";

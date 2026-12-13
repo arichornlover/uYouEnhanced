@@ -357,3 +357,6 @@
 "FAILED" = "Failed";
 "NEW_MINIPLAYER_STYLE" = "עיצוב נגן קטן חדש (BigYTMiniPlayer)";
 "NEW_MINIPLAYER_STYLE_DESC" = "נדרש לפתוח מחדש את היישום.";
+
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "החלפת תמונות ממוזערות בתמונות נייחות";
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "מציג תמונה נייחת שנוצרה אוטומטית מהסרטון במקום התמונה הממוזערת של היוצר בפידים וברשימות סרטונים. עוזר להימנע מקליקבייט. נדרשת הפעלה מחדש של האפליקציה.";

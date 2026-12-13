@@ -375,3 +375,6 @@ https://github.com/PoomSmart/Return-YouTube-Dislikes/tree/main/layout/Library/Ap
 "FAILED" = "Failed";
 "NEW_MINIPLAYER_STYLE" = "BigYTMiniPlayer";
 "NEW_MINIPLAYER_STYLE_DESC" = "New mini player bar style";
+
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "Replace Thumbnails with Still Frames";
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "Shows an auto-generated still frame from the video instead of the creator's thumbnail in feeds and video lists. Helps avoid clickbait. App restart is required.";

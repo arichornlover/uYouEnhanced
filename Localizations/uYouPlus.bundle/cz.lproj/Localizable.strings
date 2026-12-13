@@ -357,3 +357,6 @@
 "FAILED" = "Failed";
 "NEW_MINIPLAYER_STYLE" = "Nový styl minipřehrávače (BigYTMiniPlayer)";
 "NEW_MINIPLAYER_STYLE_DESC" = "Je potřeba restart aplikace.";
+
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "Nahradit miniatury statickými snímky";
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "Zobrazí automaticky vytvořený statický snímek z videa místo miniatury od tvůrce ve feedech a seznamech videí. Pomáhá vyhnout se clickbaitům. Je vyžadován restart aplikace.";

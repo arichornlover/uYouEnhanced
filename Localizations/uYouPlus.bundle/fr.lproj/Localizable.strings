@@ -357,3 +357,6 @@
 "FAILED" = "Failed";
 "NEW_MINIPLAYER_STYLE" = "Nouveau style de barre de mini-lecteur (BigYTMiniPlayer)";
 "NEW_MINIPLAYER_STYLE_DESC" = "Un redémarrage de l'application est nécessaire";
+
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "Remplacer les miniatures par des images fixes";
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "Affiche une image fixe générée automatiquement à partir de la vidéo au lieu de la miniature du créateur dans les flux et les listes de vidéos. Aide à éviter le putaclic. Un redémarrage de l'application est requis.";

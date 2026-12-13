@@ -357,3 +357,6 @@
 "FAILED" = "Failed";
 "NEW_MINIPLAYER_STYLE" = "迷你播放器 (BigYTMiniPlayer)";
 "NEW_MINIPLAYER_STYLE_DESC" = "需要重新啟動應用程式。";
+
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "以靜態畫面取代縮圖";
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "在動態和影片清單中顯示影片自動產生的靜態畫面，而非創作者的縮圖。有助於避免標題黨。需要重新啟動應用程式。";

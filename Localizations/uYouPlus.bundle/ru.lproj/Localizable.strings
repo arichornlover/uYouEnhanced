@@ -357,3 +357,6 @@
 "FAILED" = "Failed";
 "NEW_MINIPLAYER_STYLE" = "Мини-плеер в стиле iPad (BigYTMiniPlayer)";
 "NEW_MINIPLAYER_STYLE_DESC" = "Потребуется перезагрузка.";
+
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "Заменять миниатюры статичными кадрами";
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "Показывает автоматически созданный статичный кадр из видео вместо миниатюры автора в лентах и списках видео. Помогает избежать кликбейта. Требуется перезапуск приложения.";

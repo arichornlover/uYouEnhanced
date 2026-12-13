@@ -357,3 +357,6 @@
 "FAILED" = "Failed";
 "NEW_MINIPLAYER_STYLE" = "Stil nou bară Miniplayer (BigYTMiniPlayer)";
 "NEW_MINIPLAYER_STYLE_DESC" = "Este necesară repornirea aplicației.";
+
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "Înlocuiește miniaturile cu cadre statice";
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "Afișează un cadru static generat automat din videoclip în locul miniaturii creatorului în feeduri și liste de videoclipuri. Ajută la evitarea clickbait-ului. Este necesară repornirea aplicației.";

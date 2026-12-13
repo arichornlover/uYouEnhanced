@@ -357,3 +357,6 @@
 "FAILED" = "Failed";
 "NEW_MINIPLAYER_STYLE" = "BigYTMiniPlayer";
 "NEW_MINIPLAYER_STYLE_DESC" = "新しいミニプレーヤーバーのスタイル";
+
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "サムネイルを静止フレームに置き換える";
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "フィードや動画リストで、クリエイターのサムネイルの代わりに動画から自動生成された静止フレームを表示します。クリックベイトの回避に役立ちます。アプリの再起動が必要です。";

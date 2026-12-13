@@ -357,3 +357,6 @@
 "FAILED" = "Failed";
 "NEW_MINIPLAYER_STYLE" = "Nieuwe Mini Speler stijl (BigYTMiniPlayer)";
 "NEW_MINIPLAYER_STYLE_DESC" = "Je moet de app opnieuw opstarten om dit te activeren.";
+
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "Miniaturen vervangen door stilstaande beelden";
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "Toont een automatisch gegenereerd stilstaand beeld uit de video in plaats van de miniatuur van de maker in feeds en videolijsten. Helpt clickbait te vermijden. De app moet opnieuw worden gestart.";

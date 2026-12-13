@@ -357,3 +357,6 @@
 "FAILED" = "Failed";
 "NEW_MINIPLAYER_STYLE" = "Καινούργιο miniplayer θέμα στην μπάρα (BigYTMiniPlayer)";
 "NEW_MINIPLAYER_STYLE_DESC" = "Απαιτείται επανεκκίνηση της εφαρμογής.";
+
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "Αντικατάσταση μικρογραφιών με στατικά καρέ";
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "Εμφανίζει ένα αυτόματα δημιουργημένο στατικό καρέ από το βίντεο αντί για τη μικρογραφία του δημιουργού σε ροές και λίστες βίντεο. Βοηθά στην αποφυγή clickbait. Απαιτείται επανεκκίνηση της εφαρμογής.";

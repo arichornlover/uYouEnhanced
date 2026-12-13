@@ -357,3 +357,6 @@
 "FAILED" = "Failed";
 "NEW_MINIPLAYER_STYLE" = "새로운 스타일의 미니 플레이어 (BigYTMiniPlayer)";
 "NEW_MINIPLAYER_STYLE_DESC" = "";
+
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "썸네일을 정지 화면으로 바꾸기";
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "피드와 동영상 목록에서 제작자의 썸네일 대신 동영상에서 자동 생성된 정지 화면을 표시합니다. 클릭베이트를 피하는 데 도움이 됩니다. 앱을 다시 시작해야 합니다.";

@@ -357,3 +357,6 @@
 "FAILED" = "Failed";
 "NEW_MINIPLAYER_STYLE" = "BigYTMiniPlayer";
 "NEW_MINIPLAYER_STYLE_DESC" = "สไตล์แถบ mini player ใหม่";
+
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "แทนที่ภาพขนาดย่อด้วยภาพนิ่ง";
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "แสดงภาพนิ่งที่สร้างขึ้นอัตโนมัติจากวิดีโอแทนภาพขนาดย่อของผู้สร้างในฟีดและรายการวิดีโอ ช่วยหลีกเลี่ยงคลิกเบต ต้องรีสตาร์ทแอป";

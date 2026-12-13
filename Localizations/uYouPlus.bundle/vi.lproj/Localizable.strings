@@ -357,3 +357,6 @@
 "FAILED" = "Failed";
 "NEW_MINIPLAYER_STYLE" = "Giao diện trình phát thu nhỏ kiểu mới (BigYTMiniPlayer)";
 "NEW_MINIPLAYER_STYLE_DESC" = "Cần khởi động lại ứng dụng.";
+
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "Thay thế hình thu nhỏ bằng khung hình tĩnh";
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "Hiển thị khung hình tĩnh được tạo tự động từ video thay vì hình thu nhỏ của người sáng tạo trong bảng tin và danh sách video. Giúp tránh tiêu đề giật gân. Cần khởi động lại ứng dụng.";
