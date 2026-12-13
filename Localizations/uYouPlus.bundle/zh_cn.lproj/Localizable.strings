@@ -52,13 +52,13 @@
 "YT_MINIPLAYER" = "为所有 YouTube 视频启用迷你播放器";
 "YT_MINIPLAYER_DESC" = "例如：面向儿童的视频。";
 
-"HIDE_REMIX_BUTTON" = "隐藏 Remix 按钮";
+"HIDE_REMIX_BUTTON" = "混剪";
 "HIDE_REMIX_BUTTON_DESC" = "Hides the Remix Button under the video player.";
 
-"HIDE_CLIP_BUTTON" = "隐藏 Clip 按钮";
+"HIDE_CLIP_BUTTON" = "剪辑";
 "HIDE_CLIP_BUTTON_DESC" = "Hides the Clip Button under the video player.";
 
-"HIDE_DOWNLOAD_BUTTON" = "隐藏下载按钮";
+"HIDE_DOWNLOAD_BUTTON" = "下载";
 "HIDE_DOWNLOAD_BUTTON_DESC" = "Hides the Download Button under the video player.";
 
 "STOCK_VOLUME_HUD" = "使用 iOS 自带音量指示";
@@ -103,10 +103,10 @@
 // Shorts controls overlay options
 "SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 Shorts 短片播放器选项";
 
-"HIDE_SUPER_THANKS" = "隐藏“购买超级感谢”横幅";
+"HIDE_SUPER_THANKS" = "超级感谢横幅";
 "HIDE_SUPER_THANKS_DESC" = "隐藏出现在部分 Shorts 短片中的“购买超级感谢”横幅。";
 
-"HIDE_SUBCRIPTIONS" = "隐藏订阅按钮";
+"HIDE_SUBCRIPTIONS" = "订阅按钮";
 "HIDE_SUBCRIPTIONS_DESC" = "隐藏在暂停时出现的订阅按钮。";
 
 "DISABLE_RESUME_TO_SHORTS" = "应用重启后不恢复至 Shorts 短片";
@@ -237,13 +237,13 @@
 "SHORTS_PROGRESS_BAR" = "Shorts Progress Bar";
 "SHORTS_PROGRESS_BAR_DESC" = "Enables the progress bar on Shorts videos (YTShortsProgress)";
 
-"HIDE_SHORTS_CLIP_BUTTON" = "Hide Clip Button on Shorts";
+"HIDE_SHORTS_CLIP_BUTTON" = "剪辑";
 "HIDE_SHORTS_CLIP_BUTTON_DESC" = "Hides the Clip button when a Short is paused.";
-"HIDE_SHORTS_DOWNLOAD_BUTTON" = "Hide Download Button on Shorts";
+"HIDE_SHORTS_DOWNLOAD_BUTTON" = "下载";
 "HIDE_SHORTS_DOWNLOAD_BUTTON_DESC" = "Hides the Download button when a Short is paused.";
-"HIDE_SHORTS_REMIX_BUTTON" = "Hide Remix Button on Shorts";
+"HIDE_SHORTS_REMIX_BUTTON" = "混剪";
 "HIDE_SHORTS_REMIX_BUTTON_DESC" = "Hides the Remix button when a Short is paused.";
-"HIDE_SHORTS_STATS_BUTTON" = "Hide Stats for Nerds Button on Shorts";
+"HIDE_SHORTS_STATS_BUTTON" = "详细统计信息";
 "HIDE_SHORTS_STATS_BUTTON_DESC" = "Hides the Stats for Nerds button when a Short is paused.";
 
 "VIDEO_PLAYER_BUTTON_OPTIONS" = "视频播放按钮修改选项";
@@ -252,15 +252,15 @@
 "RED_SUBSCRIBE_BUTTON_DESC" = "";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER" = "Hide Button Containers under player";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER_DESC" = "Hides the Button Containers under the video player.";
-"HIDE_CONNECT_BUTTON" = "Hide the Connect Button under player";
+"HIDE_CONNECT_BUTTON" = "连接";
 "HIDE_CONNECT_BUTTON_DESC" = "Hides the Connect Button under the video player.";
-"HIDE_SHARE_BUTTON" = "Hide the Share Button under player";
+"HIDE_SHARE_BUTTON" = "分享";
 "HIDE_SHARE_BUTTON_DESC" = "Hides the Share Button under the video player.";
-"HIDE_THANKS_BUTTON" = "Hide the Thanks Button under player";
+"HIDE_THANKS_BUTTON" = "感谢";
 "HIDE_THANKS_BUTTON_DESC" = "Hides the Thanks Button under the video player.";
-"HIDE_SAVE_BUTTON" = "Hide the Save Button under player";
+"HIDE_SAVE_BUTTON" = "保存";
 "HIDE_SAVE_BUTTON_DESC" = "Hides the Save Button under the video player.";
-"HIDE_REPORT_BUTTON" = "Hide the Report Button under player";
+"HIDE_REPORT_BUTTON" = "举报";
 "HIDE_REPORT_BUTTON_DESC" = "Hides the Report Button under the video player.";
 "HIDE_COMMENT_PREVIEWS_UNDER_PLAYER" = "Hide Comment previews under player";
 "HIDE_COMMENT_PREVIEWS_UNDER_PLAYER_DESC" = "Hides the comment previews under the video player.";
@@ -269,16 +269,16 @@
 
 "APP_SETTINGS_OVERLAY_OPTIONS" = "App Settings Overlay Options";
 
-"HIDE_ACCOUNT_SECTION" = "隐藏 `账户` 项";
-"HIDE_AUTOPLAY_SECTION" = "隐藏 `自动播放` 项";
-"HIDE_TRY_NEW_FEATURES_SECTION" = "隐藏 `尝试新功能` 项";
-"HIDE_VIDEO_QUALITY_PREFERENCES_SECTION" = "隐藏 `偏好的视频质量` 项";
-"HIDE_NOTIFICATIONS_SECTION" = "隐藏 `通知` 项";
-"HIDE_MANAGE_ALL_HISTORY_SECTION" = "隐藏 `管理所有历史` 项";
-"HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "隐藏 `你在YouTube的数据` 项";
-"HIDE_PRIVACY_SECTION" = "隐藏 `隐私` 项";
-"HIDE_LIVE_CHAT_SECTION" = "隐藏 `Live Chat` 项";
-"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "隐藏 `获取 YouTube Premium` 项";
+"HIDE_ACCOUNT_SECTION" = "账号";
+"HIDE_AUTOPLAY_SECTION" = "自动播放";
+"HIDE_TRY_NEW_FEATURES_SECTION" = "试用新功能";
+"HIDE_VIDEO_QUALITY_PREFERENCES_SECTION" = "视频画质偏好设置";
+"HIDE_NOTIFICATIONS_SECTION" = "通知";
+"HIDE_MANAGE_ALL_HISTORY_SECTION" = "管理所有历史记录";
+"HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "你在 YouTube 中的数据";
+"HIDE_PRIVACY_SECTION" = "隐私";
+"HIDE_LIVE_CHAT_SECTION" = "实时聊天";
+"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "订阅 YouTube Premium";
 
 "UI_INTERFACE_OPTIONS" = "UI Interface Options";
 
@@ -360,3 +360,55 @@
 
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "用静态画面替换缩略图";
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "在动态和视频列表中显示视频自动生成的静态画面，而不是创作者的缩略图。有助于避免标题党。需要重启应用。";
+
+// Settings categories
+"SETTINGS_PLAYBACK" = "播放";
+"SETTINGS_PLAYER_CONTROLS" = "播放器控件";
+"SETTINGS_BELOW_VIDEO" = "视频下方";
+"SETTINGS_SHORTS" = "Shorts";
+"SETTINGS_FEED" = "动态与历史记录";
+"SETTINGS_NAVIGATION" = "标签页与导航";
+"SETTINGS_APPEARANCE" = "外观";
+"SETTINGS_YOUTUBE" = "YouTube 设置";
+"SETTINGS_ADVANCED" = "高级设置与备份";
+"SETTINGS_HELP" = "帮助与关于";
+"SETTINGS_PLAYBACK_DESC" = "音频、全屏、手势和迷你播放器";
+"SETTINGS_PLAYER_CONTROLS_DESC" = "视频上的按钮和叠加内容";
+"SETTINGS_BELOW_VIDEO_DESC" = "操作、评论和推荐视频";
+"SETTINGS_SHORTS_DESC" = "播放、画质和按钮";
+"SETTINGS_FEED_DESC" = "缩略图、上传日期和过滤器";
+"SETTINGS_NAVIGATION_DESC" = "通知、底栏和菜单";
+"SETTINGS_APPEARANCE_DESC" = "主题、颜色和应用图标";
+"SETTINGS_YOUTUBE_DESC" = "选择要隐藏的设置项";
+"SETTINGS_AUDIO_TIME" = "音频和时间";
+"SETTINGS_MINIPLAYER" = "迷你播放器";
+"SETTINGS_SEEKING" = "快进与快退";
+"SETTINGS_FULLSCREEN" = "全屏";
+"SETTINGS_BUTTONS" = "按钮";
+"SETTINGS_PROGRESS" = "进度条";
+"SETTINGS_OVERLAYS" = "叠加内容";
+"SETTINGS_VIDEO_PAGE" = "视频页面";
+"SETTINGS_HIDE_BUTTONS" = "隐藏按钮";
+"SETTINGS_HIDE_SHORTS" = "在 Shorts 中隐藏";
+"SETTINGS_THUMBNAILS" = "缩略图";
+"SETTINGS_FEED_FILTERS" = "动态过滤器";
+"SETTINGS_MENUS_CHANNELS" = "菜单和频道";
+"SETTINGS_BOTTOM_BAR" = "底栏";
+"SETTINGS_NOTIFICATIONS_TAB" = "通知标签页";
+"SETTINGS_OTHER_CONTROLS" = "其他控件";
+"SETTINGS_THEME" = "主题";
+"SETTINGS_APP" = "应用";
+"SETTINGS_LOGO" = "YouTube 徽标";
+"SETTINGS_HIDE_SECTIONS" = "隐藏设置项";
+"SETTINGS_SETTINGS" = "设置";
+"SETTINGS_TROUBLESHOOTING" = "故障排除";
+"SETTINGS_MOVE_TO_YOUMOD" = "迁移到 YouMod";
+"SETTINGS_HIDE_SECTIONS_FORMAT" = "在设置中隐藏“%@”";
+"SETTINGS_HIDE_BUTTONS_FORMAT" = "隐藏视频下方的“%@”按钮";
+"SETTINGS_HIDE_SHORTS_FORMAT" = "在 Shorts 中隐藏“%@”";
+"SETTINGS_VERSION" = "版本";
+"SETTINGS_LOGS" = "导出调试日志";
+"SETTINGS_CACHE" = "清除缓存";
+"SETTINGS_TAB_POSITION" = "通知标签页位置";
+"SETTINGS_TAB_POSITION_DESC" = "点按可切换位置。";
+"SETTINGS_TAB_END" = "末尾";

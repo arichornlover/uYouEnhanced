@@ -52,13 +52,13 @@
 "YT_MINIPLAYER" = "Engedélyezze a Minilejátszót az összes YouTube-videóhoz";
 "YT_MINIPLAYER_DESC" = "Például gyermekvideók.";
 
-"HIDE_REMIX_BUTTON" = "Hide the Remix Button under player";
+"HIDE_REMIX_BUTTON" = "Remix";
 "HIDE_REMIX_BUTTON_DESC" = "Hides the Remix Button under the video player.";
 
-"HIDE_CLIP_BUTTON" = "Hide the Clip Button under player";
+"HIDE_CLIP_BUTTON" = "Klip";
 "HIDE_CLIP_BUTTON_DESC" = "Hides the Clip Button under the video player.";
 
-"HIDE_DOWNLOAD_BUTTON" = "Hide the Download Button under player";
+"HIDE_DOWNLOAD_BUTTON" = "Letöltés";
 "HIDE_DOWNLOAD_BUTTON_DESC" = "Hides the Download Button under the video player.";
 
 "STOCK_VOLUME_HUD" = "Use iOS stock volume HUD";
@@ -103,10 +103,10 @@
 // Shorts controls overlay options
 "SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 Shorts controls overlay options";
 
-"HIDE_SUPER_THANKS" = "Hide \"Buy Super Thanks\" banner";
+"HIDE_SUPER_THANKS" = "Szuperköszönet szalag";
 "HIDE_SUPER_THANKS_DESC" = "";
 
-"HIDE_SUBCRIPTIONS" = "Hide subscriptions button";
+"HIDE_SUBCRIPTIONS" = "Feliratkozások gomb";
 "HIDE_SUBCRIPTIONS_DESC" = "";
 
 "DISABLE_RESUME_TO_SHORTS" = "Disable resume to Shorts";
@@ -237,13 +237,13 @@
 "SHORTS_PROGRESS_BAR" = "Shorts Progress Bar";
 "SHORTS_PROGRESS_BAR_DESC" = "Enables the progress bar on Shorts videos (YTShortsProgress)";
 
-"HIDE_SHORTS_CLIP_BUTTON" = "Hide Clip Button on Shorts";
+"HIDE_SHORTS_CLIP_BUTTON" = "Klip";
 "HIDE_SHORTS_CLIP_BUTTON_DESC" = "Hides the Clip button when a Short is paused.";
-"HIDE_SHORTS_DOWNLOAD_BUTTON" = "Hide Download Button on Shorts";
+"HIDE_SHORTS_DOWNLOAD_BUTTON" = "Letöltés";
 "HIDE_SHORTS_DOWNLOAD_BUTTON_DESC" = "Hides the Download button when a Short is paused.";
-"HIDE_SHORTS_REMIX_BUTTON" = "Hide Remix Button on Shorts";
+"HIDE_SHORTS_REMIX_BUTTON" = "Remix";
 "HIDE_SHORTS_REMIX_BUTTON_DESC" = "Hides the Remix button when a Short is paused.";
-"HIDE_SHORTS_STATS_BUTTON" = "Hide Stats for Nerds Button on Shorts";
+"HIDE_SHORTS_STATS_BUTTON" = "Statisztikák kockáknak";
 "HIDE_SHORTS_STATS_BUTTON_DESC" = "Hides the Stats for Nerds button when a Short is paused.";
 
 "VIDEO_PLAYER_BUTTON_OPTIONS" = "Video Player Button Options";
@@ -252,15 +252,15 @@
 "RED_SUBSCRIBE_BUTTON_DESC" = "Restores the Subscribe Button Color to be Red.";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER" = "Hide Button Containers under player";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER_DESC" = "Hides the Button Containers under the video player.";
-"HIDE_CONNECT_BUTTON" = "Hide the Connect Button under player";
+"HIDE_CONNECT_BUTTON" = "Csatlakozás";
 "HIDE_CONNECT_BUTTON_DESC" = "Hides the Connect Button under the video player.";
-"HIDE_SHARE_BUTTON" = "Hide the Share Button under player";
+"HIDE_SHARE_BUTTON" = "Megosztás";
 "HIDE_SHARE_BUTTON_DESC" = "Hides the Share Button under the video player.";
-"HIDE_THANKS_BUTTON" = "Hide the Thanks Button under player";
+"HIDE_THANKS_BUTTON" = "Köszönet";
 "HIDE_THANKS_BUTTON_DESC" = "Hides the Thanks Button under the video player.";
-"HIDE_SAVE_BUTTON" = "Hide the Save Button under player";
+"HIDE_SAVE_BUTTON" = "Mentés";
 "HIDE_SAVE_BUTTON_DESC" = "Hides the Save Button under the video player.";
-"HIDE_REPORT_BUTTON" = "Hide the Report Button under player";
+"HIDE_REPORT_BUTTON" = "Bejelentés";
 "HIDE_REPORT_BUTTON_DESC" = "Hides the Report Button under the video player.";
 "HIDE_COMMENT_PREVIEWS_UNDER_PLAYER" = "Hide Comment previews under player";
 "HIDE_COMMENT_PREVIEWS_UNDER_PLAYER_DESC" = "Hides the comment previews under the video player.";
@@ -269,16 +269,16 @@
 
 "APP_SETTINGS_OVERLAY_OPTIONS" = "App Settings Overlay Options";
 
-"HIDE_ACCOUNT_SECTION" = "Hide `Account` Section";
-"HIDE_AUTOPLAY_SECTION" = "Hide `Autoplay` Section";
-"HIDE_TRY_NEW_FEATURES_SECTION" = "Hide `Try New Features` Section";
-"HIDE_VIDEO_QUALITY_PREFERENCES_SECTION" = "Hide `Video quality preferences` Section";
-"HIDE_NOTIFICATIONS_SECTION" = "Hide `Notifications` Section";
-"HIDE_MANAGE_ALL_HISTORY_SECTION" = "Hide `Manage all history` Section";
-"HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "Hide `Your data in YouTube` Section";
-"HIDE_PRIVACY_SECTION" = "Hide `Privacy` Section";
-"HIDE_LIVE_CHAT_SECTION" = "Hide `Live Chat` Section";
-"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "Hide `Get YouTube Premium` Section";
+"HIDE_ACCOUNT_SECTION" = "Fiók";
+"HIDE_AUTOPLAY_SECTION" = "Automatikus lejátszás";
+"HIDE_TRY_NEW_FEATURES_SECTION" = "Új funkciók kipróbálása";
+"HIDE_VIDEO_QUALITY_PREFERENCES_SECTION" = "Videóminőségi beállítások";
+"HIDE_NOTIFICATIONS_SECTION" = "Értesítések";
+"HIDE_MANAGE_ALL_HISTORY_SECTION" = "Összes előzmény kezelése";
+"HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "Adataid a YouTube-on";
+"HIDE_PRIVACY_SECTION" = "Adatvédelem";
+"HIDE_LIVE_CHAT_SECTION" = "Élő csevegés";
+"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "YouTube Premium előfizetés";
 
 "UI_INTERFACE_OPTIONS" = "UI Interface Options";
 
@@ -360,3 +360,55 @@
 
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "Bélyegképek cseréje állóképekre";
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "Automatikusan előállított állóképet jelenít meg a videóból a készítő bélyegképe helyett a hírfolyamokban és videólistákban. Segít elkerülni a clickbaitet. Az alkalmazás újraindítása szükséges.";
+
+// Settings categories
+"SETTINGS_PLAYBACK" = "Lejátszás";
+"SETTINGS_PLAYER_CONTROLS" = "Lejátszó vezérlői";
+"SETTINGS_BELOW_VIDEO" = "A videó alatt";
+"SETTINGS_SHORTS" = "Shorts";
+"SETTINGS_FEED" = "Hírfolyam és előzmények";
+"SETTINGS_NAVIGATION" = "Lapok és navigáció";
+"SETTINGS_APPEARANCE" = "Megjelenés";
+"SETTINGS_YOUTUBE" = "YouTube-beállítások";
+"SETTINGS_ADVANCED" = "Speciális beállítások és mentés";
+"SETTINGS_HELP" = "Súgó és névjegy";
+"SETTINGS_PLAYBACK_DESC" = "Hang, teljes képernyő, kézmozdulatok és minilejátszó";
+"SETTINGS_PLAYER_CONTROLS_DESC" = "Gombok és fedvények a videón";
+"SETTINGS_BELOW_VIDEO_DESC" = "Műveletek, megjegyzések és ajánlott videók";
+"SETTINGS_SHORTS_DESC" = "Lejátszás, minőség és gombok";
+"SETTINGS_FEED_DESC" = "Indexképek, feltöltési dátumok és szűrők";
+"SETTINGS_NAVIGATION_DESC" = "Értesítések, alsó sáv és menük";
+"SETTINGS_APPEARANCE_DESC" = "Téma, színek és alkalmazásikon";
+"SETTINGS_YOUTUBE_DESC" = "Válaszd ki az elrejtendő részeket";
+"SETTINGS_AUDIO_TIME" = "Hang és idő";
+"SETTINGS_MINIPLAYER" = "Minilejátszó";
+"SETTINGS_SEEKING" = "Tekerés";
+"SETTINGS_FULLSCREEN" = "Teljes képernyő";
+"SETTINGS_BUTTONS" = "Gombok";
+"SETTINGS_PROGRESS" = "Folyamatjelző";
+"SETTINGS_OVERLAYS" = "Fedvények";
+"SETTINGS_VIDEO_PAGE" = "Videóoldal";
+"SETTINGS_HIDE_BUTTONS" = "Gombok elrejtése";
+"SETTINGS_HIDE_SHORTS" = "Elrejtés a Shortsban";
+"SETTINGS_THUMBNAILS" = "Indexképek";
+"SETTINGS_FEED_FILTERS" = "Hírfolyamszűrők";
+"SETTINGS_MENUS_CHANNELS" = "Menük és csatornák";
+"SETTINGS_BOTTOM_BAR" = "Alsó sáv";
+"SETTINGS_NOTIFICATIONS_TAB" = "Értesítések lap";
+"SETTINGS_OTHER_CONTROLS" = "Egyéb vezérlők";
+"SETTINGS_THEME" = "Téma";
+"SETTINGS_APP" = "Alkalmazás";
+"SETTINGS_LOGO" = "YouTube-logó";
+"SETTINGS_HIDE_SECTIONS" = "Szakaszok elrejtése";
+"SETTINGS_SETTINGS" = "Beállítások";
+"SETTINGS_TROUBLESHOOTING" = "Hibaelhárítás";
+"SETTINGS_MOVE_TO_YOUMOD" = "Váltás YouModra";
+"SETTINGS_HIDE_SECTIONS_FORMAT" = "„%@” elrejtése a beállításokban";
+"SETTINGS_HIDE_BUTTONS_FORMAT" = "„%@” gomb elrejtése a videó alatt";
+"SETTINGS_HIDE_SHORTS_FORMAT" = "„%@” elrejtése a Shortsban";
+"SETTINGS_VERSION" = "Verzió";
+"SETTINGS_LOGS" = "Hibakeresési naplók exportálása";
+"SETTINGS_CACHE" = "Gyorsítótár törlése";
+"SETTINGS_TAB_POSITION" = "Értesítések lap helye";
+"SETTINGS_TAB_POSITION_DESC" = "Koppints a hely módosításához.";
+"SETTINGS_TAB_END" = "Vége";

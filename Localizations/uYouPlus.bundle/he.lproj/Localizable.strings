@@ -52,13 +52,13 @@
 "YT_MINIPLAYER" = "אפשר את הנגן הקטן עבור כל הסרטונים ב-YouTube";
 "YT_MINIPLAYER_DESC" = "סרטוני ילדים לדוגמה.";
 
-"HIDE_REMIX_BUTTON" = "Hide the Remix Button under player";
+"HIDE_REMIX_BUTTON" = "רמיקס";
 "HIDE_REMIX_BUTTON_DESC" = "Hides the Remix Button under the video player.";
 
-"HIDE_CLIP_BUTTON" = "Hide the Clip Button under player";
+"HIDE_CLIP_BUTTON" = "קליפ";
 "HIDE_CLIP_BUTTON_DESC" = "Hides the Clip Button under the video player.";
 
-"HIDE_DOWNLOAD_BUTTON" = "Hide the Download Button under player";
+"HIDE_DOWNLOAD_BUTTON" = "הורדה";
 "HIDE_DOWNLOAD_BUTTON_DESC" = "Hides the Download Button under the video player.";
 
 "STOCK_VOLUME_HUD" = "Use stock iOS volume HUD";
@@ -103,10 +103,10 @@
 // Shorts controls overlay options
 "SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 Shorts controls overlay options";
 
-"HIDE_SUPER_THANKS" = "Hide \"Buy Super Thanks\" banner";
+"HIDE_SUPER_THANKS" = "באנר Super Thanks";
 "HIDE_SUPER_THANKS_DESC" = "";
 
-"HIDE_SUBCRIPTIONS" = "Hide subscriptions button";
+"HIDE_SUBCRIPTIONS" = "לחצן מינויים";
 "HIDE_SUBCRIPTIONS_DESC" = "";
 
 "DISABLE_RESUME_TO_SHORTS" = "Disable resume to Shorts";
@@ -237,13 +237,13 @@
 "SHORTS_PROGRESS_BAR" = "Shorts Progress Bar";
 "SHORTS_PROGRESS_BAR_DESC" = "Enables the progress bar on Shorts videos (YTShortsProgress)";
 
-"HIDE_SHORTS_CLIP_BUTTON" = "Hide Clip Button on Shorts";
+"HIDE_SHORTS_CLIP_BUTTON" = "קליפ";
 "HIDE_SHORTS_CLIP_BUTTON_DESC" = "Hides the Clip button when a Short is paused.";
-"HIDE_SHORTS_DOWNLOAD_BUTTON" = "Hide Download Button on Shorts";
+"HIDE_SHORTS_DOWNLOAD_BUTTON" = "הורדה";
 "HIDE_SHORTS_DOWNLOAD_BUTTON_DESC" = "Hides the Download button when a Short is paused.";
-"HIDE_SHORTS_REMIX_BUTTON" = "Hide Remix Button on Shorts";
+"HIDE_SHORTS_REMIX_BUTTON" = "רמיקס";
 "HIDE_SHORTS_REMIX_BUTTON_DESC" = "Hides the Remix button when a Short is paused.";
-"HIDE_SHORTS_STATS_BUTTON" = "Hide Stats for Nerds Button on Shorts";
+"HIDE_SHORTS_STATS_BUTTON" = "נתונים סטטיסטיים";
 "HIDE_SHORTS_STATS_BUTTON_DESC" = "Hides the Stats for Nerds button when a Short is paused.";
 
 "VIDEO_PLAYER_BUTTON_OPTIONS" = "Video Player Button Options";
@@ -252,15 +252,15 @@
 "RED_SUBSCRIBE_BUTTON_DESC" = "Restores the Subscribe Button Color to be Red.";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER" = "Hide Button Containers under player";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER_DESC" = "Hides the Button Containers under the video player.";
-"HIDE_CONNECT_BUTTON" = "Hide the Connect Button under player";
+"HIDE_CONNECT_BUTTON" = "חיבור";
 "HIDE_CONNECT_BUTTON_DESC" = "Hides the Connect Button under the video player.";
-"HIDE_SHARE_BUTTON" = "Hide the Share Button under player";
+"HIDE_SHARE_BUTTON" = "שיתוף";
 "HIDE_SHARE_BUTTON_DESC" = "Hides the Share Button under the video player.";
-"HIDE_THANKS_BUTTON" = "Hide the Thanks Button under player";
+"HIDE_THANKS_BUTTON" = "תודה";
 "HIDE_THANKS_BUTTON_DESC" = "Hides the Thanks Button under the video player.";
-"HIDE_SAVE_BUTTON" = "Hide the Save Button under player";
+"HIDE_SAVE_BUTTON" = "שמירה";
 "HIDE_SAVE_BUTTON_DESC" = "Hides the Save Button under the video player.";
-"HIDE_REPORT_BUTTON" = "Hide the Report Button under player";
+"HIDE_REPORT_BUTTON" = "דיווח";
 "HIDE_REPORT_BUTTON_DESC" = "Hides the Report Button under the video player.";
 "HIDE_COMMENT_PREVIEWS_UNDER_PLAYER" = "Hide Comment previews under player";
 "HIDE_COMMENT_PREVIEWS_UNDER_PLAYER_DESC" = "Hides the comment previews under the video player.";
@@ -269,16 +269,16 @@
 
 "APP_SETTINGS_OVERLAY_OPTIONS" = "App Settings Overlay Options";
 
-"HIDE_ACCOUNT_SECTION" = "Hide `Account` Section";
-"HIDE_AUTOPLAY_SECTION" = "Hide `Autoplay` Section";
-"HIDE_TRY_NEW_FEATURES_SECTION" = "Hide `Try New Features` Section";
-"HIDE_VIDEO_QUALITY_PREFERENCES_SECTION" = "Hide `Video quality preferences` Section";
-"HIDE_NOTIFICATIONS_SECTION" = "Hide `Notifications` Section";
-"HIDE_MANAGE_ALL_HISTORY_SECTION" = "Hide `Manage all history` Section";
-"HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "Hide `Your data in YouTube` Section";
-"HIDE_PRIVACY_SECTION" = "Hide `Privacy` Section";
-"HIDE_LIVE_CHAT_SECTION" = "Hide `Live Chat` Section";
-"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "Hide `Get YouTube Premium` Section";
+"HIDE_ACCOUNT_SECTION" = "חשבון";
+"HIDE_AUTOPLAY_SECTION" = "הפעלה אוטומטית";
+"HIDE_TRY_NEW_FEATURES_SECTION" = "התנסות בתכונות חדשות";
+"HIDE_VIDEO_QUALITY_PREFERENCES_SECTION" = "העדפות איכות וידאו";
+"HIDE_NOTIFICATIONS_SECTION" = "התראות";
+"HIDE_MANAGE_ALL_HISTORY_SECTION" = "ניהול כל ההיסטוריה";
+"HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "הנתונים שלך ב-YouTube";
+"HIDE_PRIVACY_SECTION" = "פרטיות";
+"HIDE_LIVE_CHAT_SECTION" = "צ׳אט בשידור חי";
+"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "הצטרפות ל-YouTube Premium";
 
 "UI_INTERFACE_OPTIONS" = "UI Interface Options";
 
@@ -360,3 +360,55 @@
 
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "החלפת תמונות ממוזערות בתמונות נייחות";
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "מציג תמונה נייחת שנוצרה אוטומטית מהסרטון במקום התמונה הממוזערת של היוצר בפידים וברשימות סרטונים. עוזר להימנע מקליקבייט. נדרשת הפעלה מחדש של האפליקציה.";
+
+// Settings categories
+"SETTINGS_PLAYBACK" = "הפעלה";
+"SETTINGS_PLAYER_CONTROLS" = "פקדי הנגן";
+"SETTINGS_BELOW_VIDEO" = "מתחת לסרטון";
+"SETTINGS_SHORTS" = "Shorts";
+"SETTINGS_FEED" = "פיד והיסטוריה";
+"SETTINGS_NAVIGATION" = "כרטיסיות וניווט";
+"SETTINGS_APPEARANCE" = "מראה";
+"SETTINGS_YOUTUBE" = "הגדרות YouTube";
+"SETTINGS_ADVANCED" = "אפשרויות מתקדמות וגיבוי";
+"SETTINGS_HELP" = "עזרה ומידע";
+"SETTINGS_PLAYBACK_DESC" = "שמע, מסך מלא, מחוות ונגן ממוזער";
+"SETTINGS_PLAYER_CONTROLS_DESC" = "לחצנים ושכבות מעל הסרטון";
+"SETTINGS_BELOW_VIDEO_DESC" = "פעולות, תגובות וסרטונים מוצעים";
+"SETTINGS_SHORTS_DESC" = "הפעלה, איכות ולחצנים";
+"SETTINGS_FEED_DESC" = "תמונות ממוזערות, תאריכי העלאה ומסננים";
+"SETTINGS_NAVIGATION_DESC" = "התראות, סרגל תחתון ותפריטים";
+"SETTINGS_APPEARANCE_DESC" = "עיצוב, צבעים וסמל האפליקציה";
+"SETTINGS_YOUTUBE_DESC" = "בחירת הקטעים להסתרה";
+"SETTINGS_AUDIO_TIME" = "שמע וזמן";
+"SETTINGS_MINIPLAYER" = "נגן ממוזער";
+"SETTINGS_SEEKING" = "דילוג בסרטון";
+"SETTINGS_FULLSCREEN" = "מסך מלא";
+"SETTINGS_BUTTONS" = "לחצנים";
+"SETTINGS_PROGRESS" = "סרגל התקדמות";
+"SETTINGS_OVERLAYS" = "שכבות";
+"SETTINGS_VIDEO_PAGE" = "דף הסרטון";
+"SETTINGS_HIDE_BUTTONS" = "הסתרת לחצנים";
+"SETTINGS_HIDE_SHORTS" = "הסתרה ב-Shorts";
+"SETTINGS_THUMBNAILS" = "תמונות ממוזערות";
+"SETTINGS_FEED_FILTERS" = "מסנני פיד";
+"SETTINGS_MENUS_CHANNELS" = "תפריטים וערוצים";
+"SETTINGS_BOTTOM_BAR" = "סרגל תחתון";
+"SETTINGS_NOTIFICATIONS_TAB" = "כרטיסיית ההתראות";
+"SETTINGS_OTHER_CONTROLS" = "פקדים נוספים";
+"SETTINGS_THEME" = "עיצוב";
+"SETTINGS_APP" = "אפליקציה";
+"SETTINGS_LOGO" = "לוגו YouTube";
+"SETTINGS_HIDE_SECTIONS" = "הסתרת קטעים";
+"SETTINGS_SETTINGS" = "הגדרות";
+"SETTINGS_TROUBLESHOOTING" = "פתרון בעיות";
+"SETTINGS_MOVE_TO_YOUMOD" = "מעבר אל YouMod";
+"SETTINGS_HIDE_SECTIONS_FORMAT" = "הסתרת %@ בהגדרות";
+"SETTINGS_HIDE_BUTTONS_FORMAT" = "הסתרת לחצן %@ מתחת לסרטון";
+"SETTINGS_HIDE_SHORTS_FORMAT" = "הסתרת %@ ב-Shorts";
+"SETTINGS_VERSION" = "גרסה";
+"SETTINGS_LOGS" = "ייצוא יומני ניפוי באגים";
+"SETTINGS_CACHE" = "ניקוי המטמון";
+"SETTINGS_TAB_POSITION" = "מיקום כרטיסיית ההתראות";
+"SETTINGS_TAB_POSITION_DESC" = "הקשה לשינוי המיקום.";
+"SETTINGS_TAB_END" = "בסוף";

@@ -52,13 +52,13 @@
 "YT_MINIPLAYER" = "Activare Miniplayer pentru toate videoclipurile YouTube";
 "YT_MINIPLAYER_DESC" = "De exemplu, videoclipurile destinate pentri copii";
 
-"HIDE_REMIX_BUTTON" = "Hide the Remix Button under player";
+"HIDE_REMIX_BUTTON" = "Remix";
 "HIDE_REMIX_BUTTON_DESC" = "Hides the Remix Button under the video player.";
 
-"HIDE_CLIP_BUTTON" = "Hide the Clip Button under player";
+"HIDE_CLIP_BUTTON" = "Clip";
 "HIDE_CLIP_BUTTON_DESC" = "Hides the Clip Button under the video player.";
 
-"HIDE_DOWNLOAD_BUTTON" = "Hide the Download Button under player";
+"HIDE_DOWNLOAD_BUTTON" = "Descarcă";
 "HIDE_DOWNLOAD_BUTTON_DESC" = "Hides the Download Button under the video player.";
 
 "STOCK_VOLUME_HUD" = "Use stock iOS volume HUD";
@@ -103,10 +103,10 @@
 // Shorts controls overlay options
 "SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 Shorts controls overlay options";
 
-"HIDE_SUPER_THANKS" = "Hide \"Buy Super Thanks\" banner";
+"HIDE_SUPER_THANKS" = "Banner Super Thanks";
 "HIDE_SUPER_THANKS_DESC" = "";
 
-"HIDE_SUBCRIPTIONS" = "Hide subscriptions button";
+"HIDE_SUBCRIPTIONS" = "Butonul Abonamente";
 "HIDE_SUBCRIPTIONS_DESC" = "";
 
 "DISABLE_RESUME_TO_SHORTS" = "Disable resume to Shorts";
@@ -237,13 +237,13 @@
 "SHORTS_PROGRESS_BAR" = "Shorts Progress Bar";
 "SHORTS_PROGRESS_BAR_DESC" = "Enables the progress bar on Shorts videos (YTShortsProgress)";
 
-"HIDE_SHORTS_CLIP_BUTTON" = "Hide Clip Button on Shorts";
+"HIDE_SHORTS_CLIP_BUTTON" = "Clip";
 "HIDE_SHORTS_CLIP_BUTTON_DESC" = "Hides the Clip button when a Short is paused.";
-"HIDE_SHORTS_DOWNLOAD_BUTTON" = "Hide Download Button on Shorts";
+"HIDE_SHORTS_DOWNLOAD_BUTTON" = "Descarcă";
 "HIDE_SHORTS_DOWNLOAD_BUTTON_DESC" = "Hides the Download button when a Short is paused.";
-"HIDE_SHORTS_REMIX_BUTTON" = "Hide Remix Button on Shorts";
+"HIDE_SHORTS_REMIX_BUTTON" = "Remix";
 "HIDE_SHORTS_REMIX_BUTTON_DESC" = "Hides the Remix button when a Short is paused.";
-"HIDE_SHORTS_STATS_BUTTON" = "Hide Stats for Nerds Button on Shorts";
+"HIDE_SHORTS_STATS_BUTTON" = "Statistici pentru pasionați";
 "HIDE_SHORTS_STATS_BUTTON_DESC" = "Hides the Stats for Nerds button when a Short is paused.";
 
 "VIDEO_PLAYER_BUTTON_OPTIONS" = "Video Player Button Options";
@@ -252,15 +252,15 @@
 "RED_SUBSCRIBE_BUTTON_DESC" = "Restores the Subscribe Button Color to be Red.";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER" = "Hide Button Containers under player";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER_DESC" = "Hides the Button Containers under the video player.";
-"HIDE_CONNECT_BUTTON" = "Hide the Connect Button under player";
+"HIDE_CONNECT_BUTTON" = "Conectează";
 "HIDE_CONNECT_BUTTON_DESC" = "Hides the Connect Button under the video player.";
-"HIDE_SHARE_BUTTON" = "Hide the Share Button under player";
+"HIDE_SHARE_BUTTON" = "Trimite";
 "HIDE_SHARE_BUTTON_DESC" = "Hides the Share Button under the video player.";
-"HIDE_THANKS_BUTTON" = "Hide the Thanks Button under player";
+"HIDE_THANKS_BUTTON" = "Mulțumesc";
 "HIDE_THANKS_BUTTON_DESC" = "Hides the Thanks Button under the video player.";
-"HIDE_SAVE_BUTTON" = "Hide the Save Button under player";
+"HIDE_SAVE_BUTTON" = "Salvează";
 "HIDE_SAVE_BUTTON_DESC" = "Hides the Save Button under the video player.";
-"HIDE_REPORT_BUTTON" = "Hide the Report Button under player";
+"HIDE_REPORT_BUTTON" = "Raportează";
 "HIDE_REPORT_BUTTON_DESC" = "Hides the Report Button under the video player.";
 "HIDE_COMMENT_PREVIEWS_UNDER_PLAYER" = "Hide Comment previews under player";
 "HIDE_COMMENT_PREVIEWS_UNDER_PLAYER_DESC" = "Hides the comment previews under the video player.";
@@ -269,16 +269,16 @@
 
 "APP_SETTINGS_OVERLAY_OPTIONS" = "App Settings Overlay Options";
 
-"HIDE_ACCOUNT_SECTION" = "Hide `Account` Section";
-"HIDE_AUTOPLAY_SECTION" = "Hide `Autoplay` Section";
-"HIDE_TRY_NEW_FEATURES_SECTION" = "Hide `Try New Features` Section";
-"HIDE_VIDEO_QUALITY_PREFERENCES_SECTION" = "Hide `Video quality preferences` Section";
-"HIDE_NOTIFICATIONS_SECTION" = "Hide `Notifications` Section";
-"HIDE_MANAGE_ALL_HISTORY_SECTION" = "Hide `Manage all history` Section";
-"HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "Hide `Your data in YouTube` Section";
-"HIDE_PRIVACY_SECTION" = "Hide `Privacy` Section";
-"HIDE_LIVE_CHAT_SECTION" = "Hide `Live Chat` Section";
-"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "Hide `Get YouTube Premium` Section";
+"HIDE_ACCOUNT_SECTION" = "Cont";
+"HIDE_AUTOPLAY_SECTION" = "Redare automată";
+"HIDE_TRY_NEW_FEATURES_SECTION" = "Încearcă funcții noi";
+"HIDE_VIDEO_QUALITY_PREFERENCES_SECTION" = "Preferințe privind calitatea video";
+"HIDE_NOTIFICATIONS_SECTION" = "Notificări";
+"HIDE_MANAGE_ALL_HISTORY_SECTION" = "Gestionează tot istoricul";
+"HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "Datele tale pe YouTube";
+"HIDE_PRIVACY_SECTION" = "Confidențialitate";
+"HIDE_LIVE_CHAT_SECTION" = "Chat live";
+"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "Abonează-te la YouTube Premium";
 
 "UI_INTERFACE_OPTIONS" = "UI Interface Options";
 
@@ -360,3 +360,55 @@
 
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "Înlocuiește miniaturile cu cadre statice";
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "Afișează un cadru static generat automat din videoclip în locul miniaturii creatorului în feeduri și liste de videoclipuri. Ajută la evitarea clickbait-ului. Este necesară repornirea aplicației.";
+
+// Settings categories
+"SETTINGS_PLAYBACK" = "Redare";
+"SETTINGS_PLAYER_CONTROLS" = "Comenzile playerului";
+"SETTINGS_BELOW_VIDEO" = "Sub videoclip";
+"SETTINGS_SHORTS" = "Shorts";
+"SETTINGS_FEED" = "Feed și istoric";
+"SETTINGS_NAVIGATION" = "File și navigare";
+"SETTINGS_APPEARANCE" = "Aspect";
+"SETTINGS_YOUTUBE" = "Setări YouTube";
+"SETTINGS_ADVANCED" = "Opțiuni avansate și backup";
+"SETTINGS_HELP" = "Ajutor și informații";
+"SETTINGS_PLAYBACK_DESC" = "Sunet, ecran complet, gesturi și miniplayer";
+"SETTINGS_PLAYER_CONTROLS_DESC" = "Butoane și elemente peste videoclip";
+"SETTINGS_BELOW_VIDEO_DESC" = "Acțiuni, comentarii și videoclipuri sugerate";
+"SETTINGS_SHORTS_DESC" = "Redare, calitate și butoane";
+"SETTINGS_FEED_DESC" = "Miniaturi, date de încărcare și filtre";
+"SETTINGS_NAVIGATION_DESC" = "Notificări, bara de jos și meniuri";
+"SETTINGS_APPEARANCE_DESC" = "Temă, culori și pictograma aplicației";
+"SETTINGS_YOUTUBE_DESC" = "Alege secțiunile de ascuns";
+"SETTINGS_AUDIO_TIME" = "Sunet și timp";
+"SETTINGS_MINIPLAYER" = "Miniplayer";
+"SETTINGS_SEEKING" = "Derulare";
+"SETTINGS_FULLSCREEN" = "Ecran complet";
+"SETTINGS_BUTTONS" = "Butoane";
+"SETTINGS_PROGRESS" = "Bară de progres";
+"SETTINGS_OVERLAYS" = "Suprapuneri";
+"SETTINGS_VIDEO_PAGE" = "Pagina videoclipului";
+"SETTINGS_HIDE_BUTTONS" = "Ascunde butoanele";
+"SETTINGS_HIDE_SHORTS" = "Ascunde în Shorts";
+"SETTINGS_THUMBNAILS" = "Miniaturi";
+"SETTINGS_FEED_FILTERS" = "Filtre pentru feed";
+"SETTINGS_MENUS_CHANNELS" = "Meniuri și canale";
+"SETTINGS_BOTTOM_BAR" = "Bara de jos";
+"SETTINGS_NOTIFICATIONS_TAB" = "Fila Notificări";
+"SETTINGS_OTHER_CONTROLS" = "Alte comenzi";
+"SETTINGS_THEME" = "Temă";
+"SETTINGS_APP" = "Aplicație";
+"SETTINGS_LOGO" = "Sigla YouTube";
+"SETTINGS_HIDE_SECTIONS" = "Ascunde secțiunile";
+"SETTINGS_SETTINGS" = "Setări";
+"SETTINGS_TROUBLESHOOTING" = "Remedierea problemelor";
+"SETTINGS_MOVE_TO_YOUMOD" = "Trecere la YouMod";
+"SETTINGS_HIDE_SECTIONS_FORMAT" = "Ascunde %@ în setări";
+"SETTINGS_HIDE_BUTTONS_FORMAT" = "Ascunde butonul %@ de sub videoclip";
+"SETTINGS_HIDE_SHORTS_FORMAT" = "Ascunde %@ în Shorts";
+"SETTINGS_VERSION" = "Versiune";
+"SETTINGS_LOGS" = "Exportă jurnalele de depanare";
+"SETTINGS_CACHE" = "Șterge memoria cache";
+"SETTINGS_TAB_POSITION" = "Poziția filei Notificări";
+"SETTINGS_TAB_POSITION_DESC" = "Atinge pentru a schimba poziția.";
+"SETTINGS_TAB_END" = "Sfârșit";

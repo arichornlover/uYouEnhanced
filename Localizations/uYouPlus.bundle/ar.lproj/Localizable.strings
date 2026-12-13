@@ -52,13 +52,13 @@
 "YT_MINIPLAYER" = "السماح بالمشغل المصغّر لكل فيديوهات يوتيوب";
 "YT_MINIPLAYER_DESC" = "عند تصغير فيديوهات الأطفال مثلاً (قبل إغلاق المقطع).";
 
-"HIDE_REMIX_BUTTON" = "Hide the Remix Button under player";
+"HIDE_REMIX_BUTTON" = "ريمكس";
 "HIDE_REMIX_BUTTON_DESC" = "Hides the Remix Button under the video player.";
 
-"HIDE_CLIP_BUTTON" = "Hide the Clip Button under player";
+"HIDE_CLIP_BUTTON" = "مقطع";
 "HIDE_CLIP_BUTTON_DESC" = "Hides the Clip Button under the video player.";
 
-"HIDE_DOWNLOAD_BUTTON" = "Hide the Download Button under player";
+"HIDE_DOWNLOAD_BUTTON" = "تنزيل";
 "HIDE_DOWNLOAD_BUTTON_DESC" = "Hides the Download Button under the video player.";
 
 "STOCK_VOLUME_HUD" = "استخدام مؤشر تغيير الصوت الخاص بالنظام";
@@ -103,10 +103,10 @@
 // Shorts controls overlay options
 "SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 خيارات طبقة التحكم بمقاطع Shorts";
 
-"HIDE_SUPER_THANKS" = "إخفاء عبارة 'شراء سوبر شكراً' في المقاطع القصيرة";
+"HIDE_SUPER_THANKS" = "بانر Super Thanks";
 "HIDE_SUPER_THANKS_DESC" = "إخفاء لافتة 'Buy Super Thanks' من مقاطع Shorts.";
 
-"HIDE_SUBCRIPTIONS" = "إخفاء زر الاشتراك";
+"HIDE_SUBCRIPTIONS" = "زر الاشتراكات";
 "HIDE_SUBCRIPTIONS_DESC" = "إخفاء زر الاشتراك، والذي يظهر عند إيقاف الفيديو مؤقتاً.";
 
 "DISABLE_RESUME_TO_SHORTS" = "منع استئناف المشاهدة في المقاطع القصيرة";
@@ -237,13 +237,13 @@
 "SHORTS_PROGRESS_BAR" = "Shorts Progress Bar";
 "SHORTS_PROGRESS_BAR_DESC" = "Enables the progress bar on Shorts videos (YTShortsProgress)";
 
-"HIDE_SHORTS_CLIP_BUTTON" = "Hide Clip Button on Shorts";
+"HIDE_SHORTS_CLIP_BUTTON" = "مقطع";
 "HIDE_SHORTS_CLIP_BUTTON_DESC" = "Hides the Clip button when a Short is paused.";
-"HIDE_SHORTS_DOWNLOAD_BUTTON" = "Hide Download Button on Shorts";
+"HIDE_SHORTS_DOWNLOAD_BUTTON" = "تنزيل";
 "HIDE_SHORTS_DOWNLOAD_BUTTON_DESC" = "Hides the Download button when a Short is paused.";
-"HIDE_SHORTS_REMIX_BUTTON" = "Hide Remix Button on Shorts";
+"HIDE_SHORTS_REMIX_BUTTON" = "ريمكس";
 "HIDE_SHORTS_REMIX_BUTTON_DESC" = "Hides the Remix button when a Short is paused.";
-"HIDE_SHORTS_STATS_BUTTON" = "Hide Stats for Nerds Button on Shorts";
+"HIDE_SHORTS_STATS_BUTTON" = "إحصاءات مفصّلة";
 "HIDE_SHORTS_STATS_BUTTON_DESC" = "Hides the Stats for Nerds button when a Short is paused.";
 
 "VIDEO_PLAYER_BUTTON_OPTIONS" = "Video Player Button Options";
@@ -252,15 +252,15 @@
 "RED_SUBSCRIBE_BUTTON_DESC" = "Restores the Subscribe Button Color to be Red.";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER" = "Hide Button Containers under player";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER_DESC" = "Hides the Button Containers under the video player.";
-"HIDE_CONNECT_BUTTON" = "Hide the Connect Button under player";
+"HIDE_CONNECT_BUTTON" = "ربط";
 "HIDE_CONNECT_BUTTON_DESC" = "Hides the Connect Button under the video player.";
-"HIDE_SHARE_BUTTON" = "Hide the Share Button under player";
+"HIDE_SHARE_BUTTON" = "مشاركة";
 "HIDE_SHARE_BUTTON_DESC" = "Hides the Share Button under the video player.";
-"HIDE_THANKS_BUTTON" = "Hide the Thanks Button under player";
+"HIDE_THANKS_BUTTON" = "شكرًا";
 "HIDE_THANKS_BUTTON_DESC" = "Hides the Thanks Button under the video player.";
-"HIDE_SAVE_BUTTON" = "Hide the Save Button under player";
+"HIDE_SAVE_BUTTON" = "حفظ";
 "HIDE_SAVE_BUTTON_DESC" = "Hides the Save Button under the video player.";
-"HIDE_REPORT_BUTTON" = "Hide the Report Button under player";
+"HIDE_REPORT_BUTTON" = "إبلاغ";
 "HIDE_REPORT_BUTTON_DESC" = "Hides the Report Button under the video player.";
 "HIDE_COMMENT_PREVIEWS_UNDER_PLAYER" = "Hide Comment previews under player";
 "HIDE_COMMENT_PREVIEWS_UNDER_PLAYER_DESC" = "Hides the comment previews under the video player.";
@@ -269,16 +269,16 @@
 
 "APP_SETTINGS_OVERLAY_OPTIONS" = "App Settings Overlay Options";
 
-"HIDE_ACCOUNT_SECTION" = "Hide `Account` Section";
-"HIDE_AUTOPLAY_SECTION" = "Hide `Autoplay` Section";
-"HIDE_TRY_NEW_FEATURES_SECTION" = "Hide `Try New Features` Section";
-"HIDE_VIDEO_QUALITY_PREFERENCES_SECTION" = "Hide `Video quality preferences` Section";
-"HIDE_NOTIFICATIONS_SECTION" = "Hide `Notifications` Section";
-"HIDE_MANAGE_ALL_HISTORY_SECTION" = "Hide `Manage all history` Section";
-"HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "Hide `Your data in YouTube` Section";
-"HIDE_PRIVACY_SECTION" = "Hide `Privacy` Section";
-"HIDE_LIVE_CHAT_SECTION" = "Hide `Live Chat` Section";
-"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "Hide `Get YouTube Premium` Section";
+"HIDE_ACCOUNT_SECTION" = "الحساب";
+"HIDE_AUTOPLAY_SECTION" = "التشغيل التلقائي";
+"HIDE_TRY_NEW_FEATURES_SECTION" = "تجربة ميزات جديدة";
+"HIDE_VIDEO_QUALITY_PREFERENCES_SECTION" = "الإعدادات المفضّلة لجودة الفيديو";
+"HIDE_NOTIFICATIONS_SECTION" = "الإشعارات";
+"HIDE_MANAGE_ALL_HISTORY_SECTION" = "إدارة السجلّ بالكامل";
+"HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "بياناتك في YouTube";
+"HIDE_PRIVACY_SECTION" = "الخصوصية";
+"HIDE_LIVE_CHAT_SECTION" = "المحادثة المباشرة";
+"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "الاشتراك في YouTube Premium";
 
 "UI_INTERFACE_OPTIONS" = "UI Interface Options";
 
@@ -360,3 +360,55 @@
 
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "استبدال الصور المصغرة بإطارات ثابتة";
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "يعرض إطارًا ثابتًا تم إنشاؤه تلقائيًا من الفيديو بدلاً من صورة المنشئ المصغرة في خلاصات الفيديو وقوائم الفيديوهات. يساعد على تجنب العناوين المضللة. يلزم إعادة تشغيل التطبيق.";
+
+// Settings categories
+"SETTINGS_PLAYBACK" = "التشغيل";
+"SETTINGS_PLAYER_CONTROLS" = "عناصر تحكّم المشغّل";
+"SETTINGS_BELOW_VIDEO" = "أسفل الفيديو";
+"SETTINGS_SHORTS" = "Shorts";
+"SETTINGS_FEED" = "الخلاصة والسجلّ";
+"SETTINGS_NAVIGATION" = "علامات التبويب والتنقّل";
+"SETTINGS_APPEARANCE" = "المظهر";
+"SETTINGS_YOUTUBE" = "إعدادات YouTube";
+"SETTINGS_ADVANCED" = "خيارات متقدّمة ونسخ احتياطي";
+"SETTINGS_HELP" = "المساعدة ولمحة عن التطبيق";
+"SETTINGS_PLAYBACK_DESC" = "الصوت وملء الشاشة والإيماءات والمشغّل المصغّر";
+"SETTINGS_PLAYER_CONTROLS_DESC" = "الأزرار والعناصر التي تظهر على الفيديو";
+"SETTINGS_BELOW_VIDEO_DESC" = "الإجراءات والتعليقات والفيديوهات المقترحة";
+"SETTINGS_SHORTS_DESC" = "التشغيل والجودة والأزرار";
+"SETTINGS_FEED_DESC" = "الصور المصغّرة وتواريخ التحميل والفلاتر";
+"SETTINGS_NAVIGATION_DESC" = "الإشعارات والشريط السفلي والقوائم";
+"SETTINGS_APPEARANCE_DESC" = "المظهر والألوان وأيقونة التطبيق";
+"SETTINGS_YOUTUBE_DESC" = "اختيار الأقسام المطلوب إخفاؤها";
+"SETTINGS_AUDIO_TIME" = "الصوت والوقت";
+"SETTINGS_MINIPLAYER" = "المشغّل المصغّر";
+"SETTINGS_SEEKING" = "التقديم والترجيع";
+"SETTINGS_FULLSCREEN" = "ملء الشاشة";
+"SETTINGS_BUTTONS" = "الأزرار";
+"SETTINGS_PROGRESS" = "شريط التقدّم";
+"SETTINGS_OVERLAYS" = "العناصر المتراكبة";
+"SETTINGS_VIDEO_PAGE" = "صفحة الفيديو";
+"SETTINGS_HIDE_BUTTONS" = "إخفاء الأزرار";
+"SETTINGS_HIDE_SHORTS" = "إخفاء في Shorts";
+"SETTINGS_THUMBNAILS" = "الصور المصغّرة";
+"SETTINGS_FEED_FILTERS" = "فلاتر الخلاصة";
+"SETTINGS_MENUS_CHANNELS" = "القوائم والقنوات";
+"SETTINGS_BOTTOM_BAR" = "الشريط السفلي";
+"SETTINGS_NOTIFICATIONS_TAB" = "علامة تبويب الإشعارات";
+"SETTINGS_OTHER_CONTROLS" = "عناصر تحكّم أخرى";
+"SETTINGS_THEME" = "المظهر";
+"SETTINGS_APP" = "التطبيق";
+"SETTINGS_LOGO" = "شعار YouTube";
+"SETTINGS_HIDE_SECTIONS" = "إخفاء الأقسام";
+"SETTINGS_SETTINGS" = "الإعدادات";
+"SETTINGS_TROUBLESHOOTING" = "تحديد المشاكل وحلّها";
+"SETTINGS_MOVE_TO_YOUMOD" = "الانتقال إلى YouMod";
+"SETTINGS_HIDE_SECTIONS_FORMAT" = "إخفاء %@ في الإعدادات";
+"SETTINGS_HIDE_BUTTONS_FORMAT" = "إخفاء زر %@ أسفل الفيديو";
+"SETTINGS_HIDE_SHORTS_FORMAT" = "إخفاء %@ في Shorts";
+"SETTINGS_VERSION" = "الإصدار";
+"SETTINGS_LOGS" = "تصدير سجلّات تصحيح الأخطاء";
+"SETTINGS_CACHE" = "محو ذاكرة التخزين المؤقت";
+"SETTINGS_TAB_POSITION" = "موضع علامة تبويب الإشعارات";
+"SETTINGS_TAB_POSITION_DESC" = "انقر لتغيير الموضع.";
+"SETTINGS_TAB_END" = "النهاية";

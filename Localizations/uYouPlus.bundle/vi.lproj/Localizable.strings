@@ -52,13 +52,13 @@
 "YT_MINIPLAYER" = "Cho phép sử dụng trình phát thu nhỏ với mọi video";
 "YT_MINIPLAYER_DESC" = "Ví dụ: Video cho trẻ em.";
 
-"HIDE_REMIX_BUTTON" = "Ẩn nút Phối lại";
+"HIDE_REMIX_BUTTON" = "Phối lại";
 "HIDE_REMIX_BUTTON_DESC" = "Hides the Remix Button under the video player.";
 
-"HIDE_CLIP_BUTTON" = "Ẩn nút Tạo đoạn video";
+"HIDE_CLIP_BUTTON" = "Đoạn video";
 "HIDE_CLIP_BUTTON_DESC" = "Hides the Clip Button under the video player.";
 
-"HIDE_DOWNLOAD_BUTTON" = "Ẩn nút Tải xuống";
+"HIDE_DOWNLOAD_BUTTON" = "Tải xuống";
 "HIDE_DOWNLOAD_BUTTON_DESC" = "Hides the Download Button under the video player.";
 
 "STOCK_VOLUME_HUD" = "Sử dụng thanh âm lượng mặc định của iOS";
@@ -103,10 +103,10 @@
 // Shorts controls overlay options
 "SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 Tùy chọn hiển thị trong Shorts";
 
-"HIDE_SUPER_THANKS" = "Ẩn biểu ngữ 'Mua ảnh động Super Thanks'";
+"HIDE_SUPER_THANKS" = "Biểu ngữ Super Thanks";
 "HIDE_SUPER_THANKS_DESC" = "Ẩn biểu ngữ 'Mua ảnh động Super Thanks'.";
 
-"HIDE_SUBCRIPTIONS" = "Ẩn nút Đăng ký kênh";
+"HIDE_SUBCRIPTIONS" = "Nút Kênh đăng ký";
 "HIDE_SUBCRIPTIONS_DESC" = "Ẩn nút Đăng ký kênh khi tạm dừng Shorts.";
 
 "DISABLE_RESUME_TO_SHORTS" = "Tắt tính năng tự động tiếp tục Shorts";
@@ -237,13 +237,13 @@
 "SHORTS_PROGRESS_BAR" = "Shorts Progress Bar";
 "SHORTS_PROGRESS_BAR_DESC" = "Enables the progress bar on Shorts videos (YTShortsProgress)";
 
-"HIDE_SHORTS_CLIP_BUTTON" = "Hide Clip Button on Shorts";
+"HIDE_SHORTS_CLIP_BUTTON" = "Đoạn video";
 "HIDE_SHORTS_CLIP_BUTTON_DESC" = "Hides the Clip button when a Short is paused.";
-"HIDE_SHORTS_DOWNLOAD_BUTTON" = "Hide Download Button on Shorts";
+"HIDE_SHORTS_DOWNLOAD_BUTTON" = "Tải xuống";
 "HIDE_SHORTS_DOWNLOAD_BUTTON_DESC" = "Hides the Download button when a Short is paused.";
-"HIDE_SHORTS_REMIX_BUTTON" = "Hide Remix Button on Shorts";
+"HIDE_SHORTS_REMIX_BUTTON" = "Phối lại";
 "HIDE_SHORTS_REMIX_BUTTON_DESC" = "Hides the Remix button when a Short is paused.";
-"HIDE_SHORTS_STATS_BUTTON" = "Hide Stats for Nerds Button on Shorts";
+"HIDE_SHORTS_STATS_BUTTON" = "Số liệu thống kê chi tiết";
 "HIDE_SHORTS_STATS_BUTTON_DESC" = "Hides the Stats for Nerds button when a Short is paused.";
 
 "VIDEO_PLAYER_BUTTON_OPTIONS" = "Video Player Button Options";
@@ -252,15 +252,15 @@
 "RED_SUBSCRIBE_BUTTON_DESC" = "Restores the Subscribe Button Color to be Red.";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER" = "Hide Button Containers under player";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER_DESC" = "Hides the Button Containers under the video player.";
-"HIDE_CONNECT_BUTTON" = "Hide the Connect Button under player";
+"HIDE_CONNECT_BUTTON" = "Kết nối";
 "HIDE_CONNECT_BUTTON_DESC" = "Hides the Connect Button under the video player.";
-"HIDE_SHARE_BUTTON" = "Hide the Share Button under player";
+"HIDE_SHARE_BUTTON" = "Chia sẻ";
 "HIDE_SHARE_BUTTON_DESC" = "Hides the Share Button under the video player.";
-"HIDE_THANKS_BUTTON" = "Hide the Thanks Button under player";
+"HIDE_THANKS_BUTTON" = "Cảm ơn";
 "HIDE_THANKS_BUTTON_DESC" = "Hides the Thanks Button under the video player.";
-"HIDE_SAVE_BUTTON" = "Hide the Save Button under player";
+"HIDE_SAVE_BUTTON" = "Lưu";
 "HIDE_SAVE_BUTTON_DESC" = "Hides the Save Button under the video player.";
-"HIDE_REPORT_BUTTON" = "Hide the Report Button under player";
+"HIDE_REPORT_BUTTON" = "Báo cáo";
 "HIDE_REPORT_BUTTON_DESC" = "Hides the Report Button under the video player.";
 "HIDE_COMMENT_PREVIEWS_UNDER_PLAYER" = "Hide Comment previews under player";
 "HIDE_COMMENT_PREVIEWS_UNDER_PLAYER_DESC" = "Hides the comment previews under the video player.";
@@ -269,16 +269,16 @@
 
 "APP_SETTINGS_OVERLAY_OPTIONS" = "App Settings Overlay Options";
 
-"HIDE_ACCOUNT_SECTION" = "Hide `Account` Section";
-"HIDE_AUTOPLAY_SECTION" = "Hide `Autoplay` Section";
-"HIDE_TRY_NEW_FEATURES_SECTION" = "Hide `Try New Features` Section";
-"HIDE_VIDEO_QUALITY_PREFERENCES_SECTION" = "Hide `Video quality preferences` Section";
-"HIDE_NOTIFICATIONS_SECTION" = "Hide `Notifications` Section";
-"HIDE_MANAGE_ALL_HISTORY_SECTION" = "Hide `Manage all history` Section";
-"HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "Hide `Your data in YouTube` Section";
-"HIDE_PRIVACY_SECTION" = "Hide `Privacy` Section";
-"HIDE_LIVE_CHAT_SECTION" = "Hide `Live Chat` Section";
-"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "Hide `Get YouTube Premium` Section";
+"HIDE_ACCOUNT_SECTION" = "Tài khoản";
+"HIDE_AUTOPLAY_SECTION" = "Tự động phát";
+"HIDE_TRY_NEW_FEATURES_SECTION" = "Dùng thử tính năng mới";
+"HIDE_VIDEO_QUALITY_PREFERENCES_SECTION" = "Lựa chọn ưu tiên về chất lượng video";
+"HIDE_NOTIFICATIONS_SECTION" = "Thông báo";
+"HIDE_MANAGE_ALL_HISTORY_SECTION" = "Quản lý toàn bộ nhật ký";
+"HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "Dữ liệu của bạn trong YouTube";
+"HIDE_PRIVACY_SECTION" = "Quyền riêng tư";
+"HIDE_LIVE_CHAT_SECTION" = "Trò chuyện trực tiếp";
+"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "Đăng ký YouTube Premium";
 
 "UI_INTERFACE_OPTIONS" = "UI Interface Options";
 
@@ -360,3 +360,55 @@
 
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "Thay thế hình thu nhỏ bằng khung hình tĩnh";
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "Hiển thị khung hình tĩnh được tạo tự động từ video thay vì hình thu nhỏ của người sáng tạo trong bảng tin và danh sách video. Giúp tránh tiêu đề giật gân. Cần khởi động lại ứng dụng.";
+
+// Settings categories
+"SETTINGS_PLAYBACK" = "Phát video";
+"SETTINGS_PLAYER_CONTROLS" = "Điều khiển trình phát";
+"SETTINGS_BELOW_VIDEO" = "Bên dưới video";
+"SETTINGS_SHORTS" = "Shorts";
+"SETTINGS_FEED" = "Trang nội dung và nhật ký";
+"SETTINGS_NAVIGATION" = "Thẻ và điều hướng";
+"SETTINGS_APPEARANCE" = "Giao diện";
+"SETTINGS_YOUTUBE" = "Cài đặt YouTube";
+"SETTINGS_ADVANCED" = "Nâng cao và sao lưu";
+"SETTINGS_HELP" = "Trợ giúp và giới thiệu";
+"SETTINGS_PLAYBACK_DESC" = "Âm thanh, toàn màn hình, cử chỉ và trình phát thu nhỏ";
+"SETTINGS_PLAYER_CONTROLS_DESC" = "Nút và lớp phủ trên video";
+"SETTINGS_BELOW_VIDEO_DESC" = "Thao tác, bình luận và video đề xuất";
+"SETTINGS_SHORTS_DESC" = "Phát, chất lượng và các nút";
+"SETTINGS_FEED_DESC" = "Hình thu nhỏ, ngày tải lên và bộ lọc";
+"SETTINGS_NAVIGATION_DESC" = "Thông báo, thanh dưới cùng và trình đơn";
+"SETTINGS_APPEARANCE_DESC" = "Giao diện, màu sắc và biểu tượng ứng dụng";
+"SETTINGS_YOUTUBE_DESC" = "Chọn các mục cần ẩn";
+"SETTINGS_AUDIO_TIME" = "Âm thanh và thời gian";
+"SETTINGS_MINIPLAYER" = "Trình phát thu nhỏ";
+"SETTINGS_SEEKING" = "Tua";
+"SETTINGS_FULLSCREEN" = "Toàn màn hình";
+"SETTINGS_BUTTONS" = "Nút";
+"SETTINGS_PROGRESS" = "Thanh tiến trình";
+"SETTINGS_OVERLAYS" = "Lớp phủ";
+"SETTINGS_VIDEO_PAGE" = "Trang video";
+"SETTINGS_HIDE_BUTTONS" = "Ẩn các nút";
+"SETTINGS_HIDE_SHORTS" = "Ẩn trên Shorts";
+"SETTINGS_THUMBNAILS" = "Hình thu nhỏ";
+"SETTINGS_FEED_FILTERS" = "Bộ lọc nội dung";
+"SETTINGS_MENUS_CHANNELS" = "Trình đơn và kênh";
+"SETTINGS_BOTTOM_BAR" = "Thanh dưới cùng";
+"SETTINGS_NOTIFICATIONS_TAB" = "Thẻ Thông báo";
+"SETTINGS_OTHER_CONTROLS" = "Điều khiển khác";
+"SETTINGS_THEME" = "Giao diện";
+"SETTINGS_APP" = "Ứng dụng";
+"SETTINGS_LOGO" = "Biểu trưng YouTube";
+"SETTINGS_HIDE_SECTIONS" = "Ẩn các mục";
+"SETTINGS_SETTINGS" = "Cài đặt";
+"SETTINGS_TROUBLESHOOTING" = "Khắc phục sự cố";
+"SETTINGS_MOVE_TO_YOUMOD" = "Chuyển sang YouMod";
+"SETTINGS_HIDE_SECTIONS_FORMAT" = "Ẩn %@ trong cài đặt";
+"SETTINGS_HIDE_BUTTONS_FORMAT" = "Ẩn nút %@ bên dưới video";
+"SETTINGS_HIDE_SHORTS_FORMAT" = "Ẩn %@ trên Shorts";
+"SETTINGS_VERSION" = "Phiên bản";
+"SETTINGS_LOGS" = "Xuất nhật ký gỡ lỗi";
+"SETTINGS_CACHE" = "Xóa bộ nhớ đệm";
+"SETTINGS_TAB_POSITION" = "Vị trí thẻ Thông báo";
+"SETTINGS_TAB_POSITION_DESC" = "Nhấn để đổi vị trí.";
+"SETTINGS_TAB_END" = "Cuối";

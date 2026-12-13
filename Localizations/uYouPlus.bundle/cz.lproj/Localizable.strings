@@ -52,13 +52,13 @@
 "YT_MINIPLAYER" = "Povolit Minipřehrávač pro všechna videa";
 "YT_MINIPLAYER_DESC" = "Například u videa pro děti";
 
-"HIDE_REMIX_BUTTON" = "Hide the Remix Button under player";
+"HIDE_REMIX_BUTTON" = "Remix";
 "HIDE_REMIX_BUTTON_DESC" = "Hides the Remix Button under the video player.";
 
-"HIDE_CLIP_BUTTON" = "Hide the Clip Button under player";
+"HIDE_CLIP_BUTTON" = "Klip";
 "HIDE_CLIP_BUTTON_DESC" = "Hides the Clip Button under the video player.";
 
-"HIDE_DOWNLOAD_BUTTON" = "Hide the Download Button under player";
+"HIDE_DOWNLOAD_BUTTON" = "Stáhnout";
 "HIDE_DOWNLOAD_BUTTON_DESC" = "Hides the Download Button under the video player.";
 
 "STOCK_VOLUME_HUD" = "Use stock iOS volume HUD";
@@ -103,10 +103,10 @@
 // Shorts controls overlay options
 "SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 Shorts controls overlay options";
 
-"HIDE_SUPER_THANKS" = "Hide \"Buy Super Thanks\" banner";
+"HIDE_SUPER_THANKS" = "Banner Super díky";
 "HIDE_SUPER_THANKS_DESC" = "";
 
-"HIDE_SUBCRIPTIONS" = "Hide subscriptions button";
+"HIDE_SUBCRIPTIONS" = "Tlačítko Odběry";
 "HIDE_SUBCRIPTIONS_DESC" = "";
 
 "DISABLE_RESUME_TO_SHORTS" = "Disable resume to Shorts";
@@ -237,13 +237,13 @@
 "SHORTS_PROGRESS_BAR" = "Shorts Progress Bar";
 "SHORTS_PROGRESS_BAR_DESC" = "Enables the progress bar on Shorts videos (YTShortsProgress)";
 
-"HIDE_SHORTS_CLIP_BUTTON" = "Hide Clip Button on Shorts";
+"HIDE_SHORTS_CLIP_BUTTON" = "Klip";
 "HIDE_SHORTS_CLIP_BUTTON_DESC" = "Hides the Clip button when a Short is paused.";
-"HIDE_SHORTS_DOWNLOAD_BUTTON" = "Hide Download Button on Shorts";
+"HIDE_SHORTS_DOWNLOAD_BUTTON" = "Stáhnout";
 "HIDE_SHORTS_DOWNLOAD_BUTTON_DESC" = "Hides the Download button when a Short is paused.";
-"HIDE_SHORTS_REMIX_BUTTON" = "Hide Remix Button on Shorts";
+"HIDE_SHORTS_REMIX_BUTTON" = "Remix";
 "HIDE_SHORTS_REMIX_BUTTON_DESC" = "Hides the Remix button when a Short is paused.";
-"HIDE_SHORTS_STATS_BUTTON" = "Hide Stats for Nerds Button on Shorts";
+"HIDE_SHORTS_STATS_BUTTON" = "Statistiky pro experty";
 "HIDE_SHORTS_STATS_BUTTON_DESC" = "Hides the Stats for Nerds button when a Short is paused.";
 
 "VIDEO_PLAYER_BUTTON_OPTIONS" = "Video Player Button Options";
@@ -252,15 +252,15 @@
 "RED_SUBSCRIBE_BUTTON_DESC" = "Restores the Subscribe Button Color to be Red.";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER" = "Hide Button Containers under player";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER_DESC" = "Hides the Button Containers under the video player.";
-"HIDE_CONNECT_BUTTON" = "Hide the Connect Button under player";
+"HIDE_CONNECT_BUTTON" = "Připojit";
 "HIDE_CONNECT_BUTTON_DESC" = "Hides the Connect Button under the video player.";
-"HIDE_SHARE_BUTTON" = "Hide the Share Button under player";
+"HIDE_SHARE_BUTTON" = "Sdílet";
 "HIDE_SHARE_BUTTON_DESC" = "Hides the Share Button under the video player.";
-"HIDE_THANKS_BUTTON" = "Hide the Thanks Button under player";
+"HIDE_THANKS_BUTTON" = "Poděkovat";
 "HIDE_THANKS_BUTTON_DESC" = "Hides the Thanks Button under the video player.";
-"HIDE_SAVE_BUTTON" = "Hide the Save Button under player";
+"HIDE_SAVE_BUTTON" = "Uložit";
 "HIDE_SAVE_BUTTON_DESC" = "Hides the Save Button under the video player.";
-"HIDE_REPORT_BUTTON" = "Hide the Report Button under player";
+"HIDE_REPORT_BUTTON" = "Nahlásit";
 "HIDE_REPORT_BUTTON_DESC" = "Hides the Report Button under the video player.";
 "HIDE_COMMENT_PREVIEWS_UNDER_PLAYER" = "Hide Comment previews under player";
 "HIDE_COMMENT_PREVIEWS_UNDER_PLAYER_DESC" = "Hides the comment previews under the video player.";
@@ -269,16 +269,16 @@
 
 "APP_SETTINGS_OVERLAY_OPTIONS" = "App Settings Overlay Options";
 
-"HIDE_ACCOUNT_SECTION" = "Hide `Account` Section";
-"HIDE_AUTOPLAY_SECTION" = "Hide `Autoplay` Section";
-"HIDE_TRY_NEW_FEATURES_SECTION" = "Hide `Try New Features` Section";
-"HIDE_VIDEO_QUALITY_PREFERENCES_SECTION" = "Hide `Video quality preferences` Section";
-"HIDE_NOTIFICATIONS_SECTION" = "Hide `Notifications` Section";
-"HIDE_MANAGE_ALL_HISTORY_SECTION" = "Hide `Manage all history` Section";
-"HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "Hide `Your data in YouTube` Section";
-"HIDE_PRIVACY_SECTION" = "Hide `Privacy` Section";
-"HIDE_LIVE_CHAT_SECTION" = "Hide `Live Chat` Section";
-"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "Hide `Get YouTube Premium` Section";
+"HIDE_ACCOUNT_SECTION" = "Účet";
+"HIDE_AUTOPLAY_SECTION" = "Automatické přehrávání";
+"HIDE_TRY_NEW_FEATURES_SECTION" = "Vyzkoušet nové funkce";
+"HIDE_VIDEO_QUALITY_PREFERENCES_SECTION" = "Předvolby kvality videa";
+"HIDE_NOTIFICATIONS_SECTION" = "Oznámení";
+"HIDE_MANAGE_ALL_HISTORY_SECTION" = "Spravovat celou historii";
+"HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "Vaše data na YouTube";
+"HIDE_PRIVACY_SECTION" = "Ochrana soukromí";
+"HIDE_LIVE_CHAT_SECTION" = "Živý chat";
+"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "Získat YouTube Premium";
 
 "UI_INTERFACE_OPTIONS" = "UI Interface Options";
 
@@ -360,3 +360,55 @@
 
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "Nahradit miniatury statickými snímky";
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "Zobrazí automaticky vytvořený statický snímek z videa místo miniatury od tvůrce ve feedech a seznamech videí. Pomáhá vyhnout se clickbaitům. Je vyžadován restart aplikace.";
+
+// Settings categories
+"SETTINGS_PLAYBACK" = "Přehrávání";
+"SETTINGS_PLAYER_CONTROLS" = "Ovládání přehrávače";
+"SETTINGS_BELOW_VIDEO" = "Pod videem";
+"SETTINGS_SHORTS" = "Shorts";
+"SETTINGS_FEED" = "Kanál a historie";
+"SETTINGS_NAVIGATION" = "Karty a navigace";
+"SETTINGS_APPEARANCE" = "Vzhled";
+"SETTINGS_YOUTUBE" = "Nastavení YouTube";
+"SETTINGS_ADVANCED" = "Pokročilé a zálohování";
+"SETTINGS_HELP" = "Nápověda a informace";
+"SETTINGS_PLAYBACK_DESC" = "Zvuk, celá obrazovka, gesta a minipřehrávač";
+"SETTINGS_PLAYER_CONTROLS_DESC" = "Tlačítka a překryvné prvky ve videu";
+"SETTINGS_BELOW_VIDEO_DESC" = "Akce, komentáře a doporučená videa";
+"SETTINGS_SHORTS_DESC" = "Přehrávání, kvalita a tlačítka";
+"SETTINGS_FEED_DESC" = "Miniatury, data nahrání a filtry";
+"SETTINGS_NAVIGATION_DESC" = "Oznámení, dolní lišta a nabídky";
+"SETTINGS_APPEARANCE_DESC" = "Motiv, barvy a ikona aplikace";
+"SETTINGS_YOUTUBE_DESC" = "Vyberte sekce, které chcete skrýt";
+"SETTINGS_AUDIO_TIME" = "Zvuk a čas";
+"SETTINGS_MINIPLAYER" = "Minipřehrávač";
+"SETTINGS_SEEKING" = "Posouvání";
+"SETTINGS_FULLSCREEN" = "Celá obrazovka";
+"SETTINGS_BUTTONS" = "Tlačítka";
+"SETTINGS_PROGRESS" = "Ukazatel průběhu";
+"SETTINGS_OVERLAYS" = "Překryvné prvky";
+"SETTINGS_VIDEO_PAGE" = "Stránka videa";
+"SETTINGS_HIDE_BUTTONS" = "Skrýt tlačítka";
+"SETTINGS_HIDE_SHORTS" = "Skrýt v Shorts";
+"SETTINGS_THUMBNAILS" = "Miniatury";
+"SETTINGS_FEED_FILTERS" = "Filtry obsahu";
+"SETTINGS_MENUS_CHANNELS" = "Nabídky a kanály";
+"SETTINGS_BOTTOM_BAR" = "Dolní lišta";
+"SETTINGS_NOTIFICATIONS_TAB" = "Karta Oznámení";
+"SETTINGS_OTHER_CONTROLS" = "Další ovládací prvky";
+"SETTINGS_THEME" = "Motiv";
+"SETTINGS_APP" = "Aplikace";
+"SETTINGS_LOGO" = "Logo YouTube";
+"SETTINGS_HIDE_SECTIONS" = "Skrýt sekce";
+"SETTINGS_SETTINGS" = "Nastavení";
+"SETTINGS_TROUBLESHOOTING" = "Řešení problémů";
+"SETTINGS_MOVE_TO_YOUMOD" = "Přechod na YouMod";
+"SETTINGS_HIDE_SECTIONS_FORMAT" = "Skrýt sekci „%@“ v nastavení";
+"SETTINGS_HIDE_BUTTONS_FORMAT" = "Skrýt tlačítko „%@“ pod videem";
+"SETTINGS_HIDE_SHORTS_FORMAT" = "Skrýt „%@“ v Shorts";
+"SETTINGS_VERSION" = "Verze";
+"SETTINGS_LOGS" = "Exportovat ladicí protokoly";
+"SETTINGS_CACHE" = "Vymazat mezipaměť";
+"SETTINGS_TAB_POSITION" = "Poloha karty Oznámení";
+"SETTINGS_TAB_POSITION_DESC" = "Klepnutím změníte polohu.";
+"SETTINGS_TAB_END" = "Konec";

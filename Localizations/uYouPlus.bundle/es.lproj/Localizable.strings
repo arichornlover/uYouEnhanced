@@ -52,13 +52,13 @@
 "YT_MINIPLAYER" = "Activar el minirreproductor para todos los vídeos de YouTube";
 "YT_MINIPLAYER_DESC" = "Vídeos infantiles por ejemplo.";
 
-"HIDE_REMIX_BUTTON" = "Oculta el botón Remix";
+"HIDE_REMIX_BUTTON" = "Remix";
 "HIDE_REMIX_BUTTON_DESC" = "Hides the Remix Button under the video player.";
 
-"HIDE_CLIP_BUTTON" = "Ocultar botón Clip";
+"HIDE_CLIP_BUTTON" = "Clip";
 "HIDE_CLIP_BUTTON_DESC" = "Hides the Clip Button under the video player.";
 
-"HIDE_DOWNLOAD_BUTTON" = "Ocultar botón de descarga";
+"HIDE_DOWNLOAD_BUTTON" = "Descargar";
 "HIDE_DOWNLOAD_BUTTON_DESC" = "Hides the Download Button under the video player.";
 
 "STOCK_VOLUME_HUD" = "Utiliza el HUD de volumen de iOS";
@@ -103,10 +103,10 @@
 // Shorts controls overlay options
 "SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 Configurar superposición de Shorts";
 
-"HIDE_SUPER_THANKS" = "Ocultar banner 'Comprar Supergracias";
+"HIDE_SUPER_THANKS" = "Banner de Super Thanks";
 "HIDE_SUPER_THANKS_DESC" = "Oculta el banner 'Comprar Supergracias' en Shorts.";
 
-"HIDE_SUBCRIPTIONS" = "Ocultar el botón de suscripción";
+"HIDE_SUBCRIPTIONS" = "Botón Suscripciones";
 "HIDE_SUBCRIPTIONS_DESC" = "Oculta el botón de suscripción del Reproductor.";
 
 "DISABLE_RESUME_TO_SHORTS" = "Desactivar reanudación a Shorts";
@@ -237,13 +237,13 @@
 "SHORTS_PROGRESS_BAR" = "Shorts Progress Bar";
 "SHORTS_PROGRESS_BAR_DESC" = "Enables the progress bar on Shorts videos (YTShortsProgress)";
 
-"HIDE_SHORTS_CLIP_BUTTON" = "Hide Clip Button on Shorts";
+"HIDE_SHORTS_CLIP_BUTTON" = "Clip";
 "HIDE_SHORTS_CLIP_BUTTON_DESC" = "Hides the Clip button when a Short is paused.";
-"HIDE_SHORTS_DOWNLOAD_BUTTON" = "Hide Download Button on Shorts";
+"HIDE_SHORTS_DOWNLOAD_BUTTON" = "Descargar";
 "HIDE_SHORTS_DOWNLOAD_BUTTON_DESC" = "Hides the Download button when a Short is paused.";
-"HIDE_SHORTS_REMIX_BUTTON" = "Hide Remix Button on Shorts";
+"HIDE_SHORTS_REMIX_BUTTON" = "Remix";
 "HIDE_SHORTS_REMIX_BUTTON_DESC" = "Hides the Remix button when a Short is paused.";
-"HIDE_SHORTS_STATS_BUTTON" = "Hide Stats for Nerds Button on Shorts";
+"HIDE_SHORTS_STATS_BUTTON" = "Estadísticas";
 "HIDE_SHORTS_STATS_BUTTON_DESC" = "Hides the Stats for Nerds button when a Short is paused.";
 
 "VIDEO_PLAYER_BUTTON_OPTIONS" = "Opciones del Reproductor de Vídeo";
@@ -252,15 +252,15 @@
 "RED_SUBSCRIBE_BUTTON_DESC" = "Restaura el color Rojo al Botón de Suscripción.";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER" = "Ocultar Contenedor de Botones bajo Reproductor";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER_DESC" = "Oculta el Cuerpo de los Botones bajo el reproductor de vídeo.";
-"HIDE_CONNECT_BUTTON" = "Ocultar Botón Conectar bajo el reproductor";
+"HIDE_CONNECT_BUTTON" = "Conectar";
 "HIDE_CONNECT_BUTTON_DESC" = "Oculta el Botón de Conectar bajo el reproductor de vídeo.";
-"HIDE_SHARE_BUTTON" = "Ocultar Botón Compartir bajo el reproductor";
+"HIDE_SHARE_BUTTON" = "Compartir";
 "HIDE_SHARE_BUTTON_DESC" = "Oculta el Botón de Compartir bajo el reproductor de vídeo.";
-"HIDE_THANKS_BUTTON" = "Ocultar Botón Gracias bajo el reproductor";
+"HIDE_THANKS_BUTTON" = "Gracias";
 "HIDE_THANKS_BUTTON_DESC" = "Oculta el Botón de Gracias bajo el reproductor de vídeo.";
-"HIDE_SAVE_BUTTON" = "Ocultar Botón Guardar bajo el reproductor";
+"HIDE_SAVE_BUTTON" = "Guardar";
 "HIDE_SAVE_BUTTON_DESC" = "Oculta el Botón de Guardar bajo el reproductor de vídeo.";
-"HIDE_REPORT_BUTTON" = "Ocultar Boton Reportar bajo el reproductor";
+"HIDE_REPORT_BUTTON" = "Denunciar";
 "HIDE_REPORT_BUTTON_DESC" = "Oculta el Botón de Reportarbajo el reproductor de vídeo.";
 "HIDE_COMMENT_PREVIEWS_UNDER_PLAYER" = "Ocultar Previsualización de Comentarios bajo el reproductor";
 "HIDE_COMMENT_PREVIEWS_UNDER_PLAYER_DESC" = "Oculta la Previsualización de Comentariosbajo el reproductor de vídeo.";
@@ -269,16 +269,16 @@
 
 "APP_SETTINGS_OVERLAY_OPTIONS" = "Opciones de Superposición de Ajustes";
 
-"HIDE_ACCOUNT_SECTION" = "Ocultar Sección `Cuenta`";
-"HIDE_AUTOPLAY_SECTION" = "Ocultar Sección `Autoplay`";
-"HIDE_TRY_NEW_FEATURES_SECTION" = "Ocultar Sección `Prueba las nuevas funciones experimentales`";
-"HIDE_VIDEO_QUALITY_PREFERENCES_SECTION" = "Ocultar Sección `Preferencias de calidad de vídeo`";
-"HIDE_NOTIFICATIONS_SECTION" = "Ocultar Sección `Notificaciones`";
-"HIDE_MANAGE_ALL_HISTORY_SECTION" = "Ocultar Sección `Gestionar todo el historial`";
-"HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "Ocultar Sección `Tus datos en YouTube`";
-"HIDE_PRIVACY_SECTION" = "Ocultar Sección `Privacidad`";
-"HIDE_LIVE_CHAT_SECTION" = "Ocultar Sección `Chat en directo`";
-"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "Ocultar Sección `Consigue YouTube Premium`";
+"HIDE_ACCOUNT_SECTION" = "Cuenta";
+"HIDE_AUTOPLAY_SECTION" = "Reproducción automática";
+"HIDE_TRY_NEW_FEATURES_SECTION" = "Probar funciones nuevas";
+"HIDE_VIDEO_QUALITY_PREFERENCES_SECTION" = "Preferencias de calidad de vídeo";
+"HIDE_NOTIFICATIONS_SECTION" = "Notificaciones";
+"HIDE_MANAGE_ALL_HISTORY_SECTION" = "Gestionar todo el historial";
+"HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "Tus datos en YouTube";
+"HIDE_PRIVACY_SECTION" = "Privacidad";
+"HIDE_LIVE_CHAT_SECTION" = "Chat en directo";
+"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "Suscribirse a YouTube Premium";
 
 "UI_INTERFACE_OPTIONS" = "UI Interface Options";
 
@@ -360,3 +360,55 @@
 
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "Reemplazar miniaturas con fotogramas fijos";
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "Muestra un fotograma fijo generado automáticamente del vídeo en lugar de la miniatura del creador en feeds y listas de vídeos. Ayuda a evitar el clickbait. Es necesario reiniciar la aplicación.";
+
+// Settings categories
+"SETTINGS_PLAYBACK" = "Reproducción";
+"SETTINGS_PLAYER_CONTROLS" = "Controles del reproductor";
+"SETTINGS_BELOW_VIDEO" = "Debajo del vídeo";
+"SETTINGS_SHORTS" = "Shorts";
+"SETTINGS_FEED" = "Feed e historial";
+"SETTINGS_NAVIGATION" = "Pestañas y navegación";
+"SETTINGS_APPEARANCE" = "Apariencia";
+"SETTINGS_YOUTUBE" = "Ajustes de YouTube";
+"SETTINGS_ADVANCED" = "Avanzado y copias";
+"SETTINGS_HELP" = "Ayuda e información";
+"SETTINGS_PLAYBACK_DESC" = "Audio, pantalla completa, gestos y minirreproductor";
+"SETTINGS_PLAYER_CONTROLS_DESC" = "Botones y elementos sobre el vídeo";
+"SETTINGS_BELOW_VIDEO_DESC" = "Acciones, comentarios y sugerencias";
+"SETTINGS_SHORTS_DESC" = "Reproducción, calidad y botones";
+"SETTINGS_FEED_DESC" = "Miniaturas, fechas de subida y filtros";
+"SETTINGS_NAVIGATION_DESC" = "Notificaciones, barra inferior y menús";
+"SETTINGS_APPEARANCE_DESC" = "Tema, colores e icono de la aplicación";
+"SETTINGS_YOUTUBE_DESC" = "Elige qué secciones ocultar";
+"SETTINGS_AUDIO_TIME" = "Audio y tiempo";
+"SETTINGS_MINIPLAYER" = "Minirreproductor";
+"SETTINGS_SEEKING" = "Avance y retroceso";
+"SETTINGS_FULLSCREEN" = "Pantalla completa";
+"SETTINGS_BUTTONS" = "Botones";
+"SETTINGS_PROGRESS" = "Barra de progreso";
+"SETTINGS_OVERLAYS" = "Elementos superpuestos";
+"SETTINGS_VIDEO_PAGE" = "Página del vídeo";
+"SETTINGS_HIDE_BUTTONS" = "Ocultar botones";
+"SETTINGS_HIDE_SHORTS" = "Ocultar en Shorts";
+"SETTINGS_THUMBNAILS" = "Miniaturas";
+"SETTINGS_FEED_FILTERS" = "Filtros del feed";
+"SETTINGS_MENUS_CHANNELS" = "Menús y canales";
+"SETTINGS_BOTTOM_BAR" = "Barra inferior";
+"SETTINGS_NOTIFICATIONS_TAB" = "Pestaña Notificaciones";
+"SETTINGS_OTHER_CONTROLS" = "Otros controles";
+"SETTINGS_THEME" = "Tema";
+"SETTINGS_APP" = "Aplicación";
+"SETTINGS_LOGO" = "Logotipo de YouTube";
+"SETTINGS_HIDE_SECTIONS" = "Ocultar secciones";
+"SETTINGS_SETTINGS" = "Ajustes";
+"SETTINGS_TROUBLESHOOTING" = "Solución de problemas";
+"SETTINGS_MOVE_TO_YOUMOD" = "Cambiar a YouMod";
+"SETTINGS_HIDE_SECTIONS_FORMAT" = "Ocultar %@ en ajustes";
+"SETTINGS_HIDE_BUTTONS_FORMAT" = "Ocultar el botón %@ bajo el vídeo";
+"SETTINGS_HIDE_SHORTS_FORMAT" = "Ocultar %@ en Shorts";
+"SETTINGS_VERSION" = "Versión";
+"SETTINGS_LOGS" = "Exportar registros de depuración";
+"SETTINGS_CACHE" = "Borrar caché";
+"SETTINGS_TAB_POSITION" = "Posición de Notificaciones";
+"SETTINGS_TAB_POSITION_DESC" = "Toca para cambiar de posición.";
+"SETTINGS_TAB_END" = "Final";

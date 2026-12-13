@@ -52,13 +52,13 @@
 "YT_MINIPLAYER" = "為所有 YouTube 影片啟用迷你播放器";
 "YT_MINIPLAYER_DESC" = "例如兒童影片";
 
-"HIDE_REMIX_BUTTON" = "Hide the Remix Button under player";
+"HIDE_REMIX_BUTTON" = "重混";
 "HIDE_REMIX_BUTTON_DESC" = "Hides the Remix Button under the video player.";
 
-"HIDE_CLIP_BUTTON" = "Hide the Clip Button under player";
+"HIDE_CLIP_BUTTON" = "剪輯片段";
 "HIDE_CLIP_BUTTON_DESC" = "Hides the Clip Button under the video player.";
 
-"HIDE_DOWNLOAD_BUTTON" = "Hide the Download Button under player";
+"HIDE_DOWNLOAD_BUTTON" = "下載";
 "HIDE_DOWNLOAD_BUTTON_DESC" = "Hides the Download Button under the video player.";
 
 "STOCK_VOLUME_HUD" = "使用 iOS 內建的音量 HUD";
@@ -103,10 +103,10 @@
 // Shorts controls overlay options
 "SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 Shorts 懸浮控制選項";
 
-"HIDE_SUPER_THANKS" = "隱藏 '購買超級感謝' 橫幅";
+"HIDE_SUPER_THANKS" = "超級感謝橫幅";
 "HIDE_SUPER_THANKS_DESC" = "在 Shorts 中隱藏 '購買超級感謝' 橫幅.";
 
-"HIDE_SUBCRIPTIONS" = "隱藏訂閱按鈕";
+"HIDE_SUBCRIPTIONS" = "訂閱按鈕";
 "HIDE_SUBCRIPTIONS_DESC" = "隱藏當暫停時出現的訂閱按鈕。";
 
 "DISABLE_RESUME_TO_SHORTS" = "停用恢復播放 Shorts";
@@ -237,13 +237,13 @@
 "SHORTS_PROGRESS_BAR" = "Shorts Progress Bar";
 "SHORTS_PROGRESS_BAR_DESC" = "Enables the progress bar on Shorts videos (YTShortsProgress)";
 
-"HIDE_SHORTS_CLIP_BUTTON" = "Hide Clip Button on Shorts";
+"HIDE_SHORTS_CLIP_BUTTON" = "剪輯片段";
 "HIDE_SHORTS_CLIP_BUTTON_DESC" = "Hides the Clip button when a Short is paused.";
-"HIDE_SHORTS_DOWNLOAD_BUTTON" = "Hide Download Button on Shorts";
+"HIDE_SHORTS_DOWNLOAD_BUTTON" = "下載";
 "HIDE_SHORTS_DOWNLOAD_BUTTON_DESC" = "Hides the Download button when a Short is paused.";
-"HIDE_SHORTS_REMIX_BUTTON" = "Hide Remix Button on Shorts";
+"HIDE_SHORTS_REMIX_BUTTON" = "重混";
 "HIDE_SHORTS_REMIX_BUTTON_DESC" = "Hides the Remix button when a Short is paused.";
-"HIDE_SHORTS_STATS_BUTTON" = "Hide Stats for Nerds Button on Shorts";
+"HIDE_SHORTS_STATS_BUTTON" = "詳細統計資料";
 "HIDE_SHORTS_STATS_BUTTON_DESC" = "Hides the Stats for Nerds button when a Short is paused.";
 
 "VIDEO_PLAYER_BUTTON_OPTIONS" = "Video Player Button Options";
@@ -252,15 +252,15 @@
 "RED_SUBSCRIBE_BUTTON_DESC" = "Restores the Subscribe Button Color to be Red.";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER" = "Hide Button Containers under player";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER_DESC" = "Hides the Button Containers under the video player.";
-"HIDE_CONNECT_BUTTON" = "Hide the Connect Button under player";
+"HIDE_CONNECT_BUTTON" = "連線";
 "HIDE_CONNECT_BUTTON_DESC" = "Hides the Connect Button under the video player.";
-"HIDE_SHARE_BUTTON" = "Hide the Share Button under player";
+"HIDE_SHARE_BUTTON" = "分享";
 "HIDE_SHARE_BUTTON_DESC" = "Hides the Share Button under the video player.";
-"HIDE_THANKS_BUTTON" = "Hide the Thanks Button under player";
+"HIDE_THANKS_BUTTON" = "超級感謝";
 "HIDE_THANKS_BUTTON_DESC" = "Hides the Thanks Button under the video player.";
-"HIDE_SAVE_BUTTON" = "Hide the Save Button under player";
+"HIDE_SAVE_BUTTON" = "儲存";
 "HIDE_SAVE_BUTTON_DESC" = "Hides the Save Button under the video player.";
-"HIDE_REPORT_BUTTON" = "Hide the Report Button under player";
+"HIDE_REPORT_BUTTON" = "檢舉";
 "HIDE_REPORT_BUTTON_DESC" = "Hides the Report Button under the video player.";
 "HIDE_COMMENT_PREVIEWS_UNDER_PLAYER" = "Hide Comment previews under player";
 "HIDE_COMMENT_PREVIEWS_UNDER_PLAYER_DESC" = "Hides the comment previews under the video player.";
@@ -269,16 +269,16 @@
 
 "APP_SETTINGS_OVERLAY_OPTIONS" = "App Settings Overlay Options";
 
-"HIDE_ACCOUNT_SECTION" = "Hide `Account` Section";
-"HIDE_AUTOPLAY_SECTION" = "Hide `Autoplay` Section";
-"HIDE_TRY_NEW_FEATURES_SECTION" = "Hide `Try New Features` Section";
-"HIDE_VIDEO_QUALITY_PREFERENCES_SECTION" = "Hide `Video quality preferences` Section";
-"HIDE_NOTIFICATIONS_SECTION" = "Hide `Notifications` Section";
-"HIDE_MANAGE_ALL_HISTORY_SECTION" = "Hide `Manage all history` Section";
-"HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "Hide `Your data in YouTube` Section";
-"HIDE_PRIVACY_SECTION" = "Hide `Privacy` Section";
-"HIDE_LIVE_CHAT_SECTION" = "Hide `Live Chat` Section";
-"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "Hide `Get YouTube Premium` Section";
+"HIDE_ACCOUNT_SECTION" = "帳戶";
+"HIDE_AUTOPLAY_SECTION" = "自動播放";
+"HIDE_TRY_NEW_FEATURES_SECTION" = "試用新功能";
+"HIDE_VIDEO_QUALITY_PREFERENCES_SECTION" = "影片畫質偏好設定";
+"HIDE_NOTIFICATIONS_SECTION" = "通知";
+"HIDE_MANAGE_ALL_HISTORY_SECTION" = "管理所有記錄";
+"HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "你的 YouTube 資料";
+"HIDE_PRIVACY_SECTION" = "隱私權";
+"HIDE_LIVE_CHAT_SECTION" = "即時通訊";
+"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "訂閱 YouTube Premium";
 
 "UI_INTERFACE_OPTIONS" = "UI Interface Options";
 
@@ -360,3 +360,55 @@
 
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "以靜態畫面取代縮圖";
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "在動態和影片清單中顯示影片自動產生的靜態畫面，而非創作者的縮圖。有助於避免標題黨。需要重新啟動應用程式。";
+
+// Settings categories
+"SETTINGS_PLAYBACK" = "播放";
+"SETTINGS_PLAYER_CONTROLS" = "播放器控制項";
+"SETTINGS_BELOW_VIDEO" = "影片下方";
+"SETTINGS_SHORTS" = "Shorts";
+"SETTINGS_FEED" = "動態與記錄";
+"SETTINGS_NAVIGATION" = "分頁與導覽";
+"SETTINGS_APPEARANCE" = "外觀";
+"SETTINGS_YOUTUBE" = "YouTube 設定";
+"SETTINGS_ADVANCED" = "進階設定與備份";
+"SETTINGS_HELP" = "說明與關於";
+"SETTINGS_PLAYBACK_DESC" = "音訊、全螢幕、手勢和迷你播放器";
+"SETTINGS_PLAYER_CONTROLS_DESC" = "影片上的按鈕和疊加內容";
+"SETTINGS_BELOW_VIDEO_DESC" = "操作、留言和推薦影片";
+"SETTINGS_SHORTS_DESC" = "播放、畫質和按鈕";
+"SETTINGS_FEED_DESC" = "縮圖、上傳日期和篩選器";
+"SETTINGS_NAVIGATION_DESC" = "通知、底部列和選單";
+"SETTINGS_APPEARANCE_DESC" = "主題、顏色和 App 圖示";
+"SETTINGS_YOUTUBE_DESC" = "選擇要隱藏的設定項目";
+"SETTINGS_AUDIO_TIME" = "音訊和時間";
+"SETTINGS_MINIPLAYER" = "迷你播放器";
+"SETTINGS_SEEKING" = "快轉與倒轉";
+"SETTINGS_FULLSCREEN" = "全螢幕";
+"SETTINGS_BUTTONS" = "按鈕";
+"SETTINGS_PROGRESS" = "進度列";
+"SETTINGS_OVERLAYS" = "疊加內容";
+"SETTINGS_VIDEO_PAGE" = "影片頁面";
+"SETTINGS_HIDE_BUTTONS" = "隱藏按鈕";
+"SETTINGS_HIDE_SHORTS" = "在 Shorts 中隱藏";
+"SETTINGS_THUMBNAILS" = "縮圖";
+"SETTINGS_FEED_FILTERS" = "動態篩選器";
+"SETTINGS_MENUS_CHANNELS" = "選單和頻道";
+"SETTINGS_BOTTOM_BAR" = "底部列";
+"SETTINGS_NOTIFICATIONS_TAB" = "通知分頁";
+"SETTINGS_OTHER_CONTROLS" = "其他控制項";
+"SETTINGS_THEME" = "主題";
+"SETTINGS_APP" = "App";
+"SETTINGS_LOGO" = "YouTube 標誌";
+"SETTINGS_HIDE_SECTIONS" = "隱藏設定項目";
+"SETTINGS_SETTINGS" = "設定";
+"SETTINGS_TROUBLESHOOTING" = "疑難排解";
+"SETTINGS_MOVE_TO_YOUMOD" = "移轉至 YouMod";
+"SETTINGS_HIDE_SECTIONS_FORMAT" = "在設定中隱藏「%@」";
+"SETTINGS_HIDE_BUTTONS_FORMAT" = "隱藏影片下方的「%@」按鈕";
+"SETTINGS_HIDE_SHORTS_FORMAT" = "在 Shorts 中隱藏「%@」";
+"SETTINGS_VERSION" = "版本";
+"SETTINGS_LOGS" = "匯出偵錯記錄";
+"SETTINGS_CACHE" = "清除快取";
+"SETTINGS_TAB_POSITION" = "通知分頁位置";
+"SETTINGS_TAB_POSITION_DESC" = "輕觸即可切換位置。";
+"SETTINGS_TAB_END" = "最後";

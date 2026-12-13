@@ -52,13 +52,13 @@
 "YT_MINIPLAYER" = "すべての動画でミニプレーヤーを有効化";
 "YT_MINIPLAYER_DESC" = "ミニプレーヤーで再生できない動画(子ども向けの動画など)を再生できるようにします。";
 
-"HIDE_REMIX_BUTTON" = "[リミックス] ボタンを非表示";
+"HIDE_REMIX_BUTTON" = "リミックス";
 "HIDE_REMIX_BUTTON_DESC" = "Hides the Remix Button under the video player.";
 
-"HIDE_CLIP_BUTTON" = "[クリップ] ボタンを非表示";
+"HIDE_CLIP_BUTTON" = "クリップ";
 "HIDE_CLIP_BUTTON_DESC" = "Hides the Clip Button under the video player.";
 
-"HIDE_DOWNLOAD_BUTTON" = "[オフライン] ボタンを非表示";
+"HIDE_DOWNLOAD_BUTTON" = "オフライン";
 "HIDE_DOWNLOAD_BUTTON_DESC" = "Hides the Download Button under the video player.";
 
 "STOCK_VOLUME_HUD" = "iOS 標準の音量 HUD を使用";
@@ -103,10 +103,10 @@
 // Shorts controls overlay options
 "SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 ショートのオーバーレイ設定";
 
-"HIDE_SUPER_THANKS" = "[Super Thanks を購入] バナーを非表示";
+"HIDE_SUPER_THANKS" = "Super Thanks バナー";
 "HIDE_SUPER_THANKS_DESC" = "[Super Thanks を購入] バナーを非表示にします";
 
-"HIDE_SUBCRIPTIONS" = "[チャンネル登録] ボタンを非表示";
+"HIDE_SUBCRIPTIONS" = "登録チャンネル ボタン";
 "HIDE_SUBCRIPTIONS_DESC" = "[チャンネル登録] ボタンを非表示にします";
 
 "DISABLE_RESUME_TO_SHORTS" = "ショートの再開を無効化";
@@ -237,13 +237,13 @@
 "SHORTS_PROGRESS_BAR" = "Shorts Progress Bar";
 "SHORTS_PROGRESS_BAR_DESC" = "Enables the progress bar on Shorts videos (YTShortsProgress)";
 
-"HIDE_SHORTS_CLIP_BUTTON" = "ショートの [クリップ] ボタンを非表示";
+"HIDE_SHORTS_CLIP_BUTTON" = "クリップ";
 "HIDE_SHORTS_CLIP_BUTTON_DESC" = "ショートの一時停止中に表示される [クリップ] ボタンを非表示にします。";
-"HIDE_SHORTS_DOWNLOAD_BUTTON" = "ショートの [ダウンロード] ボタンを非表示";
+"HIDE_SHORTS_DOWNLOAD_BUTTON" = "オフライン";
 "HIDE_SHORTS_DOWNLOAD_BUTTON_DESC" = "ショートの一時停止中に表示される [ダウンロード] ボタンを非表示にします。";
-"HIDE_SHORTS_REMIX_BUTTON" = "ショートの [リミックス] ボタンを非表示";
+"HIDE_SHORTS_REMIX_BUTTON" = "リミックス";
 "HIDE_SHORTS_REMIX_BUTTON_DESC" = "ショートの一時停止中に表示される [リミックス] ボタンを非表示にします。";
-"HIDE_SHORTS_STATS_BUTTON" = "ショートの [統計情報] ボタンを非表示";
+"HIDE_SHORTS_STATS_BUTTON" = "統計情報";
 "HIDE_SHORTS_STATS_BUTTON_DESC" = "ショートの一時停止中に表示される [統計情報] ボタンを非表示にします。";
 
 "VIDEO_PLAYER_BUTTON_OPTIONS" = "プレーヤーのボタンの設定";
@@ -252,15 +252,15 @@
 "RED_SUBSCRIBE_BUTTON_DESC" = "[チャンネル登録] ボタンの色を赤に戻します。";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER" = "ボタンコンテナを非表示";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER_DESC" = "プレーヤーの下にあるボタンコンテナを非表示にします。";
-"HIDE_CONNECT_BUTTON" = "[接続] ボタンを非表示";
+"HIDE_CONNECT_BUTTON" = "接続";
 "HIDE_CONNECT_BUTTON_DESC" = "プレーヤーの下にある [接続] ボタンを非表示にします。";
-"HIDE_SHARE_BUTTON" = "[共有] ボタンを非表示";
+"HIDE_SHARE_BUTTON" = "共有";
 "HIDE_SHARE_BUTTON_DESC" = "プレーヤーの下にある [共有] ボタンを非表示にします。";
-"HIDE_THANKS_BUTTON" = "[Thanks] ボタンを非表示";
+"HIDE_THANKS_BUTTON" = "Thanks";
 "HIDE_THANKS_BUTTON_DESC" = "プレーヤーの下にある [Thanks] ボタンを非表示にします。";
-"HIDE_SAVE_BUTTON" = "[保存] ボタンを非表示";
+"HIDE_SAVE_BUTTON" = "保存";
 "HIDE_SAVE_BUTTON_DESC" = "プレーヤーの下にある [保存] ボタンを非表示にします。";
-"HIDE_REPORT_BUTTON" = "[報告] ボタンを非表示";
+"HIDE_REPORT_BUTTON" = "報告";
 "HIDE_REPORT_BUTTON_DESC" = "プレーヤーの下にある [報告] ボタンを非表示にします。";
 "HIDE_COMMENT_PREVIEWS_UNDER_PLAYER" = "コメントプレビューを非表示";
 "HIDE_COMMENT_PREVIEWS_UNDER_PLAYER_DESC" = "プレーヤーの下にあるコメントのプレビューを非表示にします。";
@@ -269,16 +269,16 @@
 
 "APP_SETTINGS_OVERLAY_OPTIONS" = "YouTube 設定メニューの表示/非表示";
 
-"HIDE_ACCOUNT_SECTION" = "[アカウント] メニューを非表示";
-"HIDE_AUTOPLAY_SECTION" = "[自動再生] メニューを非表示";
-"HIDE_TRY_NEW_FEATURES_SECTION" = "[試験運用版の新機能を試す] メニューを非表示";
-"HIDE_VIDEO_QUALITY_PREFERENCES_SECTION" = "[動画の画質設定] メニューを非表示";
-"HIDE_NOTIFICATIONS_SECTION" = "[通知] メニューを非表示";
-"HIDE_MANAGE_ALL_HISTORY_SECTION" = "[すべての履歴を管理] メニューを非表示";
-"HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "[YouTube でのデータ] メニューを非表示";
-"HIDE_PRIVACY_SECTION" = "[プライバシー] メニューを非表示";
-"HIDE_LIVE_CHAT_SECTION" = "[チャット] メニューを非表示";
-"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "[YouTube Premium を入手] メニューを非表示";
+"HIDE_ACCOUNT_SECTION" = "アカウント";
+"HIDE_AUTOPLAY_SECTION" = "自動再生";
+"HIDE_TRY_NEW_FEATURES_SECTION" = "新機能を試す";
+"HIDE_VIDEO_QUALITY_PREFERENCES_SECTION" = "動画の画質設定";
+"HIDE_NOTIFICATIONS_SECTION" = "通知";
+"HIDE_MANAGE_ALL_HISTORY_SECTION" = "すべての履歴を管理";
+"HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "YouTube でのデータ";
+"HIDE_PRIVACY_SECTION" = "プライバシー";
+"HIDE_LIVE_CHAT_SECTION" = "チャット";
+"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "YouTube Premium に登録";
 
 "UI_INTERFACE_OPTIONS" = "UI インターフェースの設定";
 
@@ -360,3 +360,55 @@
 
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "サムネイルを静止フレームに置き換える";
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "フィードや動画リストで、クリエイターのサムネイルの代わりに動画から自動生成された静止フレームを表示します。クリックベイトの回避に役立ちます。アプリの再起動が必要です。";
+
+// Settings categories
+"SETTINGS_PLAYBACK" = "再生";
+"SETTINGS_PLAYER_CONTROLS" = "プレーヤーの操作";
+"SETTINGS_BELOW_VIDEO" = "動画の下";
+"SETTINGS_SHORTS" = "ショート";
+"SETTINGS_FEED" = "フィードと履歴";
+"SETTINGS_NAVIGATION" = "タブとナビゲーション";
+"SETTINGS_APPEARANCE" = "外観";
+"SETTINGS_YOUTUBE" = "YouTube の設定";
+"SETTINGS_ADVANCED" = "詳細設定とバックアップ";
+"SETTINGS_HELP" = "ヘルプと情報";
+"SETTINGS_PLAYBACK_DESC" = "音声、全画面、ジェスチャー、ミニプレーヤー";
+"SETTINGS_PLAYER_CONTROLS_DESC" = "動画上のボタンと表示項目";
+"SETTINGS_BELOW_VIDEO_DESC" = "操作、コメント、おすすめ動画";
+"SETTINGS_SHORTS_DESC" = "再生、画質、ボタン";
+"SETTINGS_FEED_DESC" = "サムネイル、投稿日、フィルタ";
+"SETTINGS_NAVIGATION_DESC" = "通知、下部バー、メニュー";
+"SETTINGS_APPEARANCE_DESC" = "テーマ、色、アプリアイコン";
+"SETTINGS_YOUTUBE_DESC" = "非表示にする項目を選択";
+"SETTINGS_AUDIO_TIME" = "音声と時間";
+"SETTINGS_MINIPLAYER" = "ミニプレーヤー";
+"SETTINGS_SEEKING" = "シーク";
+"SETTINGS_FULLSCREEN" = "全画面";
+"SETTINGS_BUTTONS" = "ボタン";
+"SETTINGS_PROGRESS" = "進行状況バー";
+"SETTINGS_OVERLAYS" = "オーバーレイ";
+"SETTINGS_VIDEO_PAGE" = "動画ページ";
+"SETTINGS_HIDE_BUTTONS" = "非表示にするボタン";
+"SETTINGS_HIDE_SHORTS" = "ショートで非表示";
+"SETTINGS_THUMBNAILS" = "サムネイル";
+"SETTINGS_FEED_FILTERS" = "フィードのフィルタ";
+"SETTINGS_MENUS_CHANNELS" = "メニューとチャンネル";
+"SETTINGS_BOTTOM_BAR" = "下部バー";
+"SETTINGS_NOTIFICATIONS_TAB" = "通知タブ";
+"SETTINGS_OTHER_CONTROLS" = "その他の操作";
+"SETTINGS_THEME" = "テーマ";
+"SETTINGS_APP" = "アプリ";
+"SETTINGS_LOGO" = "YouTube ロゴ";
+"SETTINGS_HIDE_SECTIONS" = "非表示にする項目";
+"SETTINGS_SETTINGS" = "設定";
+"SETTINGS_TROUBLESHOOTING" = "トラブルシューティング";
+"SETTINGS_MOVE_TO_YOUMOD" = "YouMod に移行";
+"SETTINGS_HIDE_SECTIONS_FORMAT" = "設定の「%@」を非表示";
+"SETTINGS_HIDE_BUTTONS_FORMAT" = "動画下の「%@」ボタンを非表示";
+"SETTINGS_HIDE_SHORTS_FORMAT" = "ショートの「%@」を非表示";
+"SETTINGS_VERSION" = "バージョン";
+"SETTINGS_LOGS" = "デバッグログを書き出す";
+"SETTINGS_CACHE" = "キャッシュを削除";
+"SETTINGS_TAB_POSITION" = "通知タブの位置";
+"SETTINGS_TAB_POSITION_DESC" = "タップして位置を変更します。";
+"SETTINGS_TAB_END" = "最後";

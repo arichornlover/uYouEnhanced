@@ -52,13 +52,13 @@
 "YT_MINIPLAYER" = "Ενεργοποιήστε το miniplayer για όλα τα βίντεο του YouTube";
 "YT_MINIPLAYER_DESC" = "Τα παιδικά βίντεο για παράδειγμα.";
 
-"HIDE_REMIX_BUTTON" = "Hide the Remix Button under player";
+"HIDE_REMIX_BUTTON" = "Remix";
 "HIDE_REMIX_BUTTON_DESC" = "Hides the Remix Button under the video player.";
 
-"HIDE_CLIP_BUTTON" = "Hide the Clip Button under player";
+"HIDE_CLIP_BUTTON" = "Κλιπ";
 "HIDE_CLIP_BUTTON_DESC" = "Hides the Clip Button under the video player.";
 
-"HIDE_DOWNLOAD_BUTTON" = "Hide the Download Button under player";
+"HIDE_DOWNLOAD_BUTTON" = "Λήψη";
 "HIDE_DOWNLOAD_BUTTON_DESC" = "Hides the Download Button under the video player.";
 
 "STOCK_VOLUME_HUD" = "Use stock iOS volume HUD";
@@ -103,10 +103,10 @@
 // Shorts controls overlay options
 "SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 Shorts Controls Overlay Options";
 
-"HIDE_SUPER_THANKS" = "Hide \"Buy Super Thanks\" banner";
+"HIDE_SUPER_THANKS" = "Πλαίσιο Super Thanks";
 "HIDE_SUPER_THANKS_DESC" = "";
 
-"HIDE_SUBCRIPTIONS" = "Hide subscriptions button";
+"HIDE_SUBCRIPTIONS" = "Κουμπί Εγγραφές";
 "HIDE_SUBCRIPTIONS_DESC" = "";
 
 "DISABLE_RESUME_TO_SHORTS" = "Disable resume to Shorts";
@@ -237,13 +237,13 @@
 "SHORTS_PROGRESS_BAR" = "Shorts Progress Bar";
 "SHORTS_PROGRESS_BAR_DESC" = "Enables the progress bar on Shorts videos (YTShortsProgress)";
 
-"HIDE_SHORTS_CLIP_BUTTON" = "Hide Clip Button on Shorts";
+"HIDE_SHORTS_CLIP_BUTTON" = "Κλιπ";
 "HIDE_SHORTS_CLIP_BUTTON_DESC" = "Hides the Clip button when a Short is paused.";
-"HIDE_SHORTS_DOWNLOAD_BUTTON" = "Hide Download Button on Shorts";
+"HIDE_SHORTS_DOWNLOAD_BUTTON" = "Λήψη";
 "HIDE_SHORTS_DOWNLOAD_BUTTON_DESC" = "Hides the Download button when a Short is paused.";
-"HIDE_SHORTS_REMIX_BUTTON" = "Hide Remix Button on Shorts";
+"HIDE_SHORTS_REMIX_BUTTON" = "Remix";
 "HIDE_SHORTS_REMIX_BUTTON_DESC" = "Hides the Remix button when a Short is paused.";
-"HIDE_SHORTS_STATS_BUTTON" = "Hide Stats for Nerds Button on Shorts";
+"HIDE_SHORTS_STATS_BUTTON" = "Στατιστικά για προχωρημένους";
 "HIDE_SHORTS_STATS_BUTTON_DESC" = "Hides the Stats for Nerds button when a Short is paused.";
 
 "VIDEO_PLAYER_BUTTON_OPTIONS" = "Video Player Button Options";
@@ -252,15 +252,15 @@
 "RED_SUBSCRIBE_BUTTON_DESC" = "Restores the Subscribe Button Color to be Red.";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER" = "Hide Button Containers under player";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER_DESC" = "Hides the Button Containers under the video player.";
-"HIDE_CONNECT_BUTTON" = "Hide the Connect Button under player";
+"HIDE_CONNECT_BUTTON" = "Σύνδεση";
 "HIDE_CONNECT_BUTTON_DESC" = "Hides the Connect Button under the video player.";
-"HIDE_SHARE_BUTTON" = "Hide the Share Button under player";
+"HIDE_SHARE_BUTTON" = "Κοινοποίηση";
 "HIDE_SHARE_BUTTON_DESC" = "Hides the Share Button under the video player.";
-"HIDE_THANKS_BUTTON" = "Hide the Thanks Button under player";
+"HIDE_THANKS_BUTTON" = "Ευχαριστώ";
 "HIDE_THANKS_BUTTON_DESC" = "Hides the Thanks Button under the video player.";
-"HIDE_SAVE_BUTTON" = "Hide the Save Button under player";
+"HIDE_SAVE_BUTTON" = "Αποθήκευση";
 "HIDE_SAVE_BUTTON_DESC" = "Hides the Save Button under the video player.";
-"HIDE_REPORT_BUTTON" = "Hide the Report Button under player";
+"HIDE_REPORT_BUTTON" = "Αναφορά";
 "HIDE_REPORT_BUTTON_DESC" = "Hides the Report Button under the video player.";
 "HIDE_COMMENT_PREVIEWS_UNDER_PLAYER" = "Hide Comment previews under player";
 "HIDE_COMMENT_PREVIEWS_UNDER_PLAYER_DESC" = "Hides the comment previews under the video player.";
@@ -269,16 +269,16 @@
 
 "APP_SETTINGS_OVERLAY_OPTIONS" = "App Settings Overlay Options";
 
-"HIDE_ACCOUNT_SECTION" = "Hide `Account` Section";
-"HIDE_AUTOPLAY_SECTION" = "Hide `Autoplay` Section";
-"HIDE_TRY_NEW_FEATURES_SECTION" = "Hide `Try New Features` Section";
-"HIDE_VIDEO_QUALITY_PREFERENCES_SECTION" = "Hide `Video quality preferences` Section";
-"HIDE_NOTIFICATIONS_SECTION" = "Hide `Notifications` Section";
-"HIDE_MANAGE_ALL_HISTORY_SECTION" = "Hide `Manage all history` Section";
-"HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "Hide `Your data in YouTube` Section";
-"HIDE_PRIVACY_SECTION" = "Hide `Privacy` Section";
-"HIDE_LIVE_CHAT_SECTION" = "Hide `Live Chat` Section";
-"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "Hide `Get YouTube Premium` Section";
+"HIDE_ACCOUNT_SECTION" = "Λογαριασμός";
+"HIDE_AUTOPLAY_SECTION" = "Αυτόματη αναπαραγωγή";
+"HIDE_TRY_NEW_FEATURES_SECTION" = "Δοκιμή νέων λειτουργιών";
+"HIDE_VIDEO_QUALITY_PREFERENCES_SECTION" = "Προτιμήσεις ποιότητας βίντεο";
+"HIDE_NOTIFICATIONS_SECTION" = "Ειδοποιήσεις";
+"HIDE_MANAGE_ALL_HISTORY_SECTION" = "Διαχείριση όλου του ιστορικού";
+"HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "Τα δεδομένα σας στο YouTube";
+"HIDE_PRIVACY_SECTION" = "Απόρρητο";
+"HIDE_LIVE_CHAT_SECTION" = "Ζωντανή συζήτηση";
+"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "Απόκτηση YouTube Premium";
 
 "UI_INTERFACE_OPTIONS" = "UI Interface Options";
 
@@ -360,3 +360,55 @@
 
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "Αντικατάσταση μικρογραφιών με στατικά καρέ";
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "Εμφανίζει ένα αυτόματα δημιουργημένο στατικό καρέ από το βίντεο αντί για τη μικρογραφία του δημιουργού σε ροές και λίστες βίντεο. Βοηθά στην αποφυγή clickbait. Απαιτείται επανεκκίνηση της εφαρμογής.";
+
+// Settings categories
+"SETTINGS_PLAYBACK" = "Αναπαραγωγή";
+"SETTINGS_PLAYER_CONTROLS" = "Χειριστήρια βίντεο";
+"SETTINGS_BELOW_VIDEO" = "Κάτω από το βίντεο";
+"SETTINGS_SHORTS" = "Shorts";
+"SETTINGS_FEED" = "Ροή και ιστορικό";
+"SETTINGS_NAVIGATION" = "Καρτέλες και πλοήγηση";
+"SETTINGS_APPEARANCE" = "Εμφάνιση";
+"SETTINGS_YOUTUBE" = "Ρυθμίσεις YouTube";
+"SETTINGS_ADVANCED" = "Για προχωρημένους και αντίγραφα ασφαλείας";
+"SETTINGS_HELP" = "Βοήθεια και πληροφορίες";
+"SETTINGS_PLAYBACK_DESC" = "Ήχος, πλήρης οθόνη, κινήσεις και μικρό πρόγραμμα αναπαραγωγής";
+"SETTINGS_PLAYER_CONTROLS_DESC" = "Κουμπιά και στοιχεία πάνω στο βίντεο";
+"SETTINGS_BELOW_VIDEO_DESC" = "Ενέργειες, σχόλια και προτεινόμενα βίντεο";
+"SETTINGS_SHORTS_DESC" = "Αναπαραγωγή, ποιότητα και κουμπιά";
+"SETTINGS_FEED_DESC" = "Μικρογραφίες, ημερομηνίες και φίλτρα";
+"SETTINGS_NAVIGATION_DESC" = "Ειδοποιήσεις, κάτω γραμμή και μενού";
+"SETTINGS_APPEARANCE_DESC" = "Θέμα, χρώματα και εικονίδιο εφαρμογής";
+"SETTINGS_YOUTUBE_DESC" = "Επιλέξτε ενότητες για απόκρυψη";
+"SETTINGS_AUDIO_TIME" = "Ήχος και χρόνος";
+"SETTINGS_MINIPLAYER" = "Μικρό πρόγραμμα αναπαραγωγής";
+"SETTINGS_SEEKING" = "Μετακίνηση στο βίντεο";
+"SETTINGS_FULLSCREEN" = "Πλήρης οθόνη";
+"SETTINGS_BUTTONS" = "Κουμπιά";
+"SETTINGS_PROGRESS" = "Γραμμή προόδου";
+"SETTINGS_OVERLAYS" = "Επικαλύψεις";
+"SETTINGS_VIDEO_PAGE" = "Σελίδα βίντεο";
+"SETTINGS_HIDE_BUTTONS" = "Απόκρυψη κουμπιών";
+"SETTINGS_HIDE_SHORTS" = "Απόκρυψη στα Shorts";
+"SETTINGS_THUMBNAILS" = "Μικρογραφίες";
+"SETTINGS_FEED_FILTERS" = "Φίλτρα ροής";
+"SETTINGS_MENUS_CHANNELS" = "Μενού και κανάλια";
+"SETTINGS_BOTTOM_BAR" = "Κάτω γραμμή";
+"SETTINGS_NOTIFICATIONS_TAB" = "Καρτέλα Ειδοποιήσεις";
+"SETTINGS_OTHER_CONTROLS" = "Άλλα χειριστήρια";
+"SETTINGS_THEME" = "Θέμα";
+"SETTINGS_APP" = "Εφαρμογή";
+"SETTINGS_LOGO" = "Λογότυπο YouTube";
+"SETTINGS_HIDE_SECTIONS" = "Απόκρυψη ενοτήτων";
+"SETTINGS_SETTINGS" = "Ρυθμίσεις";
+"SETTINGS_TROUBLESHOOTING" = "Αντιμετώπιση προβλημάτων";
+"SETTINGS_MOVE_TO_YOUMOD" = "Μετάβαση στο YouMod";
+"SETTINGS_HIDE_SECTIONS_FORMAT" = "Απόκρυψη «%@» στις ρυθμίσεις";
+"SETTINGS_HIDE_BUTTONS_FORMAT" = "Απόκρυψη κουμπιού «%@» κάτω από το βίντεο";
+"SETTINGS_HIDE_SHORTS_FORMAT" = "Απόκρυψη «%@» στα Shorts";
+"SETTINGS_VERSION" = "Έκδοση";
+"SETTINGS_LOGS" = "Εξαγωγή αρχείων εντοπισμού σφαλμάτων";
+"SETTINGS_CACHE" = "Εκκαθάριση κρυφής μνήμης";
+"SETTINGS_TAB_POSITION" = "Θέση καρτέλας ειδοποιήσεων";
+"SETTINGS_TAB_POSITION_DESC" = "Πατήστε για αλλαγή θέσης.";
+"SETTINGS_TAB_END" = "Τέλος";

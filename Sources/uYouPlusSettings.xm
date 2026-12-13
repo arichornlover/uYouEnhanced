@@ -6,46 +6,36 @@
 #import "SettingsKeys.h"
 #import "AppIconOptionsController.h"
 #import "UYTLog.h"
+#import "UYESettingsPage.h"
 
 #define VERSION_STRING [[NSString stringWithFormat:@"%@", @(OS_STRINGIFY(TWEAK_VERSION))] stringByReplacingOccurrencesOfString:@"\"" withString:@""]
 #define SHOW_RELAUNCH_YT_SNACKBAR [[%c(GOOHUDManagerInternal) sharedInstance] showMessageMainThread:[%c(YTHUDMessage) messageWithText:LOC(@"RESTART_YOUTUBE")]]
 
-#define SECTION_HEADER(s) [sectionItems addObject:[%c(YTSettingsSectionItem) itemWithTitle:@"\t" titleDescription:[s uppercaseString] accessibilityIdentifier:nil detailTextBlock:nil selectBlock:^BOOL (YTSettingsCell *cell, NSUInteger sectionItemIndex) { return NO; }]]
-
 #define SPOOFER_VERSION(version, index) \
     [YTSettingsSectionItemClass checkmarkItemWithTitle:version titleDescription:nil selectBlock:^BOOL (YTSettingsCell *cell, NSUInteger arg1) { \
         [[NSUserDefaults standardUserDefaults] setInteger:index forKey:@"versionSpoofer"]; \
-        [settingsViewController reloadData]; \
+        [UYESettingsPage reloadSettings:settingsViewController]; \
         return YES; \
     }]
 
-#define SWITCH(title, description, key, ...) \
-    [sectionItems addObject:[%c(YTSettingsSectionItem) \
-        switchItemWithTitle:title \
-        titleDescription:description \
-        accessibilityIdentifier:nil \
-        switchOn:IS_ENABLED(key) \
-        switchBlock:^BOOL (YTSettingsCell *cell, BOOL enabled) { \
-            [[NSUserDefaults standardUserDefaults] setBool:enabled forKey:key]; \
-            __VA_ARGS__; \
-            return YES; \
-        } \
-        settingItemId:0 \
-    ]]
+#define SWITCH(title, subtitle, preference, ...) \
+    [group addSwitch:title description:subtitle key:preference action:^BOOL (YTSettingsCell *cell, BOOL enabled) { \
+        [[NSUserDefaults standardUserDefaults] setBool:enabled forKey:preference]; \
+        __VA_ARGS__; \
+        return YES; \
+    }]
 
-#define SWITCH2(title, description, key) \
-    SWITCH(title, description, key, SHOW_RELAUNCH_YT_SNACKBAR)
+#define SWITCH2(title, subtitle, preference) \
+    SWITCH(title, subtitle, preference, SHOW_RELAUNCH_YT_SNACKBAR)
 
-#define SWITCH3(title, description, key, code) \
-    [sectionItems addObject:[%c(YTSettingsSectionItem) \
-        switchItemWithTitle:title \
-        titleDescription:description \
-        accessibilityIdentifier:nil \
-        switchOn:IS_ENABLED(key) \
-        switchBlock:^BOOL (YTSettingsCell *cell, BOOL enable) { \
-            code \
-        } \
-        settingItemId:0]]
+#define SWITCH3(title, subtitle, preference, code) \
+    [group addSwitch:title description:subtitle key:preference action:^BOOL (YTSettingsCell *cell, BOOL enable) { \
+        code \
+    }]
+
+static UIViewController *UYEPresenter(YTSettingsViewController *controller) {
+    return controller.navigationController.topViewController ?: controller;
+}
 
 static NSString *GetCacheSize() {
     unsigned long long folderSize = 0;
@@ -179,7 +169,7 @@ extern NSBundle *uYouPlusBundle();
         if (!settingsSectionController || !searchableVC) return;
         if ([[searchableVC valueForKey:@"searching"] boolValue]) return;
         if ([searchableVC respondsToSelector:@selector(storeCollectionViewSections:)])
-            [searchableVC storeCollectionViewSections:@[settingsSectionController]];
+            [UYESettingsPage indexMenu:settingsSectionController inSearch:searchableVC];
     } @catch (NSException *exception) {}
 }
 %end
@@ -204,29 +194,25 @@ extern NSBundle *uYouPlusBundle();
 %hook YTSettingsSectionItemManager
 %new(v@:@)
 - (void)updateTweakSectionWithEntry:(id)entry {
-    NSMutableArray *sectionItems = [NSMutableArray array];
     NSBundle *tweakBundle = uYouPlusBundle();
     Class YTSettingsSectionItemClass = %c(YTSettingsSectionItem);
-    YTSettingsViewController *settingsViewController = nil;
+    __weak YTSettingsViewController *settingsViewController = nil;
     @try {
         settingsViewController = [self valueForKey:@"_settingsViewControllerDelegate"];
     } @catch (NSException *exception) {}
     if (!settingsViewController) return;
 
-    # pragma mark - About
+    #pragma mark - Actions and pickers
 
     YTSettingsSectionItem *version = [%c(YTSettingsSectionItem)
-        itemWithTitle:LOC(@"APP_NAME")
+        itemWithTitle:LOC(@"SETTINGS_VERSION")
         titleDescription:nil
         accessibilityIdentifier:nil
         detailTextBlock:^NSString *() {
             return VERSION_STRING;
         }
-        selectBlock:^BOOL (YTSettingsCell *cell, NSUInteger arg1) {
-            return [%c(YTUIUtils) openURL:[NSURL URLWithString:@""]];
-        }
+        selectBlock:nil
     ];
-    [sectionItems addObject:version];
 
     YTSettingsSectionItem *bug = [%c(YTSettingsSectionItem)
         itemWithTitle:LOC(@"REPORT_AN_ISSUE")
@@ -239,7 +225,6 @@ extern NSBundle *uYouPlusBundle();
             return [%c(YTUIUtils) openURL:[NSURL URLWithString:[url stringByReplacingOccurrencesOfString:@" " withString:@"%20"]]];
         }
     ];
-    [sectionItems addObject:bug];
 
     YTSettingsSectionItem *developers = [%c(YTSettingsSectionItem)
         itemWithTitle:LOC(@"SUPPORT_THE_DEVELOPERS")
@@ -252,9 +237,7 @@ extern NSBundle *uYouPlusBundle();
             return [%c(YTUIUtils) openURL:[NSURL URLWithString:@"https://github.com/arichornlover/uYouEnhanced/blob/main/README.md#support-the-developers"]];
         }
     ];
-    [sectionItems addObject:developers];
 
-# pragma mark - Copy and Paste Settings
     YTSettingsSectionItem *copySettings = [%c(YTSettingsSectionItem)
         itemWithTitle:LOC(@"COPY_SETTINGS")
         titleDescription:LOC(@"COPY_SETTINGS_DESC")
@@ -276,7 +259,6 @@ extern NSBundle *uYouPlusBundle();
             return YES;
         }
     ];
-    [sectionItems addObject:copySettings];
 
     YTSettingsSectionItem *pasteSettings = [%c(YTSettingsSectionItem)
         itemWithTitle:LOC(@"PASTE_SETTINGS")
@@ -290,24 +272,23 @@ extern NSBundle *uYouPlusBundle();
                 NSString *settingsString = [[UIPasteboard generalPasteboard] string];
                 NSUInteger applied = UYTApplySettingsString(settingsString);
                 if (applied > 0) {
-                    [settingsViewController reloadData];
+                    [UYESettingsPage reloadSettings:settingsViewController];
                     [[%c(GOOHUDManagerInternal) sharedInstance] showMessageMainThread:[%c(YTHUDMessage) messageWithText:@"Settings applied"]];
                     SHOW_RELAUNCH_YT_SNACKBAR;
                 } else {
                     UIAlertController *emptyAlert = [UIAlertController alertControllerWithTitle:LOC(@"MSG_NO_SETTINGS_TITLE") message:LOC(@"MSG_NO_SETTINGS_DESC") preferredStyle:UIAlertControllerStyleAlert];
                     [emptyAlert addAction:[UIAlertAction actionWithTitle:LOC(@"OK") style:UIAlertActionStyleDefault handler:nil]];
-                    [settingsViewController presentViewController:emptyAlert animated:YES completion:nil];
+                    [UYEPresenter(settingsViewController) presentViewController:emptyAlert animated:YES completion:nil];
                 }
             }]];
-            [settingsViewController presentViewController:confirmPasteAlert animated:YES completion:nil];
+            [UYEPresenter(settingsViewController) presentViewController:confirmPasteAlert animated:YES completion:nil];
             return YES;
         }
     ];
-    [sectionItems addObject:pasteSettings];
 
     YTSettingsSectionItem *debugLogs = [%c(YTSettingsSectionItem)
-        itemWithTitle:@"uYouEnhanced Debug Logs"
-        titleDescription:[NSString stringWithFormat:@"Pipeline errors tracked: %lu — tap to export the log file", (unsigned long)UYTDebugErrorCount()]
+        itemWithTitle:LOC(@"SETTINGS_LOGS")
+        titleDescription:nil
         accessibilityIdentifier:nil
         detailTextBlock:nil
         selectBlock:^BOOL (YTSettingsCell *cell, NSUInteger arg1) {
@@ -316,11 +297,10 @@ extern NSBundle *uYouPlusBundle();
             [UYTDebugFullReport() writeToURL:logFileURL atomically:YES encoding:NSUTF8StringEncoding error:nil];
             UIDocumentPickerViewController *logPicker = [[UIDocumentPickerViewController alloc] initWithURL:logFileURL inMode:UIDocumentPickerModeExportToService];
             logPicker.allowsMultipleSelection = NO;
-            [settingsViewController presentViewController:logPicker animated:YES completion:nil];
+            [UYEPresenter(settingsViewController) presentViewController:logPicker animated:YES completion:nil];
             return YES;
         }
     ];
-    [sectionItems addObject:debugLogs];
 
     YTSettingsSectionItem *exitYT = [%c(YTSettingsSectionItem)
         itemWithTitle:LOC(@"QUIT_YOUTUBE")
@@ -333,10 +313,7 @@ extern NSBundle *uYouPlusBundle();
             exit(0);
         }
     ];
-    [sectionItems addObject:exitYT];
 
-    SECTION_HEADER(LOC(@"APP_PERSONALIZATION"));
-    # pragma mark - uYouEnhanced Essential Menu
     YTSettingsSectionItem *customAppMenu = [%c(YTSettingsSectionItem)
         itemWithTitle:LOC(@"UYOUENHANCED_ESSENTIAL_MENU")
         titleDescription:LOC(@"UYOUENHANCED_ESSENTIAL_MENU_DESC")
@@ -348,7 +325,6 @@ extern NSBundle *uYouPlusBundle();
             return YES;
         }
     ];
-    [sectionItems addObject:customAppMenu];
 
     YTSettingsSectionItem *appIcon = [%c(YTSettingsSectionItem)
         itemWithTitle:LOC(@"CHANGE_APP_ICON")
@@ -361,12 +337,10 @@ extern NSBundle *uYouPlusBundle();
             return YES;
         }
     ];
-    [sectionItems addObject:appIcon];
 
-NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
     YTSettingsSectionItem *clearCache = [%c(YTSettingsSectionItem)
-        itemWithTitle:@"Clear Cache"
-        titleDescription:cacheDescription
+        itemWithTitle:LOC(@"SETTINGS_CACHE")
+        titleDescription:GetCacheSize()
         accessibilityIdentifier:nil
         detailTextBlock:nil
         selectBlock:^BOOL (YTSettingsCell *cell, NSUInteger arg1) {
@@ -380,10 +354,6 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
             return YES;
         }
     ];
-    [sectionItems addObject:clearCache];
-
-    # pragma mark - App theme
-    SECTION_HEADER(LOC(@"THEME_OPTIONS"));
 
     YTSettingsSectionItem *themeGroup = [YTSettingsSectionItemClass
         itemWithTitle:LOC(@"DARK_THEME")
@@ -406,7 +376,7 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
                     titleDescription:LOC(@"DEFAULT_THEME_DESC")
                     selectBlock:^BOOL (YTSettingsCell *cell, NSUInteger arg1) {
                         [[NSUserDefaults standardUserDefaults] setInteger:0 forKey:kAppTheme];
-                        [settingsViewController reloadData];
+                        [UYESettingsPage reloadSettings:settingsViewController];
                         SHOW_RELAUNCH_YT_SNACKBAR;
                         return YES;
                     }
@@ -416,7 +386,7 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
                     titleDescription:LOC(@"OLD_DARK_THEME_DESC")
                     selectBlock:^BOOL (YTSettingsCell *cell, NSUInteger arg1) {
                         [[NSUserDefaults standardUserDefaults] setInteger:1 forKey:kAppTheme];
-                        [settingsViewController reloadData];
+                        [UYESettingsPage reloadSettings:settingsViewController];
                         SHOW_RELAUNCH_YT_SNACKBAR;
                         return YES;
                     }
@@ -426,7 +396,7 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
                     titleDescription:LOC(@"OLED_DARK_THEME_DESC")
                     selectBlock:^BOOL (YTSettingsCell *cell, NSUInteger arg1) {
                         [[NSUserDefaults standardUserDefaults] setInteger:2 forKey:kAppTheme];
-                        [settingsViewController reloadData];
+                        [UYESettingsPage reloadSettings:settingsViewController];
                         SHOW_RELAUNCH_YT_SNACKBAR;
                         return YES;
                     }
@@ -436,7 +406,7 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
                     titleDescription:LOC(@"CUSTOM_DARK_THEME_DESC")
                     selectBlock:^BOOL (YTSettingsCell *cell, NSUInteger arg1) {
                         [[NSUserDefaults standardUserDefaults] setInteger:3 forKey:kAppTheme];
-                        [settingsViewController reloadData];
+                        [UYESettingsPage reloadSettings:settingsViewController];
                         SHOW_RELAUNCH_YT_SNACKBAR;
                         return YES;
                     }
@@ -455,8 +425,8 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
                 ]
             ];
             YTSettingsPickerViewController *picker = [[%c(YTSettingsPickerViewController) alloc]
-                initWithNavTitle:LOC(@"THEME_OPTIONS")
-                pickerSectionTitle:[LOC(@"THEME_OPTIONS") uppercaseString]
+                initWithNavTitle:LOC(@"DARK_THEME")
+                pickerSectionTitle:nil
                 rows:rows selectedItemIndex:APP_THEME_IDX
                 parentResponder:[self parentResponder]
             ];
@@ -464,183 +434,7 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
             return YES;
         }
     ];
-    [sectionItems addObject:themeGroup];
 
-    # pragma mark - Video player options
-    SECTION_HEADER(LOC(@"VIDEO_PLAYER_OPTIONS"));
-
-    SWITCH2(LOC(@"ENABLE_PORTRAIT_FULLSCREEN"), LOC(@"ENABLE_PORTRAIT_FULLSCREEN_DESC"), kPortraitFullscreen);
-    SWITCH2(LOC(@"FULLSCREEN_TO_THE_RIGHT"), LOC(@"FULLSCREEN_TO_THE_RIGHT_DESC"), kFullscreenToTheRight);
-    SWITCH2(LOC(@"SLIDE_TO_SEEK"), LOC(@"SLIDE_TO_SEEK_DESC"), kSlideToSeek);
-    SWITCH2(LOC(@"ENABLE_TAP_TO_SEEK"), LOC(@"ENABLE_TAP_TO_SEEK_DESC"), kYTTapToSeek);
-    SWITCH(LOC(@"DISABLE_DOUBLE_TAP_TO_SEEK"), LOC(@"DISABLE_DOUBLE_TAP_TO_SEEK_DESC"), kDoubleTapToSeek);
-    SWITCH2(LOC(@"SNAP_TO_CHAPTER"), LOC(@"SNAP_TO_CHAPTER_DESC"), kSnapToChapter);
-    SWITCH(LOC(@"FORCE_ORIGINAL_AUDIO_TRACK"), LOC(@"FORCE_ORIGINAL_AUDIO_TRACK_DESC"), kForceOriginalAudioTrack);
-    SWITCH2(LOC(@"PINCH_TO_ZOOM"), LOC(@"PINCH_TO_ZOOM_DESC"), kPinchToZoom);
-    SWITCH2(LOC(@"YT_MINIPLAYER"), LOC(@"YT_MINIPLAYER_DESC"), kYTMiniPlayer);
-    SWITCH2(LOC(@"STOCK_VOLUME_HUD"), LOC(@"STOCK_VOLUME_HUD_DESC"), kStockVolumeHUD);
-    SWITCH(LOC(@"REPLACE_YT_DOWNLOAD_WITH_UYOU"), LOC(@"REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC"), kReplaceYTDownloadWithuYou);
-    SWITCH2(LOC(@"DISABLE_PULL_TO_FULLSCREEN_GESTURE"), LOC(@"DISABLE_PULL_TO_FULLSCREEN_GESTURE_DESC"), kDisablePullToFull);
-    SWITCH(LOC(@"DISABLE_DOUBLE_TAP_TO_SKIP_CHAPTER"), LOC(@"DISABLE_DOUBLE_TAP_TO_SKIP_CHAPTER_DESC"), kDisableChapterSkip);
-    SWITCH(LOC(@"ALWAYS_USE_REMAINING_TIME"), LOC(@"ALWAYS_USE_REMAINING_TIME_DESC"), kAlwaysShowRemainingTime);
-    SWITCH(LOC(@"DISABLE_TOGGLE_TIME_REMAINING"), LOC(@"DISABLE_TOGGLE_TIME_REMAINING_DESC"), kDisableRemainingTime);
-
-    # pragma mark - Video controls overlay options
-    SECTION_HEADER(LOC(@"VIDEO_CONTROLS_OVERLAY_OPTIONS"));
-
-    SWITCH(LOC(@"ENABLE_SHARE_BUTTON"), LOC(@"ENABLE_SHARE_BUTTON_DESC"), kEnableShareButton);
-    SWITCH(LOC(@"ENABLE_SAVE_TO_PLAYLIST_BUTTON"), LOC(@"ENABLE_SAVE_TO_PLAYLIST_BUTTON_DESC"), kEnableSaveToButton);
-    SWITCH(LOC(@"HIDE_YTMUSIC_BUTTON"), LOC(@"HIDE_YTMUSIC_BUTTON_DESC"), kHideYTMusicButton);
-    SWITCH(LOC(@"HIDE_AUTOPLAY_SWITCH"), LOC(@"HIDE_AUTOPLAY_SWITCH_DESC"), kHideAutoplaySwitch);
-    SWITCH(LOC(@"HIDE_SUBTITLES_BUTTON"), LOC(@"HIDE_SUBTITLES_BUTTON_DESC"), kHideCC);
-    SWITCH(LOC(@"HIDE_VIDEO_TITLE_IN_FULLSCREEN"), LOC(@"HIDE_VIDEO_TITLE_IN_FULLSCREEN_DESC"), kHideVideoTitle);
-    SWITCH(LOC(@"HIDE_COLLAPSE_BUTTON"), LOC(@"HIDE_COLLAPSE_BUTTON_DESC"), kDisableCollapseButton);
-    SWITCH(LOC(@"HIDE_FULLSCREEN_BUTTON"), LOC(@"HIDE_FULLSCREEN_BUTTON_DESC"), kDisableFullscreenButton);
-    SWITCH(LOC(@"HIDE_HUD_MESSAGES"), LOC(@"HIDE_HUD_MESSAGES_DESC"), kHideHUD);
-    SWITCH(LOC(@"HIDE_PAID_PROMOTION_CARDS"), LOC(@"HIDE_PAID_PROMOTION_CARDS_DESC"), kHidePaidPromotionCard);
-    SWITCH2(LOC(@"HIDE_CHANNEL_WATERMARK"), LOC(@"HIDE_CHANNEL_WATERMARK_DESC"), kHideChannelWatermark);
-    SWITCH2(LOC(@"HIDE_SHADOW_OVERLAY_BUTTONS"), LOC(@"HIDE_SHADOW_OVERLAY_BUTTONS_DESC"), kHideVideoPlayerShadowOverlayButtons);
-    SWITCH2(LOC(@"HIDE_PREVIOUS_AND_NEXT_BUTTON"), LOC(@"HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC"), kHidePreviousAndNextButton);
-    SWITCH2(LOC(@"RED_PROGRESS_BAR"), LOC(@"RED_PROGRESS_BAR_DESC"), kRedProgressBar);
-    SWITCH(LOC(@"HIDE_HOVER_CARD"), LOC(@"HIDE_HOVER_CARD_DESC"), kHideHoverCards);
-    SWITCH2(LOC(@"HIDE_RIGHT_PANEL"), LOC(@"HIDE_RIGHT_PANEL_DESC"), kHideRightPanel);
-    SWITCH2(LOC(@"HIDE_FULLSCREEN_ACTION_BUTTONS"), LOC(@"HIDE_FULLSCREEN_ACTION_BUTTONS_DESC"), kHideFullscreenActions);
-    SWITCH2(LOC(@"HIDE_SUGGESTED_VIDEO"), LOC(@"HIDE_SUGGESTED_VIDEO_DESC"), kHideSuggestedVideo);
-    SWITCH2(LOC(@"HIDE_HEATWAVES_BAR"), LOC(@"HIDE_HEATWAVES_BAR_DESC"), kHideHeatwaves);
-    SWITCH2(LOC(@"HIDE_DARK_OVERLAY_BACKGROUND"), LOC(@"HIDE_DARK_OVERLAY_BACKGROUND_DESC"), kHideOverlayDarkBackground);
-    SWITCH2(LOC(@"HIDE_AMBIENT_MODE_IN_FULLSCREEN"), LOC(@"HIDE_AMBIENT_MODE_IN_FULLSCREEN_DESC"), kDisableAmbientMode);
-    SWITCH2(LOC(@"HIDE_SUGGESTED_VIDEOS_IN_FULLSCREEN"), LOC(@"HIDE_SUGGESTED_VIDEOS_IN_FULLSCREEN_DESC"), kHideVideosInFullscreen);
-    SWITCH3(
-        LOC(@"HIDE_ALL_VIDEOS_UNDER_PLAYER"),
-        LOC(@"HIDE_ALL_VIDEOS_UNDER_PLAYER_DESC"),
-        kHideRelatedWatchNexts,
-        ({
-            if (enable) {
-                if ([[UIDevice currentDevice] userInterfaceIdiom] == UIUserInterfaceIdiomPad && UIDeviceOrientationIsLandscape([UIDevice currentDevice].orientation)) {
-                    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Warning" message:@"Enabling this option will not hide the videos under the player on an iPad while being in Landscape Mode." preferredStyle:UIAlertControllerStyleAlert];
-                    UIAlertAction *okAction = [UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil];
-                    [alert addAction:okAction];
-                    [settingsViewController presentViewController:alert animated:YES completion:nil];
-                }
-                [[NSUserDefaults standardUserDefaults] setBool:enable forKey:kHideRelatedWatchNexts];
-                [settingsViewController reloadData];
-                SHOW_RELAUNCH_YT_SNACKBAR;
-                return YES;
-            }
-            [[NSUserDefaults standardUserDefaults] setBool:enable forKey:kHideRelatedWatchNexts];
-            [settingsViewController reloadData];
-            SHOW_RELAUNCH_YT_SNACKBAR;
-            return YES;
-        });
-    );
-
-   # pragma mark - Shorts controls overlay options
-    SECTION_HEADER(LOC(@"SHORTS_CONTROLS_OVERLAY_OPTIONS"));
-
-    SWITCH(LOC(@"HIDE_SUPER_THANKS"), LOC(@"HIDE_SUPER_THANKS_DESC"), kHideBuySuperThanks);
-    SWITCH(LOC(@"HIDE_SUBCRIPTIONS"), LOC(@"HIDE_SUBCRIPTIONS_DESC"), kHideSubscriptions);
-    SWITCH(LOC(@"DISABLE_RESUME_TO_SHORTS"), LOC(@"DISABLE_RESUME_TO_SHORTS_DESC"), kDisableResumeToShorts);
-    SWITCH2(LOC(@"SHORTS_QUALITY_PICKER"), LOC(@"SHORTS_QUALITY_PICKER_DESC"), kShortsQualityPicker);
-    SWITCH2(LOC(@"SHORTS_PROGRESS_BAR"), LOC(@"SHORTS_PROGRESS_BAR_DESC"), kShortsProgressBar);
-    SWITCH(LOC(@"HIDE_SHORTS_CLIP_BUTTON"), LOC(@"HIDE_SHORTS_CLIP_BUTTON_DESC"), kHideShortsClipButton);
-    SWITCH(LOC(@"HIDE_SHORTS_DOWNLOAD_BUTTON"), LOC(@"HIDE_SHORTS_DOWNLOAD_BUTTON_DESC"), kHideShortsDownloadButton);
-    SWITCH(LOC(@"HIDE_SHORTS_REMIX_BUTTON"), LOC(@"HIDE_SHORTS_REMIX_BUTTON_DESC"), kHideShortsRemixButton);
-    SWITCH(LOC(@"HIDE_SHORTS_STATS_BUTTON"), LOC(@"HIDE_SHORTS_STATS_BUTTON_DESC"), kHideShortsStatsButton);
-
-    # pragma mark - Video player button options
-    SECTION_HEADER(LOC(@"VIDEO_PLAYER_BUTTON_OPTIONS"));
-
-    SWITCH(LOC(@"HIDE_CONNECT_BUTTON"), LOC(@"HIDE_CONNECT_BUTTON_DESC"), kHideConnectButton);
-    SWITCH(LOC(@"HIDE_SHARE_BUTTON"), LOC(@"HIDE_SHARE_BUTTON_DESC"), kHideShareButton);
-    SWITCH(LOC(@"HIDE_REMIX_BUTTON"), LOC(@"HIDE_REMIX_BUTTON_DESC"), kHideRemixButton);
-    SWITCH(LOC(@"HIDE_THANKS_BUTTON"), LOC(@"HIDE_THANKS_BUTTON_DESC"), kHideThanksButton);
-    SWITCH(LOC(@"HIDE_DOWNLOAD_BUTTON"), LOC(@"HIDE_DOWNLOAD_BUTTON_DESC"), kHideDownloadButton);
-    SWITCH(LOC(@"HIDE_CLIP_BUTTON"), LOC(@"HIDE_CLIP_BUTTON_DESC"), kHideClipButton);
-    SWITCH(LOC(@"HIDE_SAVE_BUTTON"), LOC(@"HIDE_SAVE_BUTTON_DESC"), kHideSaveToPlaylistButton);
-    SWITCH(LOC(@"HIDE_REPORT_BUTTON"), LOC(@"HIDE_REPORT_BUTTON_DESC"), kHideReportButton);
-    SWITCH(LOC(@"HIDE_COMMENT_PREVIEWS_UNDER_PLAYER"), LOC(@"HIDE_COMMENT_PREVIEWS_UNDER_PLAYER_DESC"), kHidePreviewCommentSection);
-    SWITCH(LOC(@"HIDE_COMMENT_SECTION_BUTTON"), LOC(@"HIDE_COMMENT_SECTION_BUTTON_DESC"), kHideCommentSection);
-
-# pragma mark - App settings overlay options
-    SECTION_HEADER(LOC(@"APP_SETTINGS_OVERLAY_OPTIONS"));
-
-    SWITCH2(LOC(@"HIDE_ACCOUNT_SECTION"), LOC(@"RESTART_REQUIRED"), kDisableAccountSection);
-    SWITCH2(LOC(@"HIDE_AUTOPLAY_SECTION"), LOC(@"RESTART_REQUIRED"), kDisableAutoplaySection);
-    SWITCH2(LOC(@"HIDE_TRY_NEW_FEATURES_SECTION"), LOC(@"RESTART_REQUIRED"), kDisableTryNewFeaturesSection);
-    SWITCH2(LOC(@"HIDE_VIDEO_QUALITY_PREFERENCES_SECTION"), LOC(@"RESTART_REQUIRED"), kDisableVideoQualityPreferencesSection);
-    SWITCH2(LOC(@"HIDE_NOTIFICATIONS_SECTION"), LOC(@"RESTART_REQUIRED"), kDisableNotificationsSection);
-    SWITCH2(LOC(@"HIDE_MANAGE_ALL_HISTORY_SECTION"), LOC(@"RESTART_REQUIRED"), kDisableManageAllHistorySection);
-    SWITCH2(LOC(@"HIDE_YOUR_DATA_IN_YOUTUBE_SECTION"), LOC(@"RESTART_REQUIRED"), kDisableYourDataInYouTubeSection);
-    SWITCH2(LOC(@"HIDE_PRIVACY_SECTION"), LOC(@"RESTART_REQUIRED"), kDisablePrivacySection);
-    SWITCH2(LOC(@"HIDE_LIVE_CHAT_SECTION"), LOC(@"RESTART_REQUIRED"), kDisableLiveChatSection);
-    SWITCH2(LOC(@"HIDE_GET_YOUTUBE_PREMIUM_SECTION"), LOC(@"RESTART_REQUIRED"), kHidePremiumPromos);
-
-    # pragma mark - UI interface options
-    SECTION_HEADER(LOC(@"UI_INTERFACE_OPTIONS"));
-
-    SWITCH2(LOC(@"HIDE_HOME_TAB"), LOC(@"RESTART_REQUIRED"), kHideHomeTab);
-    SWITCH3(
-        LOC(@"LOW_CONTRAST_MODE"),
-        LOC(@"LOW_CONTRAST_MODE_DESC"),
-        kLowContrastMode,
-        ({
-            if (enable) {
-                if (@available(iOS 16.0, *)) {
-                } else {
-                    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Outdated iOS Version" message:@"LowContrastMode is designed for iOS 16 or higher. You are running an older iOS version. Enable anyway?" preferredStyle:UIAlertControllerStyleAlert];
-                    UIAlertAction *okAction = [UIAlertAction actionWithTitle:@"Enable" style:UIAlertActionStyleDefault handler:^(UIAlertAction * _Nonnull action) {
-                        [[NSUserDefaults standardUserDefaults] setBool:enable forKey:kLowContrastMode];
-                        [settingsViewController reloadData];
-                        SHOW_RELAUNCH_YT_SNACKBAR;
-                    }];
-                    UIAlertAction *cancelAction = [UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil];
-                    [alert addAction:okAction];
-                    [alert addAction:cancelAction];
-                    [settingsViewController presentViewController:alert animated:YES completion:nil];
-                    return NO;
-                }
-                Class YTVersionUtilsClass = %c(YTVersionUtils);
-                NSString *appVersion = [YTVersionUtilsClass performSelector:@selector(appVersion)];
-                NSComparisonResult result1 = [appVersion compare:@"19.01.1" options:NSNumericSearch];
-                NSComparisonResult result2 = [appVersion compare:@"20.33.2" options:NSNumericSearch];
-                if (result1 == NSOrderedAscending) {
-                    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Discontinued YouTube Version" message:[NSString stringWithFormat:@"You are using v%@, a discontinued version of YouTube that may not work with LowContrastMode. Supported versions are v19.01.1-v20.33.2. Enable anyway?", appVersion] preferredStyle:UIAlertControllerStyleAlert];
-                    UIAlertAction *okAction = [UIAlertAction actionWithTitle:@"Enable" style:UIAlertActionStyleDefault handler:^(UIAlertAction * _Nonnull action) {
-                        [[NSUserDefaults standardUserDefaults] setBool:enable forKey:kLowContrastMode];
-                        [settingsViewController reloadData];
-                        SHOW_RELAUNCH_YT_SNACKBAR;
-                    }];
-                    UIAlertAction *cancelAction = [UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil];
-                    [alert addAction:okAction];
-                    [alert addAction:cancelAction];
-                    [settingsViewController presentViewController:alert animated:YES completion:nil];
-                    return NO;
-                } else if (result2 == NSOrderedDescending) {
-                    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Incompatible YouTube Version" message:[NSString stringWithFormat:@"LowContrastMode is only available for app versions v19.01.1-v20.33.2. You are using v%@. Enable anyway?", appVersion] preferredStyle:UIAlertControllerStyleAlert];
-                    UIAlertAction *okAction = [UIAlertAction actionWithTitle:@"Enable" style:UIAlertActionStyleDefault handler:^(UIAlertAction * _Nonnull action) {
-                        [[NSUserDefaults standardUserDefaults] setBool:enable forKey:kLowContrastMode];
-                        [settingsViewController reloadData];
-                        SHOW_RELAUNCH_YT_SNACKBAR;
-                    }];
-                    UIAlertAction *cancelAction = [UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil];
-                    [alert addAction:okAction];
-                    [alert addAction:cancelAction];
-                    [settingsViewController presentViewController:alert animated:YES completion:nil];
-                    return NO;
-                } else if (UIScreen.mainScreen.traitCollection.userInterfaceStyle != UIUserInterfaceStyleDark) {
-                    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Light Mode Detected" message:@"LowContrastMode is only designed for Dark Mode in mind. Please enable Dark Mode to be able to use LowContrastMode." preferredStyle:UIAlertControllerStyleAlert];
-                    UIAlertAction *okAction = [UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil];
-                    [alert addAction:okAction];
-                    [settingsViewController presentViewController:alert animated:YES completion:nil];
-                    return NO;
-                }
-            }
-            [[NSUserDefaults standardUserDefaults] setBool:enable forKey:kLowContrastMode];
-            [settingsViewController reloadData];
-            SHOW_RELAUNCH_YT_SNACKBAR;
-            return YES;
-        });
-    );
     YTSettingsSectionItem *lowContrastModeButton = [%c(YTSettingsSectionItem)
         itemWithTitle:LOC(@"LOW_CONTRAST_MODE_SELECTOR")
         accessibilityIdentifier:nil
@@ -660,18 +454,18 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
                 UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Incompatible YouTube Version" message:[NSString stringWithFormat:@"LowContrastMode is only available for app versions v19.01.1-v20.33.2. You are using v%@. Enable anyway?", appVersion] preferredStyle:UIAlertControllerStyleAlert];
                 UIAlertAction *okAction = [UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil];
                 [alert addAction:okAction];
-                [settingsViewController presentViewController:alert animated:YES completion:nil];
+                [UYEPresenter(settingsViewController) presentViewController:alert animated:YES completion:nil];
                 return NO;
             } else {
                 NSArray <YTSettingsSectionItem *> *rows = @[
                     [YTSettingsSectionItemClass checkmarkItemWithTitle:LOC(@"DEFAULT") titleDescription:nil selectBlock:^BOOL (YTSettingsCell *cell, NSUInteger arg1) {
                         [[NSUserDefaults standardUserDefaults] setInteger:0 forKey:@"lcm"];
-                        [settingsViewController reloadData];
+                        [UYESettingsPage reloadSettings:settingsViewController];
                         return YES;
                     }],
                     [YTSettingsSectionItemClass checkmarkItemWithTitle:LOC(@"CUSTOM_COLOR") titleDescription:nil selectBlock:^BOOL (YTSettingsCell *cell, NSUInteger arg1) {
                         [[NSUserDefaults standardUserDefaults] setInteger:1 forKey:@"lcm"];
-                        [settingsViewController reloadData];
+                        [UYESettingsPage reloadSettings:settingsViewController];
                         return YES;
                     }]
                 ];
@@ -681,8 +475,7 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
             }
         }
     ];
-    [sectionItems addObject:lowContrastModeButton];
-    SWITCH2(LOC(@"ENABLE_APP_VERSION_SPOOFER"), LOC(@"ENABLE_APP_VERSION_SPOOFER_DESC"), kEnableVersionSpoofer);
+
     YTSettingsSectionItem *versionSpoofer = [%c(YTSettingsSectionItem)
         itemWithTitle:LOC(@"VERSION_SPOOFER_SELECTOR")
         accessibilityIdentifier:nil
@@ -919,58 +712,7 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
             return YES;
         }
     ];
-    [sectionItems addObject:versionSpoofer];
 
-    # pragma mark - Miscellaneous
-    SECTION_HEADER(LOC(@"MISCELLANEOUS"));
-
-    SWITCH2(LOC(@"ENABLE_DYNAMIC_ISLAND_FIX"), LOC(@"ENABLE_DYNAMIC_ISLAND_FIX_DESC"), kEnableDynamicIslandFix);
-    SWITCH2(LOC(@"ADBLOCK_WORKAROUND_LITE"), LOC(@"ADBLOCK_WORKAROUND_LITE_DESC"), kAdBlockWorkaroundLite);
-    SWITCH2(LOC(@"ADBLOCK_WORKAROUND"), LOC(@"ADBLOCK_WORKAROUND_DESC"), kAdBlockWorkaround);
-    SWITCH2(LOC(@"FIX_PLAYBACK_ISSUES"), LOC(@"FIX_PLAYBACK_ISSUES_DESC"), kFixPlaybackIssues);
-    SWITCH3(
-        LOC(@"FAKE_PREMIUM"),
-        LOC(@"FAKE_PREMIUM_DESC"),
-        kYTPremiumLogo,
-        ({
-            Class YTVersionUtilsClass = %c(YTVersionUtils);
-            NSString *appVersion = [YTVersionUtilsClass performSelector:@selector(appVersion)];
-            NSComparisonResult result = [appVersion compare:@"18.35.4" options:NSNumericSearch];
-            if (enable && result == NSOrderedAscending) {
-                UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Warning" message:[NSString stringWithFormat:@"The \"You\" Tab doesn't exist in v%@, fake buttons will not be created.\nBut the \"Fake Premium Logo\" will still work.", appVersion] preferredStyle:UIAlertControllerStyleAlert];
-                UIAlertAction *okAction = [UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil];
-                [alert addAction:okAction];
-                [settingsViewController presentViewController:alert animated:YES completion:nil];
-            }
-            [[NSUserDefaults standardUserDefaults] setBool:enable forKey:kDisableAnimatedYouTubeLogo];
-            [[NSUserDefaults standardUserDefaults] setBool:enable forKey:kYTPremiumLogo];
-            [settingsViewController reloadData];
-            SHOW_RELAUNCH_YT_SNACKBAR;
-            return YES;
-        });
-    );
-    SWITCH(LOC(@"DISABLE_ANIMATED_YOUTUBE_LOGO"), nil, kDisableAnimatedYouTubeLogo);
-    SWITCH(LOC(@"CENTER_YOUTUBE_LOGO"), LOC(@"CENTER_YOUTUBE_LOGO_DESC"), kCenterYouTubeLogo);
-    SWITCH(LOC(@"HIDE_YOUTUBE_LOGO"), LOC(@"HIDE_YOUTUBE_LOGO_DESC"), kHideYouTubeLogo);
-    SWITCH2(LOC(@"ENABLE_YT_STARTUP_ANIMATION"), LOC(@"ENABLE_YT_STARTUP_ANIMATION_DESC"), kYTStartupAnimation);
-    SWITCH(LOC(@"DISABLE_HINTS"), LOC(@"DISABLE_HINTS_DESC"), kDisableHints);
-    SWITCH(LOC(@"HIDE_CHIP_BAR"), LOC(@"HIDE_CHIP_BAR_DESC"), kHideChipBar);
-    // Show the toggle whenever iSponsorBlock is present at runtime, including
-    // builds where it is injected as a separate dylib instead of being built in.
-    if (objc_getClass("SponsorBlockSettingsController") != Nil ||
-        objc_getClass("SponsorBlockViewController") != Nil) {
-        SWITCH(LOC(@"HIDE_ISPONSORBLOCK"), nil, kHideiSponsorBlockButton);
-    }
-    SWITCH2(LOC(@"HIDE_MESSAGES_BUTTON"), LOC(@"HIDE_MESSAGES_BUTTON_DESC"), kHideMessagesButton);
-    SWITCH2(LOC(@"SHOW_NOTIFICATIONS_TAB"), LOC(@"SHOW_NOTIFICATIONS_TAB_DESC"), kShowNotificationsTab);
-    // The Floaty Pivot Bar does not exist on older YouTube builds, where the
-    // flags below are missing and the switch would silently do nothing.
-    Class coldConfigClass = objc_getClass("YTColdConfig");
-    BOOL floatyPivotSupported = NSClassFromString(@"YTFloatingPivotBarView") != Nil ||
-        (coldConfigClass && [coldConfigClass instancesRespondToSelector:NSSelectorFromString(@"mainAppCoreClientIosEnablePositionedFloatyBars")]);
-    if (floatyPivotSupported) {
-        SWITCH2(LOC(@"FLOATY_PIVOT_BAR"), LOC(@"FLOATY_PIVOT_BAR_DESC"), kFloatyPivotBar);
-    }
     YTSettingsSectionItem *notificationIconStyle = [%c(YTSettingsSectionItem)
         itemWithTitle:LOC(@"NOTIFICATIONS_TAB_CUSTOMIZATION")
         accessibilityIdentifier:nil
@@ -993,27 +735,27 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
             NSArray <YTSettingsSectionItem *> *rows = @[
                 [YTSettingsSectionItemClass checkmarkItemWithTitle:@"Default (2025+)" titleDescription:nil selectBlock:^BOOL (YTSettingsCell *cell, NSUInteger arg1) {
                     [[NSUserDefaults standardUserDefaults] setInteger:0 forKey:@"notificationIconStyle"];
-                    [settingsViewController reloadData];
+                    [UYESettingsPage reloadSettings:settingsViewController];
                     return YES;
                 }],
                 [YTSettingsSectionItemClass checkmarkItemWithTitle:@"Bold Outline (2024+)" titleDescription:nil selectBlock:^BOOL (YTSettingsCell *cell, NSUInteger arg1) {
                     [[NSUserDefaults standardUserDefaults] setInteger:1 forKey:@"notificationIconStyle"];
-                    [settingsViewController reloadData];
+                    [UYESettingsPage reloadSettings:settingsViewController];
                     return YES;
                 }],
                 [YTSettingsSectionItemClass checkmarkItemWithTitle:@"Thin Outline (2020+)" titleDescription:nil selectBlock:^BOOL (YTSettingsCell *cell, NSUInteger arg1) {
                     [[NSUserDefaults standardUserDefaults] setInteger:2 forKey:@"notificationIconStyle"];
-                    [settingsViewController reloadData];
+                    [UYESettingsPage reloadSettings:settingsViewController];
                     return YES;
                 }],
                 [YTSettingsSectionItemClass checkmarkItemWithTitle:@"Filled (2018+)" titleDescription:nil selectBlock:^BOOL (YTSettingsCell *cell, NSUInteger arg1) {
                     [[NSUserDefaults standardUserDefaults] setInteger:3 forKey:@"notificationIconStyle"];
-                    [settingsViewController reloadData];
+                    [UYESettingsPage reloadSettings:settingsViewController];
                     return YES;
                 }],
                 [YTSettingsSectionItemClass checkmarkItemWithTitle:@"Classic/Inbox (2014+)" titleDescription:nil selectBlock:^BOOL (YTSettingsCell *cell, NSUInteger arg1) {
                     [[NSUserDefaults standardUserDefaults] setInteger:4 forKey:@"notificationIconStyle"];
-                    [settingsViewController reloadData];
+                    [UYESettingsPage reloadSettings:settingsViewController];
                     return YES;
                 }]
             ];
@@ -1022,18 +764,7 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
             return YES;
         }
     ];
-    [sectionItems addObject:notificationIconStyle];
-    SWITCH(LOC(@"HIDE_PLAY_NEXT_IN_QUEUE"), LOC(@"HIDE_PLAY_NEXT_IN_QUEUE_DESC"), kHidePlayNextInQueue);
-    SWITCH(LOC(@"SHOW_UPLOAD_DATE_IN_HISTORY"), LOC(@"SHOW_UPLOAD_DATE_IN_HISTORY_DESC"), kShowUploadDateInHistory);
-    SWITCH2(LOC(@"HIDE_COMMUNITY_POSTS"), LOC(@"HIDE_COMMUNITY_POSTS_DESC"), kHideCommunityPosts);
-    SWITCH2(LOC(@"HIDE_WATCH_MORE_SHORTS"), LOC(@"HIDE_WATCH_MORE_SHORTS_DESC"), kHideWatchMoreShorts);
-    SWITCH2(LOC(@"HIDE_UPCOMING_STREAMS"), LOC(@"HIDE_UPCOMING_STREAMS_DESC"), kHideUpcomingStreams);
-    SWITCH2(LOC(@"REPLACE_THUMBNAILS_WITH_STILL_FRAMES"), LOC(@"REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC"), kReplaceThumbnailsWithStillFrames);
-    SWITCH2(LOC(@"HIDE_HEADER_LINKS_UNDER_PROFILE"), LOC(@"HIDE_HEADER_LINKS_UNDER_PROFILE_DESC"), kHideChannelHeaderLinks);
-    SWITCH2(LOC(@"IPHONE_LAYOUT"), LOC(@"IPHONE_LAYOUT_DESC"), kiPhoneLayout);
-    SWITCH2(LOC(@"NEW_MINIPLAYER_STYLE"), LOC(@"NEW_MINIPLAYER_STYLE_DESC"), kBigYTMiniPlayer);
-    SWITCH2(LOC(@"AUTO_HIDE_HOME_INDICATOR"), LOC(@"AUTO_HIDE_HOME_INDICATOR_DESC"), kAutoHideHomeBar);
-    SWITCH2(LOC(@"HIDE_INDICATORS"), LOC(@"HIDE_INDICATORS_DESC"), kHideSubscriptionsNotificationBadge);
+
     YTSettingsSectionItem *youModGitHub = [%c(YTSettingsSectionItem)
         itemWithTitle:LOC(@"YOU_MOD_GITHUB")
         titleDescription:LOC(@"YOU_MOD_GITHUB_DESC")
@@ -1043,7 +774,7 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
             return [%c(YTUIUtils) openURL:[NSURL URLWithString:@"https://github.com/Tonwalter888/YouMod"]];
         }
     ];
-    [sectionItems addObject:youModGitHub];
+
     YTSettingsSectionItem *migrateToYouMod = [%c(YTSettingsSectionItem)
         itemWithTitle:LOC(@"MIGRATE_TO_YOU_MOD")
         titleDescription:LOC(@"MIGRATE_TO_YOU_MOD_DESC")
@@ -1054,7 +785,7 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
             return YES;
         }
     ];
-    [sectionItems addObject:migrateToYouMod];
+
     YTSettingsSectionItem *migrateAndReset = [%c(YTSettingsSectionItem)
         itemWithTitle:LOC(@"MIGRATE_TO_YOU_MOD_RESET")
         titleDescription:LOC(@"MIGRATE_TO_YOU_MOD_RESET_DESC")
@@ -1065,32 +796,355 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
             return YES;
         }
     ];
-    [sectionItems addObject:migrateAndReset];
-    NSInteger notifPos = [[NSUserDefaults standardUserDefaults] integerForKey:@"FENotificationsTabIndex"];
-    NSString *notifPosLabel = (notifPos < 0 || notifPos > 4)
-        ? @"End"
-        : @[@"1st", @"2nd", @"3rd", @"4th", @"5th"][notifPos];
+
     YTSettingsSectionItem *notifPosition = [%c(YTSettingsSectionItem)
-        itemWithTitle:@"Notifications Tab Position"
-        titleDescription:[NSString stringWithFormat:@"Currently: %@ — tap to cycle (reopen settings to refresh). Reorderable via uYouEnhanced, no conflict with uYou's Reorder Tabs.", notifPosLabel]
+        itemWithTitle:LOC(@"SETTINGS_TAB_POSITION")
+        titleDescription:LOC(@"SETTINGS_TAB_POSITION_DESC")
         accessibilityIdentifier:nil
-        detailTextBlock:nil
+        detailTextBlock:^NSString *() {
+            NSInteger pos = [[NSUserDefaults standardUserDefaults] integerForKey:@"FENotificationsTabIndex"];
+            return (pos < 0 || pos > 4) ? LOC(@"SETTINGS_TAB_END") : [@(pos + 1) stringValue];
+        }
         selectBlock:^BOOL (YTSettingsCell *cell, NSUInteger arg1) {
             NSInteger pos = [[NSUserDefaults standardUserDefaults] integerForKey:@"FENotificationsTabIndex"];
             pos = (pos + 1) % 6;
             [[NSUserDefaults standardUserDefaults] setInteger:(pos == 5 ? -1 : pos) forKey:@"FENotificationsTabIndex"];
+            [UYESettingsPage reloadSettings:settingsViewController];
             return YES;
         }
     ];
-    [sectionItems addObject:notifPosition];
+
+    #pragma mark - Categories
+
+    NSMutableArray *pages = [NSMutableArray array];
+    UYESettingsPage *page;
+    UYESettingsGroup *group;
+
+    page = [UYESettingsPage pageWithTitle:LOC(@"SETTINGS_PLAYBACK") subtitle:LOC(@"SETTINGS_PLAYBACK_DESC") icon:YT_PLAY_ARROW_OUTLINED];
+    [pages addObject:page];
+
+    group = [page addGroup:LOC(@"SETTINGS_AUDIO_TIME")];
+    SWITCH(LOC(@"FORCE_ORIGINAL_AUDIO_TRACK"), LOC(@"FORCE_ORIGINAL_AUDIO_TRACK_DESC"), kForceOriginalAudioTrack);
+    SWITCH2(LOC(@"STOCK_VOLUME_HUD"), LOC(@"STOCK_VOLUME_HUD_DESC"), kStockVolumeHUD);
+    SWITCH(LOC(@"ALWAYS_USE_REMAINING_TIME"), LOC(@"ALWAYS_USE_REMAINING_TIME_DESC"), kAlwaysShowRemainingTime);
+    SWITCH(LOC(@"DISABLE_TOGGLE_TIME_REMAINING"), LOC(@"DISABLE_TOGGLE_TIME_REMAINING_DESC"), kDisableRemainingTime);
+
+    group = [page addGroup:LOC(@"SETTINGS_MINIPLAYER")];
+    SWITCH2(LOC(@"YT_MINIPLAYER"), LOC(@"YT_MINIPLAYER_DESC"), kYTMiniPlayer);
+    SWITCH2(LOC(@"NEW_MINIPLAYER_STYLE"), LOC(@"NEW_MINIPLAYER_STYLE_DESC"), kBigYTMiniPlayer);
+
+    group = [page addGroup:LOC(@"SETTINGS_SEEKING")];
+    SWITCH2(LOC(@"ENABLE_TAP_TO_SEEK"), LOC(@"ENABLE_TAP_TO_SEEK_DESC"), kYTTapToSeek);
+    SWITCH2(LOC(@"SLIDE_TO_SEEK"), LOC(@"SLIDE_TO_SEEK_DESC"), kSlideToSeek);
+    SWITCH(LOC(@"DISABLE_DOUBLE_TAP_TO_SEEK"), LOC(@"DISABLE_DOUBLE_TAP_TO_SEEK_DESC"), kDoubleTapToSeek);
+    SWITCH2(LOC(@"SNAP_TO_CHAPTER"), LOC(@"SNAP_TO_CHAPTER_DESC"), kSnapToChapter);
+    SWITCH(LOC(@"DISABLE_DOUBLE_TAP_TO_SKIP_CHAPTER"), LOC(@"DISABLE_DOUBLE_TAP_TO_SKIP_CHAPTER_DESC"), kDisableChapterSkip);
+
+    group = [page addGroup:LOC(@"SETTINGS_FULLSCREEN")];
+    SWITCH2(LOC(@"ENABLE_PORTRAIT_FULLSCREEN"), LOC(@"ENABLE_PORTRAIT_FULLSCREEN_DESC"), kPortraitFullscreen);
+    SWITCH2(LOC(@"FULLSCREEN_TO_THE_RIGHT"), LOC(@"FULLSCREEN_TO_THE_RIGHT_DESC"), kFullscreenToTheRight);
+    SWITCH2(LOC(@"DISABLE_PULL_TO_FULLSCREEN_GESTURE"), LOC(@"DISABLE_PULL_TO_FULLSCREEN_GESTURE_DESC"), kDisablePullToFull);
+    SWITCH2(LOC(@"PINCH_TO_ZOOM"), LOC(@"PINCH_TO_ZOOM_DESC"), kPinchToZoom);
+
+    page = [UYESettingsPage pageWithTitle:LOC(@"SETTINGS_PLAYER_CONTROLS") subtitle:LOC(@"SETTINGS_PLAYER_CONTROLS_DESC") icon:YT_TUNE];
+    [pages addObject:page];
+
+    group = [page addGroup:LOC(@"SETTINGS_BUTTONS")];
+    SWITCH(LOC(@"ENABLE_SHARE_BUTTON"), LOC(@"ENABLE_SHARE_BUTTON_DESC"), kEnableShareButton);
+    SWITCH(LOC(@"ENABLE_SAVE_TO_PLAYLIST_BUTTON"), LOC(@"ENABLE_SAVE_TO_PLAYLIST_BUTTON_DESC"), kEnableSaveToButton);
+    SWITCH(LOC(@"HIDE_AUTOPLAY_SWITCH"), LOC(@"HIDE_AUTOPLAY_SWITCH_DESC"), kHideAutoplaySwitch);
+    SWITCH(LOC(@"HIDE_SUBTITLES_BUTTON"), LOC(@"HIDE_SUBTITLES_BUTTON_DESC"), kHideCC);
+    SWITCH(LOC(@"HIDE_YTMUSIC_BUTTON"), LOC(@"HIDE_YTMUSIC_BUTTON_DESC"), kHideYTMusicButton);
+    // Show the toggle whenever iSponsorBlock is present at runtime, including
+    // builds where it is injected as a separate dylib instead of being built in.
+    if (objc_getClass("SponsorBlockSettingsController") != Nil ||
+        objc_getClass("SponsorBlockViewController") != Nil) {
+        SWITCH(LOC(@"HIDE_ISPONSORBLOCK"), nil, kHideiSponsorBlockButton);
+    }
+    SWITCH2(LOC(@"HIDE_PREVIOUS_AND_NEXT_BUTTON"), LOC(@"HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC"), kHidePreviousAndNextButton);
+    SWITCH(LOC(@"HIDE_COLLAPSE_BUTTON"), LOC(@"HIDE_COLLAPSE_BUTTON_DESC"), kDisableCollapseButton);
+    SWITCH(LOC(@"HIDE_FULLSCREEN_BUTTON"), LOC(@"HIDE_FULLSCREEN_BUTTON_DESC"), kDisableFullscreenButton);
+
+    group = [page addGroup:LOC(@"SETTINGS_PROGRESS")];
+    SWITCH2(LOC(@"RED_PROGRESS_BAR"), LOC(@"RED_PROGRESS_BAR_DESC"), kRedProgressBar);
+    SWITCH2(LOC(@"HIDE_HEATWAVES_BAR"), LOC(@"HIDE_HEATWAVES_BAR_DESC"), kHideHeatwaves);
+
+    group = [page addGroup:LOC(@"SETTINGS_OVERLAYS")];
+    SWITCH2(LOC(@"HIDE_SHADOW_OVERLAY_BUTTONS"), LOC(@"HIDE_SHADOW_OVERLAY_BUTTONS_DESC"), kHideVideoPlayerShadowOverlayButtons);
+    SWITCH2(LOC(@"HIDE_DARK_OVERLAY_BACKGROUND"), LOC(@"HIDE_DARK_OVERLAY_BACKGROUND_DESC"), kHideOverlayDarkBackground);
+    SWITCH(LOC(@"HIDE_HUD_MESSAGES"), LOC(@"HIDE_HUD_MESSAGES_DESC"), kHideHUD);
+    SWITCH(LOC(@"HIDE_PAID_PROMOTION_CARDS"), LOC(@"HIDE_PAID_PROMOTION_CARDS_DESC"), kHidePaidPromotionCard);
+    SWITCH2(LOC(@"HIDE_CHANNEL_WATERMARK"), LOC(@"HIDE_CHANNEL_WATERMARK_DESC"), kHideChannelWatermark);
+    SWITCH(LOC(@"HIDE_HOVER_CARD"), LOC(@"HIDE_HOVER_CARD_DESC"), kHideHoverCards);
+    SWITCH2(LOC(@"HIDE_SUGGESTED_VIDEO"), LOC(@"HIDE_SUGGESTED_VIDEO_DESC"), kHideSuggestedVideo);
+
+    group = [page addGroup:LOC(@"SETTINGS_FULLSCREEN")];
+    SWITCH(LOC(@"HIDE_VIDEO_TITLE_IN_FULLSCREEN"), LOC(@"HIDE_VIDEO_TITLE_IN_FULLSCREEN_DESC"), kHideVideoTitle);
+    SWITCH2(LOC(@"HIDE_RIGHT_PANEL"), LOC(@"HIDE_RIGHT_PANEL_DESC"), kHideRightPanel);
+    SWITCH2(LOC(@"HIDE_FULLSCREEN_ACTION_BUTTONS"), LOC(@"HIDE_FULLSCREEN_ACTION_BUTTONS_DESC"), kHideFullscreenActions);
+    SWITCH2(LOC(@"HIDE_AMBIENT_MODE_IN_FULLSCREEN"), LOC(@"HIDE_AMBIENT_MODE_IN_FULLSCREEN_DESC"), kDisableAmbientMode);
+    SWITCH2(LOC(@"HIDE_SUGGESTED_VIDEOS_IN_FULLSCREEN"), LOC(@"HIDE_SUGGESTED_VIDEOS_IN_FULLSCREEN_DESC"), kHideVideosInFullscreen);
+
+    page = [UYESettingsPage pageWithTitle:LOC(@"SETTINGS_BELOW_VIDEO") subtitle:LOC(@"SETTINGS_BELOW_VIDEO_DESC") icon:(YTIcon)243];
+    [pages addObject:page];
+
+    group = [page addGroup:LOC(@"SETTINGS_VIDEO_PAGE")];
+    SWITCH(LOC(@"REPLACE_YT_DOWNLOAD_WITH_UYOU"), LOC(@"REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC"), kReplaceYTDownloadWithuYou);
+    SWITCH(LOC(@"HIDE_COMMENT_PREVIEWS_UNDER_PLAYER"), LOC(@"HIDE_COMMENT_PREVIEWS_UNDER_PLAYER_DESC"), kHidePreviewCommentSection);
+    SWITCH(LOC(@"HIDE_COMMENT_SECTION_BUTTON"), LOC(@"HIDE_COMMENT_SECTION_BUTTON_DESC"), kHideCommentSection);
+    SWITCH3(
+        LOC(@"HIDE_ALL_VIDEOS_UNDER_PLAYER"),
+        LOC(@"HIDE_ALL_VIDEOS_UNDER_PLAYER_DESC"),
+        kHideRelatedWatchNexts,
+        ({
+            if (enable) {
+                if ([[UIDevice currentDevice] userInterfaceIdiom] == UIUserInterfaceIdiomPad && UIDeviceOrientationIsLandscape([UIDevice currentDevice].orientation)) {
+                    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Warning" message:@"Enabling this option will not hide the videos under the player on an iPad while being in Landscape Mode." preferredStyle:UIAlertControllerStyleAlert];
+                    UIAlertAction *okAction = [UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil];
+                    [alert addAction:okAction];
+                    [UYEPresenter(settingsViewController) presentViewController:alert animated:YES completion:nil];
+                }
+                [[NSUserDefaults standardUserDefaults] setBool:enable forKey:kHideRelatedWatchNexts];
+                [UYESettingsPage reloadSettings:settingsViewController];
+                SHOW_RELAUNCH_YT_SNACKBAR;
+                return YES;
+            }
+            [[NSUserDefaults standardUserDefaults] setBool:enable forKey:kHideRelatedWatchNexts];
+            [UYESettingsPage reloadSettings:settingsViewController];
+            SHOW_RELAUNCH_YT_SNACKBAR;
+            return YES;
+        });
+    );
+
+    group = [page addGroup:LOC(@"SETTINGS_HIDE_BUTTONS")];
+    group.searchFormat = LOC(@"SETTINGS_HIDE_BUTTONS_FORMAT");
+    SWITCH(LOC(@"HIDE_CONNECT_BUTTON"), nil, kHideConnectButton);
+    SWITCH(LOC(@"HIDE_SHARE_BUTTON"), nil, kHideShareButton);
+    SWITCH(LOC(@"HIDE_REMIX_BUTTON"), nil, kHideRemixButton);
+    SWITCH(LOC(@"HIDE_THANKS_BUTTON"), nil, kHideThanksButton);
+    SWITCH(LOC(@"HIDE_DOWNLOAD_BUTTON"), nil, kHideDownloadButton);
+    SWITCH(LOC(@"HIDE_CLIP_BUTTON"), nil, kHideClipButton);
+    SWITCH(LOC(@"HIDE_SAVE_BUTTON"), nil, kHideSaveToPlaylistButton);
+    SWITCH(LOC(@"HIDE_REPORT_BUTTON"), nil, kHideReportButton);
+
+    page = [UYESettingsPage pageWithTitle:LOC(@"SETTINGS_SHORTS") subtitle:LOC(@"SETTINGS_SHORTS_DESC") icon:(YTIcon)769];
+    [pages addObject:page];
+
+    group = [page addGroup:LOC(@"SETTINGS_PLAYBACK")];
+    SWITCH(LOC(@"DISABLE_RESUME_TO_SHORTS"), LOC(@"DISABLE_RESUME_TO_SHORTS_DESC"), kDisableResumeToShorts);
+    SWITCH2(LOC(@"SHORTS_QUALITY_PICKER"), LOC(@"SHORTS_QUALITY_PICKER_DESC"), kShortsQualityPicker);
+    SWITCH2(LOC(@"SHORTS_PROGRESS_BAR"), LOC(@"SHORTS_PROGRESS_BAR_DESC"), kShortsProgressBar);
+
+    group = [page addGroup:LOC(@"SETTINGS_HIDE_SHORTS")];
+    group.searchFormat = LOC(@"SETTINGS_HIDE_SHORTS_FORMAT");
+    SWITCH(LOC(@"HIDE_SUPER_THANKS"), nil, kHideBuySuperThanks);
+    SWITCH(LOC(@"HIDE_SUBCRIPTIONS"), nil, kHideSubscriptions);
+    SWITCH(LOC(@"HIDE_SHORTS_CLIP_BUTTON"), nil, kHideShortsClipButton);
+    SWITCH(LOC(@"HIDE_SHORTS_DOWNLOAD_BUTTON"), nil, kHideShortsDownloadButton);
+    SWITCH(LOC(@"HIDE_SHORTS_REMIX_BUTTON"), nil, kHideShortsRemixButton);
+    SWITCH(LOC(@"HIDE_SHORTS_STATS_BUTTON"), nil, kHideShortsStatsButton);
+
+    page = [UYESettingsPage pageWithTitle:LOC(@"SETTINGS_FEED") subtitle:LOC(@"SETTINGS_FEED_DESC") icon:YT_TAB_HOME];
+    [pages addObject:page];
+
+    group = [page addGroup:LOC(@"SETTINGS_THUMBNAILS")];
+    SWITCH(LOC(@"SHOW_UPLOAD_DATE_IN_HISTORY"), LOC(@"SHOW_UPLOAD_DATE_IN_HISTORY_DESC"), kShowUploadDateInHistory);
+    SWITCH2(LOC(@"REPLACE_THUMBNAILS_WITH_STILL_FRAMES"), LOC(@"REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC"), kReplaceThumbnailsWithStillFrames);
+
+    group = [page addGroup:LOC(@"SETTINGS_FEED_FILTERS")];
+    SWITCH2(LOC(@"HIDE_COMMUNITY_POSTS"), LOC(@"HIDE_COMMUNITY_POSTS_DESC"), kHideCommunityPosts);
+    SWITCH2(LOC(@"HIDE_WATCH_MORE_SHORTS"), LOC(@"HIDE_WATCH_MORE_SHORTS_DESC"), kHideWatchMoreShorts);
+    SWITCH2(LOC(@"HIDE_UPCOMING_STREAMS"), LOC(@"HIDE_UPCOMING_STREAMS_DESC"), kHideUpcomingStreams);
+    SWITCH(LOC(@"HIDE_CHIP_BAR"), LOC(@"HIDE_CHIP_BAR_DESC"), kHideChipBar);
+
+    group = [page addGroup:LOC(@"SETTINGS_MENUS_CHANNELS")];
+    SWITCH(LOC(@"HIDE_PLAY_NEXT_IN_QUEUE"), LOC(@"HIDE_PLAY_NEXT_IN_QUEUE_DESC"), kHidePlayNextInQueue);
+    SWITCH2(LOC(@"HIDE_HEADER_LINKS_UNDER_PROFILE"), LOC(@"HIDE_HEADER_LINKS_UNDER_PROFILE_DESC"), kHideChannelHeaderLinks);
+
+    page = [UYESettingsPage pageWithTitle:LOC(@"SETTINGS_NAVIGATION") subtitle:LOC(@"SETTINGS_NAVIGATION_DESC") icon:(YTIcon)185];
+    [pages addObject:page];
+
+    group = [page addGroup:LOC(@"SETTINGS_BOTTOM_BAR")];
+    // The Floaty Pivot Bar does not exist on older YouTube builds, where the
+    // flags below are missing and the switch would silently do nothing.
+    Class coldConfigClass = objc_getClass("YTColdConfig");
+    BOOL floatyPivotSupported = NSClassFromString(@"YTFloatingPivotBarView") != Nil ||
+        (coldConfigClass && [coldConfigClass instancesRespondToSelector:NSSelectorFromString(@"mainAppCoreClientIosEnablePositionedFloatyBars")]);
+    if (floatyPivotSupported) {
+        SWITCH2(LOC(@"FLOATY_PIVOT_BAR"), LOC(@"FLOATY_PIVOT_BAR_DESC"), kFloatyPivotBar);
+    }
+    SWITCH2(LOC(@"HIDE_HOME_TAB"), nil, kHideHomeTab);
+    SWITCH2(LOC(@"HIDE_INDICATORS"), LOC(@"HIDE_INDICATORS_DESC"), kHideSubscriptionsNotificationBadge);
+
+    group = [page addGroup:LOC(@"SETTINGS_NOTIFICATIONS_TAB")];
+    SWITCH2(LOC(@"SHOW_NOTIFICATIONS_TAB"), LOC(@"SHOW_NOTIFICATIONS_TAB_DESC"), kShowNotificationsTab);
+    [group addItem:notificationIconStyle];
+    [group addItem:notifPosition];
+
+    group = [page addGroup:LOC(@"SETTINGS_OTHER_CONTROLS")];
+    SWITCH2(LOC(@"HIDE_MESSAGES_BUTTON"), LOC(@"HIDE_MESSAGES_BUTTON_DESC"), kHideMessagesButton);
+    SWITCH2(LOC(@"AUTO_HIDE_HOME_INDICATOR"), LOC(@"AUTO_HIDE_HOME_INDICATOR_DESC"), kAutoHideHomeBar);
+    SWITCH(LOC(@"DISABLE_HINTS"), LOC(@"DISABLE_HINTS_DESC"), kDisableHints);
+
+    page = [UYESettingsPage pageWithTitle:LOC(@"SETTINGS_APPEARANCE") subtitle:LOC(@"SETTINGS_APPEARANCE_DESC") icon:YT_BRIGHTNESS];
+    [pages addObject:page];
+
+    group = [page addGroup:LOC(@"SETTINGS_THEME")];
+    [group addItem:themeGroup];
+    [group addLink:customAppMenu];
+    SWITCH3(
+        LOC(@"LOW_CONTRAST_MODE"),
+        LOC(@"LOW_CONTRAST_MODE_DESC"),
+        kLowContrastMode,
+        ({
+            if (enable) {
+                if (@available(iOS 16.0, *)) {
+                } else {
+                    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Outdated iOS Version" message:@"LowContrastMode is designed for iOS 16 or higher. You are running an older iOS version. Enable anyway?" preferredStyle:UIAlertControllerStyleAlert];
+                    UIAlertAction *okAction = [UIAlertAction actionWithTitle:@"Enable" style:UIAlertActionStyleDefault handler:^(UIAlertAction * _Nonnull action) {
+                        [[NSUserDefaults standardUserDefaults] setBool:enable forKey:kLowContrastMode];
+                        [UYESettingsPage reloadSettings:settingsViewController];
+                        SHOW_RELAUNCH_YT_SNACKBAR;
+                    }];
+                    UIAlertAction *cancelAction = [UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil];
+                    [alert addAction:okAction];
+                    [alert addAction:cancelAction];
+                    [UYEPresenter(settingsViewController) presentViewController:alert animated:YES completion:nil];
+                    return NO;
+                }
+                Class YTVersionUtilsClass = %c(YTVersionUtils);
+                NSString *appVersion = [YTVersionUtilsClass performSelector:@selector(appVersion)];
+                NSComparisonResult result1 = [appVersion compare:@"19.01.1" options:NSNumericSearch];
+                NSComparisonResult result2 = [appVersion compare:@"20.33.2" options:NSNumericSearch];
+                if (result1 == NSOrderedAscending) {
+                    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Discontinued YouTube Version" message:[NSString stringWithFormat:@"You are using v%@, a discontinued version of YouTube that may not work with LowContrastMode. Supported versions are v19.01.1-v20.33.2. Enable anyway?", appVersion] preferredStyle:UIAlertControllerStyleAlert];
+                    UIAlertAction *okAction = [UIAlertAction actionWithTitle:@"Enable" style:UIAlertActionStyleDefault handler:^(UIAlertAction * _Nonnull action) {
+                        [[NSUserDefaults standardUserDefaults] setBool:enable forKey:kLowContrastMode];
+                        [UYESettingsPage reloadSettings:settingsViewController];
+                        SHOW_RELAUNCH_YT_SNACKBAR;
+                    }];
+                    UIAlertAction *cancelAction = [UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil];
+                    [alert addAction:okAction];
+                    [alert addAction:cancelAction];
+                    [UYEPresenter(settingsViewController) presentViewController:alert animated:YES completion:nil];
+                    return NO;
+                } else if (result2 == NSOrderedDescending) {
+                    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Incompatible YouTube Version" message:[NSString stringWithFormat:@"LowContrastMode is only available for app versions v19.01.1-v20.33.2. You are using v%@. Enable anyway?", appVersion] preferredStyle:UIAlertControllerStyleAlert];
+                    UIAlertAction *okAction = [UIAlertAction actionWithTitle:@"Enable" style:UIAlertActionStyleDefault handler:^(UIAlertAction * _Nonnull action) {
+                        [[NSUserDefaults standardUserDefaults] setBool:enable forKey:kLowContrastMode];
+                        [UYESettingsPage reloadSettings:settingsViewController];
+                        SHOW_RELAUNCH_YT_SNACKBAR;
+                    }];
+                    UIAlertAction *cancelAction = [UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil];
+                    [alert addAction:okAction];
+                    [alert addAction:cancelAction];
+                    [UYEPresenter(settingsViewController) presentViewController:alert animated:YES completion:nil];
+                    return NO;
+                } else if (UIScreen.mainScreen.traitCollection.userInterfaceStyle != UIUserInterfaceStyleDark) {
+                    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Light Mode Detected" message:@"LowContrastMode is only designed for Dark Mode in mind. Please enable Dark Mode to be able to use LowContrastMode." preferredStyle:UIAlertControllerStyleAlert];
+                    UIAlertAction *okAction = [UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil];
+                    [alert addAction:okAction];
+                    [UYEPresenter(settingsViewController) presentViewController:alert animated:YES completion:nil];
+                    return NO;
+                }
+            }
+            [[NSUserDefaults standardUserDefaults] setBool:enable forKey:kLowContrastMode];
+            [UYESettingsPage reloadSettings:settingsViewController];
+            SHOW_RELAUNCH_YT_SNACKBAR;
+            return YES;
+        });
+    );
+    [group addItem:lowContrastModeButton];
+
+    group = [page addGroup:LOC(@"SETTINGS_APP")];
+    [group addLink:appIcon];
+    SWITCH2(LOC(@"ENABLE_YT_STARTUP_ANIMATION"), LOC(@"ENABLE_YT_STARTUP_ANIMATION_DESC"), kYTStartupAnimation);
+    SWITCH2(LOC(@"IPHONE_LAYOUT"), LOC(@"IPHONE_LAYOUT_DESC"), kiPhoneLayout);
+
+    group = [page addGroup:LOC(@"SETTINGS_LOGO")];
+    SWITCH(LOC(@"HIDE_YOUTUBE_LOGO"), LOC(@"HIDE_YOUTUBE_LOGO_DESC"), kHideYouTubeLogo);
+    SWITCH(LOC(@"CENTER_YOUTUBE_LOGO"), LOC(@"CENTER_YOUTUBE_LOGO_DESC"), kCenterYouTubeLogo);
+    SWITCH(LOC(@"DISABLE_ANIMATED_YOUTUBE_LOGO"), nil, kDisableAnimatedYouTubeLogo);
+    SWITCH3(
+        LOC(@"FAKE_PREMIUM"),
+        LOC(@"FAKE_PREMIUM_DESC"),
+        kYTPremiumLogo,
+        ({
+            Class YTVersionUtilsClass = %c(YTVersionUtils);
+            NSString *appVersion = [YTVersionUtilsClass performSelector:@selector(appVersion)];
+            NSComparisonResult result = [appVersion compare:@"18.35.4" options:NSNumericSearch];
+            if (enable && result == NSOrderedAscending) {
+                UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Warning" message:[NSString stringWithFormat:@"The \"You\" Tab doesn't exist in v%@, fake buttons will not be created.\nBut the \"Fake Premium Logo\" will still work.", appVersion] preferredStyle:UIAlertControllerStyleAlert];
+                UIAlertAction *okAction = [UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil];
+                [alert addAction:okAction];
+                [UYEPresenter(settingsViewController) presentViewController:alert animated:YES completion:nil];
+            }
+            [[NSUserDefaults standardUserDefaults] setBool:enable forKey:kDisableAnimatedYouTubeLogo];
+            [[NSUserDefaults standardUserDefaults] setBool:enable forKey:kYTPremiumLogo];
+            [UYESettingsPage reloadSettings:settingsViewController];
+            SHOW_RELAUNCH_YT_SNACKBAR;
+            return YES;
+        });
+    );
+
+    page = [UYESettingsPage pageWithTitle:LOC(@"SETTINGS_YOUTUBE") subtitle:LOC(@"SETTINGS_YOUTUBE_DESC") icon:(YTIcon)426];
+    [pages addObject:page];
+
+    group = [page addGroup:LOC(@"SETTINGS_HIDE_SECTIONS")];
+    group.note = LOC(@"RESTART_YOUTUBE");
+    group.searchFormat = LOC(@"SETTINGS_HIDE_SECTIONS_FORMAT");
+    SWITCH2(LOC(@"HIDE_ACCOUNT_SECTION"), nil, kDisableAccountSection);
+    SWITCH2(LOC(@"HIDE_AUTOPLAY_SECTION"), nil, kDisableAutoplaySection);
+    SWITCH2(LOC(@"HIDE_TRY_NEW_FEATURES_SECTION"), nil, kDisableTryNewFeaturesSection);
+    SWITCH2(LOC(@"HIDE_VIDEO_QUALITY_PREFERENCES_SECTION"), nil, kDisableVideoQualityPreferencesSection);
+    SWITCH2(LOC(@"HIDE_NOTIFICATIONS_SECTION"), nil, kDisableNotificationsSection);
+    SWITCH2(LOC(@"HIDE_MANAGE_ALL_HISTORY_SECTION"), nil, kDisableManageAllHistorySection);
+    SWITCH2(LOC(@"HIDE_YOUR_DATA_IN_YOUTUBE_SECTION"), nil, kDisableYourDataInYouTubeSection);
+    SWITCH2(LOC(@"HIDE_PRIVACY_SECTION"), nil, kDisablePrivacySection);
+    SWITCH2(LOC(@"HIDE_LIVE_CHAT_SECTION"), nil, kDisableLiveChatSection);
+    SWITCH2(LOC(@"HIDE_GET_YOUTUBE_PREMIUM_SECTION"), nil, kHidePremiumPromos);
+
+    page = [UYESettingsPage pageWithTitle:LOC(@"SETTINGS_ADVANCED") subtitle:nil icon:YT_SETTINGS];
+    [pages addObject:page];
+
+    group = [page addGroup:LOC(@"SETTINGS_SETTINGS")];
+    [group addItem:copySettings];
+    [group addItem:pasteSettings];
+    [group addItem:clearCache];
+
+    group = [page addGroup:LOC(@"SETTINGS_TROUBLESHOOTING")];
+    SWITCH2(LOC(@"FIX_PLAYBACK_ISSUES"), LOC(@"FIX_PLAYBACK_ISSUES_DESC"), kFixPlaybackIssues);
+    SWITCH2(LOC(@"ENABLE_DYNAMIC_ISLAND_FIX"), LOC(@"ENABLE_DYNAMIC_ISLAND_FIX_DESC"), kEnableDynamicIslandFix);
+    SWITCH2(LOC(@"ADBLOCK_WORKAROUND_LITE"), LOC(@"ADBLOCK_WORKAROUND_LITE_DESC"), kAdBlockWorkaroundLite);
+    SWITCH2(LOC(@"ADBLOCK_WORKAROUND"), LOC(@"ADBLOCK_WORKAROUND_DESC"), kAdBlockWorkaround);
+    SWITCH2(LOC(@"ENABLE_APP_VERSION_SPOOFER"), LOC(@"ENABLE_APP_VERSION_SPOOFER_DESC"), kEnableVersionSpoofer);
+    [group addItem:versionSpoofer];
     if (%c(FLEXManager)) {
         SWITCH(LOC(@"ENABLE_FLEX"), LOC(@"ENABLE_FLEX_DESC"), kFlex);
     }
 
+    group = [page addGroup:LOC(@"SETTINGS_MOVE_TO_YOUMOD")];
+    [group addLink:youModGitHub];
+    [group addItem:migrateToYouMod];
+    [group addItem:migrateAndReset];
+
+    group = [page addGroup:LOC(@"SETTINGS_APP")];
+    [group addItem:exitYT];
+
+    page = [UYESettingsPage pageWithTitle:LOC(@"SETTINGS_HELP") subtitle:nil icon:(YTIcon)1101];
+    [pages addObject:page];
+
+    group = [page addGroup:LOC(@"APP_NAME")];
+    [group addItem:version];
+    [group addItem:bug];
+    [group addItem:debugLogs];
+    [group addItem:developers];
+
+    NSMutableArray *sectionItems = [UYESettingsPage menuForPages:pages controller:settingsViewController];
     if ([settingsViewController respondsToSelector:@selector(setSectionItems:forCategory:title:icon:titleDescription:headerHidden:)])
-        [settingsViewController setSectionItems:sectionItems forCategory:uYouPlusSection title:LOC(@"APP_NAME") icon:nil titleDescription:LOC(@"UYOUENHANCED_SECTION_DESC") headerHidden:YES];
+        [settingsViewController setSectionItems:sectionItems forCategory:uYouPlusSection title:LOC(@"APP_NAME") icon:nil titleDescription:nil headerHidden:YES];
     else
-        [settingsViewController setSectionItems:sectionItems forCategory:uYouPlusSection title:LOC(@"APP_NAME") titleDescription:LOC(@"UYOUENHANCED_SECTION_DESC") headerHidden:YES];
+        [settingsViewController setSectionItems:sectionItems forCategory:uYouPlusSection title:LOC(@"APP_NAME") titleDescription:nil headerHidden:YES];
 }
 
 - (void)updateSectionForCategory:(NSUInteger)category withEntry:(id)entry {

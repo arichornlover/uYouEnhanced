@@ -52,13 +52,13 @@
 "YT_MINIPLAYER" = "Tüm videolar için miniplayer'ı etkinleştir";
 "YT_MINIPLAYER_DESC" = "Miniplayer belirli videolar için etkinleştirilemez (ör. çocuk videoları). Bu seçenek bunu aşar";
 
-"HIDE_REMIX_BUTTON" = "Remix düğmesini gizle";
+"HIDE_REMIX_BUTTON" = "Remiks";
 "HIDE_REMIX_BUTTON_DESC" = "Hides the Remix Button under the video player.";
 
-"HIDE_CLIP_BUTTON" = "Klip düğmesini gizle";
+"HIDE_CLIP_BUTTON" = "Klip";
 "HIDE_CLIP_BUTTON_DESC" = "Hides the Clip Button under the video player.";
 
-"HIDE_DOWNLOAD_BUTTON" = "İndirme düğmesini gizle";
+"HIDE_DOWNLOAD_BUTTON" = "İndir";
 "HIDE_DOWNLOAD_BUTTON_DESC" = "Hides the Download Button under the video player.";
 
 "STOCK_VOLUME_HUD" = "Stok iOS ses HUD'unu kullan";
@@ -103,10 +103,10 @@
 // Shorts controls overlay options
 "SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 Shorts kontrolleri kaplama seçenekleri";
 
-"HIDE_SUPER_THANKS" = "\"Süper Teşekkürler Satın Al\" bandını gizle";
+"HIDE_SUPER_THANKS" = "Süper Teşekkürler bandı";
 "HIDE_SUPER_THANKS_DESC" = "";
 
-"HIDE_SUBCRIPTIONS" = "Abonelikler düğmesini gizle";
+"HIDE_SUBCRIPTIONS" = "Abonelikler düğmesi";
 "HIDE_SUBCRIPTIONS_DESC" = "";
 
 "DISABLE_RESUME_TO_SHORTS" = "Shorts'larda devam etmeyi devre dışı bırak";
@@ -237,13 +237,13 @@
 "SHORTS_PROGRESS_BAR" = "Shorts Progress Bar";
 "SHORTS_PROGRESS_BAR_DESC" = "Enables the progress bar on Shorts videos (YTShortsProgress)";
 
-"HIDE_SHORTS_CLIP_BUTTON" = "Hide Clip Button on Shorts";
+"HIDE_SHORTS_CLIP_BUTTON" = "Klip";
 "HIDE_SHORTS_CLIP_BUTTON_DESC" = "Hides the Clip button when a Short is paused.";
-"HIDE_SHORTS_DOWNLOAD_BUTTON" = "Hide Download Button on Shorts";
+"HIDE_SHORTS_DOWNLOAD_BUTTON" = "İndir";
 "HIDE_SHORTS_DOWNLOAD_BUTTON_DESC" = "Hides the Download button when a Short is paused.";
-"HIDE_SHORTS_REMIX_BUTTON" = "Hide Remix Button on Shorts";
+"HIDE_SHORTS_REMIX_BUTTON" = "Remiks";
 "HIDE_SHORTS_REMIX_BUTTON_DESC" = "Hides the Remix button when a Short is paused.";
-"HIDE_SHORTS_STATS_BUTTON" = "Hide Stats for Nerds Button on Shorts";
+"HIDE_SHORTS_STATS_BUTTON" = "Meraklısı için istatistikler";
 "HIDE_SHORTS_STATS_BUTTON_DESC" = "Hides the Stats for Nerds button when a Short is paused.";
 
 "VIDEO_PLAYER_BUTTON_OPTIONS" = "Video Oynatıcı Düğme Seçenekleri";
@@ -252,15 +252,15 @@
 "RED_SUBSCRIBE_BUTTON_DESC" = "Abone Ol düğmesinin rengini kırmızı olarak geri getirir.";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER" = "Oynatıcının Altındaki Düğme Kaplarını Gizle";
 "HIDE_BUTTON_CONTAINERS_UNDER_PLAYER_DESC" = "Video oynatıcının altındaki düğme kaplarını gizler.";
-"HIDE_CONNECT_BUTTON" = "Oynatıcının Altındaki Bağlan Düğmesini Gizle";
+"HIDE_CONNECT_BUTTON" = "Bağlan";
 "HIDE_CONNECT_BUTTON_DESC" = "Video oynatıcının altındaki Bağlan düğmesini gizler.";
-"HIDE_SHARE_BUTTON" = "Oynatıcının Altındaki Paylaş Düğmesini Gizle";
+"HIDE_SHARE_BUTTON" = "Paylaş";
 "HIDE_SHARE_BUTTON_DESC" = "Video oynatıcının altındaki Paylaş düğmesini gizler.";
-"HIDE_THANKS_BUTTON" = "Oynatıcının Altındaki Teşekkür Düğmesini Gizle";
+"HIDE_THANKS_BUTTON" = "Teşekkürler";
 "HIDE_THANKS_BUTTON_DESC" = "Video oynatıcının altındaki Teşekkür düğmesini gizler.";
-"HIDE_SAVE_BUTTON" = "Oynatıcının Altındaki Kaydet Düğmesini Gizle";
+"HIDE_SAVE_BUTTON" = "Kaydet";
 "HIDE_SAVE_BUTTON_DESC" = "Video oynatıcının altındaki Kaydet düğmesini gizler.";
-"HIDE_REPORT_BUTTON" = "Oynatıcının Altındaki Bildir Düğmesini Gizle";
+"HIDE_REPORT_BUTTON" = "Bildir";
 "HIDE_REPORT_BUTTON_DESC" = "Video oynatıcının altındaki Bildir düğmesini gizler.";
 "HIDE_COMMENT_PREVIEWS_UNDER_PLAYER" = "Oynatıcının Altındaki Yorum Önizlemelerini Gizle";
 "HIDE_COMMENT_PREVIEWS_UNDER_PLAYER_DESC" = "Video oynatıcının altındaki yorum önizlemelerini gizler.";
@@ -269,16 +269,16 @@
 
 "APP_SETTINGS_OVERLAY_OPTIONS" = "Uygulama Ayarları Katman Seçenekleri";
 
-"HIDE_ACCOUNT_SECTION" = "`Hesap` Bölümünü Gizle";
-"HIDE_AUTOPLAY_SECTION" = "`Otomatik Oynatma` Bölümünü Gizle";
-"HIDE_TRY_NEW_FEATURES_SECTION" = "`Yeni Özellikleri Deneyin` Bölümünü Gizle";
-"HIDE_VIDEO_QUALITY_PREFERENCES_SECTION" = "`Video Kalitesi Tercihleri` Bölümünü Gizle";
-"HIDE_NOTIFICATIONS_SECTION" = "`Bildirimler` Bölümünü Gizle";
-"HIDE_MANAGE_ALL_HISTORY_SECTION" = "`Tüm Geçmişi Yönet` Bölümünü Gizle";
-"HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "`YouTube'daki Verileriniz` Bölümünü Gizle";
-"HIDE_PRIVACY_SECTION" = "`Gizlilik` Bölümünü Gizle";
-"HIDE_LIVE_CHAT_SECTION" = "`Canlı Sohbet` Bölümünü Gizle";
-"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "`YouTube Premium Edinin` Bölümünü Gizle";
+"HIDE_ACCOUNT_SECTION" = "Hesap";
+"HIDE_AUTOPLAY_SECTION" = "Otomatik oynatma";
+"HIDE_TRY_NEW_FEATURES_SECTION" = "Yeni özellikleri dene";
+"HIDE_VIDEO_QUALITY_PREFERENCES_SECTION" = "Video kalitesi tercihleri";
+"HIDE_NOTIFICATIONS_SECTION" = "Bildirimler";
+"HIDE_MANAGE_ALL_HISTORY_SECTION" = "Tüm geçmişi yönet";
+"HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "YouTube’daki verileriniz";
+"HIDE_PRIVACY_SECTION" = "Gizlilik";
+"HIDE_LIVE_CHAT_SECTION" = "Canlı sohbet";
+"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "YouTube Premium’a geç";
 
 "UI_INTERFACE_OPTIONS" = "Kullanıcı Arayüzü Seçenekleri";
 
@@ -360,3 +360,55 @@
 
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "Küçük resimleri sabit karelerle değiştir";
 "REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "Feed'lerde ve video listelerinde oluşturucunun küçük resmi yerine videodan otomatik olarak oluşturulan sabit bir kare gösterir. Clickbait'ten kaçınmaya yardımcı olur. Uygulamanın yeniden başlatılması gerekir.";
+
+// Settings categories
+"SETTINGS_PLAYBACK" = "Oynatma";
+"SETTINGS_PLAYER_CONTROLS" = "Oynatıcı kontrolleri";
+"SETTINGS_BELOW_VIDEO" = "Videonun altı";
+"SETTINGS_SHORTS" = "Shorts";
+"SETTINGS_FEED" = "Akış ve geçmiş";
+"SETTINGS_NAVIGATION" = "Sekmeler ve gezinme";
+"SETTINGS_APPEARANCE" = "Görünüm";
+"SETTINGS_YOUTUBE" = "YouTube ayarları";
+"SETTINGS_ADVANCED" = "Gelişmiş ayarlar ve yedekleme";
+"SETTINGS_HELP" = "Yardım ve hakkında";
+"SETTINGS_PLAYBACK_DESC" = "Ses, tam ekran, hareketler ve mini oynatıcı";
+"SETTINGS_PLAYER_CONTROLS_DESC" = "Video üzerindeki düğmeler ve katmanlar";
+"SETTINGS_BELOW_VIDEO_DESC" = "İşlemler, yorumlar ve önerilen videolar";
+"SETTINGS_SHORTS_DESC" = "Oynatma, kalite ve düğmeler";
+"SETTINGS_FEED_DESC" = "Küçük resimler, yükleme tarihleri ve filtreler";
+"SETTINGS_NAVIGATION_DESC" = "Bildirimler, alt çubuk ve menüler";
+"SETTINGS_APPEARANCE_DESC" = "Tema, renkler ve uygulama simgesi";
+"SETTINGS_YOUTUBE_DESC" = "Gizlenecek bölümleri seçin";
+"SETTINGS_AUDIO_TIME" = "Ses ve süre";
+"SETTINGS_MINIPLAYER" = "Mini oynatıcı";
+"SETTINGS_SEEKING" = "İleri ve geri sarma";
+"SETTINGS_FULLSCREEN" = "Tam ekran";
+"SETTINGS_BUTTONS" = "Düğmeler";
+"SETTINGS_PROGRESS" = "İlerleme çubuğu";
+"SETTINGS_OVERLAYS" = "Katmanlar";
+"SETTINGS_VIDEO_PAGE" = "Video sayfası";
+"SETTINGS_HIDE_BUTTONS" = "Düğmeleri gizle";
+"SETTINGS_HIDE_SHORTS" = "Shorts’ta gizle";
+"SETTINGS_THUMBNAILS" = "Küçük resimler";
+"SETTINGS_FEED_FILTERS" = "Akış filtreleri";
+"SETTINGS_MENUS_CHANNELS" = "Menüler ve kanallar";
+"SETTINGS_BOTTOM_BAR" = "Alt çubuk";
+"SETTINGS_NOTIFICATIONS_TAB" = "Bildirimler sekmesi";
+"SETTINGS_OTHER_CONTROLS" = "Diğer kontroller";
+"SETTINGS_THEME" = "Tema";
+"SETTINGS_APP" = "Uygulama";
+"SETTINGS_LOGO" = "YouTube logosu";
+"SETTINGS_HIDE_SECTIONS" = "Bölümleri gizle";
+"SETTINGS_SETTINGS" = "Ayarlar";
+"SETTINGS_TROUBLESHOOTING" = "Sorun giderme";
+"SETTINGS_MOVE_TO_YOUMOD" = "YouMod’a geç";
+"SETTINGS_HIDE_SECTIONS_FORMAT" = "Ayarlarda %@ bölümünü gizle";
+"SETTINGS_HIDE_BUTTONS_FORMAT" = "Videonun altındaki %@ düğmesini gizle";
+"SETTINGS_HIDE_SHORTS_FORMAT" = "Shorts’ta %@ öğesini gizle";
+"SETTINGS_VERSION" = "Sürüm";
+"SETTINGS_LOGS" = "Hata ayıklama günlüklerini dışa aktar";
+"SETTINGS_CACHE" = "Önbelleği temizle";
+"SETTINGS_TAB_POSITION" = "Bildirimler sekmesinin konumu";
+"SETTINGS_TAB_POSITION_DESC" = "Konumu değiştirmek için dokunun.";
+"SETTINGS_TAB_END" = "Son";
