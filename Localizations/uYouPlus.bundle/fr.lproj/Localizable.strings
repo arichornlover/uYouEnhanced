@@ -44,7 +44,7 @@
 "DISABLE_DOUBLE_TAP_TO_SEEK_DESC" = "Prevent double-tapping the video from skipping forward or backward.";
 
 "SNAP_TO_CHAPTER" = "Désactiver l'alignement sur les chapitres";
-"SNAP_TO_CHAPTER_DESC" = "Désactiver l'alignement automatique sur les chapitres lors de la recherche dans les vidéos. Un redémarrage de l'application est nécessaire.";
+"SNAP_TO_CHAPTER_DESC" = "Déplacez le curseur sans qu’il se cale sur les repères de chapitre.";
 
 "PINCH_TO_ZOOM" = "Désactiver le zoom à deux doigts";
 "PINCH_TO_ZOOM_DESC" = "Un redémarrage de l'application est nécessaire.";
@@ -86,7 +86,7 @@
 "HIDE_CHANNEL_WATERMARK_DESC" = "Masquer le filigrane du canal dans la superposition de commandes de la vidéo. Un redémarrage de l'application est nécessaire.";
 
 "HIDE_PREVIOUS_AND_NEXT_BUTTON" = "Masquer les boutons Précédent et Suivant";
-"HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "Masquer les boutons Précédent et Suivant dans la superposition des contrôles vidéo";
+"HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "Masque aussi ces boutons dans les playlists.";
 
 "REPLACE_PREVIOUS_NEXT_BUTTON" = "Remplacer le bouton précédent et suivant";
 "REPLACE_PREVIOUS_NEXT_BUTTON_DESC" = "Remplace les boutons Précédent et Suivant par les boutons Avance rapide et Retour rapide. Un redémarrage de l'application est nécessaire";
@@ -98,7 +98,7 @@
 "HIDE_HOVER_CARD_DESC" = "Masquer les écrans de fin (vignettes) des créateurs à la fin des vidéos";
 
 "HIDE_RIGHT_PANEL" = "Masquer le panneau de droite en mode plein écran";
-"HIDE_RIGHT_PANEL_DESC" = "Un redémarrage de l'application est nécessaire.";
+"HIDE_RIGHT_PANEL_DESC" = "Inclut les commentaires et le chat en direct.";
 
 // Shorts controls overlay options
 "SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 Options de la superposition de commandes de Shorts";
@@ -153,7 +153,7 @@
 
 
 "ENABLE_FLEX" = "Activer FLEX";
-"ENABLE_FLEX_DESC" = "Activer FLEX pour déboguer (non recommandé). Laissez-le désactivé à moins que vous sachiez ce que vous faites.";
+"ENABLE_FLEX_DESC" = "Un outil de développement flottant apparaît au redémarrage de YouTube.";
 
 "FIX_GOOGLE_SIGNIN" = "Réparer l'identification Google (pour les utilisateurs de TrollStore uniquement)";
 "FIX_GOOGLE_SIGNIN_DESC" = "Activez cette option uniquement si vous ne pouvez pas vous connecter avec votre compte Google et que l'application a été installée via TrollStore. Si vous pouvez vous connecter normalement, laissez-la désactivée. Un redémarrage de l'application est nécessaire.";
@@ -163,7 +163,7 @@
 
 "SUPPORT_THE_DEVELOPERS_DESC" = "MiRO92, PoomSmart, level3tjg, BandarHL, julioverne & Galactic-dev";
 "COPY_SETTINGS" = "Copy Settings";
-"COPY_SETTINGS_DESC" = "Copy all current settings to the clipboard";
+"COPY_SETTINGS_DESC" = "Copie vos paramètres personnalisés dans le presse-papiers.";
 "PASTE_SETTINGS" = "Paste Settings";
 "PASTE_SETTINGS_DESC" = "Paste settings from clipboard and apply";
 "EXPORT_SETTINGS" = "Export Settings";
@@ -311,7 +311,7 @@
 "YTNOMODERNUI" = "Enable Specific UI Related Options (YTNoModernUI)";
 "YTNOMODERNUI_DESC" = "This will specifically enable other options to make the app look and feel less-modern. App restart is required.";
 "ENABLE_APP_VERSION_SPOOFER" = "Enable App Version Spoofer";
-"ENABLE_APP_VERSION_SPOOFER_DESC" = "Enable this to use the Version Spoofer and select your preferred version below. App restart is required.";
+"ENABLE_APP_VERSION_SPOOFER_DESC" = "YouTube indique une autre version de l’application.";
 "VERSION_SPOOFER_SELECTOR" = "Version spoofer selector";
 
 "ADBLOCK_WORKAROUND_LITE" = "AdBlock Workaround (Lite)";
@@ -322,7 +322,7 @@
 "ADBLOCK_WORKAROUND_DESC" = "Uses stronger adblocking code.";
 
 "FIX_PLAYBACK_ISSUES" = "Fix playback issues";
-"FIX_PLAYBACK_ISSUES_DESC" = "Automatically recovers playback when a video stops or errors out mid-playback (e.g. after about a minute). Recommended for everyone.";
+"FIX_PLAYBACK_ISSUES_DESC" = "Relance automatiquement la lecture après certaines erreurs.";
 "FAKE_PREMIUM" = "Fake Premium";
 "FAKE_PREMIUM_DESC" = "Uses Premium logo and creates fake buttons in the You tab.";
 "FAKE_PREMIUM_WARNING" = "The *You* Tab doesn't exist in v%@, fake buttons will not be created.\nBut the *Fake Premium Logo* will still work.";

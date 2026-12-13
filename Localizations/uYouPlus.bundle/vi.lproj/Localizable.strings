@@ -44,7 +44,7 @@
 "DISABLE_DOUBLE_TAP_TO_SEEK_DESC" = "Prevent double-tapping the video from skipping forward or backward.";
 
 "SNAP_TO_CHAPTER" = "Tắt tự động chuyển tới chương";
-"SNAP_TO_CHAPTER_DESC" = "Tắt tính năng tự động chuyển tới chương gần nhất khi tua video. Cần khởi động lại ứng dụng.";
+"SNAP_TO_CHAPTER_DESC" = "Tua tự do mà không tự động nhảy đến mốc chương.";
 
 "PINCH_TO_ZOOM" = "Tắt tính năng chạm để thu phóng";
 "PINCH_TO_ZOOM_DESC" = "Cần khởi động lại ứng dụng.";
@@ -86,7 +86,7 @@
 "HIDE_CHANNEL_WATERMARK_DESC" = "Ẩn watermark của kênh trong video. Yêu cầu khởi động lại ứng dụng.";
 
 "HIDE_PREVIOUS_AND_NEXT_BUTTON" = "Ẩn nút Next và nút Previous";
-"HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "Ẩn nút Next và nút Previous trong trình phát video.";
+"HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "Cũng ẩn các nút này trong danh sách phát.";
 
 "REPLACE_PREVIOUS_NEXT_BUTTON" = "Thay thế nút chuyển video";
 "REPLACE_PREVIOUS_NEXT_BUTTON_DESC" = "Thay thế nút chuyển video bằng nút tua nhanh. Cần khởi động lại ứng dụng.";
@@ -98,7 +98,7 @@
 "HIDE_HOVER_CARD_DESC" = "Ẩn thumbnail của các video đề xuất xuất hiện ở cuối video.";
 
 "HIDE_RIGHT_PANEL" = "Ẩn bảng điều khiển bên phải";
-"HIDE_RIGHT_PANEL_DESC" = "Ẩn bảng điều khiển bên phải khi ở chế độ toàn màn hình. Cần khởi động lại ứng dụng.";
+"HIDE_RIGHT_PANEL_DESC" = "Bao gồm cả bình luận và cuộc trò chuyện trực tiếp.";
 
 // Shorts controls overlay options
 "SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 Tùy chọn hiển thị trong Shorts";
@@ -153,7 +153,7 @@
 
 
 "ENABLE_FLEX" = "Bật FLEX";
-"ENABLE_FLEX_DESC" = "Bật FLEX để kiểm tra/sửa lỗi (không khuyến khích). Nếu bạn không biết FLEX là gì thì đừng bật tính năng này.";
+"ENABLE_FLEX_DESC" = "Công cụ nổi dành cho nhà phát triển sẽ xuất hiện khi khởi động lại YouTube.";
 
 "FIX_GOOGLE_SIGNIN" = "Sửa lỗi không thể đăng nhập tài khoản Google";
 "FIX_GOOGLE_SIGNIN_DESC" = "Chỉ bật tính năng này khi bạn không thể đăng nhập tài khoản Google và ứng dụng được cài qua TrollStore. Nếu bạn có thể đăng nhập bình thường thì hãy tắt tính năng này. Cần khởi động lại ứng dụng.";
@@ -163,7 +163,7 @@
 
 "SUPPORT_THE_DEVELOPERS_DESC" = "MiRO92, PoomSmart, level3tjg, BandarHL, julioverne & Galactic-dev";
 "COPY_SETTINGS" = "Copy Settings";
-"COPY_SETTINGS_DESC" = "Copy all current settings to the clipboard";
+"COPY_SETTINGS_DESC" = "Sao chép các chế độ cài đặt bạn đã thay đổi vào bộ nhớ tạm.";
 "PASTE_SETTINGS" = "Paste Settings";
 "PASTE_SETTINGS_DESC" = "Paste settings from clipboard and apply";
 "EXPORT_SETTINGS" = "Export Settings";
@@ -311,7 +311,7 @@
 "YTNOMODERNUI" = "Enable Specific UI Related Options (YTNoModernUI)";
 "YTNOMODERNUI_DESC" = "This will specifically enable other options to make the app look and feel less-modern. App restart is required.";
 "ENABLE_APP_VERSION_SPOOFER" = "Enable App Version Spoofer";
-"ENABLE_APP_VERSION_SPOOFER_DESC" = "Enable this to use the Version Spoofer and select your preferred version below. App restart is required.";
+"ENABLE_APP_VERSION_SPOOFER_DESC" = "Cho phép YouTube báo cáo một phiên bản ứng dụng khác.";
 "VERSION_SPOOFER_SELECTOR" = "Version spoofer selector";
 
 "ADBLOCK_WORKAROUND_LITE" = "AdBlock Workaround (Lite)";
@@ -322,7 +322,7 @@
 "ADBLOCK_WORKAROUND_DESC" = "Uses stronger adblocking code.";
 
 "FIX_PLAYBACK_ISSUES" = "Fix playback issues";
-"FIX_PLAYBACK_ISSUES_DESC" = "Automatically recovers playback when a video stops or errors out mid-playback (e.g. after about a minute). Recommended for everyone.";
+"FIX_PLAYBACK_ISSUES_DESC" = "Tự động thử phát lại sau một số lỗi.";
 "FAKE_PREMIUM" = "Fake Premium";
 "FAKE_PREMIUM_DESC" = "Uses Premium logo and creates fake buttons in the You tab.";
 "FAKE_PREMIUM_WARNING" = "The *You* Tab doesn't exist in v%@, fake buttons will not be created.\nBut the *Fake Premium Logo* will still work.";

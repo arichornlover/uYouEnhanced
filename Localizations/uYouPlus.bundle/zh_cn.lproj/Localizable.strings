@@ -44,7 +44,7 @@
 "DISABLE_DOUBLE_TAP_TO_SEEK_DESC" = "Prevent double-tapping the video from skipping forward or backward.";
 
 "SNAP_TO_CHAPTER" = "禁用进度条章节吸附";
-"SNAP_TO_CHAPTER_DESC" = "禁用进度条在手动移动时自动吸附至章节分隔处的行为。更改本设置后需要重启 App。";
+"SNAP_TO_CHAPTER_DESC" = "拖动进度条时不再自动吸附到章节标记。";
 
 "PINCH_TO_ZOOM" = "禁用捏合缩放";
 "PINCH_TO_ZOOM_DESC" = "更改本设置后需要重启 App。";
@@ -86,7 +86,7 @@
 "HIDE_CHANNEL_WATERMARK_DESC" = "隐藏视频播放器控制界面上的频道水印。更改本设置后需要重启 App。";
 
 "HIDE_PREVIOUS_AND_NEXT_BUTTON" = "隐藏上一个/下一个按钮";
-"HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "隐藏视频播放器控制界面上的上一个/下一个按钮。";
+"HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "在播放列表中也隐藏这些按钮。";
 
 "REPLACE_PREVIOUS_NEXT_BUTTON" = "替换上一个/下一个按钮";
 "REPLACE_PREVIOUS_NEXT_BUTTON_DESC" = "将视频播放器控制界面上的上一个/下一个按钮替换成快进/快退按钮。更改本设置后需要重启 App。";
@@ -98,7 +98,7 @@
 "HIDE_HOVER_CARD_DESC" = "隐藏视频结尾处的片尾画面元素。例如：其他视频的封面等。";
 
 "HIDE_RIGHT_PANEL" = "隐藏全屏模式右侧面板";
-"HIDE_RIGHT_PANEL_DESC" = "更改本设置后需要重启App。";
+"HIDE_RIGHT_PANEL_DESC" = "包括评论和实时聊天。";
 
 // Shorts controls overlay options
 "SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 Shorts 短片播放器选项";
@@ -153,7 +153,7 @@
 
 
 "ENABLE_FLEX" = "启用 FLEX";
-"ENABLE_FLEX_DESC" = "启用 FLEX 调试程序（不推荐）。如果您不熟悉本设置的效果，请将其禁用。";
+"ENABLE_FLEX_DESC" = "重启 YouTube 后显示悬浮的开发者工具。";
 
 "FIX_GOOGLE_SIGNIN" = "修复 Google 账号登录问题（仅 TrollStore 用户有效）";
 "FIX_GOOGLE_SIGNIN_DESC" = "仅在使用 TrollStore 安装本 App 的情况下生效：启用本设置后即可正常登录您的 Google 账号。更改本设置后需要重启 App。";
@@ -163,7 +163,7 @@
 
 "SUPPORT_THE_DEVELOPERS_DESC" = "MiRO92, PoomSmart, level3tjg, BandarHL, julioverne & Galactic-dev";
 "COPY_SETTINGS" = "复制配置到剪切板";
-"COPY_SETTINGS_DESC" = "仅支持uYouEnhanced本体配置";
+"COPY_SETTINGS_DESC" = "将你更改过的设置复制到剪贴板。";
 "PASTE_SETTINGS" = "从剪切板导入配置";
 "PASTE_SETTINGS_DESC" = "仅支持uYouEnhanced本体配置";
 "EXPORT_SETTINGS" = "导出设置到txt文件";
@@ -311,7 +311,7 @@
 "YTNOMODERNUI" = "启用特定的UI相关选项 (YTNoModernUI)";
 "YTNOMODERNUI_DESC" = "这将特别启用其他选项，使应用程序看起来和感觉不那么现代。更改后需要重启应用。";
 "ENABLE_APP_VERSION_SPOOFER" = "启用 App 版本欺骗器";
-"ENABLE_APP_VERSION_SPOOFER_DESC" = "启用此功能以使用版本欺骗器，并在下面选择目标版本。更改后需要重启应用。";
+"ENABLE_APP_VERSION_SPOOFER_DESC" = "让 YouTube 报告其他应用版本号。";
 "VERSION_SPOOFER_SELECTOR" = "欺骗器目标版本选择器";
 
 "ADBLOCK_WORKAROUND_LITE" = "AdBlock Workaround (Lite)";
@@ -322,7 +322,7 @@
 "ADBLOCK_WORKAROUND_DESC" = "Uses stronger adblocking code.";
 
 "FIX_PLAYBACK_ISSUES" = "Fix playback issues";
-"FIX_PLAYBACK_ISSUES_DESC" = "Automatically recovers playback when a video stops or errors out mid-playback (e.g. after about a minute). Recommended for everyone.";
+"FIX_PLAYBACK_ISSUES_DESC" = "遇到某些错误时自动重试播放。";
 "FAKE_PREMIUM" = "Fake Premium";
 "FAKE_PREMIUM_DESC" = "Uses Premium logo and creates fake buttons in the You tab.";
 "FAKE_PREMIUM_WARNING" = "The *You* Tab doesn't exist in v%@, fake buttons will not be created.\nBut the *Fake Premium Logo* will still work.";

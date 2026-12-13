@@ -44,7 +44,7 @@
 "DISABLE_DOUBLE_TAP_TO_SEEK_DESC" = "Prevent double-tapping the video from skipping forward or backward.";
 
 "SNAP_TO_CHAPTER" = "Wyłącz przyciąganie do rozdziału";
-"SNAP_TO_CHAPTER_DESC" = "Wyłącza przyciąganie do rozdziału w trakcie przeszukiwania filmu";
+"SNAP_TO_CHAPTER_DESC" = "Przewijaj swobodnie bez przeskakiwania do znaczników rozdziałów.";
 
 "PINCH_TO_ZOOM" = "Wyłącz możliwość powiększania obrazu";
 "PINCH_TO_ZOOM_DESC" = "Przez gest rozsunięcia ekranu dwoma palcami";
@@ -86,7 +86,7 @@
 "HIDE_CHANNEL_WATERMARK_DESC" = "Np. logo kanału w prawym dolnym rogu";
 
 "HIDE_PREVIOUS_AND_NEXT_BUTTON" = "Ukryj przyciski Poprzedni i Następny";
-"HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "Ukryj przyciski Poprzedni i Następny w okładce sterowania filmu.";
+"HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "Ukrywa te przyciski również na playlistach.";
 
 "REPLACE_PREVIOUS_NEXT_BUTTON" = "Zamień przyciski Poprzedni i Następny";
 "REPLACE_PREVIOUS_NEXT_BUTTON_DESC" = "Zamienia przyciski Poprzedni i Następny z przyciskami Przewiń w przód i tył. Restart aplikacji jest wymagany.";
@@ -98,7 +98,7 @@
 "HIDE_HOVER_CARD_DESC" = "Ukryj ekrany końcowe (miniaturki) na końcu filmów.";
 
 "HIDE_RIGHT_PANEL" = "Wyłącz dodatkowe nakładki w trybie pełnoekranowym";
-"HIDE_RIGHT_PANEL_DESC" = "Np. Komentarze, czat na żywo itp.";
+"HIDE_RIGHT_PANEL_DESC" = "Dotyczy też komentarzy i czatu na żywo.";
 
 // Shorts controls overlay options
 "SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 Ustawienia odtwarzacza dla Shorts";
@@ -153,7 +153,7 @@
 
 
 "ENABLE_FLEX" = "Włącz FLEX";
-"ENABLE_FLEX_DESC" = "Uruchamia FLEX do diagnostyki";
+"ENABLE_FLEX_DESC" = "Po ponownym uruchomieniu YouTube pojawi się pływające narzędzie dla programistów.";
 
 "FIX_GOOGLE_SIGNIN" = "Napraw logowanie się z Google (tylko dla użytkowników TrollStore)";
 "FIX_GOOGLE_SIGNIN_DESC" = "Włącz tą opcję tylko wtedy, kiedy nie możesz zalogować się swoim kontem Google, a aplikacja została zainstalowana przez TrollStore. Jeżeli da się zalogować normalnie, zostaw to wyłączone. Restart aplikacji jest wymagany.";
@@ -163,7 +163,7 @@
 
 "SUPPORT_THE_DEVELOPERS_DESC" = "MiRO92, PoomSmart, level3tjg, BandarHL, julioverne & Galactic-dev";
 "COPY_SETTINGS" = "Kopiuj ustawienia";
-"COPY_SETTINGS_DESC" = "Kopiuj ustawienia do schowka";
+"COPY_SETTINGS_DESC" = "Kopiuje zmienione ustawienia do schowka.";
 "PASTE_SETTINGS" = "Wklej ustawienia";
 "PASTE_SETTINGS_DESC" = "Wklej ustawienia ze schowka i zastosuj je";
 "EXPORT_SETTINGS" = "Eksportuj ustawienia";
@@ -311,7 +311,7 @@
 "YTNOMODERNUI" = "Włącz określone opcje związane z interfejsem użytkownika (YTNoModernUI)";
 "YTNOMODERNUI_DESC" = "Umożliwi to korzystanie z innych opcji, dzięki którym aplikacja będzie wyglądać mniej nowocześnie. Wymagane jest ponowne uruchomienie aplikacji.";
 "ENABLE_APP_VERSION_SPOOFER" = "Włącz symulowanie wersji aplikacji (spoofer)";
-"ENABLE_APP_VERSION_SPOOFER_DESC" = "";
+"ENABLE_APP_VERSION_SPOOFER_DESC" = "YouTube zgłasza inną wersję aplikacji.";
 "VERSION_SPOOFER_SELECTOR" = "Wybór wersji spoofer\'a";
 
 "ADBLOCK_WORKAROUND_LITE" = "AdBlock Workaround (Lite)";
@@ -322,7 +322,7 @@
 "ADBLOCK_WORKAROUND_DESC" = "Używa pełnej wersji kodu AdBlock";
 
 "FIX_PLAYBACK_ISSUES" = "Fix playback issues";
-"FIX_PLAYBACK_ISSUES_DESC" = "Automatically recovers playback when a video stops or errors out mid-playback (e.g. after about a minute). Recommended for everyone.";
+"FIX_PLAYBACK_ISSUES_DESC" = "Po niektórych błędach automatycznie ponawia próbę odtwarzania.";
 "FAKE_PREMIUM" = "Fake Premium";
 "FAKE_PREMIUM_DESC" = "Używa wersji loga premium oraz tworzy sztuczne przyciski w Twojej karcie. Wyłącza animowane logo YouTube.";
 "FAKE_PREMIUM_WARNING" = "The *You* Tab doesn't exist in v%@, fake buttons will not be created.\nBut the *Fake Premium Logo* will still work.";

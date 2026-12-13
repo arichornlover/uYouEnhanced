@@ -44,7 +44,7 @@
 "DISABLE_DOUBLE_TAP_TO_SEEK_DESC" = "Prevent double-tapping the video from skipping forward or backward.";
 
 "SNAP_TO_CHAPTER" = "ปิดใช้งาน snap to chapter";
-"SNAP_TO_CHAPTER_DESC" = "ปิดการจับยึดอัตโนมัติที่บทเมื่อเลื่อนผ่านวิดีโอ";
+"SNAP_TO_CHAPTER_DESC" = "เลื่อนดูวิดีโอได้โดยไม่กระโดดไปยังจุดเริ่มต้นของบท";
 
 "PINCH_TO_ZOOM" = "ปิดใช้งาน pinch to zoom";
 "PINCH_TO_ZOOM_DESC" = "Prevent zooming the video with a pinch gesture. App restart is required.";
@@ -86,7 +86,7 @@
 "HIDE_CHANNEL_WATERMARK_DESC" = "";
 
 "HIDE_PREVIOUS_AND_NEXT_BUTTON" = "ซ่อนปุ่มก่อนหน้าและถัดไป";
-"HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "ซ่อนในทุกวิดีโอรวมถึงเพลย์ลิสต์";
+"HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "ซ่อนปุ่มเหล่านี้ในเพลย์ลิสต์ด้วย";
 
 "REPLACE_PREVIOUS_NEXT_BUTTON" = "ใช้ปุ่มข้ามไปข้างหน้าและย้อนกลับ";
 "REPLACE_PREVIOUS_NEXT_BUTTON_DESC" = "แทนที่ปุ่มก่อนหน้าและถัดไปด้วยปุ่มข้ามไปข้างหน้าและย้อนกลับ";
@@ -98,7 +98,7 @@
 "HIDE_HOVER_CARD_DESC" = "ซ่อนหน้าจอสุดท้ายของวิดีโอ";
 
 "HIDE_RIGHT_PANEL" = "ซ่อนแผงการมีส่วนร่วมในโหมดเต็มหน้าจอ";
-"HIDE_RIGHT_PANEL_DESC" = "ซ่อนแผงด้านขวา (เช่น ความคิดเห็น, แชทสด, ฯลฯ) ในโหมดแนวนอน";
+"HIDE_RIGHT_PANEL_DESC" = "รวมถึงความคิดเห็นและแชทสด";
 
 // ตัวเลือกควบคุมของ Shorts
 "SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 ตัวเลือกควบคุมของ Shorts";
@@ -153,7 +153,7 @@
 
 
 "ENABLE_FLEX" = "เปิดใช้งาน FLEX";
-"ENABLE_FLEX_DESC" = "เปิดใช้งาน FLEX สำหรับการดีบัก";
+"ENABLE_FLEX_DESC" = "แสดงเครื่องมือสำหรับนักพัฒนาแบบลอยเมื่อเปิด YouTube ใหม่";
 
 "FIX_GOOGLE_SIGNIN" = "แก้ไขการเข้าสู่ระบบ Google (เฉพาะผู้ใช้ TrollStore)";
 "FIX_GOOGLE_SIGNIN_DESC" = "เปิดใช้งานตัวเลือกนี้เมื่อไม่สามารถเข้าสู่ระบบด้วยบัญชี Google และแอปติดตั้งผ่าน TrollStore หากสามารถเข้าสู่ระบบได้ปกติให้ปิดใช้งาน ฟังก์ชันนี้ต้องรีสตาร์ทแอป.";
@@ -163,7 +163,7 @@
 
 "SUPPORT_THE_DEVELOPERS_DESC" = "MiRO92, PoomSmart, level3tjg, BandarHL, julioverne & Galactic-dev";
 "COPY_SETTINGS" = "คัดลอกการตั้งค่า";
-"COPY_SETTINGS_DESC" = "คัดลอกการตั้งค่าทั้งหมดในปัจจุบันไปยังคลิปบอร์ด";
+"COPY_SETTINGS_DESC" = "คัดลอกการตั้งค่าที่คุณปรับแต่งไปยังคลิปบอร์ด";
 "PASTE_SETTINGS" = "วางการตั้งค่า";
 "PASTE_SETTINGS_DESC" = "วางการตั้งค่าจากคลิปบอร์ดและใช้งาน";
 "EXPORT_SETTINGS" = "ส่งออกการตั้งค่า";
@@ -311,7 +311,7 @@
 "YTNOMODERNUI" = "เปิดใช้งานตัวเลือก UI ที่เกี่ยวข้อง (YTNoModernUI)";
 "YTNOMODERNUI_DESC" = "จะเปิดใช้งานตัวเลือกอื่นๆ ที่ทำให้แอปดูและรู้สึกน้อยลงในสไตล์โมเดิร์น ต้องรีสตาร์ทแอป";
 "ENABLE_APP_VERSION_SPOOFER" = "เปิดใช้งานตัวปลอมแปลงเวอร์ชันแอป";
-"ENABLE_APP_VERSION_SPOOFER_DESC" = "เปิดใช้งานเพื่อใช้ตัวปลอมแปลงเวอร์ชันและเลือกเวอร์ชันที่คุณต้องการด้านล่าง ต้องรีสตาร์ทแอป";
+"ENABLE_APP_VERSION_SPOOFER_DESC" = "ให้ YouTube รายงานเวอร์ชันอื่นของแอป";
 "VERSION_SPOOFER_SELECTOR" = "ตัวเลือกตัวปลอมแปลงเวอร์ชัน";
 
 "ADBLOCK_WORKAROUND_LITE" = "ทางแก้ไข AdBlock (Lite)";
@@ -322,7 +322,7 @@
 "ADBLOCK_WORKAROUND_DESC" = "ใช้โค้ดบล็อกโฆษณาที่แข็งแกร่ง";
 
 "FIX_PLAYBACK_ISSUES" = "Fix playback issues";
-"FIX_PLAYBACK_ISSUES_DESC" = "Automatically recovers playback when a video stops or errors out mid-playback (e.g. after about a minute). Recommended for everyone.";
+"FIX_PLAYBACK_ISSUES_DESC" = "ลองเล่นอีกครั้งโดยอัตโนมัติเมื่อเกิดข้อผิดพลาดบางอย่าง";
 "FAKE_PREMIUM" = "Premium ปลอม";
 "FAKE_PREMIUM_DESC" = "ใช้โลโก้ Premium และสร้างปุ่มปลอมในแท็บ You จะปิดการใช้งานโลโก้ YouTube อนิเมชั่น";
 "FAKE_PREMIUM_WARNING" = "แท็บ You ไม่มีใน v%@, ปุ่มปลอมจะไม่ได้สร้างขึ้น \nแต่ โลโก้ Premium ปลอม จะยังคงทำงาน";

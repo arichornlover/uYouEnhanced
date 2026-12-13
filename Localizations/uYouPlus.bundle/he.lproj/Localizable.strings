@@ -44,7 +44,7 @@
 "DISABLE_DOUBLE_TAP_TO_SEEK_DESC" = "Prevent double-tapping the video from skipping forward or backward.";
 
 "SNAP_TO_CHAPTER" = "Disable snap to chapters";
-"SNAP_TO_CHAPTER_DESC" = "Stop the seek bar from snapping to chapter markers while scrubbing.";
+"SNAP_TO_CHAPTER_DESC" = "אפשר לדלג לכל נקודה בלי להיצמד לסימוני הפרקים.";
 
 "PINCH_TO_ZOOM" = "Disable pinch to zoom";
 "PINCH_TO_ZOOM_DESC" = "Prevent zooming the video with a pinch gesture. App restart is required.";
@@ -86,7 +86,7 @@
 "HIDE_CHANNEL_WATERMARK_DESC" = "";
 
 "HIDE_PREVIOUS_AND_NEXT_BUTTON" = "הסתר את הקודם והבא";
-"HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "הסתר את כפתורי הקודם והבא בתצוגת השליטה בסרטון.";
+"HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "הלחצנים יוסתרו גם בפלייליסטים.";
 
 "REPLACE_PREVIOUS_NEXT_BUTTON" = "החלף את הלחצן הקודם והבא";
 "REPLACE_PREVIOUS_NEXT_BUTTON_DESC" = "החלף את הלחצן הקודם והבא בלחצן הרצה קדימה והאחורה. נדרשת הפעלה מחדש של האפליקציה.";
@@ -98,7 +98,7 @@
 "HIDE_HOVER_CARD_DESC" = "הסתר את מסכי הסיום של סרטונים המציגים את הערוץ וסרטונים נוספים.";
 
 "HIDE_RIGHT_PANEL" = "Hide engagement panels in full screen";
-"HIDE_RIGHT_PANEL_DESC" = "Hides right panels (e.g., comments, live chat, etc.) in landscape";
+"HIDE_RIGHT_PANEL_DESC" = "כולל תגובות וצ׳אט בשידור חי.";
 
 // Shorts controls overlay options
 "SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 Shorts controls overlay options";
@@ -153,7 +153,7 @@
 
 
 "ENABLE_FLEX" = "Enable FLEX";
-"ENABLE_FLEX_DESC" = "Enables FLEX for debugging";
+"ENABLE_FLEX_DESC" = "לאחר הפעלה מחדש של YouTube יופיע כלי צף למפתחים.";
 
 "FIX_GOOGLE_SIGNIN" = "תקן כניסה של Google (עבור משתמש TrollStore בלבד)";
 "FIX_GOOGLE_SIGNIN_DESC" = "הפעל אפשרות זו רק כאשר אינך יכול להיכנס עם חשבון Google שלך והאפליקציה הותקנה דרך TrollStore. אם אתה יכול להתחבר כרגיל, השאר אותה מושבתת. נדרשת הפעלה מחדש של האפליקציה.";
@@ -163,7 +163,7 @@
 
 "SUPPORT_THE_DEVELOPERS_DESC" = "MiRO92, PoomSmart, level3tjg, BandarHL, julioverne & Galactic-dev";
 "COPY_SETTINGS" = "Copy Settings";
-"COPY_SETTINGS_DESC" = "Copy all current settings to the clipboard";
+"COPY_SETTINGS_DESC" = "מעתיק את ההגדרות ששינית ללוח.";
 "PASTE_SETTINGS" = "Paste Settings";
 "PASTE_SETTINGS_DESC" = "Paste settings from clipboard and apply";
 "EXPORT_SETTINGS" = "Export Settings";
@@ -311,7 +311,7 @@
 "YTNOMODERNUI" = "Enable Specific UI Related Options (YTNoModernUI)";
 "YTNOMODERNUI_DESC" = "This will specifically enable other options to make the app look and feel less-modern. App restart is required.";
 "ENABLE_APP_VERSION_SPOOFER" = "Enable App Version Spoofer";
-"ENABLE_APP_VERSION_SPOOFER_DESC" = "Enable this to use the Version Spoofer and select your preferred version below. App restart is required.";
+"ENABLE_APP_VERSION_SPOOFER_DESC" = "גורם ל-YouTube לדווח על גרסה אחרת של האפליקציה.";
 "VERSION_SPOOFER_SELECTOR" = "Version spoofer selector";
 
 "ADBLOCK_WORKAROUND_LITE" = "AdBlock Workaround (Lite)";
@@ -322,7 +322,7 @@
 "ADBLOCK_WORKAROUND_DESC" = "Uses stronger adblocking code.";
 
 "FIX_PLAYBACK_ISSUES" = "Fix playback issues";
-"FIX_PLAYBACK_ISSUES_DESC" = "Automatically recovers playback when a video stops or errors out mid-playback (e.g. after about a minute). Recommended for everyone.";
+"FIX_PLAYBACK_ISSUES_DESC" = "לאחר שגיאות מסוימות יתבצע ניסיון הפעלה חוזר באופן אוטומטי.";
 "FAKE_PREMIUM" = "Fake Premium";
 "FAKE_PREMIUM_DESC" = "Uses Premium logo and creates fake buttons in the You tab.";
 "FAKE_PREMIUM_WARNING" = "The *You* Tab doesn't exist in v%@, fake buttons will not be created.\nBut the *Fake Premium Logo* will still work.";

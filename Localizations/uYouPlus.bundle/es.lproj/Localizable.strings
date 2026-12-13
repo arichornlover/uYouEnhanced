@@ -44,7 +44,7 @@
 "DISABLE_DOUBLE_TAP_TO_SEEK_DESC" = "Prevent double-tapping the video from skipping forward or backward.";
 
 "SNAP_TO_CHAPTER" = "Deshabilitar ajuste a capítulo";
-"SNAP_TO_CHAPTER_DESC" = "Desactivar el ajuste automático a capítulo al buscar en vídeos. Es necesario reiniciar la aplicación.";
+"SNAP_TO_CHAPTER_DESC" = "Avanza o retrocede sin saltar a las marcas de capítulo.";
 
 "PINCH_TO_ZOOM" = "Desactivar pellizcar para ampliar";
 "PINCH_TO_ZOOM_DESC" = "Es necesario reiniciar la aplicación.";
@@ -86,7 +86,7 @@
 "HIDE_CHANNEL_WATERMARK_DESC" = "Oculta la marca de agua del canal en la superposición de controles de vídeo. Es necesario reiniciar la aplicación.";
 
 "HIDE_PREVIOUS_AND_NEXT_BUTTON" = "Ocultar el botón de Anterior y Siguiente";
-"HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "Oculta el botón de Anterior y Siguiente en los botones superpuestos.";
+"HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "También oculta estos botones en las listas de reproducción.";
 
 "REPLACE_PREVIOUS_NEXT_BUTTON" = "Remplazar botón anterior y siguiente";
 "REPLACE_PREVIOUS_NEXT_BUTTON_DESC" = "Remplaza el botón Anterior y Siguiente con el botón Avance rápido y Rebobinado. Es necesario reiniciar la aplicación.";
@@ -98,7 +98,7 @@
 "HIDE_HOVER_CARD_DESC" = "Oculta las tarjetas flotantes del creador (miniaturas) al final de los vídeos.";
 
 "HIDE_RIGHT_PANEL" = "Ocultar el panel derecho en modo pantalla completa";
-"HIDE_RIGHT_PANEL_DESC" = "Es necesario reiniciar la aplicación.";
+"HIDE_RIGHT_PANEL_DESC" = "Incluye los comentarios y el chat en directo.";
 
 // Shorts controls overlay options
 "SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 Configurar superposición de Shorts";
@@ -153,7 +153,7 @@
 
 
 "ENABLE_FLEX" = "Activar FLEX";
-"ENABLE_FLEX_DESC" = "Habilitar FLEX para depuración (no recomendado). Déjelo desactivado a menos que sepa lo que está haciendo.";
+"ENABLE_FLEX_DESC" = "Al reiniciar YouTube aparece una herramienta flotante para desarrolladores.";
 
 "FIX_GOOGLE_SIGNIN" = "Reparar el inicio de sesión de Google (solo para usuarios de TrollStore)";
 "FIX_GOOGLE_SIGNIN_DESC" = "Active esta opción solo cuando no pueda iniciar sesión con su cuenta de Google y la aplicación se instaló a través de TrollStore. Si puede iniciar sesión normalmente, manténgala desactivada. Es necesario reiniciar la aplicación.";
@@ -163,7 +163,7 @@
 
 "SUPPORT_THE_DEVELOPERS_DESC" = "MiRO92, PoomSmart, level3tjg, BandarHL, julioverne & Galactic-dev";
 "COPY_SETTINGS" = "Copiar Ajustes";
-"COPY_SETTINGS_DESC" = "Copiar Ajustes actuales al Portapapeles";
+"COPY_SETTINGS_DESC" = "Copia tus ajustes personalizados al portapapeles.";
 "PASTE_SETTINGS" = "Pegar Ajustes";
 "PASTE_SETTINGS_DESC" = "Pegar Ajustes desde el Portapapeles y aplicar";
 "EXPORT_SETTINGS" = "Exportar Ajustes";
@@ -311,7 +311,7 @@
 "YTNOMODERNUI" = "Enable Specific UI Related Options (YTNoModernUI)";
 "YTNOMODERNUI_DESC" = "This will specifically enable other options to make the app look and feel less-modern. App restart is required.";
 "ENABLE_APP_VERSION_SPOOFER" = "Enable App Version Spoofer";
-"ENABLE_APP_VERSION_SPOOFER_DESC" = "Enable this to use the Version Spoofer and select your preferred version below. App restart is required.";
+"ENABLE_APP_VERSION_SPOOFER_DESC" = "Hace que YouTube indique una versión distinta de la aplicación.";
 "VERSION_SPOOFER_SELECTOR" = "Version spoofer selector";
 
 "ADBLOCK_WORKAROUND_LITE" = "AdBlock Workaround (Lite)";
@@ -322,7 +322,7 @@
 "ADBLOCK_WORKAROUND_DESC" = "Uses stronger adblocking code.";
 
 "FIX_PLAYBACK_ISSUES" = "Fix playback issues";
-"FIX_PLAYBACK_ISSUES_DESC" = "Automatically recovers playback when a video stops or errors out mid-playback (e.g. after about a minute). Recommended for everyone.";
+"FIX_PLAYBACK_ISSUES_DESC" = "Reintenta la reproducción automáticamente tras ciertos errores.";
 "FAKE_PREMIUM" = "Fake Premium";
 "FAKE_PREMIUM_DESC" = "Uses Premium logo and creates fake buttons in the You tab.";
 "FAKE_PREMIUM_WARNING" = "The *You* Tab doesn't exist in v%@, fake buttons will not be created.\nBut the *Fake Premium Logo* will still work.";

@@ -44,7 +44,7 @@
 "DISABLE_DOUBLE_TAP_TO_SEEK_DESC" = "ダブルタップシークを無効にします。";
 
 "SNAP_TO_CHAPTER" = "チャプターに合わせてのスクラブを無効化";
-"SNAP_TO_CHAPTER_DESC" = "動画を飛ばす際にチャプターに沿ってスクラブされるのを無効にします。";
+"SNAP_TO_CHAPTER_DESC" = "チャプターの境界に吸い付かず、好きな位置に移動できます。";
 
 "PINCH_TO_ZOOM" = "ピンチで拡大を無効化";
 "PINCH_TO_ZOOM_DESC" = "動画をピンチして拡大する機能を無効化します。";
@@ -86,7 +86,7 @@
 "HIDE_CHANNEL_WATERMARK_DESC" = "";
 
 "HIDE_PREVIOUS_AND_NEXT_BUTTON" = "前の動画に戻る / 次の動画に進むボタンを非表示";
-"HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "プレイリストを含む全ての動画から非表示にします。";
+"HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "再生リストでもこのボタンを非表示にします。";
 
 "REPLACE_PREVIOUS_NEXT_BUTTON" = "早送り/巻き戻しボタンに置換";
 "REPLACE_PREVIOUS_NEXT_BUTTON_DESC" = "前の動画に戻る/次の動画に進むボタンを早送り/巻き戻しボタンに置き換えます。";
@@ -98,7 +98,7 @@
 "HIDE_HOVER_CARD_DESC" = "動画のエンドスクリーンを非表示にします。";
 
 "HIDE_RIGHT_PANEL" = "全画面表示時の右側パネルを非表示";
-"HIDE_RIGHT_PANEL_DESC" = "全画面表示で、右パネル(概要欄やチャットなど)を非表示にします。";
+"HIDE_RIGHT_PANEL_DESC" = "コメントやチャットも含まれます。";
 
 // Shorts controls overlay options
 "SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 ショートのオーバーレイ設定";
@@ -153,7 +153,7 @@
 
 
 "ENABLE_FLEX" = "FLEX を有効化";
-"ENABLE_FLEX_DESC" = "デバッグ用の FLEX を有効にします。";
+"ENABLE_FLEX_DESC" = "YouTube を再起動すると、開発者ツールが画面に重ねて表示されます。";
 
 "FIX_GOOGLE_SIGNIN" = "Google のログインを修正 (TrollStoreユーザーのみ)";
 "FIX_GOOGLE_SIGNIN_DESC" = "Google アカウントでログインできず、かつアプリが TrollStore 経由でインストールした場合にのみ、このオプションを有効にしてください。正常にログインできる場合は、無効のままにしてください。アプリの再起動が必要です。";
@@ -163,7 +163,7 @@
 
 "SUPPORT_THE_DEVELOPERS_DESC" = "MiRO92, PoomSmart, level3tjg, BandarHL, julioverne & Galactic-dev";
 "COPY_SETTINGS" = "設定をコピー";
-"COPY_SETTINGS_DESC" = "現在のすべての設定をクリップボードにコピーします。";
+"COPY_SETTINGS_DESC" = "変更した設定をクリップボードにコピーします。";
 "PASTE_SETTINGS" = "設定を貼り付け";
 "PASTE_SETTINGS_DESC" = "クリップボードから設定を貼り付けて適用します。";
 "EXPORT_SETTINGS" = "設定をエクスポート";
@@ -311,7 +311,7 @@
 "YTNOMODERNUI" = "特定の UI 関連オプションを有効化 (YTNoModernUI)";
 "YTNOMODERNUI_DESC" = "アプリの外観や操作感を昔の雰囲気にすることができます。アプリの再起動が必要です。";
 "ENABLE_APP_VERSION_SPOOFER" = "アプリのバージョン偽装を有効化";
-"ENABLE_APP_VERSION_SPOOFER_DESC" = "バージョン偽装を使用し、以下から偽装したいバージョンを選択します。アプリの再起動が必要です。";
+"ENABLE_APP_VERSION_SPOOFER_DESC" = "YouTube が通知するアプリのバージョンを変更します。";
 "VERSION_SPOOFER_SELECTOR" = "偽装するバージョンを選択";
 
 "ADBLOCK_WORKAROUND_LITE" = "AdBlock 回避策 (Lite)";
@@ -322,7 +322,7 @@
 "ADBLOCK_WORKAROUND_DESC" = "より強力な広告ブロックコードを使用します。";
 
 "FIX_PLAYBACK_ISSUES" = "再生時の問題を修正";
-"FIX_PLAYBACK_ISSUES_DESC" = "YouTube 独自の Ham プレーヤーの代わりに Apple の標準プレーヤーを使用することで、再生中に動画が止まり、ロードアイコンが回り続ける問題を修正します。これを有効にすると、VP9 および AV1 は無効になります。";
+"FIX_PLAYBACK_ISSUES_DESC" = "一部のエラーが発生したときに、自動で再生をやり直します。";
 "FAKE_PREMIUM" = "偽の YouTube Premium";
 "FAKE_PREMIUM_DESC" = "YouTube プレミアムロゴを使用し、[マイページ] タブに偽のボタンを作成します。";
 "FAKE_PREMIUM_WARNING" = "YouTube v%@ には [マイページ] タブが存在しないため、偽の YouTube Premium ボタンは作成されません。\nただし、「偽の YouTube Premium ロゴ」は引き続き機能します。";

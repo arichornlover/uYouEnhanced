@@ -44,7 +44,7 @@
 "DISABLE_DOUBLE_TAP_TO_SEEK_DESC" = "Prevent double-tapping the video from skipping forward or backward.";
 
 "SNAP_TO_CHAPTER" = "Bölüme otomatik geçmeyi devre dışı bırak";
-"SNAP_TO_CHAPTER_DESC" = "Videoları ararken otomatik olarak bölüme geçmeyi devre dışı bırakır";
+"SNAP_TO_CHAPTER_DESC" = "Bölüm işaretlerine atlamadan istediğiniz yere sarın.";
 
 "PINCH_TO_ZOOM" = "Sıkıştırarak yakınlaştırmayı devre dışı bırak";
 "PINCH_TO_ZOOM_DESC" = "Prevent zooming the video with a pinch gesture. App restart is required.";
@@ -86,7 +86,7 @@
 "HIDE_CHANNEL_WATERMARK_DESC" = "";
 
 "HIDE_PREVIOUS_AND_NEXT_BUTTON" = "Önceki ve sonraki düğmeleri gizle";
-"HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "Tüm videolarda, çalma listeleri dahil, gizler";
+"HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "Bu düğmeleri oynatma listelerinde de gizler.";
 
 "REPLACE_PREVIOUS_NEXT_BUTTON" = "Hızlı ileri ve geri sarma düğmelerini kullan";
 "REPLACE_PREVIOUS_NEXT_BUTTON_DESC" = "Önceki ve sonraki düğmelerini hızlı ileri ve geri sarma ile değiştirir";
@@ -98,7 +98,7 @@
 "HIDE_HOVER_CARD_DESC" = "Videoların son ekranlarını gizler";
 
 "HIDE_RIGHT_PANEL" = "Tam ekranda etkileşim panellerini gizle";
-"HIDE_RIGHT_PANEL_DESC" = "Manzara modunda sağ panelleri (ör. yorumlar, canlı sohbet, vb.) gizler";
+"HIDE_RIGHT_PANEL_DESC" = "Yorumlar ve canlı sohbet de dahildir.";
 
 // Shorts controls overlay options
 "SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 Shorts kontrolleri kaplama seçenekleri";
@@ -153,7 +153,7 @@
 
 
 "ENABLE_FLEX" = "FLEX'i etkinleştir";
-"ENABLE_FLEX_DESC" = "Hata ayıklama için FLEX'i etkinleştirir";
+"ENABLE_FLEX_DESC" = "YouTube yeniden başlatıldığında ekranda yüzen bir geliştirici aracı görünür.";
 
 "FIX_GOOGLE_SIGNIN" = "Google Girişini Düzelt (yalnızca TrollStore kullanıcıları için)";
 "FIX_GOOGLE_SIGNIN_DESC" = "Google hesabınızla giriş yapamıyorsanız ve uygulama TrollStore üzerinden yüklendiyse bu seçeneği açın. Normal giriş yapabiliyorsanız, kapalı tutun. Uygulama yeniden başlatılması gereklidir.";
@@ -163,7 +163,7 @@
 
 "SUPPORT_THE_DEVELOPERS_DESC" = "MiRO92, PoomSmart, level3tjg, BandarHL, julioverne & Galactic-dev";
 "COPY_SETTINGS" = "Ayarları Kopyala";
-"COPY_SETTINGS_DESC" = "Tüm mevcut ayarları panoya kopyala";
+"COPY_SETTINGS_DESC" = "Özelleştirdiğiniz ayarları panoya kopyalar.";
 "PASTE_SETTINGS" = "Ayarları Yapıştır";
 "PASTE_SETTINGS_DESC" = "Panodaki ayarları yapıştır ve uygula";
 "EXPORT_SETTINGS" = "Ayarları Dışa Aktar";
@@ -311,7 +311,7 @@
 "YTNOMODERNUI" = "Belirli UI İlgili Seçenekleri Etkinleştir (YTNoModernUI)";
 "YTNOMODERNUI_DESC" = "Uygulamanın modern görünümünü azaltmak için diğer seçenekleri belirli olarak etkinleştirir. Uygulama yeniden başlatılması gereklidir.";
 "ENABLE_APP_VERSION_SPOOFER" = "Uygulama Sürüm Sahtekarını Etkinleştir";
-"ENABLE_APP_VERSION_SPOOFER_DESC" = "Uygulama Sürüm Sahtekarını etkinleştirerek tercih ettiğiniz sürümü seçmenizi sağlar. Uygulama yeniden başlatılması gereklidir.";
+"ENABLE_APP_VERSION_SPOOFER_DESC" = "YouTube’un farklı bir uygulama sürümü bildirmesini sağlar.";
 "VERSION_SPOOFER_SELECTOR" = "Sürüm sahtekarını seçici";
 
 "ADBLOCK_WORKAROUND_LITE" = "Reklam Engelleme Çözümü (Hafif)";
@@ -322,7 +322,7 @@
 "ADBLOCK_WORKAROUND_DESC" = "Daha güçlü reklam engelleme kodu kullanır.";
 
 "FIX_PLAYBACK_ISSUES" = "Fix playback issues";
-"FIX_PLAYBACK_ISSUES_DESC" = "Automatically recovers playback when a video stops or errors out mid-playback (e.g. after about a minute). Recommended for everyone.";
+"FIX_PLAYBACK_ISSUES_DESC" = "Bazı hatalardan sonra otomatik olarak yeniden oynatmayı dener.";
 "FAKE_PREMIUM" = "Sahte Premium";
 "FAKE_PREMIUM_DESC" = "Premium logosunu kullanır ve You sekmesinde sahte düğmeler oluşturur.";
 "FAKE_PREMIUM_WARNING" = "You sekmesi v%@ 'de mevcut değil, sahte düğmeler oluşturulmayacak.\nAncak, *Sahte Premium Logosu* hala çalışacaktır.";

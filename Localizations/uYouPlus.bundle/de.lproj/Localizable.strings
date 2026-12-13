@@ -44,7 +44,7 @@
 "DISABLE_DOUBLE_TAP_TO_SEEK_DESC" = "";
 
 "SNAP_TO_CHAPTER" = "Nicht an Kapitelgrenzen einrasten";
-"SNAP_TO_CHAPTER_DESC" = "";
+"SNAP_TO_CHAPTER_DESC" = "Beim Spulen springt die Wiedergabe nicht zum Kapitelanfang.";
 
 "PINCH_TO_ZOOM" = "Zoomen mit zwei Fingern deaktivieren";
 "PINCH_TO_ZOOM_DESC" = "";
@@ -86,7 +86,7 @@
 "HIDE_CHANNEL_WATERMARK_DESC" = "";
 
 "HIDE_PREVIOUS_AND_NEXT_BUTTON" = "Vor und Zurück ausblenden";
-"HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "";
+"HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "Blendet die Tasten auch in Playlists aus.";
 
 "REPLACE_PREVIOUS_NEXT_BUTTON" = "Vor- und Zurücktasten ersetzen";
 "REPLACE_PREVIOUS_NEXT_BUTTON_DESC" = "Tasten zum Vor- und Zurückspringen zwischen Videos durch Vor- und Zurückspultasten ersetzen. App-Neustart erforderlich!";
@@ -98,7 +98,7 @@
 "HIDE_HOVER_CARD_DESC" = "";
 
 "HIDE_RIGHT_PANEL" = "Seitenleisten im Vollbild ausblenden";
-"HIDE_RIGHT_PANEL_DESC" = "";
+"HIDE_RIGHT_PANEL_DESC" = "Betrifft auch Kommentare und Livechat.";
 
 // Shorts controls overlay options
 "SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 Shorts Controls Overlay-Optionen";
@@ -153,7 +153,7 @@
 
 
 "ENABLE_FLEX" = "FLEX aktivieren";
-"ENABLE_FLEX_DESC" = "";
+"ENABLE_FLEX_DESC" = "Nach dem Neustart von YouTube erscheint ein schwebendes Entwicklertool.";
 
 "FIX_GOOGLE_SIGNIN" = "Google-Anmeldung reparieren (nur für TrollStore-Benutzer!)";
 "FIX_GOOGLE_SIGNIN_DESC" = "Aktiviere diese Option nur, wenn Sie sich nicht mit Ihrem Google-Account anmelden können und die App über TrollStore installiert wurde. Wenn Sie sich normal anmelden können, halte diese Option deaktiviert! App-Neustart erforderlich!";
@@ -163,7 +163,7 @@
 
 "SUPPORT_THE_DEVELOPERS_DESC" = "MiRO92, PoomSmart, level3tjg, BandarHL, julioverne & Galactic-dev";
 "COPY_SETTINGS" = "Einstellungen kopieren";
-"COPY_SETTINGS_DESC" = "";
+"COPY_SETTINGS_DESC" = "Kopiert deine geänderten Einstellungen in die Zwischenablage.";
 "PASTE_SETTINGS" = "Einstellungen einfügen";
 "PASTE_SETTINGS_DESC" = "";
 "EXPORT_SETTINGS" = "Export Settings";
@@ -311,7 +311,7 @@
 "YTNOMODERNUI" = "Enable Specific UI Related Options (YTNoModernUI)";
 "YTNOMODERNUI_DESC" = "This will specifically enable other options to make the app look and feel less-modern. App restart is required.";
 "ENABLE_APP_VERSION_SPOOFER" = "YouTube-Version überschreiben";
-"ENABLE_APP_VERSION_SPOOFER_DESC" = "";
+"ENABLE_APP_VERSION_SPOOFER_DESC" = "YouTube meldet eine andere App-Version.";
 "VERSION_SPOOFER_SELECTOR" = "YouTube-Version";
 
 "ADBLOCK_WORKAROUND_LITE" = "Werbefilter (leicht)";
@@ -322,7 +322,7 @@
 "ADBLOCK_WORKAROUND_DESC" = "";
 
 "FIX_PLAYBACK_ISSUES" = "Stockende Wiedergabe fortsetzen";
-"FIX_PLAYBACK_ISSUES_DESC" = "";
+"FIX_PLAYBACK_ISSUES_DESC" = "Versucht bei bestimmten Fehlern automatisch, die Wiedergabe fortzusetzen.";
 "FAKE_PREMIUM" = "Premium-Logo verwenden";
 "FAKE_PREMIUM_DESC" = "Ändert das Logo und den Tab „Mein YouTube“. Die Logoanimation wird deaktiviert. Keine Premium-Vorteile.";
 "FAKE_PREMIUM_WARNING" = "The *You* Tab doesn't exist in v%@, fake buttons will not be created.\nBut the *Fake Premium Logo* will still work.";

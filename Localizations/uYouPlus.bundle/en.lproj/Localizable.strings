@@ -44,7 +44,7 @@
 "DISABLE_DOUBLE_TAP_TO_SEEK_DESC" = "";
 
 "SNAP_TO_CHAPTER" = "Disable chapter snapping";
-"SNAP_TO_CHAPTER_DESC" = "";
+"SNAP_TO_CHAPTER_DESC" = "Seek freely without snapping to chapter markers.";
 
 "FORCE_ORIGINAL_AUDIO_TRACK" = "Use original audio";
 "FORCE_ORIGINAL_AUDIO_TRACK_DESC" = "Prefer the original track when a dub is available.";
@@ -89,7 +89,7 @@
 "HIDE_CHANNEL_WATERMARK_DESC" = "";
 
 "HIDE_PREVIOUS_AND_NEXT_BUTTON" = "Hide previous and next";
-"HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "";
+"HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "Also hides these buttons in playlists.";
 
 "REPLACE_PREVIOUS_NEXT_BUTTON" = "Use fast forward and rewind buttons";
 "REPLACE_PREVIOUS_NEXT_BUTTON_DESC" = "Replaces previous and next buttons with fast forward and rewind";
@@ -101,7 +101,7 @@
 "HIDE_HOVER_CARD_DESC" = "";
 
 "HIDE_RIGHT_PANEL" = "Hide fullscreen side panels";
-"HIDE_RIGHT_PANEL_DESC" = "";
+"HIDE_RIGHT_PANEL_DESC" = "Includes comments and live chat.";
 
 // Shorts controls overlay options
 "SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 Shorts controls overlay options";
@@ -156,7 +156,7 @@
 
 
 "ENABLE_FLEX" = "Enable FLEX";
-"ENABLE_FLEX_DESC" = "";
+"ENABLE_FLEX_DESC" = "Shows a floating developer tool after restarting YouTube.";
 
 "FIX_GOOGLE_SIGNIN" = "Fix Google Sign in (for TrollStore user only)";
 "FIX_GOOGLE_SIGNIN_DESC" = "Only turn on this option when you can't sign in with your Google account and the app was installed via TrollStore. If you can log in normally, keep it disabled. App restart is required.";
@@ -166,7 +166,7 @@
 
 "SUPPORT_THE_DEVELOPERS_DESC" = "MiRO92, PoomSmart, level3tjg, BandarHL, julioverne & Galactic-dev";
 "COPY_SETTINGS" = "Copy settings";
-"COPY_SETTINGS_DESC" = "";
+"COPY_SETTINGS_DESC" = "Copies your customized settings to the clipboard.";
 "PASTE_SETTINGS" = "Paste settings";
 "PASTE_SETTINGS_DESC" = "";
 "EXPORT_SETTINGS" = "Export Settings";
@@ -310,7 +310,7 @@
 "YTNOMODERNUI" = "Enable Specific UI Related Options (YTNoModernUI)";
 "YTNOMODERNUI_DESC" = "This will specifically enable other options to make the app look and feel less-modern. App restart is required.";
 "ENABLE_APP_VERSION_SPOOFER" = "Override YouTube version";
-"ENABLE_APP_VERSION_SPOOFER_DESC" = "";
+"ENABLE_APP_VERSION_SPOOFER_DESC" = "Makes YouTube report a different app version.";
 "VERSION_SPOOFER_SELECTOR" = "YouTube version";
 
 "ADBLOCK_WORKAROUND_LITE" = "Ad blocking workaround (lite)";
@@ -321,7 +321,7 @@
 "ADBLOCK_WORKAROUND_DESC" = "Uses a stronger ad filter.";
 
 "FIX_PLAYBACK_ISSUES" = "Recover stalled playback";
-"FIX_PLAYBACK_ISSUES_DESC" = "";
+"FIX_PLAYBACK_ISSUES_DESC" = "Automatically retries playback after certain errors.";
 "FAKE_PREMIUM" = "Use Premium branding";
 "FAKE_PREMIUM_DESC" = "Changes the logo and You tab, and disables the logo animation. No Premium benefits are added.";
 "FAKE_PREMIUM_WARNING" = "The *You* Tab doesn't exist in v%@, fake buttons will not be created.\nBut the *Fake Premium Logo* will still work.";
