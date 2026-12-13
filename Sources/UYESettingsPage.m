@@ -36,28 +36,29 @@ static char UYEPageKey;
            action:(BOOL (^)(YTSettingsCell *, BOOL))action {
     Class itemClass = NSClassFromString(@"YTSettingsSectionItem");
     BOOL on = [[NSUserDefaults standardUserDefaults] boolForKey:key];
+    // YouTube updates the visible cell but reuses the original models when
+    // reopening a page or repeating a search. Keep both in sync on success.
+    __block __weak YTSettingsSectionItem *pageRow;
+    __block __weak YTSettingsSectionItem *searchRow;
+    BOOL (^toggle)(YTSettingsCell *, BOOL) = ^BOOL(YTSettingsCell *cell, BOOL enabled) {
+        if (!action(cell, enabled)) return NO;
+        pageRow.on = enabled;
+        searchRow.on = enabled;
+        return YES;
+    };
     YTSettingsSectionItem *item = [itemClass switchItemWithTitle:title titleDescription:description
-        accessibilityIdentifier:nil switchOn:on switchBlock:action settingItemId:0];
+        accessibilityIdentifier:nil switchOn:on switchBlock:toggle settingItemId:0];
+    pageRow = item;
     objc_setAssociatedObject(item, &UYEPreferenceKey, key, OBJC_ASSOCIATION_COPY_NONATOMIC);
     if (!self.searchFormat) {
         [self addItem:item];
         return;
     }
 
-    // Only the compact groups need a second label. Both rows edit the same preference.
     NSString *fullTitle = [NSString stringWithFormat:self.searchFormat, title];
     YTSettingsSectionItem *result = [itemClass switchItemWithTitle:fullTitle titleDescription:self.note
-        accessibilityIdentifier:nil switchOn:on switchBlock:^BOOL(YTSettingsCell *cell, BOOL enabled) {
-            if (!action(cell, enabled)) return NO;
-            item.on = enabled;
-            return YES;
-        } settingItemId:0];
-    __weak YTSettingsSectionItem *weakResult = result;
-    item.switchBlock = ^BOOL(YTSettingsCell *cell, BOOL enabled) {
-        if (!action(cell, enabled)) return NO;
-        weakResult.on = enabled;
-        return YES;
-    };
+        accessibilityIdentifier:nil switchOn:on switchBlock:toggle settingItemId:0];
+    searchRow = result;
     [self.items addObject:item];
     [self.searchItems addObject:result];
 }
@@ -88,7 +89,6 @@ static char UYEPageKey;
         }
     }
 }
-
 
 + (instancetype)pageWithTitle:(NSString *)title subtitle:(NSString *)subtitle icon:(YTIcon)icon {
     UYESettingsPage *page = [self new];
