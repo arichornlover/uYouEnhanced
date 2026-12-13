@@ -340,6 +340,9 @@
 
 "HIDE_UPCOMING_STREAMS" = "Hide Upcoming Streams";
 "HIDE_UPCOMING_STREAMS_DESC" = "Hides upcoming streams and premieres from feeds. App restart is required.";
+
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "Replace Thumbnails with Still Frames";
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "Shows an auto-generated still frame from the video instead of the creator's thumbnail in feeds and video lists. Helps avoid clickbait. App restart is required.";
 "HIDE_HEADER_LINKS_UNDER_PROFILE" = "Hide Header Links under channel profile";
 "HIDE_HEADER_LINKS_UNDER_PROFILE_DESC" = "Hides the Header Links under any channel profile.";
 "AUTO_HIDE_HOME_INDICATOR" = "Auto-Hide Home Indicator";

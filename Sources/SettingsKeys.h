@@ -41,6 +41,7 @@ static NSArray * const UYETweakSettingKeys = @[
     kFlex, kGoogleSigninFix,
     kHideWatchMoreShorts,
     kHideUpcomingStreams,
+    kReplaceThumbnailsWithStillFrames,
     kFloatyPivotBar,
     @"showedWelcomeVC",
 ];
