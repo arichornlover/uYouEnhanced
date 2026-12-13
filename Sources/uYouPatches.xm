@@ -207,13 +207,30 @@ static void refreshUYouAppearance() {
 - (void)beginEnlargeAnimation {}
 %end
 
+// uYou's stock dialogs start with "uYou\n"; the recreated Shorts download
+// sheet starts with "uYouEnhanced\n". Both need the same icon and spacing fix.
+static BOOL UYUDialogTitleHasUYouHeader(NSString *text) {
+    return [text containsString:@"uYou\n"] || [text containsString:@"uYouEnhanced\n"];
+}
+
+static NSString *UYUDialogTitleWithExtraSpacing(NSString *text) {
+    if (!text.length) return text;
+    for (NSString *prefix in @[@"uYouEnhanced\n", @"uYou\n"]) {
+        NSString *spaced = [prefix stringByAppendingString:@"\n"];
+        if ([text containsString:prefix] && ![text containsString:spaced]) {
+            text = [text stringByReplacingOccurrencesOfString:prefix withString:spaced];
+        }
+    }
+    return text;
+}
+
 // Fix uYou download dialog image + label spacing
 %hook GOODialogView
 - (id)imageView {
     UIImageView *imageView = %orig;
     UILabel *dialogTitleLabel = nil;
     @try { dialogTitleLabel = [self valueForKey:@"titleLabel"]; } @catch (NSException *e) {}
-    if ([dialogTitleLabel.text containsString:@"uYou\n"]) {
+    if (UYUDialogTitleHasUYouHeader(dialogTitleLabel.text)) {
         // Load icon_clipped.png from uYouBundle.bundle
         NSString *bundlePath = [[NSBundle mainBundle] pathForResource:@"uYouBundle" ofType:@"bundle"];
         NSBundle *bundle = [NSBundle bundleWithPath:bundlePath];
@@ -233,10 +250,8 @@ static void refreshUYouAppearance() {
 // Increase space between uYou label and video title
 - (id)titleLabel {
     UILabel *titleLabel = %orig;
-    if ([titleLabel.text containsString:@"uYou\n"] &&
-        ![titleLabel.text containsString:@"uYou\n\n"]
-    ) {
-        NSString *text = [titleLabel.text stringByReplacingOccurrencesOfString:@"uYou\n" withString:@"uYou\n\n"];
+    NSString *text = UYUDialogTitleWithExtraSpacing(titleLabel.text);
+    if (![text isEqualToString:titleLabel.text]) {
         [titleLabel setText:text];
     }
     return titleLabel;

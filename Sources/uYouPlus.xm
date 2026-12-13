@@ -469,7 +469,8 @@ static NSString *UYTReelVideoID(id reel) {
     return nil;
 }
 // The Shorts quality sheet mirrors uYou 3.0.4's action sheet: the title is
-// "uYou\n<video title>", every adaptive video format is one row titled
+// "uYouEnhanced\n<video title>" so the recreated download button identifies the
+// uYouEnhanced build, every adaptive video format is one row titled
 // "<qualityLabel> (<container>)" and the last row is "Audio Only (<container>)".
 // The selected row is turned back into a RequestItem and handed to uYou's own
 // downloader, with the resolved URLs seeded into UYTDownloadPipeline so its
@@ -799,7 +800,7 @@ static void UYTShortsPresentQualitySheet(NSString *videoID,
                                audio, nil, YES);
     };
 
-    NSString *sheetTitle = [NSString stringWithFormat:@"uYou\n%@",
+    NSString *sheetTitle = [NSString stringWithFormat:@"uYouEnhanced\n%@",
                             title.length ? title : videoID];
 
     Class sheetClass = NSClassFromString(@"YTActionSheetController");
