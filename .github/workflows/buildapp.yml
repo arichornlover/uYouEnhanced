@@ -125,6 +125,11 @@ on:
         default: true
         required: false
         type: boolean
+      YTClassicVideoQuality:
+        description: "YTClassicVideoQuality: classic video quality menu"
+        default: true
+        required: false
+        type: boolean
       FLEX:
         description: "FLEX: inspects the app, for developers"
         default: true
