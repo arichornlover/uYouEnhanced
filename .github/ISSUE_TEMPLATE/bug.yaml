@@ -140,6 +140,7 @@ body:
     - label: YTweaks (Enabled by default)
     - label: YTABConfig (Enabled by default)
     - label: YTIcons (Enabled by default)
+    - label: YTClassicVideoQuality (Enabled by default)
     - label: FLEX (Enabled by default)
 
 - type: dropdown
