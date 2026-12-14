@@ -1743,4 +1743,9 @@ static void UYUApplyUYouPivotItem(id bar, id renderer) {
         [engagementClass instancesRespondToSelector:@selector(setRelatedVideosVisible:)]) {
         %init(gYouFullscreenEngagementSetters);
     }
+
+    // Initialize thumbnail camera roll fix (Issue #87)
+    if (%c(DownloadsManager)) {
+        %init(gYouThumbnailFixes);
+    }
 }
