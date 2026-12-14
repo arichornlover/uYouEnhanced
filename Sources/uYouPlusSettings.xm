@@ -460,31 +460,21 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
             }
         }
         selectBlock:^BOOL (YTSettingsCell *cell, NSUInteger arg1) {
-            if (contrastMode() == 0) {
-                Class YTVersionUtilsClass = %c(YTVersionUtils);
-                NSString *appVersion = [YTVersionUtilsClass performSelector:@selector(appVersion)];
-                UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Incompatible YouTube Version" message:[NSString stringWithFormat:@"LowContrastMode is only available for app versions v19.01.1-v20.33.2. You are using v%@. Enable anyway?", appVersion] preferredStyle:UIAlertControllerStyleAlert];
-                UIAlertAction *okAction = [UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil];
-                [alert addAction:okAction];
-                [UYEPresenter(settingsViewController) presentViewController:alert animated:YES completion:nil];
-                return NO;
-            } else {
-                NSArray <YTSettingsSectionItem *> *rows = @[
-                    [YTSettingsSectionItemClass checkmarkItemWithTitle:LOC(@"DEFAULT") titleDescription:nil selectBlock:^BOOL (YTSettingsCell *cell, NSUInteger arg1) {
-                        [[NSUserDefaults standardUserDefaults] setInteger:0 forKey:@"lcm"];
-                        [UYESettingsPage reloadSettings:settingsViewController];
-                        return YES;
-                    }],
-                    [YTSettingsSectionItemClass checkmarkItemWithTitle:LOC(@"CUSTOM_COLOR") titleDescription:nil selectBlock:^BOOL (YTSettingsCell *cell, NSUInteger arg1) {
-                        [[NSUserDefaults standardUserDefaults] setInteger:1 forKey:@"lcm"];
-                        [UYESettingsPage reloadSettings:settingsViewController];
-                        return YES;
-                    }]
-                ];
-                YTSettingsPickerViewController *picker = [[%c(YTSettingsPickerViewController) alloc] initWithNavTitle:LOC(@"LOW_CONTRAST_MODE_SELECTOR") pickerSectionTitle:nil rows:rows selectedItemIndex:contrastMode() parentResponder:[self parentResponder]];
-                [settingsViewController pushViewController:picker];
-                return YES;
-            }
+            NSArray <YTSettingsSectionItem *> *rows = @[
+                [YTSettingsSectionItemClass checkmarkItemWithTitle:LOC(@"DEFAULT") titleDescription:nil selectBlock:^BOOL (YTSettingsCell *cell, NSUInteger arg1) {
+                    [[NSUserDefaults standardUserDefaults] setInteger:0 forKey:@"lcm"];
+                    [UYESettingsPage reloadSettings:settingsViewController];
+                    return YES;
+                }],
+                [YTSettingsSectionItemClass checkmarkItemWithTitle:LOC(@"CUSTOM_COLOR") titleDescription:nil selectBlock:^BOOL (YTSettingsCell *cell, NSUInteger arg1) {
+                    [[NSUserDefaults standardUserDefaults] setInteger:1 forKey:@"lcm"];
+                    [UYESettingsPage reloadSettings:settingsViewController];
+                    return YES;
+                }]
+            ];
+            YTSettingsPickerViewController *picker = [[%c(YTSettingsPickerViewController) alloc] initWithNavTitle:LOC(@"LOW_CONTRAST_MODE_SELECTOR") pickerSectionTitle:nil rows:rows selectedItemIndex:contrastMode() parentResponder:[self parentResponder]];
+            [settingsViewController pushViewController:picker];
+            return YES;
         }
     ];
 
@@ -1007,56 +997,13 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
         LOC(@"LOW_CONTRAST_MODE_DESC"),
         kLowContrastMode,
         ({
-            if (enable) {
-                if (@available(iOS 16.0, *)) {
-                } else {
-                    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Outdated iOS Version" message:@"LowContrastMode is designed for iOS 16 or higher. You are running an older iOS version. Enable anyway?" preferredStyle:UIAlertControllerStyleAlert];
-                    UIAlertAction *okAction = [UIAlertAction actionWithTitle:@"Enable" style:UIAlertActionStyleDefault handler:^(UIAlertAction * _Nonnull action) {
-                        [[NSUserDefaults standardUserDefaults] setBool:enable forKey:kLowContrastMode];
-                        [UYESettingsPage reloadSettings:settingsViewController];
-                        SHOW_RELAUNCH_YT_SNACKBAR;
-                    }];
-                    UIAlertAction *cancelAction = [UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil];
-                    [alert addAction:okAction];
-                    [alert addAction:cancelAction];
-                    [UYEPresenter(settingsViewController) presentViewController:alert animated:YES completion:nil];
-                    return NO;
-                }
-                Class YTVersionUtilsClass = %c(YTVersionUtils);
-                NSString *appVersion = [YTVersionUtilsClass performSelector:@selector(appVersion)];
-                NSComparisonResult result1 = [appVersion compare:@"19.01.1" options:NSNumericSearch];
-                NSComparisonResult result2 = [appVersion compare:@"20.33.2" options:NSNumericSearch];
-                if (result1 == NSOrderedAscending) {
-                    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Discontinued YouTube Version" message:[NSString stringWithFormat:@"You are using v%@, a discontinued version of YouTube that may not work with LowContrastMode. Supported versions are v19.01.1-v20.33.2. Enable anyway?", appVersion] preferredStyle:UIAlertControllerStyleAlert];
-                    UIAlertAction *okAction = [UIAlertAction actionWithTitle:@"Enable" style:UIAlertActionStyleDefault handler:^(UIAlertAction * _Nonnull action) {
-                        [[NSUserDefaults standardUserDefaults] setBool:enable forKey:kLowContrastMode];
-                        [UYESettingsPage reloadSettings:settingsViewController];
-                        SHOW_RELAUNCH_YT_SNACKBAR;
-                    }];
-                    UIAlertAction *cancelAction = [UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil];
-                    [alert addAction:okAction];
-                    [alert addAction:cancelAction];
-                    [UYEPresenter(settingsViewController) presentViewController:alert animated:YES completion:nil];
-                    return NO;
-                } else if (result2 == NSOrderedDescending) {
-                    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Incompatible YouTube Version" message:[NSString stringWithFormat:@"LowContrastMode is only available for app versions v19.01.1-v20.33.2. You are using v%@. Enable anyway?", appVersion] preferredStyle:UIAlertControllerStyleAlert];
-                    UIAlertAction *okAction = [UIAlertAction actionWithTitle:@"Enable" style:UIAlertActionStyleDefault handler:^(UIAlertAction * _Nonnull action) {
-                        [[NSUserDefaults standardUserDefaults] setBool:enable forKey:kLowContrastMode];
-                        [UYESettingsPage reloadSettings:settingsViewController];
-                        SHOW_RELAUNCH_YT_SNACKBAR;
-                    }];
-                    UIAlertAction *cancelAction = [UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil];
-                    [alert addAction:okAction];
-                    [alert addAction:cancelAction];
-                    [UYEPresenter(settingsViewController) presentViewController:alert animated:YES completion:nil];
-                    return NO;
-                } else if (UIScreen.mainScreen.traitCollection.userInterfaceStyle != UIUserInterfaceStyleDark) {
-                    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Light Mode Detected" message:@"LowContrastMode is only designed for Dark Mode in mind. Please enable Dark Mode to be able to use LowContrastMode." preferredStyle:UIAlertControllerStyleAlert];
-                    UIAlertAction *okAction = [UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil];
-                    [alert addAction:okAction];
-                    [UYEPresenter(settingsViewController) presentViewController:alert animated:YES completion:nil];
-                    return NO;
-                }
+            if (enable &&
+                UIScreen.mainScreen.traitCollection.userInterfaceStyle != UIUserInterfaceStyleDark) {
+                UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Light Mode Detected" message:@"LowContrastMode is only designed for Dark Mode in mind. Please enable Dark Mode to be able to use LowContrastMode." preferredStyle:UIAlertControllerStyleAlert];
+                UIAlertAction *okAction = [UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil];
+                [alert addAction:okAction];
+                [UYEPresenter(settingsViewController) presentViewController:alert animated:YES completion:nil];
+                return NO;
             }
             [[NSUserDefaults standardUserDefaults] setBool:enable forKey:kLowContrastMode];
             [UYESettingsPage reloadSettings:settingsViewController];
