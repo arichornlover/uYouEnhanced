@@ -136,6 +136,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# DO NOT switch this back to macos-latest or ARM runners (macos-14/15/26).
+# GitHub's ARM macOS pool currently triggers:
+# "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+# Intel runners cross-compile arm64 iOS IPAs identically and bypass the ARM queue bottleneck.
 jobs:
   build:
     name: Build uYouEnhanced
