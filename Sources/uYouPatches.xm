@@ -208,9 +208,9 @@ static void refreshUYouAppearance() {
 %end
 
 // uYou's stock dialogs start with "uYou\n"; the recreated Shorts download
-// sheet starts with "uYouEnhanced\n". Both need the same icon and spacing fix.
-static BOOL UYUDialogTitleHasUYouHeader(NSString *text) {
-    return [text containsString:@"uYou\n"] || [text containsString:@"uYouEnhanced\n"];
+// sheet starts with "uYouEnhanced\n" and supplies its own header icon.
+static BOOL UYUDialogTitleHasStockUYouHeader(NSString *text) {
+    return [text containsString:@"uYou\n"];
 }
 
 static NSString *UYUDialogTitleWithExtraSpacing(NSString *text) {
@@ -230,7 +230,7 @@ static NSString *UYUDialogTitleWithExtraSpacing(NSString *text) {
     UIImageView *imageView = %orig;
     UILabel *dialogTitleLabel = nil;
     @try { dialogTitleLabel = [self valueForKey:@"titleLabel"]; } @catch (NSException *e) {}
-    if (UYUDialogTitleHasUYouHeader(dialogTitleLabel.text)) {
+    if (UYUDialogTitleHasStockUYouHeader(dialogTitleLabel.text)) {
         // Load icon_clipped.png from uYouBundle.bundle
         NSString *bundlePath = [[NSBundle mainBundle] pathForResource:@"uYouBundle" ofType:@"bundle"];
         NSBundle *bundle = [NSBundle bundleWithPath:bundlePath];

@@ -818,8 +818,20 @@ static void UYTShortsPresentQualitySheet(NSString *videoID,
                     }
                     if ([sheetView respondsToSelector:@selector(imageView)]) {
                         UIImageView *imageView = [sheetView imageView];
-                        imageView.image = UYUUYouGlyphIcon(CGSizeMake(30.0, 30.0),
-                                                           [UIColor labelColor], NO);
+                        UIImage *icon = [UIImage imageNamed:@"UI/uye_settings_24pt.png"
+                                                   inBundle:uYouPlusBundle()
+                              compatibleWithTraitCollection:nil];
+                        if (icon) {
+                            CGSize size = CGSizeMake(30.0, 30.0);
+                            UIGraphicsBeginImageContextWithOptions(size, NO, 0.0);
+                            [icon drawInRect:CGRectMake(0.0, 0.0, size.width, size.height)];
+                            UIImage *resized = UIGraphicsGetImageFromCurrentImageContext();
+                            UIGraphicsEndImageContext();
+                            imageView.image = [resized imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
+                        } else {
+                            imageView.image = UYUUYouGlyphIcon(CGSizeMake(30.0, 30.0),
+                                                               [UIColor labelColor], NO);
+                        }
                         imageView.tintColor = [UIColor labelColor];
                     }
                 }
