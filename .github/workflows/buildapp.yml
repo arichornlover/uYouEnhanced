@@ -1,8 +1,5 @@
 # Original idea by @ISnackable. Thanks to him for handling the hardest parts!
 # https://github.com/ISnackable/YTCubePlus/blob/main/.github/workflows/Build.yml
-#
-# Hosted macOS arm64 runners can be unavailable or fail before any step runs.
-# Keep the build on Intel macOS by default.
 
 name: Build and Release uYouEnhanced
 
@@ -142,7 +139,7 @@ concurrency:
 jobs:
   build:
     name: Build uYouEnhanced
-    runs-on: macos-26-intel
+    runs-on: macos-15
     permissions:
       contents: write
     env:
