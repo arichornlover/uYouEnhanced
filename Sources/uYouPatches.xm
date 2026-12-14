@@ -278,6 +278,23 @@ static NSString *UYUDialogTitleWithExtraSpacing(NSString *text) {
 
 %end // gYouFixes
 
+// --- Issue #87: Fix "Save Thumbnail to Camera Roll" crash ---
+// The stock savePhoto: uses PHImageDataFromImageAsScreenshot / legacySaveImageToCameraRoll
+// which crashes with SIGABRT on iOS 16+. Replace with UIImageWriteToSavedPhotosAlbum
+// for iOS 15+ compatibility, with fallback to %orig for older iOS.
+%group gYouThumbnailFixes
+
+%hook DownloadsManager
+- (void)savePhotoToCameraRollWithImage:(UIImage *)image {
+    if (@available(iOS 15.0, *)) {
+        UYTDebugInfo(@"[uYouPlus] saving thumbnail to camera roll via safe path");
+        UIImageWriteToSavedPhotosAlbum(image, @selector(image:didFinishSavingWithError:contextInfo:), nil, nil);
+    } else {
+        %orig;
+    }
+}
+%end
+
 // Fix uYou varispeed controller fallback.
 %group gVarispeedFallbackFix
 %hook YTPlayerViewController
