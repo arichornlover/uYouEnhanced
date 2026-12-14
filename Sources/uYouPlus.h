@@ -195,6 +195,11 @@ static inline BOOL UYTHideSuggestedVideoEnabled(void) {
     return [defaults boolForKey:kHideSuggestedVideo] || [defaults boolForKey:@"noSuggestedVideo_enabled"];
 }
 
+// Download button reroute helpers (defined in uYouPlus.xm). They are shared with
+// the action-sheet command hooks in uYouPlusPatches.xm.
+BOOL UYTPresentuYouDownloadMenu(void);
+BOOL UYTStringLooksLikeDownloadSheet(NSString *text);
+
 @interface YouModMigrationManager : NSObject
 + (instancetype)sharedManager;
 - (void)migrateToYouModWithReset:(BOOL)shouldReset;

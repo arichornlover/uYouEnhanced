@@ -13,6 +13,18 @@
 #import <YouTubeHeader/YTActionSheetAction.h>
 #import <YouTubeHeader/YTActionSheetDialogViewController.h>
 #import <YouTubeHeader/YTQTMButton.h>
+#if __has_include(<YouTubeHeader/ELMPBUpdateActionSheetCommand.h>)
+#import <YouTubeHeader/ELMPBUpdateActionSheetCommand.h>
+#else
+@interface ELMPBUpdateActionSheetCommand : NSObject
+@end
+#endif
+#if __has_include(<YouTubeHeader/ELMTouchCommandPropertiesHandler.h>)
+#import <YouTubeHeader/ELMTouchCommandPropertiesHandler.h>
+#else
+@interface ELMTouchCommandPropertiesHandler : NSObject
+@end
+#endif
 
 #pragma mark - Localization Bundle
 
@@ -260,6 +272,26 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
     return nil;
 }
 
+BOOL UYTStringLooksLikeDownloadSheet(NSString *text) {
+    if (![text isKindOfClass:[NSString class]] || !text.length) return NO;
+    return [text containsString:@"add_to.offline"] ||
+           [text containsString:@"offline_upsell"] ||
+           [text containsString:@"offline.selection"] ||
+           [text containsString:@"offline"] ||
+           [text containsString:@"download"];
+}
+
+BOOL UYTPresentuYouDownloadMenu(void) {
+    YTMainAppControlsOverlayView *overlay = UYTCurrentControlsOverlay();
+    if (overlay && [overlay respondsToSelector:@selector(uYou)]) {
+        UYTDebugInfo(@"[uYouPlus] download reroute -> uYou download menu");
+        [overlay uYou];
+        return YES;
+    }
+    UYTDebugWarn(@"[uYouPlus] download reroute: no YTMainAppControlsOverlayView found");
+    return NO;
+}
+
 %hook YTElementsDefaultSheetController
 + (void)showSheetController:(id)arg1 showCommand:(id)arg2 commandContext:(id)arg3 handler:(id)arg4 {
     if (IS_ENABLED(kReplaceYTDownloadWithuYou) && [arg2 isKindOfClass:%c(ELMPBShowActionSheetCommand)]) {
@@ -267,10 +299,10 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
         NSArray *listOptions = [showCommand listOptionArray];
 
         NSString *sheetId = showCommand.sheetId;
-        BOOL isDownloadSheet = (sheetId.length > 0 &&
-            ([sheetId containsString:@"offline"] ||
-             [sheetId containsString:@"download"] ||
-             [sheetId containsString:@"add_to.offline"]));
+        BOOL isDownloadSheet = UYTStringLooksLikeDownloadSheet(sheetId);
+        if (!isDownloadSheet && [showCommand respondsToSelector:@selector(header)]) {
+            isDownloadSheet = UYTStringLooksLikeDownloadSheet([[showCommand header] description]);
+        }
         if (isDownloadSheet) {
             UYTDebugInfo(@"[uYouPlus] download sheet detected via sheetId: %@", sheetId);
         }
@@ -299,15 +331,12 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 
                 BOOL matched = NO;
                 for (NSString *hint in idHints) {
-                    if ([hint containsString:@"offline"] || [hint containsString:@"download"] ||
-                        [hint containsString:@"add_to.offline"]) {
+                    if (UYTStringLooksLikeDownloadSheet(hint)) {
                         matched = YES;
                         break;
                     }
                 }
-                if (!matched && ([desc containsString:@"offline_upsell_dialog"] ||
-                                 [desc containsString:@"offline"] ||
-                                 [desc containsString:@"download"])) {
+                if (!matched && UYTStringLooksLikeDownloadSheet(desc)) {
                     matched = YES;
                 }
 
@@ -320,11 +349,9 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
         }
 
         if (isDownloadSheet) {
-            YTMainAppControlsOverlayView *overlay = UYTCurrentControlsOverlay();
-            if (overlay) {
-                UYTDebugInfo(@"[uYouPlus] intercepted download sheet — launching uYou download"
-                             "%s", elementMatched ? "" : " (sheetId)");
-                [overlay uYou];
+            if (UYTPresentuYouDownloadMenu()) {
+                UYTDebugInfo(@"[uYouPlus] intercepted download sheet%s",
+                             elementMatched ? "" : " (sheetId)");
                 return;
             }
             UYTDebugWarn(@"[uYouPlus] download sheet detected but no YTMainAppControlsOverlayView "
@@ -341,13 +368,40 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 %hook YTOfflineButtonPressedResponderEvent
 - (void)send {
     if (IS_ENABLED(kReplaceYTDownloadWithuYou)) {
-        YTMainAppControlsOverlayView *overlay = UYTCurrentControlsOverlay();
-        if (overlay) {
+        if (UYTPresentuYouDownloadMenu()) {
             UYTDebugInfo(@"[uYouPlus] offline button event -> uYou download menu");
-            [overlay uYou];
             return;
         }
         UYTDebugWarn(@"[uYouPlus] offline button event: no controls overlay, passing through");
+    }
+    %orig;
+}
+%end
+
+// 21.x routes the player's Download button through ELM commands instead of
+// YTOfflineButtonPressedResponderEvent. Intercept both the action sheet command
+// and the generic touch-command handler so the Premium upsell never opens.
+%hook ELMPBUpdateActionSheetCommand
+- (void)executeWithCommandContext:(ELMCommandContext *)context handler:(id)handler {
+    if (IS_ENABLED(kReplaceYTDownloadWithuYou)) {
+        NSString *desc = [self description] ?: @"";
+        if (UYTStringLooksLikeDownloadSheet(desc) && UYTPresentuYouDownloadMenu()) {
+            UYTDebugInfo(@"[uYouPlus] intercepted update-download sheet -> uYou download menu");
+            return;
+        }
+    }
+    %orig;
+}
+%end
+
+%hook ELMTouchCommandPropertiesHandler
+- (void)handleTap {
+    if (IS_ENABLED(kReplaceYTDownloadWithuYou)) {
+        NSString *desc = [self description] ?: @"";
+        if (UYTStringLooksLikeDownloadSheet(desc) && UYTPresentuYouDownloadMenu()) {
+            UYTDebugInfo(@"[uYouPlus] intercepted download tap -> uYou download menu");
+            return;
+        }
     }
     %orig;
 }
@@ -2819,9 +2873,28 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredUpcomingStreamArray(NS
 }
 
 // Shorts Controls Overlay Options
+static const void *UYTDownloadDialogHandledKey = &UYTDownloadDialogHandledKey;
 %hook _ASDisplayView
 - (void)didMoveToWindow {
     %orig;
+
+    // Fallback for YouTube 21.x download dialogs that bypass the ELM command
+    // hooks: replace the Premium upsell with uYou's download menu once.
+    if (IS_ENABLED(kReplaceYTDownloadWithuYou)) {
+        NSString *ident = self.accessibilityIdentifier;
+        if ([ident isEqualToString:@"id.add_to.offline.selection.dialog"] ||
+            ([ident containsString:@"add_to.offline"] && [ident containsString:@"selection.dialog"])) {
+            if (!objc_getAssociatedObject(self, UYTDownloadDialogHandledKey)) {
+                objc_setAssociatedObject(self, UYTDownloadDialogHandledKey, @YES,
+                                         OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+                UYTDebugInfo(@"[uYouPlus] download dialog appeared (%@) -> uYou download menu", ident);
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    if (UYTPresentuYouDownloadMenu()) self.hidden = YES;
+                });
+            }
+        }
+    }
+
     if ((IS_ENABLED(kHideBuySuperThanks)) && ([self.accessibilityIdentifier isEqualToString:@"id.elements.components.suggested_action"])) {
         self.hidden = YES;
     }
