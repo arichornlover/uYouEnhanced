@@ -27,14 +27,7 @@
 
 </details>
 
-<h1 align="center">
-  <strong>uYouEnhanced</strong>
-</h1>
-<p align="center">
-  <a href="https://user-images.githubusercontent.com/78001398/271790092-006e81cc-715a-4fbc-aff6-15832e2da8c4.png">
-    <img src="https://user-images.githubusercontent.com/78001398/271790092-006e81cc-715a-4fbc-aff6-15832e2da8c4.png" alt="UYOUPLUS_LOGO" width="200" height="200">
-  </a>
-</p>
+<img width="512" height="480" alt="uYouEnhanced" src="https://github.com/user-attachments/assets/19368019-2782-46ba-8888-0bbe1d9fed0a" />
 
 <p align="center">
   <a href="https://github.com/qnblackcat/uYouPlus/assets/77606385/c1a1c58a-5d4d-48a6-bb98-d00086719ccc">
