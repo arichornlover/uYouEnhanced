@@ -27,7 +27,9 @@
 
 </details>
 
-<img width="512" height="480" alt="uYouEnhanced" src="https://github.com/user-attachments/assets/19368019-2782-46ba-8888-0bbe1d9fed0a" />
+<p align="center">
+  <img width="256" alt="uYouEnhanced" src="https://github.com/user-attachments/assets/19368019-2782-46ba-8888-0bbe1d9fed0a" />
+</p>
 
 <p align="center">
   <a href="https://github.com/qnblackcat/uYouPlus/assets/77606385/c1a1c58a-5d4d-48a6-bb98-d00086719ccc">
