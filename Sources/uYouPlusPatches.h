@@ -10,6 +10,7 @@
 #import <YouTubeHeader/GPBDescriptor.h>
 #import <YouTubeHeader/GPBUnknownField.h>
 #import <YouTubeHeader/GPBUnknownFields.h>
+#import "UYTLog.h"
 #import "uYouPlus.h"
 
 @interface ELMPBProperties (uYouEnhanced)
