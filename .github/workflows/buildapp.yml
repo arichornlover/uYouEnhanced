@@ -166,6 +166,14 @@ jobs:
           HOMEBREW_NO_INSTALL_UPGRADE=1 HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1 brew install make
         timeout-minutes: 15
 
+      - name: Install GNU sed (Intel macOS)
+        if: runner.os == 'macOS' && runner.arch == 'X64'
+        run: brew install gnu-sed
+
+      - name: Ensure GNU sed on PATH (Intel macOS)
+        if: runner.os == 'macOS' && runner.arch == 'X64'
+        run: echo "$(brew --prefix gnu-sed)/libexec/gnubin" >> $GITHUB_PATH
+
       - name: Set PATH
         run: echo "$(brew --prefix make)/libexec/gnubin" >> $GITHUB_PATH
 
@@ -257,7 +265,9 @@ jobs:
           key: ffmpegkit-${{ runner.os }}-${{ runner.arch }}-v9.0.2-${{ hashFiles('main/tools/fetch-ffmpegkit.sh') }}
 
       - name: Build FFmpegKit from source
-        if: ${{ steps.ffmpeg_cache.outputs.cache-hit != 'true' }}
+        if: ${{ steps.ffmpeg_cache.outputs.cache-hit != 'true' && runner.os == 'macOS' && runner.arch == 'X64' }}
+        env:
+          HOMEBREW_PREFIX: /usr/local
         run: |
           brew install autoconf automake libtool pkgconf
           cd main
