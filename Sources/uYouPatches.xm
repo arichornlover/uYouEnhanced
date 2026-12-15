@@ -3,6 +3,7 @@
 #import "UYTMediaKit.h"
 #import "DownloadPipeline.h"
 #import <AVFoundation/AVFoundation.h>
+#import <Photos/Photos.h>
 #import <objc/message.h>
 #import <objc/runtime.h>
 
@@ -279,104 +280,244 @@ static NSString *UYUDialogTitleWithExtraSpacing(NSString *text) {
 %end // gYouFixes
 
 // --- Issue #87: Fix "Save Thumbnail to Camera Roll" crash ---
-// uYou passes an image-like object to Photos' legacy save API. On modern iOS,
-// PHImageDataFromImageAsScreenshot expects a CGImage-backed UIImage and throws
-// when it receives a URL/path/data or a UIImage without a CGImage. Normalize
-// the object at both boundaries: uYou's own helper and Photos' private class
-// method used by the crashing call stack.
-static UIImage *UYUSafeCameraRollImage(id candidate) {
-    if ([candidate isKindOfClass:[NSData class]]) {
-        return [UIImage imageWithData:(NSData *)candidate];
-    }
-    if ([candidate isKindOfClass:[NSString class]]) {
-        return [UIImage imageWithContentsOfFile:(NSString *)candidate];
-    }
-    if ([candidate isKindOfClass:[NSURL class]]) {
-        return [UIImage imageWithContentsOfFile:[(NSURL *)candidate path]];
-    }
-    if (![candidate isKindOfClass:[UIImage class]]) return nil;
-
-    UIImage *image = (UIImage *)candidate;
-    CGImageRef cgImage = image.CGImage;
-    if (cgImage) {
-        // Return a fresh, plain UIImage so Photos never sees a custom subclass
-        // or an object whose backing image is not a CGImage.
-        return [UIImage imageWithCGImage:cgImage
-                                   scale:(image.scale > 0 ? image.scale : 1.0)
-                             orientation:image.imageOrientation];
-    }
-
-    CGSize size = image.size;
-    if (size.width <= 0 || size.height <= 0) return nil;
-    CGFloat scale = image.scale > 0 ? image.scale : 1.0;
-    CGRect rect = CGRectMake(0, 0, size.width, size.height);
-
-    if (@available(iOS 10.0, *)) {
-        UIGraphicsImageRendererFormat *format = [UIGraphicsImageRendererFormat defaultFormat];
-        format.opaque = NO;
-        format.scale = scale;
-        UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:size format:format];
-        UIImage *raster = [renderer imageWithActions:^(UIGraphicsImageRendererContext *rendererContext) {
-            [image drawInRect:rect];
-        }];
-        return raster.CGImage ? raster : nil;
-    }
-
-    UIGraphicsBeginImageContextWithOptions(size, NO, scale);
-    [image drawInRect:rect];
-    UIImage *raster = UIGraphicsGetImageFromCurrentImageContext();
-    UIGraphicsEndImageContext();
-    return raster.CGImage ? raster : nil;
+// uYou's stock implementation can pass a non-CGImage object to Photos on
+// modern iOS and crash. Never call the original. Rebuild the image using the
+// same thumbnail source pipeline used by downloads.
+static NSString *UYUTrimmedString(id value) {
+    if (![value isKindOfClass:[NSString class]]) return nil;
+    NSString *trimmed = [(NSString *)value stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+    return trimmed.length ? trimmed : nil;
 }
 
-static void UYUCallImageSaveCompletion(id target, SEL selector, NSError *error, void *contextInfo) {
-    if (!target || !selector || ![target respondsToSelector:selector]) return;
-    NSMethodSignature *signature = [target methodSignatureForSelector:selector];
-    if (!signature || signature.numberOfArguments != 5) return;
+static NSString *UYUVideoIDFromDownloadItem(id item) {
+    if (!item) return nil;
+    @try {
+        NSString *vid = UYUTrimmedString([item valueForKey:@"videoID"]);
+        if (vid.length) return vid;
+        id uYouItem = [item valueForKey:@"uYouItem"];
+        vid = UYUTrimmedString([uYouItem valueForKey:@"videoID"]);
+        if (vid.length) return vid;
+    } @catch (__unused NSException *e) {}
+    return nil;
+}
 
-    NSInvocation *invocation = [NSInvocation invocationWithMethodSignature:signature];
-    invocation.selector = selector;
-    UIImage *image = nil;
-    [invocation setArgument:&image atIndex:2];
-    [invocation setArgument:&error atIndex:3];
-    [invocation setArgument:&contextInfo atIndex:4];
-    [invocation invokeWithTarget:target];
+static NSString *UYUDownloadsDirectory(void) {
+    static NSString *dir = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        NSString *docs = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject ?: NSTemporaryDirectory();
+        dir = [docs stringByAppendingPathComponent:@"uYouDownloads"];
+        [[NSFileManager defaultManager] createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
+    });
+    return dir;
+}
+
+static NSData *UYUImageDataFromDownloads(id downloads, NSString *videoID) {
+    if (!downloads || !videoID.length) return nil;
+    SEL sel = NSSelectorFromString(@"imageForVideoID:");
+    if (![downloads respondsToSelector:sel]) return nil;
+    @try {
+        id value = ((id (*)(id, SEL, id))objc_msgSend)(downloads, sel, videoID);
+        if ([value isKindOfClass:[NSData class]]) return (NSData *)value;
+        if ([value isKindOfClass:[UIImage class]]) return UIImagePNGRepresentation((UIImage *)value);
+    } @catch (__unused NSException *e) {}
+    return nil;
+}
+
+static NSData *UYULocalThumbnailDataForVideoID(NSString *videoID) {
+    if (!videoID.length) return nil;
+    NSFileManager *fm = [NSFileManager defaultManager];
+    NSString *base = [UYUDownloadsDirectory() stringByAppendingPathComponent:videoID];
+    for (NSString *ext in @[@"jpg", @"jpeg", @"png", @"webp"]) {
+        NSString *path = [base stringByAppendingPathExtension:ext];
+        if ([fm fileExistsAtPath:path]) {
+            NSData *data = [NSData dataWithContentsOfFile:path options:NSDataReadingMappedIfSafe error:nil];
+            if (data.length) return data;
+        }
+    }
+    return nil;
+}
+
+static NSString *UYUCurrentVideoID(void) {
+    @try {
+        id pm = [%c(PlayerManager) respondsToSelector:@selector(sharedInstance)] ? [%c(PlayerManager) sharedInstance] : nil;
+        NSString *vid = UYUTrimmedString([pm valueForKey:@"playerID"]);
+        if (vid.length) return vid;
+    } @catch (__unused NSException *e) {}
+    return nil;
+}
+
+static NSString *UYUThumbnailURLStringForVideoID(NSString *videoID) {
+    NSString *vid = UYUTrimmedString(videoID);
+    if (!vid.length) return nil;
+    NSString *encoded = [vid stringByAddingPercentEncodingWithAllowedCharacters:[NSCharacterSet URLPathAllowedCharacterSet]] ?: vid;
+    // hqdefault is broadly available and is the same family download pipeline uses.
+    return [NSString stringWithFormat:@"https://i.ytimg.com/vi/%@/hqdefault.jpg", encoded];
+}
+
+static NSData *UYUFetchThumbnailDataForVideoID(NSString *videoID) {
+    NSString *urlString = UYUThumbnailURLStringForVideoID(videoID);
+    NSURL *url = urlString.length ? [NSURL URLWithString:urlString] : nil;
+    if (!url) return nil;
+
+    dispatch_semaphore_t sema = dispatch_semaphore_create(0);
+    __block NSData *result = nil;
+    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url];
+    request.timeoutInterval = 15.0;
+    [[[NSURLSession sharedSession] dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        if (!error && [data isKindOfClass:[NSData class]] && data.length > 0) {
+            NSInteger status = [response isKindOfClass:[NSHTTPURLResponse class]] ? ((NSHTTPURLResponse *)response).statusCode : 200;
+            if (status >= 200 && status < 300) result = data;
+        }
+        dispatch_semaphore_signal(sema);
+    }] resume];
+    dispatch_semaphore_wait(sema, dispatch_time(DISPATCH_TIME_NOW, (int64_t)(16 * NSEC_PER_SEC)));
+    return result;
+}
+
+static UIImage *UYUThumbnailImageForSave(id sourceItem) {
+    NSString *videoID = UYUVideoIDFromDownloadItem(sourceItem) ?: UYUCurrentVideoID();
+    NSData *data = nil;
+
+    @try {
+        id downloads = [%c(DownloadsManager) respondsToSelector:@selector(sharedInstance)] ? [%c(DownloadsManager) sharedInstance] : nil;
+        data = UYUImageDataFromDownloads(downloads, videoID);
+    } @catch (__unused NSException *e) {}
+
+    if (!data.length) data = UYULocalThumbnailDataForVideoID(videoID);
+    if (!data.length) data = UYUFetchThumbnailDataForVideoID(videoID);
+    if (!data.length) return nil;
+
+    UIImage *image = [UIImage imageWithData:data];
+    if (!image.CGImage) return nil;
+    return image;
+}
+
+static void UYUShowThumbnailSaveHUD(BOOL success, BOOL denied) {
+    dispatch_async(dispatch_get_main_queue(), ^{
+        NSString *title = success ? LOC(@"DONE") : LOC(@"ERROR");
+        NSString *message = nil;
+        if (success) {
+            message = LOC(@"PHOTO_SAVED");
+            if (![message isKindOfClass:[NSString class]] || message.length == 0 || [message isEqualToString:@"PHOTO_SAVED"]) {
+                message = @"Saved to Photos.";
+            }
+        } else if (denied) {
+            message = LOC(@"NO_PHOTO_ACCESS");
+            if (![message isKindOfClass:[NSString class]] || message.length == 0 || [message isEqualToString:@"NO_PHOTO_ACCESS"]) {
+                message = @"Photos access is required to save thumbnails.";
+            }
+        } else {
+            message = @"Could not save thumbnail.";
+        }
+
+        UIWindow *window = nil;
+        for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
+            if (![scene isKindOfClass:[UIWindowScene class]]) continue;
+            UIWindowScene *ws = (UIWindowScene *)scene;
+            if (ws.activationState != UISceneActivationStateForegroundActive) continue;
+            for (UIWindow *w in ws.windows) {
+                if (w.isKeyWindow) { window = w; break; }
+            }
+            if (window) break;
+        }
+        if (!window) window = UIApplication.sharedApplication.keyWindow;
+        UIViewController *top = window.rootViewController;
+        while (top.presentedViewController) top = top.presentedViewController;
+        if (!top) return;
+
+        UIAlertController *alert = [UIAlertController alertControllerWithTitle:title message:message preferredStyle:UIAlertControllerStyleAlert];
+        [alert addAction:[UIAlertAction actionWithTitle:LOC(@"OK") style:UIAlertActionStyleDefault handler:nil]];
+        [top presentViewController:alert animated:YES completion:nil];
+    });
+}
+
+static void UYUSaveThumbnailImageToPhotos(UIImage *image) {
+    if (!image) {
+        UYUShowThumbnailSaveHUD(NO, NO);
+        return;
+    }
+
+    void (^saveBlock)(void) = ^{
+        [[PHPhotoLibrary sharedPhotoLibrary] performChanges:^{
+            [PHAssetChangeRequest creationRequestForAssetFromImage:image];
+        } completionHandler:^(BOOL success, NSError *error) {
+            if (!success) {
+                UYTDebugWarn(@"[uYouPlus] thumbnail save failed: %@", error.localizedDescription ?: error);
+            }
+            UYUShowThumbnailSaveHUD(success, NO);
+        }];
+    };
+
+    if (@available(iOS 14, *)) {
+        PHAuthorizationStatus status = [PHPhotoLibrary authorizationStatusForAccessLevel:PHAccessLevelAddOnly];
+        if (status == PHAuthorizationStatusAuthorized || status == PHAuthorizationStatusLimited) {
+            saveBlock();
+            return;
+        }
+        if (status == PHAuthorizationStatusNotDetermined) {
+            [PHPhotoLibrary requestAuthorizationForAccessLevel:PHAccessLevelAddOnly handler:^(PHAuthorizationStatus newStatus) {
+                if (newStatus == PHAuthorizationStatusAuthorized || newStatus == PHAuthorizationStatusLimited) {
+                    saveBlock();
+                } else {
+                    UYUShowThumbnailSaveHUD(NO, YES);
+                }
+            }];
+            return;
+        }
+        UYUShowThumbnailSaveHUD(NO, YES);
+        return;
+    }
+
+    PHAuthorizationStatus status = [PHPhotoLibrary authorizationStatus];
+    if (status == PHAuthorizationStatusAuthorized) {
+        saveBlock();
+    } else if (status == PHAuthorizationStatusNotDetermined) {
+        [PHPhotoLibrary requestAuthorization:^(PHAuthorizationStatus newStatus) {
+            if (newStatus == PHAuthorizationStatusAuthorized) saveBlock();
+            else UYUShowThumbnailSaveHUD(NO, YES);
+        }];
+    } else {
+        UYUShowThumbnailSaveHUD(NO, YES);
+    }
+}
+
+static void UYUSaveThumbnailForItem(id item) {
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        @try {
+            UIImage *image = UYUThumbnailImageForSave(item);
+            if (!image) {
+                UYTDebugWarn(@"[uYouPlus] no thumbnail image available for save");
+                UYUShowThumbnailSaveHUD(NO, NO);
+                return;
+            }
+            UYUSaveThumbnailImageToPhotos(image);
+        } @catch (NSException *e) {
+            UYTDebugWarn(@"[uYouPlus] thumbnail save exception: %@", e);
+            UYUShowThumbnailSaveHUD(NO, NO);
+        }
+    });
 }
 
 %group gYouThumbnailFixes
 
 %hook DownloadsManager
-- (void)savePhotoToCameraRollWithImage:(UIImage *)image {
-    UIImage *safeImage = UYUSafeCameraRollImage(image);
-    if (!safeImage) {
-        UYTDebugWarn(@"[uYouPlus] savePhotoToCameraRollWithImage: ignored nil/invalid image");
-        return;
-    }
-    if (@available(iOS 15.0, *)) {
-        UYTDebugInfo(@"[uYouPlus] saving thumbnail to camera roll via normalized image");
-        %orig(safeImage);
-    } else {
-        %orig;
-    }
+- (void)savePhoto:(id)item {
+    UYTDebugInfo(@"[uYouPlus] savePhoto: using safe thumbnail pipeline");
+    UYUSaveThumbnailForItem(item);
 }
-%end
-
-%hook PHPhotoLibrary
-+ (void)legacySaveImageToCameraRoll:(id)image
-                   completionTarget:(id)target
-                 completionSelector:(SEL)selector
-                        contextInfo:(void *)contextInfo {
-    UIImage *safeImage = UYUSafeCameraRollImage(image);
-    if (!safeImage) {
-        UYTDebugWarn(@"[uYouPlus] legacySaveImageToCameraRoll: rejected non-image object of class %@",
-                     NSStringFromClass([image class]));
-        NSError *error = [NSError errorWithDomain:@"UYUThumbnailSaveErrorDomain"
-                                            code:1
-                                        userInfo:@{NSLocalizedDescriptionKey: @"Invalid thumbnail image"}];
-        UYUCallImageSaveCompletion(target, selector, error, contextInfo);
-        return;
-    }
-    %orig(safeImage, target, selector, contextInfo);
+- (void)saveThumbnail:(id)item {
+    UYTDebugInfo(@"[uYouPlus] saveThumbnail: using safe thumbnail pipeline");
+    UYUSaveThumbnailForItem(item);
+}
+- (void)saveThumbnailToCameraRoll:(id)item {
+    UYTDebugInfo(@"[uYouPlus] saveThumbnailToCameraRoll: using safe thumbnail pipeline");
+    UYUSaveThumbnailForItem(item);
+}
+- (void)savePhotoToCameraRollWithImage:(UIImage *)image {
+    // Never call original; source object may not be a real CGImage-backed UIImage.
+    UYTDebugInfo(@"[uYouPlus] savePhotoToCameraRollWithImage: rerouted to safe thumbnail pipeline");
+    UYUSaveThumbnailForItem(nil);
 }
 %end
 %end // gYouThumbnailFixes
