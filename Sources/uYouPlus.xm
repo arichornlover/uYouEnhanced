@@ -456,6 +456,104 @@ BOOL UYTPresentuYouDownloadMenu(void) {
 }
 %end
 
+// YouTube 21.x sends its Download button (and Download in a video's menu) to
+// YTOfflineVideoEndpointCommandHandlerImpl as an offlineVideoEndpoint. That
+// handler is what opens the Premium upsell, or the quality dialog for Premium
+// accounts, so open uYou's menu there instead and neither appears (#991).
+static id UYTOfflineVideoEndpoint(id command) {
+    Class endpointClass = %c(YTIOfflineVideoEndpoint);
+    if (!endpointClass || !command) return nil;
+    if ([command isKindOfClass:endpointClass]) return command;
+    @try {
+        if (![command respondsToSelector:@selector(extensionsCurrentlySet)]) return nil;
+        for (GPBExtensionDescriptor *extension in [(GPBMessage *)command extensionsCurrentlySet]) {
+            id value = [(GPBMessage *)command getExtension:extension];
+            if ([value isKindOfClass:endpointClass]) return value;
+        }
+    } @catch (NSException *e) {}
+    return nil;
+}
+
+// The player's menus set videoId. Feed menus set video_entity_key instead and
+// keep the ID in onAddCommand (getDownloadActionCommand.videoId).
+static NSString *UYTOfflineEndpointVideoID(id endpoint) {
+    @try {
+        id videoID = [endpoint respondsToSelector:@selector(videoId)]
+            ? ((id (*)(id, SEL))objc_msgSend)(endpoint, @selector(videoId)) : nil;
+        if ([videoID isKindOfClass:[NSString class]] && [videoID length]) return videoID;
+        id onAdd = [endpoint respondsToSelector:@selector(onAddCommand)]
+            ? ((id (*)(id, SEL))objc_msgSend)(endpoint, @selector(onAddCommand)) : nil;
+        if (![onAdd respondsToSelector:@selector(extensionsCurrentlySet)]) return nil;
+        for (GPBExtensionDescriptor *extension in [(GPBMessage *)onAdd extensionsCurrentlySet]) {
+            id value = [(GPBMessage *)onAdd getExtension:extension];
+            if (![value respondsToSelector:@selector(videoId)]) continue;
+            videoID = ((id (*)(id, SEL))objc_msgSend)(value, @selector(videoId));
+            if ([videoID isKindOfClass:[NSString class]] && [videoID length]) return videoID;
+        }
+    } @catch (NSException *e) {}
+    return nil;
+}
+
+// The overlay's view controller (YTMainAppVideoPlayerOverlayViewController,
+// -videoID) or the player above it (YTPlayerViewController, -currentVideoID).
+static NSString *UYTPlayingVideoID(YTMainAppControlsOverlayView *overlay) {
+    @try {
+        id controller = [overlay respondsToSelector:@selector(eventsDelegate)]
+            ? ((id (*)(id, SEL))objc_msgSend)(overlay, @selector(eventsDelegate)) : nil;
+        NSMutableArray *candidates = [NSMutableArray array];
+        if (controller) [candidates addObject:controller];
+        for (UIResponder *responder = overlay.nextResponder; responder; responder = responder.nextResponder) {
+            if ([responder isKindOfClass:[UIViewController class]]) [candidates addObject:responder];
+        }
+        for (id candidate in candidates) {
+            for (NSString *name in @[@"videoID", @"currentVideoID"]) {
+                SEL selector = NSSelectorFromString(name);
+                if (![candidate respondsToSelector:selector]) continue;
+                id videoID = ((id (*)(id, SEL))objc_msgSend)(candidate, selector);
+                if ([videoID isKindOfClass:[NSString class]] && [videoID length]) return videoID;
+            }
+        }
+    } @catch (NSException *e) {}
+    return nil;
+}
+
+static BOOL UYTRerouteOfflineVideoCommand(id command) {
+    if (!IS_ENABLED(kReplaceYTDownloadWithuYou)) return NO;
+    id endpoint = UYTOfflineVideoEndpoint(command);
+    if (!endpoint) return NO;
+
+    // OfflineVideoActionType: Unknown 0, Add 1, DownloadImmediately 6 and
+    // InferAutomatically 11 start a download. Pause, resume, retry, renew and
+    // remove still go to YouTube for videos it has already downloaded.
+    int action = [endpoint respondsToSelector:@selector(action)]
+        ? ((int (*)(id, SEL))objc_msgSend)(endpoint, @selector(action)) : 0;
+    if (action != 0 && action != 1 && action != 6 && action != 11) return NO;
+
+    // uYou's menu downloads the video in the player. Leave Download on any
+    // other video (e.g. from a feed item's menu) to YouTube.
+    YTMainAppControlsOverlayView *overlay = UYTCurrentControlsOverlay();
+    NSString *playingID = overlay.window ? UYTPlayingVideoID(overlay) : nil;
+    NSString *videoID = UYTOfflineEndpointVideoID(endpoint);
+    if (!playingID || !videoID || ![videoID isEqualToString:playingID]) {
+        UYTDebugInfo(@"[uYouPlus] offline endpoint for %@ (playing %@): YouTube handles it", videoID, playingID);
+        return NO;
+    }
+    if (!UYTPresentuYouDownloadMenu()) return NO;
+    UYTDebugInfo(@"[uYouPlus] offline endpoint for %@ -> uYou download menu", videoID);
+    return YES;
+}
+
+%hook YTOfflineVideoEndpointCommandHandlerImpl
+- (void)executeWithCommand:(id)command entry:(id)entry fromView:(id)fromView sender:(id)sender {
+    if (UYTRerouteOfflineVideoCommand(command)) return;
+    %orig;
+}
+- (void)executeWithCommand:(id)command entry:(id)entry fromView:(id)fromView sender:(id)sender completionBlock:(id)completionBlock {
+    if (UYTRerouteOfflineVideoCommand(command)) return;
+    %orig;
+}
+%end
+
 // 21.x routes the player's Download button through ELM commands instead of
 // YTOfflineButtonPressedResponderEvent. Intercept both the action sheet command
 // and the generic touch-command handler so the Premium upsell never opens.
