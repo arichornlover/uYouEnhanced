@@ -315,10 +315,10 @@ static UIImage *UYUSafeCameraRollImage(id candidate) {
         UIGraphicsImageRendererFormat *format = [UIGraphicsImageRendererFormat defaultFormat];
         format.opaque = NO;
         format.scale = scale;
-        UIImage *raster = [[UIGraphicsImageRenderer rendererWithSize:size format:format]
-            imageWithActions:^(UIGraphicsImageRendererContext *rendererContext) {
-                [image drawInRect:rect];
-            }];
+        UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:size format:format];
+        UIImage *raster = [renderer imageWithActions:^(UIGraphicsImageRendererContext *rendererContext) {
+            [image drawInRect:rect];
+        }];
         return raster.CGImage ? raster : nil;
     }
 
