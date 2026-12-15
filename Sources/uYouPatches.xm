@@ -521,7 +521,7 @@ static void UYUSaveThumbnailForItem(id item) {
 }
 %end
 
-// uYou 3.0.6's DownloadsManager has none of the methods above. Its "Save
+// uYou 3.0.4's DownloadsManager has none of the methods above. Its "Save
 // Thumbnail to Camera Roll" calls UIImageWriteToSavedPhotosAlbum() with
 // cell.metadata[@"image"], which is the thumbnail's file path (an NSString).
 // UIKit hands that to this instance method, where Photos sends it -CGImage and
