@@ -145,6 +145,10 @@ static const NSInteger uYouPlusSection = 500;
 - (void)updateTweakSectionWithEntry:(id)entry;
 @end
 
+@interface YTSearchableSettingsViewController (UYE)
+- (void)storeCollectionViewSections:(NSArray *)sections;
+@end
+
 extern NSBundle *uYouPlusBundle();
 
 // Only the uYouEnhanced row gets this artwork. YouTube supplies the current theme's tint.
@@ -155,6 +159,36 @@ extern NSBundle *uYouPlusBundle();
     return [image imageWithTintColor:color ?: UIColor.labelColor renderingMode:UIImageRenderingModeAlwaysOriginal];
 }
 %end
+
+static NSArray *UYEFlattenedSearchSections(NSArray *sections) {
+    if (![sections isKindOfClass:[NSArray class]]) return sections;
+    BOOL changed = NO;
+    NSMutableArray *flattened = [NSMutableArray arrayWithCapacity:sections.count];
+    for (id section in sections) {
+        if (![section isKindOfClass:%c(YTSettingsSectionController)]) {
+            [flattened addObject:section];
+            continue;
+        }
+        YTSettingsSectionController *menu = (YTSettingsSectionController *)section;
+        NSArray<YTSettingsSectionItem *> *rows = [UYESettingsPage searchItemsForMenu:menu];
+        if (!rows.count) {
+            [flattened addObject:menu];
+            continue;
+        }
+        Class sectionClass = NSClassFromString(@"YTSettingsSectionController");
+        if ([sectionClass instancesRespondToSelector:@selector(initWithTitle:items:)]) {
+            YTSettingsSectionController *searchSection =
+                [(YTSettingsSectionController *)[sectionClass alloc] initWithTitle:nil items:rows];
+            if (searchSection) {
+                [flattened addObject:searchSection];
+                changed = YES;
+                continue;
+            }
+        }
+        [flattened addObject:menu];
+    }
+    return changed ? flattened : sections;
+}
 
 %hook YTSettingsViewController
 - (void)loadWithModel:(id)model fromView:(UIView *)view {
@@ -180,6 +214,12 @@ extern NSBundle *uYouPlusBundle();
         if ([searchableVC respondsToSelector:@selector(storeCollectionViewSections:)])
             [UYESettingsPage indexMenu:settingsSectionController inSearch:searchableVC];
     } @catch (NSException *exception) {}
+}
+%end
+
+%hook YTSearchableSettingsViewController
+- (void)storeCollectionViewSections:(NSArray *)sections {
+    %orig(UYEFlattenedSearchSections(sections));
 }
 %end
 

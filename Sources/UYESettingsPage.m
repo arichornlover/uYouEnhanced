@@ -137,6 +137,35 @@ static char UYEPageKey;
 
 static char UYESearchItemsKey;
 static char UYESearchSectionKey;
+static __weak YTSettingsSectionController *UYEIndexedMenuController = nil;
+static NSArray<YTSettingsSectionItem *> *UYEIndexedSearchRows = nil;
+
+static NSArray<YTSettingsSectionItem *> *UYESearchRowsForMenu(YTSettingsSectionController *menu) {
+    if (![menu isKindOfClass:[YTSettingsSectionController class]]) return nil;
+
+    if (UYEIndexedMenuController == menu && [UYEIndexedSearchRows isKindOfClass:[NSArray class]] && UYEIndexedSearchRows.count > 0) {
+        return UYEIndexedSearchRows;
+    }
+
+    NSMutableArray<YTSettingsSectionItem *> *rows = [NSMutableArray array];
+    BOOL foundTaggedLink = NO;
+    for (YTSettingsSectionItem *link in menu.items) {
+        NSArray *items = objc_getAssociatedObject(link, &UYESearchItemsKey);
+        if ([items isKindOfClass:[NSArray class]]) {
+            foundTaggedLink = YES;
+            for (id item in items) {
+                if ([item isKindOfClass:[YTSettingsSectionItem class]]) [rows addObject:item];
+            }
+        }
+    }
+    if (foundTaggedLink && rows.count > 0) return rows;
+
+    // Fallback: if this is our known menu but associations were lost, use cached rows.
+    if (UYEIndexedMenuController == menu && [UYEIndexedSearchRows isKindOfClass:[NSArray class]] && UYEIndexedSearchRows.count > 0) {
+        return UYEIndexedSearchRows;
+    }
+    return nil;
+}
 
 + (NSMutableArray *)menuForPages:(NSArray<UYESettingsPage *> *)pages controller:(YTSettingsViewController *)controller {
     BOOL supportsPages = [NSClassFromString(@"YTSettingsPickerViewController") instancesRespondToSelector:
@@ -161,52 +190,31 @@ static char UYESearchSectionKey;
     return items;
 }
 
-// Search must receive a real section containing every row. YouTube keeps the
-// sections it was given and filters them later, so temporarily swapping
-// menu.items only worked if the snapshot happened inside this call (it does
-// not on current YouTube). Build a dedicated, permanent search section and
-// leave the visible category menu untouched.
++ (NSArray<YTSettingsSectionItem *> *)searchItemsForMenu:(YTSettingsSectionController *)menu {
+    return UYESearchRowsForMenu(menu);
+}
+
+// Fallback/manual indexing path. Primary path is the YTSearchableSettingsViewController
+// hook below, which also catches YouTube-initiated refreshes.
 + (void)indexMenu:(YTSettingsSectionController *)menu inSearch:(YTSearchableSettingsViewController *)search {
     if (!menu || !search) return;
-
-    NSMutableArray *rows = [NSMutableArray array];
-    for (YTSettingsSectionItem *link in menu.items) {
-        NSArray *items = objc_getAssociatedObject(link, &UYESearchItemsKey);
-        if (!items) {
-            [search storeCollectionViewSections:@[menu]];
-            return;
-        }
-        [rows addObjectsFromArray:items];
-    }
+    NSArray<YTSettingsSectionItem *> *rows = UYESearchRowsForMenu(menu);
     if (!rows.count) {
         [search storeCollectionViewSections:@[menu]];
         return;
     }
+    UYEIndexedMenuController = menu;
+    UYEIndexedSearchRows = [rows copy];
 
     Class sectionClass = NSClassFromString(@"YTSettingsSectionController");
     if ([sectionClass instancesRespondToSelector:@selector(initWithTitle:items:)]) {
         YTSettingsSectionController *searchSection =
             [(YTSettingsSectionController *)[sectionClass alloc] initWithTitle:nil items:rows];
         if (searchSection) {
-            objc_setAssociatedObject(menu, &UYESearchSectionKey, searchSection,
-                                     OBJC_ASSOCIATION_RETAIN_NONATOMIC);
             [search storeCollectionViewSections:@[searchSection]];
             return;
         }
     }
-
-    // Older YouTube versions only support indexing the live controller.
-    NSMutableArray *items = (NSMutableArray *)menu.items;
-    if (![items isKindOfClass:NSMutableArray.class]) {
-        [search storeCollectionViewSections:@[menu]];
-        return;
-    }
-    NSArray *links = [items copy];
-    @try {
-        [items setArray:rows];
-        [search storeCollectionViewSections:@[menu]];
-    } @finally {
-        [items setArray:links];
-    }
+    [search storeCollectionViewSections:@[menu]];
 }
 @end

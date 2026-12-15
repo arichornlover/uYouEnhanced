@@ -14,5 +14,6 @@
 - (UYESettingsGroup *)addGroup:(NSString *)title;
 + (NSMutableArray *)menuForPages:(NSArray<UYESettingsPage *> *)pages controller:(YTSettingsViewController *)controller;
 + (void)reloadSettings:(YTSettingsViewController *)controller;
++ (NSArray<YTSettingsSectionItem *> *)searchItemsForMenu:(YTSettingsSectionController *)menu;
 + (void)indexMenu:(YTSettingsSectionController *)menu inSearch:(YTSearchableSettingsViewController *)search;
 @end
