@@ -140,7 +140,8 @@ static __weak YTSettingsSectionController *UYEIndexedMenuController = nil;
 static NSArray<YTSettingsSectionItem *> *UYEIndexedSearchRows = nil;
 
 static NSArray<YTSettingsSectionItem *> *UYESearchRowsForMenu(YTSettingsSectionController *menu) {
-    if (![menu isKindOfClass:[YTSettingsSectionController class]]) return nil;
+    Class sectionClass = NSClassFromString(@"YTSettingsSectionController");
+    if (!sectionClass || ![menu isKindOfClass:sectionClass]) return nil;
 
     if (UYEIndexedMenuController == menu && [UYEIndexedSearchRows isKindOfClass:[NSArray class]] && UYEIndexedSearchRows.count > 0) {
         return UYEIndexedSearchRows;
@@ -152,8 +153,9 @@ static NSArray<YTSettingsSectionItem *> *UYESearchRowsForMenu(YTSettingsSectionC
         NSArray *items = objc_getAssociatedObject(link, &UYESearchItemsKey);
         if ([items isKindOfClass:[NSArray class]]) {
             foundTaggedLink = YES;
+            Class itemClass = NSClassFromString(@"YTSettingsSectionItem");
             for (id item in items) {
-                if ([item isKindOfClass:[YTSettingsSectionItem class]]) [rows addObject:item];
+                if (itemClass && [item isKindOfClass:itemClass]) [rows addObject:item];
             }
         }
     }
