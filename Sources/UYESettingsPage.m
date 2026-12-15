@@ -136,7 +136,6 @@ static char UYEPageKey;
 }
 
 static char UYESearchItemsKey;
-static char UYESearchSectionKey;
 static __weak YTSettingsSectionController *UYEIndexedMenuController = nil;
 static NSArray<YTSettingsSectionItem *> *UYEIndexedSearchRows = nil;
 
