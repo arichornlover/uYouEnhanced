@@ -279,20 +279,104 @@ static NSString *UYUDialogTitleWithExtraSpacing(NSString *text) {
 %end // gYouFixes
 
 // --- Issue #87: Fix "Save Thumbnail to Camera Roll" crash ---
+// uYou passes an image-like object to Photos' legacy save API. On modern iOS,
+// PHImageDataFromImageAsScreenshot expects a CGImage-backed UIImage and throws
+// when it receives a URL/path/data or a UIImage without a CGImage. Normalize
+// the object at both boundaries: uYou's own helper and Photos' private class
+// method used by the crashing call stack.
+static UIImage *UYUSafeCameraRollImage(id candidate) {
+    if ([candidate isKindOfClass:[NSData class]]) {
+        return [UIImage imageWithData:(NSData *)candidate];
+    }
+    if ([candidate isKindOfClass:[NSString class]]) {
+        return [UIImage imageWithContentsOfFile:(NSString *)candidate];
+    }
+    if ([candidate isKindOfClass:[NSURL class]]) {
+        return [UIImage imageWithContentsOfFile:[(NSURL *)candidate path]];
+    }
+    if (![candidate isKindOfClass:[UIImage class]]) return nil;
+
+    UIImage *image = (UIImage *)candidate;
+    CGImageRef cgImage = image.CGImage;
+    if (cgImage) {
+        // Return a fresh, plain UIImage so Photos never sees a custom subclass
+        // or an object whose backing image is not a CGImage.
+        return [UIImage imageWithCGImage:cgImage
+                                   scale:(image.scale > 0 ? image.scale : 1.0)
+                             orientation:image.imageOrientation];
+    }
+
+    CGSize size = image.size;
+    if (size.width <= 0 || size.height <= 0) return nil;
+    CGFloat scale = image.scale > 0 ? image.scale : 1.0;
+    CGRect rect = CGRectMake(0, 0, size.width, size.height);
+
+    if (@available(iOS 10.0, *)) {
+        UIGraphicsImageRendererFormat *format = [UIGraphicsImageRendererFormat defaultFormat];
+        format.opaque = NO;
+        format.scale = scale;
+        UIImage *raster = [[UIGraphicsImageRenderer rendererWithSize:size format:format]
+            imageWithActions:^(UIGraphicsImageRendererContext *rendererContext) {
+                [image drawInRect:rect];
+            }];
+        return raster.CGImage ? raster : nil;
+    }
+
+    UIGraphicsBeginImageContextWithOptions(size, NO, scale);
+    [image drawInRect:rect];
+    UIImage *raster = UIGraphicsGetImageFromCurrentImageContext();
+    UIGraphicsEndImageContext();
+    return raster.CGImage ? raster : nil;
+}
+
+static void UYUCallImageSaveCompletion(id target, SEL selector, NSError *error, void *contextInfo) {
+    if (!target || !selector || ![target respondsToSelector:selector]) return;
+    NSMethodSignature *signature = [target methodSignatureForSelector:selector];
+    if (!signature || signature.numberOfArguments != 5) return;
+
+    NSInvocation *invocation = [NSInvocation invocationWithMethodSignature:signature];
+    invocation.selector = selector;
+    UIImage *image = nil;
+    [invocation setArgument:&image atIndex:2];
+    [invocation setArgument:&error atIndex:3];
+    [invocation setArgument:&contextInfo atIndex:4];
+    [invocation invokeWithTarget:target];
+}
+
 %group gYouThumbnailFixes
 
 %hook DownloadsManager
 - (void)savePhotoToCameraRollWithImage:(UIImage *)image {
-    if (![image isKindOfClass:[UIImage class]]) {
+    UIImage *safeImage = UYUSafeCameraRollImage(image);
+    if (!safeImage) {
         UYTDebugWarn(@"[uYouPlus] savePhotoToCameraRollWithImage: ignored nil/invalid image");
         return;
     }
     if (@available(iOS 15.0, *)) {
-        UYTDebugInfo(@"[uYouPlus] saving thumbnail to camera roll via safe path");
-        UIImageWriteToSavedPhotosAlbum(image, nil, nil, nil);
+        UYTDebugInfo(@"[uYouPlus] saving thumbnail to camera roll via normalized image");
+        %orig(safeImage);
     } else {
         %orig;
     }
+}
+%end
+
+%hook PHPhotoLibrary
++ (void)legacySaveImageToCameraRoll:(id)image
+                   completionTarget:(id)target
+                 completionSelector:(SEL)selector
+                        contextInfo:(void *)contextInfo {
+    UIImage *safeImage = UYUSafeCameraRollImage(image);
+    if (!safeImage) {
+        UYTDebugWarn(@"[uYouPlus] legacySaveImageToCameraRoll: rejected non-image object of class %@",
+                     NSStringFromClass([image class]));
+        NSError *error = [NSError errorWithDomain:@"UYUThumbnailSaveErrorDomain"
+                                            code:1
+                                        userInfo:@{NSLocalizedDescriptionKey: @"Invalid thumbnail image"}];
+        UYUCallImageSaveCompletion(target, selector, error, contextInfo);
+        return;
+    }
+    %orig(safeImage, target, selector, contextInfo);
 }
 %end
 %end // gYouThumbnailFixes
