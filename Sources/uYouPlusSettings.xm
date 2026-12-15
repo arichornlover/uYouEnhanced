@@ -160,6 +160,10 @@ extern NSBundle *uYouPlusBundle();
 }
 %end
 
+@interface YTSettingsSectionController (UYESearch)
+- (instancetype)initWithTitle:(NSString *)title items:(NSArray *)items;
+@end
+
 static NSArray *UYEFlattenedSearchSections(NSArray *sections) {
     if (![sections isKindOfClass:[NSArray class]]) return sections;
     BOOL changed = NO;
