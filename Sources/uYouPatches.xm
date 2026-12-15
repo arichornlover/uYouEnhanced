@@ -520,6 +520,37 @@ static void UYUSaveThumbnailForItem(id item) {
     UYUSaveThumbnailForItem(nil);
 }
 %end
+
+// uYou 3.0.6's DownloadsManager has none of the methods above. Its "Save
+// Thumbnail to Camera Roll" calls UIImageWriteToSavedPhotosAlbum() with
+// cell.metadata[@"image"], which is the thumbnail's file path (an NSString).
+// UIKit hands that to this instance method, where Photos sends it -CGImage and
+// the app aborts. Load the image from the path before Photos sees it.
+%hook PHPhotoLibrary
+- (void)legacySaveImageToCameraRoll:(id)image
+                   completionTarget:(id)target
+                 completionSelector:(SEL)selector
+                        contextInfo:(void *)contextInfo {
+    if ([image isKindOfClass:[UIImage class]]) {
+        %orig;
+        return;
+    }
+    UIImage *loaded = nil;
+    if ([image isKindOfClass:[NSString class]]) {
+        loaded = [UIImage imageWithContentsOfFile:(NSString *)image];
+    } else if ([image isKindOfClass:[NSURL class]]) {
+        loaded = [UIImage imageWithContentsOfFile:[(NSURL *)image path]];
+    } else if ([image isKindOfClass:[NSData class]]) {
+        loaded = [UIImage imageWithData:(NSData *)image];
+    }
+    if (!loaded.CGImage) {
+        UYTDebugWarn(@"[uYouPlus] legacySaveImageToCameraRoll: no image in %@", NSStringFromClass([image class]));
+        return;
+    }
+    UYTDebugInfo(@"[uYouPlus] legacySaveImageToCameraRoll: loaded %@ from its file", NSStringFromClass([image class]));
+    %orig(loaded, target, selector, contextInfo);
+}
+%end
 %end // gYouThumbnailFixes
 
 // Fix uYou varispeed controller fallback.
