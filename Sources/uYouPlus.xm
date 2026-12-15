@@ -282,107 +282,92 @@ BOOL UYTStringLooksLikeDownloadSheet(NSString *text) {
 }
 
 static BOOL UYTViewIsDownloadUpsell(UIView *view) {
+    if (![view isKindOfClass:[UIView class]]) return NO;
     NSString *identifier = view.accessibilityIdentifier ?: @"";
-    return [identifier containsString:@"offline_upsell"] ||
-           [identifier containsString:@"add_to.offline"] ||
-           [identifier containsString:@"offline.selection"];
+    if ([identifier isEqualToString:@"id.add_to.offline.selection.dialog"] ||
+        [identifier containsString:@"offline_upsell"] ||
+        ([identifier containsString:@"add_to.offline"] && [identifier containsString:@"selection"])) {
+        return YES;
+    }
+    NSString *lower = identifier.lowercaseString;
+    return [lower containsString:@"offline"] && [lower containsString:@"dialog"];
 }
 
 static BOOL UYTViewTreeContainsDownloadUpsell(UIView *view, NSUInteger depth) {
     if (!view || depth > 12) return NO;
     if (UYTViewIsDownloadUpsell(view)) return YES;
     for (UIView *subview in view.subviews) {
-        if (UYTViewTreeContainsDownloadUpsell(subview, depth + 1)) return YES;
+        if ([subview isKindOfClass:[UIView class]] && UYTViewTreeContainsDownloadUpsell(subview, depth + 1))
+            return YES;
     }
     return NO;
 }
 
-static BOOL UYTDismissDownloadUpsellModalsInWindows(void) {
-    Class modalClass = NSClassFromString(@"GOOModalView");
-    if (!modalClass) return NO;
-
-    BOOL dismissed = NO;
-    for (UIWindow *window in UYTCandidateWindows()) {
-        NSMutableArray<UIView *> *queue = [window.subviews mutableCopy];
-        NSUInteger index = 0;
-        while (index < queue.count) {
-            UIView *view = queue[index++];
-            if ([view isKindOfClass:modalClass] &&
-                UYTViewTreeContainsDownloadUpsell(view, 0) &&
-                [view respondsToSelector:@selector(dismiss)]) {
-                [view performSelector:@selector(dismiss)];
-                dismissed = YES;
-            }
-            [queue addObjectsFromArray:view.subviews];
-        }
-    }
-    return dismissed;
-}
-
-static BOOL UYTDismissActiveDownloadUpsell(void) {
-    UIViewController *top = [%c(YTUIUtils) topViewControllerForPresenting];
-    UIViewController *controller = top;
-    NSUInteger depth = 0;
-    while (controller && depth++ < 8) {
-        if ([controller isKindOfClass:%c(YTActionSheetDialogViewController)] &&
-            UYTViewTreeContainsDownloadUpsell(controller.view, 0)) {
-            UIViewController *host = controller.presentingViewController ?: top;
-            [host dismissViewControllerAnimated:NO completion:nil];
-            return YES;
-        }
-        controller = controller.presentedViewController;
-    }
-    return UYTDismissDownloadUpsellModalsInWindows();
-}
-
-static void UYTDismissDownloadUpsellFromView(UIView *view) {
-    if (!view) return;
-
-    // The Premium sheet may be a GOOModalView rather than a presented VC.
-    Class modalClass = NSClassFromString(@"GOOModalView");
-    for (UIView *candidate = view; candidate; candidate = candidate.superview) {
-        if (modalClass && [candidate isKindOfClass:modalClass] &&
-            UYTViewTreeContainsDownloadUpsell(candidate, 0) &&
-            [candidate respondsToSelector:@selector(dismiss)]) {
-            [candidate performSelector:@selector(dismiss)];
-        }
-    }
-
-    // Otherwise dismiss the actual YT dialog controller so its dimming
-    // backdrop goes away with it. Hiding the row alone caused the soft lock.
-    UIResponder *responder = view;
-    while (responder) {
-        if ([responder isKindOfClass:[UIViewController class]]) {
-            UIViewController *controller = (UIViewController *)responder;
-            if (UYTViewTreeContainsDownloadUpsell(controller.view, 0)) {
-                UIViewController *host = controller.presentingViewController ?: controller;
-                if ([host respondsToSelector:@selector(dismissViewControllerAnimated:completion:)]) {
+static void UYTDismissUpsellControllerForView(UIView *view) {
+    if (![view isKindOfClass:[UIView class]]) return;
+    @try {
+        UIResponder *responder = view;
+        while (responder) {
+            if ([responder isKindOfClass:[UIViewController class]]) {
+                UIViewController *vc = (UIViewController *)responder;
+                UIViewController *host = vc.presentingViewController;
+                if (host && !vc.isBeingDismissed && !vc.isBeingPresented &&
+                    UYTViewTreeContainsDownloadUpsell(vc.view, 0)) {
+                    UYTDebugInfo(@"[uYouPlus] dismissing download upsell controller");
                     [host dismissViewControllerAnimated:NO completion:nil];
+                    return;
+                }
+                break;
+            }
+            responder = [responder nextResponder];
+        }
+
+        Class modalClass = NSClassFromString(@"GOOModalView");
+        for (UIView *candidate = view; candidate; candidate = [candidate superview]) {
+            if (modalClass && [candidate isKindOfClass:modalClass] &&
+                UYTViewTreeContainsDownloadUpsell(candidate, 0)) {
+                if ([candidate respondsToSelector:@selector(dismiss)]) {
+                    [(id)candidate dismiss];
+                } else {
+                    [candidate removeFromSuperview];
                 }
                 return;
             }
         }
-        responder = responder.nextResponder;
+        // Do not hide arbitrary views; hiding can leave an invisible modal
+        // that soft-locks the app.
+    } @catch (NSException *e) {
+        UYTDebugWarn(@"[uYouPlus] dismiss upsell failed: %@", e);
     }
-
-    if (UYTDismissDownloadUpsellModalsInWindows()) return;
-    if (view.superview) [view removeFromSuperview];
-    else view.hidden = YES;
 }
 
 BOOL UYTPresentuYouDownloadMenu(void) {
-    // Close any Premium/download sheet before presenting uYou. Otherwise the
-    // sheet remains behind the uYou menu and traps the user after it closes.
-    UYTDismissActiveDownloadUpsell();
-
-    YTMainAppControlsOverlayView *overlay = UYTCurrentControlsOverlay();
-    if (overlay && [overlay respondsToSelector:@selector(uYou)]) {
-        UYTDebugInfo(@"[uYouPlus] download reroute -> uYou download menu");
-        [overlay uYou];
+    static BOOL presenting = NO;
+    if (presenting) {
+        UYTDebugInfo(@"[uYouPlus] download reroute ignored reentrant call");
         return YES;
     }
-    UYTDebugWarn(@"[uYouPlus] download reroute: no YTMainAppControlsOverlayView found");
-    return NO;
+
+    YTMainAppControlsOverlayView *overlay = UYTCurrentControlsOverlay();
+    if (!(overlay && [overlay respondsToSelector:@selector(uYou)])) {
+        UYTDebugWarn(@"[uYouPlus] download reroute: no YTMainAppControlsOverlayView found");
+        return NO;
+    }
+
+    presenting = YES;
+    @try {
+        UYTDebugInfo(@"[uYouPlus] download reroute -> uYou download menu");
+        [overlay uYou];
+    } @catch (NSException *e) {
+        UYTDebugWarn(@"[uYouPlus] presenting uYou download menu failed: %@", e);
+        presenting = NO;
+        return NO;
+    }
+
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.75 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        presenting = NO;
+    });
+    return YES;
 }
 
 %hook YTElementsDefaultSheetController
@@ -2983,7 +2968,11 @@ static const void *UYTDownloadDialogHandledKey = &UYTDownloadDialogHandledKey;
                 UYTDebugInfo(@"[uYouPlus] download dialog appeared (%@) -> uYou download menu", ident);
                 dispatch_async(dispatch_get_main_queue(), ^{
                     if (UYTPresentuYouDownloadMenu()) {
-                        UYTDismissDownloadUpsellFromView(self);
+                        // Dismiss only the confirmed Premium upsell after uYou
+                        // has had a chance to present. Never hide the row first.
+                        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.35 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                            UYTDismissUpsellControllerForView(self);
+                        });
                     }
                 });
             }
