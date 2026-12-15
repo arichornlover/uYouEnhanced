@@ -136,6 +136,7 @@ static char UYEPageKey;
 }
 
 static char UYESearchItemsKey;
+static char UYESearchSectionKey;
 
 + (NSMutableArray *)menuForPages:(NSArray<UYESettingsPage *> *)pages controller:(YTSettingsViewController *)controller {
     BOOL supportsPages = [NSClassFromString(@"YTSettingsPickerViewController") instancesRespondToSelector:
@@ -160,9 +161,14 @@ static char UYESearchItemsKey;
     return items;
 }
 
-// YouTube snapshots the rows for filtering, but restores the controller itself
-// on cancel. Keep its identity and only expose the complete list during indexing.
+// Search must receive a real section containing every row. YouTube keeps the
+// sections it was given and filters them later, so temporarily swapping
+// menu.items only worked if the snapshot happened inside this call (it does
+// not on current YouTube). Build a dedicated, permanent search section and
+// leave the visible category menu untouched.
 + (void)indexMenu:(YTSettingsSectionController *)menu inSearch:(YTSearchableSettingsViewController *)search {
+    if (!menu || !search) return;
+
     NSMutableArray *rows = [NSMutableArray array];
     for (YTSettingsSectionItem *link in menu.items) {
         NSArray *items = objc_getAssociatedObject(link, &UYESearchItemsKey);
@@ -172,6 +178,24 @@ static char UYESearchItemsKey;
         }
         [rows addObjectsFromArray:items];
     }
+    if (!rows.count) {
+        [search storeCollectionViewSections:@[menu]];
+        return;
+    }
+
+    Class sectionClass = NSClassFromString(@"YTSettingsSectionController");
+    if ([sectionClass instancesRespondToSelector:@selector(initWithTitle:items:)]) {
+        YTSettingsSectionController *searchSection =
+            [(YTSettingsSectionController *)[sectionClass alloc] initWithTitle:nil items:rows];
+        if (searchSection) {
+            objc_setAssociatedObject(menu, &UYESearchSectionKey, searchSection,
+                                     OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+            [search storeCollectionViewSections:@[searchSection]];
+            return;
+        }
+    }
+
+    // Older YouTube versions only support indexing the live controller.
     NSMutableArray *items = (NSMutableArray *)menu.items;
     if (![items isKindOfClass:NSMutableArray.class]) {
         [search storeCollectionViewSections:@[menu]];
