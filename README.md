@@ -336,7 +336,7 @@ On [this repo's issue tracker](https://github.com/arichornlover/uYouEnhanced/iss
 
   - My official AltStore repo (uYouEnhanced - **iOS 16+**): https://therealfoxster.github.io/altsource-viewer/view/?source=https://raw.githubusercontent.com/arichornlover/arichornlover.github.io/main/apps.json
 
-  - [Open in AltStore (v21.49.5-3.0.6)](https://tinyurl.com/4v8fju3s) - It will take a while to install because AltStore needs to download the IPA first.
+  - [Open in AltStore (v21.49.5-3.0.6)](https://tinyurl.com/yzvebzba) - It will take a while to install because AltStore needs to download the IPA first.
   - NEWS - Nov 27 2024-Aug 22 2026: Please be aware that some of the **uYou** features aren't working in newer versions of YouTube.
 
 <details>
