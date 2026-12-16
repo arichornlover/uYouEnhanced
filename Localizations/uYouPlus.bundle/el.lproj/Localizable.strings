@@ -1,236 +1,165 @@
-// About
-"ABOUT" = "About";
+// ===========================================================================
+// uYouEnhanced - Localizable.strings
+// Strings are grouped and ordered to match the Modern Settings Layout.
+// ===========================================================================
 
+// ---------------------------------------------------------------------------
+// Shared
+// ---------------------------------------------------------------------------
 "APP_NAME" = "uYouEnhanced";
-
-"VERSION" = "Version";
-"VERSION_CHECK" = "Tap to check for updates!";
-
-"REPORT_AN_ISSUE" = "Report an issue";
-"ADD_TITLE" = "Add your title here...";
-
-"QUIT_YOUTUBE" = "Quit YouTube";
-
+"UYOUENHANCED_SECTION_DESC" = "TITLE DESCRIPTION";
+"OK" = "OK";
+"FAILED" = "Failed";
+"DEFAULT" = "Default";
+"CUSTOM_COLOR" = "Custom Color";
+"MSG_DONE" = "Done";
+"MSG_CONFIRM" = "Confirm";
+"MSG_CANCEL" = "Ακύρωση";
+"RESTART_REQUIRED" = "App restart is required.";
 "RESTART_YOUTUBE" = "Restart YouTube to apply changes";
 
-// App appearance
-"APP_THEME" = "🎨 App appearance";
-
-"APP_PERSONALIZATION" = "📺 App Personalization";
-"THEME_OPTIONS" = "Theme options";
-
-"DARK_THEME" = "Dark theme";
-
-"DEFAULT_THEME" = "Default";
-"DEFAULT_THEME_DESC" = "";
-
-"OLD_DARK_THEME" = "Lighter grey";
-"OLD_DARK_THEME_DESC" = "YouTube's old dark theme";
-
-"OLED_DARK_THEME" = "OLED Μαύρο θέμα (Experimental)";
-"OLED_DARK_THEME_2" = "OLED Μαύρο θέμα";
-"OLED_DARK_THEME_DESC" = "Μπορεί να μην δουλέψει σε κάποιες περιπτώσεις. Απαιτείται επανεκκίνηση της εφαρμογής αφού το ενεργοποιήσετε/απενεργοποιήσετε.";
-
-"OLED_KEYBOARD" = "OLED πληκτρολόγιο (Experimental)";
-"OLED_KEYBOARD_DESC" = "Μπορεί να μην δουλέψει σε κάποιες περιπτώσεις. Απαιτείται επανεκκίνηση της εφαρμογής.";
-
-// Video player options
-"VIDEO_PLAYER_OPTIONS" = "⏯️ Video player options";
-
-"SLIDE_TO_SEEK" = "Enable Slide to seek";
-"SLIDE_TO_SEEK_DESC" = "Bring back the Slide to seek gesture.";
-
-"DISABLE_DOUBLE_TAP_TO_SEEK" = "Disable double tap to seek";
-"DISABLE_DOUBLE_TAP_TO_SEEK_DESC" = "";
-
-"SNAP_TO_CHAPTER" = "Disable snap to chapter";
-"SNAP_TO_CHAPTER_DESC" = "Disables auto snap to chapter when seeking through videos";
-
-"PINCH_TO_ZOOM" = "Disable pinch to zoom";
-"PINCH_TO_ZOOM_DESC" = "";
-
+// ---------------------------------------------------------------------------
+// Playback
+// ---------------------------------------------------------------------------
+"SETTINGS_PLAYBACK" = "Αναπαραγωγή";
+"SETTINGS_PLAYBACK_DESC" = "Ήχος, πλήρης οθόνη, κινήσεις και μικρό πρόγραμμα αναπαραγωγής";
+"SETTINGS_AUDIO_TIME" = "Ήχος και χρόνος";
+"FORCE_ORIGINAL_AUDIO_TRACK" = "Force original audio track";
+"FORCE_ORIGINAL_AUDIO_TRACK_DESC" = "Use the original audio track when a video offers multiple audio tracks.";
+"STOCK_VOLUME_HUD" = "Use stock iOS volume HUD";
+"STOCK_VOLUME_HUD_DESC" = "Show the system volume overlay instead of YouTube's custom volume HUD. App restart is required.";
+"ALWAYS_USE_REMAINING_TIME" = "Always show remaining time";
+"ALWAYS_USE_REMAINING_TIME_DESC" = "Show the remaining time instead of elapsed time in the player bar by default.";
+"DISABLE_TOGGLE_TIME_REMAINING" = "Disable time-remaining toggle";
+"DISABLE_TOGGLE_TIME_REMAINING_DESC" = "Prevent switching the player bar between elapsed and remaining time. Pair with \"Always show remaining time\" to lock it.";
+"SETTINGS_MINIPLAYER" = "Μικρό πρόγραμμα αναπαραγωγής";
 "YT_MINIPLAYER" = "Ενεργοποιήστε το miniplayer για όλα τα βίντεο του YouTube";
 "YT_MINIPLAYER_DESC" = "Τα παιδικά βίντεο για παράδειγμα.";
-
-"HIDE_REMIX_BUTTON" = "Hides Remix button";
-"HIDE_REMIX_BUTTON_DESC" = "";
-
-"HIDE_CLIP_BUTTON" = "Hide Clip button";
-"HIDE_CLIP_BUTTON_DESC" = "";
-
-"HIDE_DOWNLOAD_BUTTON" = "Hide Download button";
-"HIDE_DOWNLOAD_BUTTON_DESC" = "";
-
-"STOCK_VOLUME_HUD" = "Use stock iOS volume HUD";
-"STOCK_VOLUME_HUD_DESC" = "";
-
-"REPLACE_YT_DOWNLOAD_WITH_UYOU" = "Replace YouTube's download with uYou's";
-"REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC" = "";
-
-// Video controls overlay options
-"VIDEO_CONTROLS_OVERLAY_OPTIONS" = "📹 Video controls overlay options";
-
-"HIDE_AUTOPLAY_SWITCH" = "Κρύψτε τον διακόπτη της αυτόματης αναπαραγωγής";
-"HIDE_AUTOPLAY_SWITCH_DESC" = "Κρύψτε τον διακόπτη της αυτόματης αναπαραγωγής κατά την αναπαραγωγή βίντεο";
-
-"HIDE_SUBTITLES_BUTTON" = "Κρύψτε το κουμπί των Υπότιτλων";
-"HIDE_SUBTITLES_BUTTON_DESC" = "Κρύψτε το κουμπί των Υπότιτλων κατά την αναπαραγωγή βίντεο.";
-
-"HIDE_HUD_MESSAGES" = "Κρύψτε τα μηνύματα του HUD";
-"HIDE_HUD_MESSAGES_DESC" = "Παράδειγμα: Οι Υπότιτλοι απενεργοποιήθηκαν/ενεργοποιήθηκαν...";
-
-"HIDE_PAID_PROMOTION_CARDS" = "Hide paid promotion banner";
-"HIDE_PAID_PROMOTION_CARDS_DESC" = "";
-
-"HIDE_CHANNEL_WATERMARK" = "Hide channel watermark";
-"HIDE_CHANNEL_WATERMARK_DESC" = "";
-
-"HIDE_PREVIOUS_AND_NEXT_BUTTON" = "Κρύψτε το προηγούμενο και το επόμενο κουμπί";
-"HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "Κρύψτε το προηγούμενο και το επόμενο κουμπί κατά την αναπαραγωγή βίντεο.";
-
-"REPLACE_PREVIOUS_NEXT_BUTTON" = "Αντικατάσταση του Προηγούμενου και του Επόμενου Κουμπιού";
-"REPLACE_PREVIOUS_NEXT_BUTTON_DESC" = "Αντικατάσταση του Προηγούμενου και του Επόμενου κουμπιού με το κουμπί Γρήγορη κίνηση προς τα εμπρός και προς τα πίσω. Απαιτείται επανεκκίνηση της εφαρμογής.";
-
-"RED_PROGRESS_BAR" = "Red progress bar";
-"RED_PROGRESS_BAR_DESC" = "";
-
-"HIDE_HOVER_CARD" = "Κρύψτε τις τελικές καρτέλες (YTNoHoverCards)";
-"HIDE_HOVER_CARD_DESC" = "Κρύψτε τις τελικές καρτέλες από τους δημιουργούς (thumbnails) στο τέλος των βίντεο.";
-
-"HIDE_RIGHT_PANEL" = "Hide engagement panels in full screen";
-"HIDE_RIGHT_PANEL_DESC" = "Hides right panels (e.g., comments, live chat, etc.) in landscape";
-
-// Shorts controls overlay options
-"SHORTS_CONTROLS_OVERLAY_OPTIONS" = "💥 Shorts Controls Overlay Options";
-
-"HIDE_SUPER_THANKS" = "Hide \"Buy Super Thanks\" banner";
-"HIDE_SUPER_THANKS_DESC" = "";
-
-"HIDE_SUBCRIPTIONS" = "Hide subscriptions button";
-"HIDE_SUBCRIPTIONS_DESC" = "";
-
-"DISABLE_RESUME_TO_SHORTS" = "Disable resume to Shorts";
-"DISABLE_RESUME_TO_SHORTS_DESC" = "If you close YouTube while watching Shorts, this prevents it from automatically resuming the next time you reopen the app";
-
-// Miscellaneous
-"MISCELLANEOUS" = "🔎 Miscellaneous";
-
-"HIDE_UYOU" = "Hide uYou tab";
-"HIDE_ISPONSORBLOCK" = "Hide iSponsorBlock";
-
-"CAST_CONFIRM" = "Επιβεβαιωτικό μήνυμα πριν γίνει Cast(YTCastConfirm)";
-"CAST_CONFIRM_DESC" = "Να φανεί ένα επιβεβαιωτικό μήνυμα πριν γίνει cast για να αποτρεπτεί η καταλάθως σύνδεση στην τηλεόραση.";
-"CASTING" = "Μετάδοση";
-"MSG_ARE_YOU_SURE" = "Είστε σίγουροι ότι θέλενε να ξεκινήσετε την μετάδοση;";
-"MSG_YES" = "Ναι";
-"MSG_CANCEL" = "Ακύρωση";
-
-"MSG_CONFIRM" = "Confirm";
-"MSG_DONE" = "Done";
-"MSG_CONFIRM_PASTE_SETTINGS" = "Are you sure you want to paste the settings?";
-
-"DISABLE_HINTS" = "Disable hints";
-"DISABLE_HINTS_DESC" = "Disables YouTube feature hints that are displayed when the app is newly installed";
-
-"ENABLE_YT_STARTUP_ANIMATION" = "Enable YouTube startup animation";
-"ENABLE_YT_STARTUP_ANIMATION_DESC" = "";
-
-"HIDE_CHIP_BAR" = "Hide upper bar";
-"HIDE_CHIP_BAR_DESC" = "Hides the upper bar in home and subscription feeds (e.g., All videos, Continue watching, etc.)";
-
-"HIDE_PLAY_NEXT_IN_QUEUE" = "Hide \"Play next in queue\"";
-"HIDE_PLAY_NEXT_IN_QUEUE_DESC" = "";
-
-"IPHONE_LAYOUT" = "Force iPhone layout";
-"IPHONE_LAYOUT_DESC" = "";
-
-
-
-"ENABLE_FLEX" = "Enable FLEX";
-"ENABLE_FLEX_DESC" = "Enables FLEX for debugging";
-
-"FIX_GOOGLE_SIGNIN" = "Διόρθωση σύνδεσης Google (μόνο για χρήστες του TrollStore)";
-"FIX_GOOGLE_SIGNIN_DESC" = "Ενεργοποιήστε αυτήν την επιλογή μόνο όταν δεν μπορείτε να συνδεθείτε με τον λογαριασμό σας Google και η εφαρμογή έχει εγκατασταθεί μέσω του TrollStore. Εάν μπορείτε να συνδεθείτε κανονικά, διατηρήστε την απενεργοποιημένη. Απαιτείται επανεκκίνηση της εφαρμογής.";
-
-// uYouEnhanced Localization ➕
-"SUPPORT_THE_DEVELOPERS" = "Support the Developers";
-
-"SUPPORT_THE_DEVELOPERS_DESC" = "MiRO92, PoomSmart, level3tjg, BandarHL, julioverne & Galactic-dev";
-"COPY_SETTINGS" = "Copy Settings";
-"COPY_SETTINGS_DESC" = "Copy all current settings to the clipboard";
-"PASTE_SETTINGS" = "Paste Settings";
-"PASTE_SETTINGS_DESC" = "Paste settings from clipboard and apply";
-"EXPORT_SETTINGS" = "Export Settings";
-"EXPORT_SETTINGS_DESC" = "Exports all current settings into a .txt file";
-"IMPORT_SETTINGS" = "Import Settings";
-"IMPORT_SETTINGS_DESC" = "Press to import settings (.txt)";
-"REPLACE_COPY_AND_PASTE_BUTTONS" = "Replace 'Copy Settings' & 'Paste Settings' Buttons";
-"REPLACE_COPY_AND_PASTE_BUTTONS_DESC" = "Replaces the Buttons to 'Export Settings' and 'Import Settings'";
-
-"UYOUENHANCED_ESSENTIAL_MENU" = "uYouEnhanced Essential Menu";
-
-"UYOUENHANCED_ESSENTIAL_MENU_DESC" = "This menu includes App Color Customization 🎨 & Ability to Clear the Cache 🗑️";
-"UYOUENHANCED_SECTION_DESC" = "TITLE DESCRIPTION";
-"CHANGE_APP_ICON" = "Change App Icon";
-"CLEAR_NOTIFICATIONS" = "Clear Notifications";
-"CLEAR_NOTIFICATIONS_DESC" = "Force clear all app notifications (Recommended when Sideloaded)";
-
-"CUSTOM_DARK_THEME" = "Custom Dark Theme";
-
-"CUSTOM_DARK_THEME_DESC" = "In order to use Custom Themes, go to uYouEnhanced Essential Menu, you will need to press Custom Theme Color and than change the colors.";
-
-"ENABLE_PORTRAIT_FULLSCREEN" = "Enable Portrait Fullscreen";
-"ENABLE_PORTRAIT_FULLSCREEN_DESC" = "Enables Portrait Fullscreen on the YouTube App. App restart is required.";
-"FULLSCREEN_TO_THE_RIGHT" = "Fullscreen to the Right";
-"FULLSCREEN_TO_THE_RIGHT_DESC" = "Force the video to always go to landscape right. App restart is required.";
-"ENABLE_TAP_TO_SEEK" = "Enable Tap To Seek";
-"ENABLE_TAP_TO_SEEK_DESC" = "Jump to anywhere in a video by single-tapping the seek bar";
+"NEW_MINIPLAYER_STYLE" = "Καινούργιο miniplayer θέμα στην μπάρα (BigYTMiniPlayer)";
+"NEW_MINIPLAYER_STYLE_DESC" = "Απαιτείται επανεκκίνηση της εφαρμογής.";
+"SETTINGS_SEEKING" = "Μετακίνηση στο βίντεο";
+"ENABLE_TAP_TO_SEEK" = "Enable tap to seek";
+"ENABLE_TAP_TO_SEEK_DESC" = "Jump anywhere in a video by tapping the seek bar. App restart is required.";
+"SLIDE_TO_SEEK" = "Enable slide to seek";
+"SLIDE_TO_SEEK_DESC" = "Restore the slide-to-seek gesture on the progress bar. App restart is required.";
+"DISABLE_DOUBLE_TAP_TO_SEEK" = "Disable double-tap to seek";
+"DISABLE_DOUBLE_TAP_TO_SEEK_DESC" = "Prevent double-tapping the video from skipping forward or backward.";
+"SNAP_TO_CHAPTER" = "Disable snap to chapters";
+"SNAP_TO_CHAPTER_DESC" = "Stop the seek bar from snapping to chapter markers while scrubbing.";
+"DISABLE_DOUBLE_TAP_TO_SKIP_CHAPTER" = "Disable two-finger double-tap to skip chapters";
+"DISABLE_DOUBLE_TAP_TO_SKIP_CHAPTER_DESC" = "Disable the two-finger double-tap gesture that skips forward or backward by one chapter.";
+"SETTINGS_FULLSCREEN" = "Πλήρης οθόνη";
+"ENABLE_PORTRAIT_FULLSCREEN" = "Enable portrait fullscreen";
+"ENABLE_PORTRAIT_FULLSCREEN_DESC" = "Allow videos to stay in portrait orientation during fullscreen. App restart is required.";
+"FULLSCREEN_TO_THE_RIGHT" = "Force fullscreen to the right";
+"FULLSCREEN_TO_THE_RIGHT_DESC" = "Always rotate fullscreen videos to landscape, facing right. App restart is required.";
 "DISABLE_PULL_TO_FULLSCREEN_GESTURE" = "Disable pull-to-fullscreen gesture";
-"DISABLE_PULL_TO_FULLSCREEN_GESTURE_DESC" = "Disable the drag gesture to enter vertical fullscreen. Only applies to landscape videos.";
-"DISABLE_DOUBLE_TAP_TO_SKIP_CHAPTER" = "Disable Double tap to skip chapter";
-"DISABLE_DOUBLE_TAP_TO_SKIP_CHAPTER_DESC" = "Disable the 2-finger double tap gesture that skips forward/backward by a chapter.";
-"ALWAYS_USE_REMAINING_TIME" = "Always use remaining time";
-"ALWAYS_USE_REMAINING_TIME_DESC" = "Change the default to show time remaining in the player bar.";
-"DISABLE_TOGGLE_TIME_REMAINING" = "Disable toggle time remaining";
-"DISABLE_TOGGLE_TIME_REMAINING_DESC" = "Disables changing time elapsed to time remaining. Use with other setting to always show remaining time.";
+"DISABLE_PULL_TO_FULLSCREEN_GESTURE_DESC" = "Disable dragging the player upward to enter fullscreen. Only affects landscape videos. App restart is required.";
+"PINCH_TO_ZOOM" = "Disable pinch to zoom";
+"PINCH_TO_ZOOM_DESC" = "Prevent zooming the video with a pinch gesture. App restart is required.";
 
+// ---------------------------------------------------------------------------
+// Player Controls
+// ---------------------------------------------------------------------------
+"SETTINGS_PLAYER_CONTROLS" = "Χειριστήρια βίντεο";
+"SETTINGS_PLAYER_CONTROLS_DESC" = "Κουμπιά και στοιχεία πάνω στο βίντεο";
+"SETTINGS_BUTTONS" = "Κουμπιά";
 "ENABLE_SHARE_BUTTON" = "Enable Share Button";
 "ENABLE_SHARE_BUTTON_DESC" = "Enable the Share Button in video controls overlay.";
 "ENABLE_SAVE_TO_PLAYLIST_BUTTON" = "Enable Save To Playlist Button";
 "ENABLE_SAVE_TO_PLAYLIST_BUTTON_DESC" = "Enable the Save To Playlist Button in video controls overlay.";
-"HIDE_YTMUSIC_BUTTON" = "Hide Youtube Music button";
-"HIDE_YTMUSIC_BUTTON_DESC" = "Hides Youtube Music button that appears with Premium";
-"HIDE_VIDEO_TITLE_IN_FULLSCREEN" = "Hide Video Title in Fullscreen";
-"HIDE_VIDEO_TITLE_IN_FULLSCREEN_DESC" = "Hides the Video Title along with the functionality in the Top Left of the Fullscreen Video Player.";
+"HIDE_AUTOPLAY_SWITCH" = "Κρύψτε τον διακόπτη της αυτόματης αναπαραγωγής";
+"HIDE_AUTOPLAY_SWITCH_DESC" = "Κρύψτε τον διακόπτη της αυτόματης αναπαραγωγής κατά την αναπαραγωγή βίντεο";
+"HIDE_SUBTITLES_BUTTON" = "Κρύψτε το κουμπί των Υπότιτλων";
+"HIDE_SUBTITLES_BUTTON_DESC" = "Κρύψτε το κουμπί των Υπότιτλων κατά την αναπαραγωγή βίντεο.";
+"HIDE_YTMUSIC_BUTTON" = "Hide YouTube Music button";
+"HIDE_YTMUSIC_BUTTON_DESC" = "Hides YouTube Music button that appears with Premium";
+"HIDE_ISPONSORBLOCK" = "Hide iSponsorBlock";
+"HIDE_PREVIOUS_AND_NEXT_BUTTON" = "Κρύψτε το προηγούμενο και το επόμενο κουμπί";
+"HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "Κρύψτε το προηγούμενο και το επόμενο κουμπί κατά την αναπαραγωγή βίντεο.";
 "HIDE_COLLAPSE_BUTTON" = "Hide Collapse Button";
 "HIDE_COLLAPSE_BUTTON_DESC" = "Hides the Arrow Collapse Button that was shown in the Top Left of the Video Player.";
 "HIDE_FULLSCREEN_BUTTON" = "Hide Fullscreen Button";
 "HIDE_FULLSCREEN_BUTTON_DESC" = "Hides the Fullscreen Button that was shown at the Bottom Right of the Video Player.";
-"HIDE_SHADOW_OVERLAY_BUTTONS" = "Hide Shadow Overlay Buttons";
-"HIDE_SHADOW_OVERLAY_BUTTONS_DESC" = "Hide the Shadow Overlay on the Play/Pause, Previous, Next, Forward & Rewind Buttons.";
-"HIDE_FULLSCREEN_ACTION_BUTTONS" = "Hide Fullscreen Action Buttons";
-"HIDE_FULLSCREEN_ACTION_BUTTONS_DESC" = "Hides the buttons at the bottom of the screen when in landscape.";
-"HIDE_SUGGESTED_VIDEO" = "Hide Suggested Video";
-"HIDE_SUGGESTED_VIDEO_DESC" = "Remove the suggested video popup when finishing a video. Note that this will prevent autoplay from working.";
+"SETTINGS_PROGRESS" = "Γραμμή προόδου";
+"RED_PROGRESS_BAR" = "Red progress bar";
+"RED_PROGRESS_BAR_DESC" = "";
 "HIDE_HEATWAVES_BAR" = "Hide Heatwaves Bar";
 "HIDE_HEATWAVES_BAR_DESC" = "Hides the Heatwaves Bar that is originally shown in the Progress Bar by Default in the video player. App restart is required.";
-"HIDE_DOUBLE_TAP_TO_SEEK_OVERLAY" = "Hide Double Tap to Seek Overlay";
-"HIDE_DOUBLE_TAP_TO_SEEK_OVERLAY_DESC" = "This hides the animated double tap to seek overlay in the video player. App restart is required.";
+"SETTINGS_OVERLAYS" = "Επικαλύψεις";
+"HIDE_SHADOW_OVERLAY_BUTTONS" = "Hide Shadow Overlay Buttons";
+"HIDE_SHADOW_OVERLAY_BUTTONS_DESC" = "Hide the Shadow Overlay on the Play/Pause, Previous, Next, Forward & Rewind Buttons.";
 "HIDE_DARK_OVERLAY_BACKGROUND" = "Hide Dark Overlay Background";
 "HIDE_DARK_OVERLAY_BACKGROUND_DESC" = "Hide the Dark Overlay Background in the video player. App restart is required.";
+"HIDE_HUD_MESSAGES" = "Κρύψτε τα μηνύματα του HUD";
+"HIDE_HUD_MESSAGES_DESC" = "Παράδειγμα: Οι Υπότιτλοι απενεργοποιήθηκαν/ενεργοποιήθηκαν...";
+"HIDE_PAID_PROMOTION_CARDS" = "Hide paid promotion banner";
+"HIDE_PAID_PROMOTION_CARDS_DESC" = "";
+"HIDE_CHANNEL_WATERMARK" = "Hide channel watermark";
+"HIDE_CHANNEL_WATERMARK_DESC" = "";
+"HIDE_HOVER_CARD" = "Κρύψτε τις τελικές καρτέλες (YTNoHoverCards)";
+"HIDE_HOVER_CARD_DESC" = "Κρύψτε τις τελικές καρτέλες από τους δημιουργούς (thumbnails) στο τέλος των βίντεο.";
+"HIDE_SUGGESTED_VIDEO" = "Hide Suggested Video";
+"HIDE_SUGGESTED_VIDEO_DESC" = "Remove the suggested video popup when finishing a video. Note that this will prevent autoplay from working.";
+"HIDE_VIDEO_TITLE_IN_FULLSCREEN" = "Hide Video Title in Fullscreen";
+"HIDE_VIDEO_TITLE_IN_FULLSCREEN_DESC" = "Hides the Video Title along with the functionality in the Top Left of the Fullscreen Video Player.";
+"HIDE_RIGHT_PANEL" = "Hide engagement panels in full screen";
+"HIDE_RIGHT_PANEL_DESC" = "Hides right panels (e.g., comments, live chat, etc.) in landscape";
+"HIDE_FULLSCREEN_ACTION_BUTTONS" = "Hide Fullscreen Action Buttons";
+"HIDE_FULLSCREEN_ACTION_BUTTONS_DESC" = "Hides the buttons at the bottom of the screen when in landscape.";
 "HIDE_AMBIENT_MODE_IN_FULLSCREEN" = "Hide Ambient Mode in Fullscreen";
 "HIDE_AMBIENT_MODE_IN_FULLSCREEN_DESC" = "Hides and Prevents Ambient Mode from being used in the Video Player when in Fullscreen. App restart is required.";
 "HIDE_SUGGESTED_VIDEOS_IN_FULLSCREEN" = "Hide Suggested Videos in Fullscreen";
 "HIDE_SUGGESTED_VIDEOS_IN_FULLSCREEN_DESC" = "Hide the suggested videos whenever in the Fullscreen Video Player. App restart is required.";
+
+// ---------------------------------------------------------------------------
+// Below the Video
+// ---------------------------------------------------------------------------
+"SETTINGS_BELOW_VIDEO" = "Κάτω από το βίντεο";
+"SETTINGS_BELOW_VIDEO_DESC" = "Ενέργειες, σχόλια και προτεινόμενα βίντεο";
+"SETTINGS_VIDEO_PAGE" = "Σελίδα βίντεο";
+"REPLACE_YT_DOWNLOAD_WITH_UYOU" = "Replace YouTube's download button with uYou's";
+"REPLACE_YT_DOWNLOAD_WITH_UYOU_DESC" = "Open uYou's download menu instead of YouTube's when tapping Download.";
+"HIDE_COMMENT_PREVIEWS_UNDER_PLAYER" = "Hide Comment previews under player";
+"HIDE_COMMENT_PREVIEWS_UNDER_PLAYER_DESC" = "Hides the comment previews under the video player.";
+"HIDE_COMMENT_SECTION_BUTTON" = "Hide the comment section under player";
+"HIDE_COMMENT_SECTION_BUTTON_DESC" = "Hides the Comment Section under the video player.";
 "HIDE_ALL_VIDEOS_UNDER_PLAYER" = "Hide all videos under player";
 "HIDE_ALL_VIDEOS_UNDER_PLAYER_DESC" = "Remove all videos under the video player. Depends on which Device Orientation.";
+"SETTINGS_HIDE_BUTTONS" = "Απόκρυψη κουμπιών";
+"HIDE_CONNECT_BUTTON" = "Hide the Connect Button under player";
+"HIDE_CONNECT_BUTTON_DESC" = "Hides the Connect Button under the video player.";
+"HIDE_SHARE_BUTTON" = "Hide the Share Button under player";
+"HIDE_SHARE_BUTTON_DESC" = "Hides the Share Button under the video player.";
+"HIDE_REMIX_BUTTON" = "Hide the Remix Button under player";
+"HIDE_REMIX_BUTTON_DESC" = "Hides the Remix Button under the video player.";
+"HIDE_THANKS_BUTTON" = "Hide the Thanks Button under player";
+"HIDE_THANKS_BUTTON_DESC" = "Hides the Thanks Button under the video player.";
+"HIDE_DOWNLOAD_BUTTON" = "Hide the Download Button under player";
+"HIDE_DOWNLOAD_BUTTON_DESC" = "Hides the Download Button under the video player.";
+"HIDE_CLIP_BUTTON" = "Hide the Clip Button under player";
+"HIDE_CLIP_BUTTON_DESC" = "Hides the Clip Button under the video player.";
+"HIDE_SAVE_BUTTON" = "Hide the Save Button under player";
+"HIDE_SAVE_BUTTON_DESC" = "Hides the Save Button under the video player.";
+"HIDE_REPORT_BUTTON" = "Hide the Report Button under player";
+"HIDE_REPORT_BUTTON_DESC" = "Hides the Report Button under the video player.";
 
+// ---------------------------------------------------------------------------
+// Shorts
+// ---------------------------------------------------------------------------
+"SETTINGS_SHORTS" = "Shorts";
+"SETTINGS_SHORTS_DESC" = "Αναπαραγωγή, ποιότητα και κουμπιά";
+"DISABLE_RESUME_TO_SHORTS" = "Disable resume to Shorts";
+"DISABLE_RESUME_TO_SHORTS_DESC" = "If you close YouTube while watching Shorts, this prevents it from automatically resuming the next time you reopen the app";
 "SHORTS_QUALITY_PICKER" = "Shorts Quality Picker";
 "SHORTS_QUALITY_PICKER_DESC" = "Enables the YouTube Shorts Quality Picker";
-
 "SHORTS_PROGRESS_BAR" = "Shorts Progress Bar";
 "SHORTS_PROGRESS_BAR_DESC" = "Enables the progress bar on Shorts videos (YTShortsProgress)";
-
+"SETTINGS_HIDE_SHORTS" = "Απόκρυψη στα Shorts";
+"HIDE_SUPER_THANKS" = "Hide \"Buy Super Thanks\" banner";
+"HIDE_SUPER_THANKS_DESC" = "";
+"HIDE_SUBCRIPTIONS" = "Hide subscriptions button";
+"HIDE_SUBCRIPTIONS_DESC" = "";
 "HIDE_SHORTS_CLIP_BUTTON" = "Hide Clip Button on Shorts";
 "HIDE_SHORTS_CLIP_BUTTON_DESC" = "Hides the Clip button when a Short is paused.";
 "HIDE_SHORTS_DOWNLOAD_BUTTON" = "Hide Download Button on Shorts";
@@ -240,29 +169,98 @@
 "HIDE_SHORTS_STATS_BUTTON" = "Hide Stats for Nerds Button on Shorts";
 "HIDE_SHORTS_STATS_BUTTON_DESC" = "Hides the Stats for Nerds button when a Short is paused.";
 
-"VIDEO_PLAYER_BUTTON_OPTIONS" = "Video Player Button Options";
+// ---------------------------------------------------------------------------
+// Feed & History
+// ---------------------------------------------------------------------------
+"SETTINGS_FEED" = "Ροή και ιστορικό";
+"SETTINGS_FEED_DESC" = "Μικρογραφίες, ημερομηνίες και φίλτρα";
+"SETTINGS_THUMBNAILS" = "Μικρογραφίες";
+"SHOW_UPLOAD_DATE_IN_HISTORY" = "Show upload date in History";
+"SHOW_UPLOAD_DATE_IN_HISTORY_DESC" = "Shows when each video in your History was uploaded, at the bottom left of its thumbnail.";
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES" = "Αντικατάσταση μικρογραφιών με στατικά καρέ";
+"REPLACE_THUMBNAILS_WITH_STILL_FRAMES_DESC" = "Εμφανίζει ένα αυτόματα δημιουργημένο στατικό καρέ από το βίντεο αντί για τη μικρογραφία του δημιουργού σε ροές και λίστες βίντεο. Βοηθά στην αποφυγή clickbait. Απαιτείται επανεκκίνηση της εφαρμογής.";
+"SETTINGS_FEED_FILTERS" = "Φίλτρα ροής";
+"HIDE_COMMUNITY_POSTS" = "Hide Community Posts";
+"HIDE_COMMUNITY_POSTS_DESC" = "Hides the Community Posts. App restart is required.";
+"HIDE_WATCH_MORE_SHORTS" = "Hide Watch More Shorts";
+"HIDE_WATCH_MORE_SHORTS_DESC" = "Hides the \"Watch more Shorts\" shelf in feeds. App restart is required.";
+"HIDE_UPCOMING_STREAMS" = "Hide Upcoming Streams";
+"HIDE_UPCOMING_STREAMS_DESC" = "Hides upcoming streams and premieres from feeds. App restart is required.";
+"HIDE_CHIP_BAR" = "Hide upper bar";
+"HIDE_CHIP_BAR_DESC" = "Hides the upper bar in home and subscription feeds (e.g., All videos, Continue watching, etc.)";
+"SETTINGS_MENUS_CHANNELS" = "Μενού και κανάλια";
+"HIDE_PLAY_NEXT_IN_QUEUE" = "Hide \"Play next in queue\"";
+"HIDE_PLAY_NEXT_IN_QUEUE_DESC" = "";
+"HIDE_HEADER_LINKS_UNDER_PROFILE" = "Hide Header Links under channel profile";
+"HIDE_HEADER_LINKS_UNDER_PROFILE_DESC" = "Hides the Header Links under any channel profile.";
 
-"RED_SUBSCRIBE_BUTTON" = "Red Subscribe Button";
-"RED_SUBSCRIBE_BUTTON_DESC" = "Restores the Subscribe Button Color to be Red.";
-"HIDE_BUTTON_CONTAINERS_UNDER_PLAYER" = "Hide Button Containers under player";
-"HIDE_BUTTON_CONTAINERS_UNDER_PLAYER_DESC" = "Hides the Button Containers under the video player.";
-"HIDE_CONNECT_BUTTON" = "Hide the Connect Button under player";
-"HIDE_CONNECT_BUTTON_DESC" = "Hides the Connect Button under the video player.";
-"HIDE_SHARE_BUTTON" = "Hide the Share Button under player";
-"HIDE_SHARE_BUTTON_DESC" = "Hides the Share Button under the video player.";
-"HIDE_THANKS_BUTTON" = "Hide the Thanks Button under player";
-"HIDE_THANKS_BUTTON_DESC" = "Hides the Thanks Button under the video player.";
-"HIDE_SAVE_BUTTON" = "Hide the Save Button under player";
-"HIDE_SAVE_BUTTON_DESC" = "Hides the Save Button under the video player.";
-"HIDE_REPORT_BUTTON" = "Hide the Report Button under player";
-"HIDE_REPORT_BUTTON_DESC" = "Hides the Report Button under the video player.";
-"HIDE_COMMENT_PREVIEWS_UNDER_PLAYER" = "Hide Comment previews under player";
-"HIDE_COMMENT_PREVIEWS_UNDER_PLAYER_DESC" = "Hides the comment previews under the video player.";
-"HIDE_COMMENT_SECTION_BUTTON" = "Hide the comment section under player";
-"HIDE_COMMENT_SECTION_BUTTON_DESC" = "Hides the Comment Section under the video player.";
+// ---------------------------------------------------------------------------
+// Tabs & Navigation
+// ---------------------------------------------------------------------------
+"SETTINGS_NAVIGATION" = "Καρτέλες και πλοήγηση";
+"SETTINGS_NAVIGATION_DESC" = "Ειδοποιήσεις, κάτω γραμμή και μενού";
+"SETTINGS_BOTTOM_BAR" = "Κάτω γραμμή";
+"FLOATY_PIVOT_BAR" = "Floaty Pivot Bar";
+"FLOATY_PIVOT_BAR_DESC" = "Enables YouTube's new floating Pivot Bar design for users stuck on the old Pivot Bar. App restart is required.";
+"HIDE_HOME_TAB" = "Hide Home Tab";
+"HIDE_INDICATORS" = "Hide Indicators";
+"HIDE_INDICATORS_DESC" = "Hides all Indicators that are currently in the App.";
+"SETTINGS_NOTIFICATIONS_TAB" = "Καρτέλα Ειδοποιήσεις";
+"SHOW_NOTIFICATIONS_TAB" = "Enable Notifications Tab";
+"SHOW_NOTIFICATIONS_TAB_DESC" = "Makes the Notifications Tab appear back onto the Pivot Bar, experimental: Testing customization options.";
+"NOTIFICATIONS_TAB_CUSTOMIZATION" = "Notifications Tab nostalgic customization";
+"SETTINGS_OTHER_CONTROLS" = "Άλλα χειριστήρια";
+"HIDE_MESSAGES_BUTTON" = "Hide Messages button";
+"HIDE_MESSAGES_BUTTON_DESC" = "Hides the Messages (DMs/connections) button in the top navigation bar.";
+"AUTO_HIDE_HOME_INDICATOR" = "Auto-Hide Home Indicator";
+"AUTO_HIDE_HOME_INDICATOR_DESC" = "Automatically Hides the iOS Home Indicator when not interacting with the App.";
+"DISABLE_HINTS" = "Disable hints";
+"DISABLE_HINTS_DESC" = "Disables YouTube feature hints that are displayed when the app is newly installed";
 
+// ---------------------------------------------------------------------------
+// Appearance
+// ---------------------------------------------------------------------------
+"SETTINGS_APPEARANCE" = "Εμφάνιση";
+"SETTINGS_APPEARANCE_DESC" = "Θέμα, χρώματα και εικονίδιο εφαρμογής";
+"THEME_OPTIONS" = "Theme options";
+"DARK_THEME" = "Dark theme";
+"DEFAULT_THEME" = "Default";
+"DEFAULT_THEME_DESC" = "";
+"OLD_DARK_THEME" = "Lighter grey";
+"OLD_DARK_THEME_DESC" = "YouTube's old dark theme";
+"OLED_DARK_THEME" = "OLED Μαύρο θέμα (Experimental)";
+"OLED_DARK_THEME_DESC" = "Μπορεί να μην δουλέψει σε κάποιες περιπτώσεις. Απαιτείται επανεκκίνηση της εφαρμογής αφού το ενεργοποιήσετε/απενεργοποιήσετε.";
+"OLED_DARK_THEME_2" = "OLED Μαύρο θέμα";
+"CUSTOM_DARK_THEME" = "Custom Dark Theme";
+"CUSTOM_DARK_THEME_DESC" = "In order to use Custom Themes, go to uYouEnhanced Essential Menu, you will need to press Custom Theme Color and then change the colors.";
+"OLED_KEYBOARD" = "OLED πληκτρολόγιο (Experimental)";
+"OLED_KEYBOARD_DESC" = "Μπορεί να μην δουλέψει σε κάποιες περιπτώσεις. Απαιτείται επανεκκίνηση της εφαρμογής.";
+"UYOUENHANCED_ESSENTIAL_MENU" = "uYouEnhanced Essential Menu";
+"UYOUENHANCED_ESSENTIAL_MENU_DESC" = "This menu includes App Color Customization 🎨 & Ability to Clear the Cache 🗑️";
+"LOW_CONTRAST_MODE" = "Low Contrast Mode";
+"LOW_CONTRAST_MODE_DESC" = "This will lower the color contrast on texts and buttons, similar to YouTube's pre-2020 App Interface.";
+"LOW_CONTRAST_MODE_SELECTOR" = "Low Contrast Mode Selector";
+"SETTINGS_APP" = "Εφαρμογή";
+"CHANGE_APP_ICON" = "Change App Icon";
+"ENABLE_YT_STARTUP_ANIMATION" = "Enable YouTube startup animation";
+"ENABLE_YT_STARTUP_ANIMATION_DESC" = "";
+"IPHONE_LAYOUT" = "Force iPhone layout";
+"IPHONE_LAYOUT_DESC" = "";
+"SETTINGS_LOGO" = "Λογότυπο YouTube";
+"HIDE_YOUTUBE_LOGO" = "Hide YouTube Logo";
+"HIDE_YOUTUBE_LOGO_DESC" = "Toggle this to hide the YouTube Logo in the YouTube App.";
+"CENTER_YOUTUBE_LOGO" = "Center YouTube Logo";
+"CENTER_YOUTUBE_LOGO_DESC" = "Toggle this to reposition the official YouTube Logo to the Center. App restart is required.";
+"DISABLE_ANIMATED_YOUTUBE_LOGO" = "Disable Animated YouTube Logo";
+"FAKE_PREMIUM" = "Fake Premium";
+"FAKE_PREMIUM_DESC" = "Uses Premium logo and creates fake buttons in the You tab.";
+
+// ---------------------------------------------------------------------------
+// YouTube Settings
+// ---------------------------------------------------------------------------
+"SETTINGS_YOUTUBE" = "Ρυθμίσεις YouTube";
+"SETTINGS_YOUTUBE_DESC" = "Επιλέξτε ενότητες για απόκρυψη";
 "APP_SETTINGS_OVERLAY_OPTIONS" = "App Settings Overlay Options";
-
 "HIDE_ACCOUNT_SECTION" = "Hide `Account` Section";
 "HIDE_AUTOPLAY_SECTION" = "Hide `Autoplay` Section";
 "HIDE_TRY_NEW_FEATURES_SECTION" = "Hide `Try New Features` Section";
@@ -272,80 +270,48 @@
 "HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "Hide `Your data in YouTube` Section";
 "HIDE_PRIVACY_SECTION" = "Hide `Privacy` Section";
 "HIDE_LIVE_CHAT_SECTION" = "Hide `Live Chat` Section";
-"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "Hide `Get Youtube Premium` Section";
+"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "Hide `Get YouTube Premium` Section";
 
-"UI_INTERFACE_OPTIONS" = "UI Interface Options";
-
-"HIDE_HOME_TAB" = "Hide Home Tab";
-
-"SHOW_NOTIFICATIONS_TAB" = "Enable Notifications Tab";
-"SHOW_NOTIFICATIONS_TAB_DESC" = "Makes the Notifications Tab appear back onto the Pivot Bar, experimental: Testing customization options.";
-"NOTIFICATIONS_TAB_CUSTOMIZATION" = "Notifications Tab nostalgic customization";
-"LOW_CONTRAST_MODE" = "Low Contrast Mode";
-"LOW_CONTRAST_MODE_DESC" = "This will lower the color contrast on texts and buttons, similar to YouTube's pre-2020 App Interface.";
-"LOW_CONTRAST_MODE_SELECTOR" = "Low Contrast Mode Selector";
-"LOW_CONTRAST_MODE_ERROR_1" = "You are using v%@ which is a discontinued version of YouTube that no longer works. Please use v17.33.2-17.38.10 in order to use LowContrastMode.";
-"LOW_CONTRAST_MODE_ERROR_2" = "LowContrastMode is only available for app versions v17.33.2-v17.38.10. \nYou are currently using v%@. \nWorkaround: if you want to use this then I recommend enabling \"Fix LowContrastMode\" Option.";
-"CLASSIC_VIDEO_PLAYER" = "Classic Video Player";
-"CLASSIC_VIDEO_PLAYER_DESC" = "Restores the classic video player features from v16.xx.x, including pinch-to-fullscreen.";
-"FIX_LOWCONTRASTMODE" = "Fix LowContrastMode";
-"FIX_LOWCONTRASTMODE_DESC" = "This will fix and enable the LowContrastMode functionality by Spoofing to YouTube v17.38.10. App restart is required.";
-"DISABLE_MODERN_BUTTONS" = "Disable Modern Buttons";
-"DISABLE_MODERN_BUTTONS_DESC" = "This will remove the some of the new Modern/Chip Buttons in the YouTube App. App restart is required.";
-"DISABLE_ROUNDED_CORNERS_ON_HINTS" = "Disable Rounded Corners on Hints";
-"DISABLE_ROUNDED_CORNERS_ON_HINTS_DESC" = "This will make the Hints in the App to not include Rounded Corners. App restart is required.";
-"DISABLE_MODERN_FLAGS" = "Disable Modern A/B Flags";
-"DISABLE_MODERN_FLAGS_DESC" = "This will turn off any Modern Flag that was enabled by default. App restart is required.";
-"YTNOMODERNUI" = "Enable Specific UI Related Options (YTNoModernUI)";
-"YTNOMODERNUI_DESC" = "This will specifically enable other options to make the app look and feel less-modern. App restart is required.";
-"ENABLE_APP_VERSION_SPOOFER" = "Enable App Version Spoofer";
-"ENABLE_APP_VERSION_SPOOFER_DESC" = "Enable this to use the Version Spoofer and select your perferred version below. App restart is required.";
-"VERSION_SPOOFER_SELECTOR" = "Version spoofer selector";
-
-"ADBLOCK_WORKAROUND_LITE" = "AdBlock Workaround (Lite)";
-"ADBLOCK_WORKAROUND_LITE_DESC" = "Uses weaker adblocking code, this will disable uYou's Adblocking Option.";
-"ENABLE_DYNAMIC_ISLAND_FIX" = "Enable Dynamic Island Fix";
-"ENABLE_DYNAMIC_ISLAND_FIX_DESC" = "Off by default. Turn on only if the Dynamic Island expands while using the app on an iPhone 14 Pro or newer (sideloaded). Takes effect after an app restart.";
-"ADBLOCK_WORKAROUND" = "AdBlock Workaround";
-"ADBLOCK_WORKAROUND_DESC" = "Uses stronger adblocking code.";
-
+// ---------------------------------------------------------------------------
+// Advanced & Backup
+// ---------------------------------------------------------------------------
+"SETTINGS_ADVANCED" = "Για προχωρημένους και αντίγραφα ασφαλείας";
+"SETTINGS_SETTINGS" = "Ρυθμίσεις";
+"COPY_SETTINGS" = "Copy Settings";
+"COPY_SETTINGS_DESC" = "Copy all current settings to the clipboard";
+"PASTE_SETTINGS" = "Paste Settings";
+"PASTE_SETTINGS_DESC" = "Paste settings from clipboard and apply";
+"MSG_CONFIRM_PASTE_SETTINGS" = "Are you sure you want to paste the settings?";
+"MSG_NO_SETTINGS_TITLE" = "Nothing to paste";
+"MSG_NO_SETTINGS_DESC" = "No settings were found on the clipboard. Copy your settings first, then paste them.";
+"SETTINGS_TROUBLESHOOTING" = "Αντιμετώπιση προβλημάτων";
 "FIX_PLAYBACK_ISSUES" = "Fix playback issues";
 "FIX_PLAYBACK_ISSUES_DESC" = "Automatically recovers playback when a video stops or errors out mid-playback (e.g. after about a minute). Recommended for everyone.";
-"FAKE_PREMIUM" = "Fake Premium";
-"FAKE_PREMIUM_DESC" = "Uses Premium logo and creates fake buttons in the You tab.";
-"FAKE_PREMIUM_WARNING" = "The *You* Tab doesn't exist in v%@, fake buttons will not be created.\nBut the *Fake Premium Logo* will still work.";
-"FAKE_YOUR_PREMIUM_BENEFITS" = "Your Premium benefits";
-"FAKE_DOWNLOADS" = "Downloads";
-"DISABLE_ANIMATED_YOUTUBE_LOGO" = "Disable Animated YouTube Logo";
-"CENTER_YOUTUBE_LOGO" = "Center YouTube Logo";
-"CENTER_YOUTUBE_LOGO_DESC" = "Toggle this to reposition the official YouTube Logo to the Center. App restart is required.";
-"HIDE_YOUTUBE_LOGO" = "Hide YouTube Logo";
-"HIDE_YOUTUBE_LOGO_DESC" = "Toggle this to hide the YouTube Logo in the YouTube App.";
-"STICK_NAVIGATION_BAR" = "Stick Navigation Bar";
-"STICK_NAVIGATION_BAR_DESC" = "This will make the Navigation Bar stay when scrolling throughout the App.";
-"HIDE_COMMUNITY_POSTS" = "Hide Community Posts";
-"HIDE_COMMUNITY_POSTS_DESC" = "Hides the Community Posts. App restart is required.";
-"HIDE_HEADER_LINKS_UNDER_PROFILE" = "Hide Header Links under channel profile";
-"HIDE_HEADER_LINKS_UNDER_PROFILE_DESC" = "Hides the Header Links under any channel profile.";
-"AUTO_HIDE_HOME_INDICATOR" = "Auto-Hide Home Indicator";
-"AUTO_HIDE_HOME_INDICATOR_DESC" = "Automatically Hides the iOS Home Indicator when not interacting with the App.";
-"HIDE_INDICATORS" = "Hide Indicators";
-"HIDE_INDICATORS_DESC" = "Hides all Indicators that are currently in the App.";
-"NEW_SETTINGS_UI" = "Use New Settings UI";
-"NEW_SETTINGS_UI_DESC" = "Enables the new Settings UI with tweak categories and a frosted glass blur effect (mimics the pivot bar's translucent style).";
-
-// YouMod migration
+"ENABLE_DYNAMIC_ISLAND_FIX" = "Enable Dynamic Island Fix";
+"ENABLE_DYNAMIC_ISLAND_FIX_DESC" = "Off by default. Turn on only if the Dynamic Island expands while using the app on an iPhone 14 Pro or newer (sideloaded). Takes effect after an app restart.";
+"ADBLOCK_WORKAROUND_LITE" = "AdBlock Workaround (Lite)";
+"ADBLOCK_WORKAROUND_LITE_DESC" = "Uses weaker adblocking code, this will disable uYou's Adblocking Option.";
+"ADBLOCK_WORKAROUND" = "AdBlock Workaround";
+"ADBLOCK_WORKAROUND_DESC" = "Uses stronger adblocking code.";
+"ENABLE_APP_VERSION_SPOOFER" = "Enable App Version Spoofer";
+"ENABLE_APP_VERSION_SPOOFER_DESC" = "Enable this to use the Version Spoofer and select your preferred version below. App restart is required.";
+"VERSION_SPOOFER_SELECTOR" = "Version spoofer selector";
+"ENABLE_FLEX" = "Enable FLEX";
+"ENABLE_FLEX_DESC" = "Enables FLEX for debugging";
+"SETTINGS_MOVE_TO_YOUMOD" = "Μετάβαση στο YouMod";
 "YOU_MOD_GITHUB" = "YouMod on GitHub";
 "YOU_MOD_GITHUB_DESC" = "Lightweight alternative — visit the YouMod repo first to prepare!";
 "MIGRATE_TO_YOU_MOD" = "⭐ Migrate to YouMod 2.0.0 (Recommended)";
 "MIGRATE_TO_YOU_MOD_DESC" = "Copies your compatible uYouEnhanced settings over to YouMod 2.0.0. Your uYouEnhanced settings are kept. A HUD message confirms how many keys migrated.";
 "MIGRATE_TO_YOU_MOD_RESET" = "⚠️ Migrate to YouMod 2.0.0 + Reset uYouEnhanced (Advanced)";
 "MIGRATE_TO_YOU_MOD_RESET_DESC" = "Copies your settings to YouMod 2.0.0, then REMOVES all toggled uYouEnhanced settings. Only use this if you fully intend to switch to YouMod 2.0.0.";
+"QUIT_YOUTUBE" = "Quit YouTube";
 
-"DEFAULT" = "Default";
-"CUSTOM_COLOR" = "Custom Color";
-"RESTART_REQUIRED" = "App restart is required.";
-"OK" = "OK";
-"FAILED" = "Failed";
-"NEW_MINIPLAYER_STYLE" = "Καινούργιο miniplayer θέμα στην μπάρα (BigYTMiniPlayer)";
-"NEW_MINIPLAYER_STYLE_DESC" = "Απαιτείται επανεκκίνηση της εφαρμογής.";
+// ---------------------------------------------------------------------------
+// Help & About
+// ---------------------------------------------------------------------------
+"SETTINGS_HELP" = "Βοήθεια και πληροφορίες";
+"REPORT_AN_ISSUE" = "Report an issue";
+"ADD_TITLE" = "Add your title here...";
+"SUPPORT_THE_DEVELOPERS" = "Support the Developers";
+"SUPPORT_THE_DEVELOPERS_DESC" = "MiRO92, PoomSmart, level3tjg, BandarHL, julioverne & Galactic-dev";

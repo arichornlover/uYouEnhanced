@@ -16,9 +16,15 @@ SRC_DIR="$CACHE_DIR/ffmpeg-kit-next"
 MARKER="$MODULES_DIR/.uYouEnhanced-source-build"
 
 REPO_URL="https://github.com/arthenica/ffmpeg-kit-next.git"
-REPO_TAG="${UYOU_FFMPEG_TAG:-v9.0.0}"
+REPO_TAG="${UYOU_FFMPEG_TAG:-v9.0.2}"
 
-HOMEBREW_PREFIX="${HOMEBREW_PREFIX:-/opt/homebrew}"
+if [[ -z "${HOMEBREW_PREFIX:-}" ]]; then
+  if [[ "$(uname -m)" == "x86_64" ]]; then
+    HOMEBREW_PREFIX="/usr/local"
+  else
+    HOMEBREW_PREFIX="/opt/homebrew"
+  fi
+fi
 export PATH="$HOMEBREW_PREFIX/bin:$HOMEBREW_PREFIX/sbin:$PATH"
 
 FRAMEWORKS=(ffmpegkit libavcodec libavdevice libavfilter libavformat libavutil libswresample libswscale)

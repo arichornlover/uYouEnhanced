@@ -19,6 +19,8 @@ BOOL uYouIsSideStore();
 @interface DownloadsManager : NSObject
 + (id)sharedInstance;
 - (void)getLinksLocallyPlayerItem:(id)item videoID:(id)videoID sourceView:(id)sourceView isShorts:(BOOL)isShorts;
+- (void)startDownloadWithRequestItem:(id)requestItem info:(id)info;
+- (void)downloadingHUDWithMeessage:(id)message inView:(id)view;
 - (void)addMetadataToAudioForDownloadItem:(id)item;
 - (void)mergeAudioWithMP4VideoForDownloadItem:(id)item;
 - (void)mergeAudioWithVideoForDownloadItem:(id)item;
@@ -75,7 +77,16 @@ BOOL uYouIsSideStore();
 @property (nonatomic, strong) id sourceView;
 @property (nonatomic, strong) id videoInfo;
 @property (nonatomic, strong) NSString *title;
+@property (nonatomic, strong) NSString *channel;
+@property (nonatomic, strong) NSString *channelURL;
+@property (nonatomic, strong) NSString *audioFormat;
+@property (nonatomic, strong) NSString *audioURL;
+@property (nonatomic, assign) int type;
 @end
+
+// Shared uYou glyph loader (same asset used by the Pivot Bar tab). The Shorts
+// button needs the identical image, so keep one loader instead of two copies.
+UIImage *UYUUYouGlyphIcon(CGSize size, UIColor *color, BOOL filled);
 
 @interface YTPlayerViewController (uYouPatches)
 - (void)setPlaybackRate:(float)rate;

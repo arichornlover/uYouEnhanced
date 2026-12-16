@@ -229,6 +229,17 @@ static BOOL UYTOutputIsUsable(NSString *path) {
     return NO;
 }
 
+// A real media leg is at least a few hundred bytes of container/header data.
+// Feeding an empty or truncated leg to ffmpeg only produces "Invalid data found
+// when processing input" and leaves a 0-byte output behind, so reject it early.
+static BOOL UYTInputIsUsable(NSString *path) {
+    if (!path.length) return NO;
+    NSFileManager *fm = [NSFileManager defaultManager];
+    BOOL isDirectory = NO;
+    if (![fm fileExistsAtPath:path isDirectory:&isDirectory] || isDirectory) return NO;
+    return UYTSizeOfFile(path) >= 512;
+}
+
 typedef NS_ENUM(NSInteger, UYTContainer) {
     UYTContainerUnknown = 0,
     UYTContainerWebm,
@@ -282,6 +293,12 @@ BOOL UYTFFConvertWebmAudioToM4a(NSString *webmPath, NSString *m4aPath) {
     UYTDebugInfo(@"[uYouPatches] convert %@ (container=%ld, %llu bytes) -> %@",
                  webmPath, (long)container, inSize, m4aPath);
 
+    if (!UYTInputIsUsable(webmPath)) {
+        UYTDebugWarn(@"[uYouPatches] convert: input is empty/truncated (%llu bytes), skipping ffmpeg: %@",
+                     inSize, webmPath);
+        return NO;
+    }
+
     // The .webm slot name lies: uYou names EVERY audio leg .webm even when the
     // stream is plain MP4 (itag 140 mp4a). Such files need no codec work and no
     // ffmpeg - copy the ISO-BMFF bytes straight to .m4a.
@@ -314,6 +331,11 @@ BOOL UYTFFConvertWebmAudioToM4a(NSString *webmPath, NSString *m4aPath) {
 }
 
 BOOL UYTFFRemuxVideoAudioToMP4(NSString *videoPath, NSString *audioPath, NSString *outputPath) {
+    if (!UYTInputIsUsable(videoPath) || !UYTInputIsUsable(audioPath)) {
+        UYTDebugWarn(@"[uYouPatches] remux skipped: unusable input video=%@ audio=%@",
+                     videoPath, audioPath);
+        return NO;
+    }
     NSFileManager *fm = [NSFileManager defaultManager];
     if ([fm fileExistsAtPath:outputPath]) [fm removeItemAtPath:outputPath error:nil];
 
@@ -353,6 +375,10 @@ BOOL UYTFFRemuxVideoAudioToMP4(NSString *videoPath, NSString *audioPath, NSStrin
 
 BOOL UYTFFConvertWebmVideoToMp4(NSString *webmPath, NSString *mp4Path) {
     if (!webmPath.length || !mp4Path.length) return NO;
+    if (!UYTInputIsUsable(webmPath)) {
+        UYTDebugWarn(@"[uYouPatches] webm->mp4 skipped: unusable input %@", webmPath);
+        return NO;
+    }
     NSFileManager *fm = [NSFileManager defaultManager];
     if (![fm fileExistsAtPath:webmPath]) return NO;
     if ([fm fileExistsAtPath:mp4Path]) [fm removeItemAtPath:mp4Path error:nil];
@@ -413,6 +439,11 @@ BOOL UYTFFConvertWebmVideoToMp4(NSString *webmPath, NSString *mp4Path) {
 
 BOOL UYTFFSmartRemuxToMP4(NSString *videoPath, NSString *audioPath, NSString *outputPath) {
     if (!videoPath.length || !audioPath.length || !outputPath.length) return NO;
+    if (!UYTInputIsUsable(videoPath) || !UYTInputIsUsable(audioPath)) {
+        UYTDebugWarn(@"[uYouPatches] smart remux skipped: unusable input video=%@ audio=%@",
+                     videoPath, audioPath);
+        return NO;
+    }
     NSFileManager *fm = [NSFileManager defaultManager];
     if (![fm fileExistsAtPath:videoPath] || ![fm fileExistsAtPath:audioPath]) return NO;
     if ([fm fileExistsAtPath:outputPath]) [fm removeItemAtPath:outputPath error:nil];

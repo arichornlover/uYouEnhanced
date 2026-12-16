@@ -1,5 +1,5 @@
 name: Feature Request
-description: Request a new feature to be added
+description: Request a new feature or tweak integration
 title: "[Request] Replace this with your title"
 labels: enhancement
 body:
@@ -12,17 +12,22 @@ body:
 
 - type: input
   attributes:
-    label: YouTube version
-    placeholder: "21.xx.x"
+    label: uYouEnhanced release version
+    description: |
+      Enter the exact uYouEnhanced release or codebase version you are using or building from (e.g., `21.20.4-3.0.5` for QOL3 or `21.49.5-3.0.6`).
+      **Writing "latest" or "newest" is NOT a valid version number!**
+    placeholder: "21.xx.x-3.0.6"
   validations:
-    required: false
+    required: true
 
 - type: input
   attributes:
-    label: uYouEnhanced version
-    placeholder: "21.xx.x-3.0.5"
+    label: YouTube version (if built with a different IPA)
+    description: |
+      If you built using a different decrypted YouTube IPA version than the release's default (for example, building the `21.20.4-3.0.5` release with a YouTube `21.38.3` IPA), enter that YouTube IPA version here.
+    placeholder: "21.xx.x"
   validations:
-    required: true
+    required: false
 
 - type: dropdown
   attributes:
@@ -37,14 +42,15 @@ body:
   attributes:
     label: My feature request
     description: |
-      What should it do, and why is it useful? If the feature exists in another
-      tweak (YouMod, YTLite, uYou...), mention where you saw it.
+      What should this feature do, and why would it be useful? If a similar feature already exists in another tweak (such as YouMod, YTLite / YouTube Plus, uYou, or an existing submodule), please mention where you saw it.
+    placeholder: Describe the feature you would like to see added...
   validations:
     required: true
 
 - type: textarea
   attributes:
     label: Additional context
-    description: Screenshots or mockups welcome.
+    description: Screenshots, mockups, or links to reference tweaks/PRs are welcome.
   validations:
     required: false
+

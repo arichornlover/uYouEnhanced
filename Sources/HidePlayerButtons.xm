@@ -151,10 +151,20 @@ static void hideButtonsInActionBarIfNeeded(id collectionView) {
                 }
             }
         }
+        if ([collectionView respondsToSelector:@selector(setNeedsLayout)]) {
+            @try { [collectionView setNeedsLayout]; } @catch (NSException *e) {}
+        }
+        if ([collectionView respondsToSelector:@selector(collectionViewLayout)]) {
+            id layout = [(UICollectionView *)collectionView collectionViewLayout];
+            if ([layout respondsToSelector:@selector(invalidateLayout)]) {
+                @try { [layout invalidateLayout]; } @catch (NSException *e) {}
+            }
+        }
     } @catch (NSException *exception) {
         UYTDebugErr(@"HidePlayerButtons hideButtonsInActionBarIfNeeded exception: %@", exception);
     }
 }
+
 %hook ASCollectionView
 - (id)nodeForItemAtIndexPath:(NSIndexPath *)indexPath {
     id node = %orig;
