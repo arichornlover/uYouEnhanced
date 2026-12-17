@@ -88,7 +88,13 @@ static BOOL UYTIsSpoofedKey(NSString *key) {
 %hook YTAppDelegate
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
     %init(gRealBundleID);
-    return %orig;
+    BOOL launched = %orig(application, launchOptions);
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    if ([defaults boolForKey:@"automaticallyCheckForUpdates"]) {
+        [defaults setBool:NO forKey:@"automaticallyCheckForUpdates"];
+        [defaults synchronize];
+    }
+    return launched;
 }
 %end
 %end

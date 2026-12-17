@@ -24,6 +24,112 @@
 # pragma mark - uYou Compatibility Patches
 // Fixes below carry the issue number they address in the comment above them.
 
+@interface SettingsVC : UIViewController
+@end
+
+@interface FRPSettings : NSObject
+@property (nonatomic, strong) NSArray *sections;
+@end
+
+static id UYTSettingsValue(id object, NSString *key) {
+    if (!object || !key.length) return nil;
+    @try {
+        return [object valueForKey:key];
+    } @catch (__unused NSException *exception) {
+        return nil;
+    }
+}
+
+static BOOL UYTIsUpdaterSettingsItem(id item) {
+    if (!item) return NO;
+    NSString *className = NSStringFromClass([item class]);
+    if ([className caseInsensitiveCompare:@"uYouCheckUpdate"] == NSOrderedSame) return YES;
+
+    for (NSString *key in @[@"title", @"text", @"key", @"settingKey", @"preferenceKey", @"defaultsKey"]) {
+        id value = UYTSettingsValue(item, key);
+        if (![value isKindOfClass:[NSString class]]) continue;
+        NSString *text = [(NSString *)value stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+        if ([text caseInsensitiveCompare:@"uYou Updates"] == NSOrderedSame ||
+            [text caseInsensitiveCompare:@"Automatically Check For Updates"] == NSOrderedSame ||
+            [text caseInsensitiveCompare:@"Check For Update"] == NSOrderedSame ||
+            [text caseInsensitiveCompare:@"automaticallyCheckForUpdates"] == NSOrderedSame) {
+            return YES;
+        }
+    }
+    return NO;
+}
+
+static BOOL UYTIsUpdaterSettingsSection(id section) {
+    NSString *title = UYTSettingsValue(section, @"title");
+    if ([title isKindOfClass:[NSString class]] &&
+        [title caseInsensitiveCompare:@"uYou Updates"] == NSOrderedSame) {
+        return YES;
+    }
+    for (NSString *key in @[@"items", @"cells"]) {
+        id entries = UYTSettingsValue(section, key);
+        if (![entries isKindOfClass:[NSArray class]]) continue;
+        for (id item in (NSArray *)entries) {
+            if (UYTIsUpdaterSettingsItem(item)) return YES;
+        }
+    }
+    return NO;
+}
+
+static NSArray *UYTSectionsWithoutUpdater(NSArray *sections) {
+    if (![sections isKindOfClass:[NSArray class]] || sections.count == 0) return sections;
+    NSMutableArray *visibleSections = [NSMutableArray arrayWithCapacity:sections.count];
+    for (id section in sections) {
+        if (!UYTIsUpdaterSettingsSection(section)) [visibleSections addObject:section];
+    }
+    return visibleSections.count == sections.count ? sections : [visibleSections copy];
+}
+
+static BOOL UYTPruneUpdaterSections(id owner) {
+    id sections = UYTSettingsValue(owner, @"sections");
+    if (![sections isKindOfClass:[NSArray class]]) return NO;
+    NSArray *visibleSections = UYTSectionsWithoutUpdater(sections);
+    if (visibleSections == sections || visibleSections.count == ((NSArray *)sections).count) return NO;
+    @try {
+        [owner setValue:visibleSections forKey:@"sections"];
+        return YES;
+    } @catch (__unused NSException *exception) {
+        return NO;
+    }
+}
+
+static void UYTPruneUYouUpdaterSettings(id settingsController) {
+    id settings = UYTSettingsValue(settingsController, @"settings") ?: UYTSettingsValue(settingsController, @"_settings");
+    BOOL changed = settings ? UYTPruneUpdaterSections(settings) : NO;
+    changed = UYTPruneUpdaterSections(settingsController) || changed;
+    if (!changed) return;
+
+    id tableView = UYTSettingsValue(settingsController, @"tableView") ?: UYTSettingsValue(settingsController, @"_tableView");
+    if ([tableView respondsToSelector:@selector(reloadData)]) [tableView reloadData];
+}
+
+%group gUYouUpdaterSections
+%hook FRPSettings
+- (void)setSections:(NSArray *)sections {
+    %orig(UYTSectionsWithoutUpdater(sections));
+}
+%end
+%end
+
+%group gUYouUpdaterSettings
+%hook SettingsVC
+- (void)viewDidLoad {
+    UYTPruneUYouUpdaterSettings(self);
+    %orig;
+    UYTPruneUYouUpdaterSettings(self);
+}
+
+- (void)viewWillAppear:(BOOL)animated {
+    %orig(animated);
+    UYTPruneUYouUpdaterSettings(self);
+}
+%end
+%end
+
 // Shared access group / sideloading utilities
 static NSString *uYouAccessGroupIDInternal() {
     NSDictionary *query = [NSDictionary dictionaryWithObjectsAndKeys:
@@ -176,7 +282,7 @@ static void refreshUYouAppearance() {
         }
     }
     } @catch (NSException *e) {
-        UYTPatchWarn(@"[uYouPatches] refreshUYouAppearance failed: %@", e);
+        UYTPatchWarn(@"[uYouCompatibility] refreshUYouAppearance failed: %@", e);
     }
 }
 %hook UIViewController
@@ -564,7 +670,7 @@ static void UYUSaveThumbnailForItem(id item) {
             if (overlayManager && [overlayManager respondsToSelector:@selector(varispeedController)])
                 controller = [overlayManager varispeedController];
         } @catch (NSException *e) {
-            UYTPatchWarn(@"[uYouPatches] varispeedController fallback failed: %@", e);
+            UYTPatchWarn(@"[uYouCompatibility] varispeedController fallback failed: %@", e);
         }
     }
     return controller;
@@ -596,7 +702,7 @@ static BOOL uYouConvertWebmAudioToM4a(NSString *webmPath, NSString *m4aPath) {
     if ([webmPath isEqualToString:m4aPath]) return NO;
 
     if (!UYTFFConvertWebmAudioToM4a(webmPath, m4aPath)) {
-        UYTPatchWarn(@"[uYouPatches] WebM to M4A conversion failed: %@", webmPath);
+        UYTPatchWarn(@"[uYouCompatibility] WebM to M4A conversion failed: %@", webmPath);
         return NO;
     }
 
@@ -604,11 +710,11 @@ static BOOL uYouConvertWebmAudioToM4a(NSString *webmPath, NSString *m4aPath) {
     AVAssetTrack *audioTrack = [[check tracksWithMediaType:AVMediaTypeAudio] firstObject];
     unsigned long long fileSize = [[fm attributesOfItemAtPath:m4aPath error:nil] fileSize];
     if (audioTrack && CMTimeCompare(check.duration, kCMTimeZero) > 0) {
-        UYTPatchInfo(@"[uYouPatches] WebM->M4A conversion succeeded: %@ (%llu bytes, %.1fs)",
+        UYTPatchInfo(@"[uYouCompatibility] WebM->M4A conversion succeeded: %@ (%llu bytes, %.1fs)",
                      m4aPath, fileSize, CMTimeGetSeconds(check.duration));
         return YES;
     }
-    UYTPatchWarn(@"[uYouPatches] WebM->M4A output exists but has no valid audio track/duration: %@", m4aPath);
+    UYTPatchWarn(@"[uYouCompatibility] WebM->M4A output exists but has no valid audio track/duration: %@", m4aPath);
     [fm removeItemAtPath:m4aPath error:nil];
     return NO;
 }
@@ -620,14 +726,14 @@ static BOOL UYTPointItemAtConvertedAudio(id uyouItem, NSString *webmPath, NSStri
         [uyouItem setValue:@"m4a" forKey:@"audioFormat"];
         NSString *now = [uyouItem valueForKey:@"tmpAudioPath"];
         if (![now isEqualToString:m4aPath]) {
-            UYTPatchWarn(@"[uYouPatches] tmpAudioPath is %@ after conversion, expected %@", now, m4aPath);
+            UYTPatchWarn(@"[uYouCompatibility] tmpAudioPath is %@ after conversion, expected %@", now, m4aPath);
             return NO;
         }
         [[NSFileManager defaultManager] removeItemAtPath:webmPath error:nil];
-        UYTPatchInfo(@"[uYouPatches] item now points at converted audio %@", m4aPath);
+        UYTPatchInfo(@"[uYouCompatibility] item now points at converted audio %@", m4aPath);
         return YES;
     } @catch (NSException *e) {
-        UYTPatchWarn(@"[uYouPatches] could not point item at converted audio: %@", e);
+        UYTPatchWarn(@"[uYouCompatibility] could not point item at converted audio: %@", e);
         return NO;
     }
 }
@@ -676,7 +782,7 @@ static BOOL UYTAudioLegHasBytes(id item) {
 static void UYTFallbackToVideoOnly(id item);
 
 static BOOL UYTFinalizeWithoutMerge(id item, NSString *reason) {
-    UYTPatchWarn(@"[uYouPatches] %@ - finalizing without merge", reason ?: @"audio leg unusable");
+    UYTPatchWarn(@"[uYouCompatibility] %@ - finalizing without merge", reason ?: @"audio leg unusable");
     UYTFallbackToVideoOnly(item);
     return YES;
 }
@@ -766,18 +872,18 @@ static void UYTFallbackToVideoOnly(id item) {
                 if (!ok) ok = [fm copyItemAtPath:src toPath:filePath error:&err];
             }
             if (ok && UYTUsableFinalFile(filePath)) {
-                UYTPatchWarn(@"[uYouPatches] Completed without merge (%@): %@",
+                UYTPatchWarn(@"[uYouCompatibility] Completed without merge (%@): %@",
                              sourceHasAudio ? @"muxed stream keeps audio" :
                                               (usedMuxed ? @"pipeline file" : @"video-only stream"),
                              filePath);
             } else {
-                UYTPatchErr(@"[uYouPatches] no-merge fallback produced an unusable file: %@", filePath);
+                UYTPatchErr(@"[uYouCompatibility] no-merge fallback produced an unusable file: %@", filePath);
             }
         } else {
-            UYTPatchErr(@"[uYouPatches] no-merge fallback found no usable candidate for %@", vid ?: @"unknown video");
+            UYTPatchErr(@"[uYouCompatibility] no-merge fallback found no usable candidate for %@", vid ?: @"unknown video");
         }
     } @catch (NSException *e) {
-        UYTPatchWarn(@"[uYouPatches] no-merge fallback failed: %@", e);
+        UYTPatchWarn(@"[uYouCompatibility] no-merge fallback failed: %@", e);
     }
 }
 
@@ -806,7 +912,7 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
             }
             if (finished) return; // completed normally
 
-            UYTPatchWarn(@"[uYouPatches] download stalled >%.0fs - forcing completion", seconds);
+            UYTPatchWarn(@"[uYouCompatibility] download stalled >%.0fs - forcing completion", seconds);
 
             NSMutableArray<NSString *> *candidates = [NSMutableArray array];
             NSString *vid = nil;
@@ -849,7 +955,7 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
                     if (!ok) ok = [fm copyItemAtPath:cand toPath:filePath error:nil];
                 }
                 if (ok && UYTUsableFinalFile(filePath)) {
-                    UYTPatchWarn(@"[uYouPatches] forced completion via %@", cand);
+                    UYTPatchWarn(@"[uYouCompatibility] forced completion via %@", cand);
                     // Mimic uYou's native completion: it posts download/conversion
                     // notifications so cells + lists refresh. Object = the item.
                     dispatch_async(dispatch_get_main_queue(), ^{
@@ -862,7 +968,7 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
                 }
             }
             // No playable candidate: never report success (#997/#1024).
-            UYTPatchErr(@"[uYouPatches] stalled download has no usable file - refusing to mark Completed: %@", filePath);
+            UYTPatchErr(@"[uYouCompatibility] stalled download has no usable file - refusing to mark Completed: %@", filePath);
             dispatch_async(dispatch_get_main_queue(), ^{
                 [[NSNotificationCenter defaultCenter] postNotificationName:@"uYouDownloadMetadataFailed" object:strongItem];
             });
@@ -877,7 +983,7 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
     // and calls startDownloadWithRequestItem:info:, so never re-enter the old
     // Shorts link builder and crash on the modern controller.
     if (isShorts) {
-        UYTPatchInfo(@"[uYouPatches] ignoring legacy Shorts link builder for %@", videoID);
+        UYTPatchInfo(@"[uYouCompatibility] ignoring legacy Shorts link builder for %@", videoID);
         return;
     }
     // Prefetch working stream URLs (#1010): setRemoteURL: in DownloadPipeline.xm
@@ -888,7 +994,7 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
             NSString *vid = [NSString stringWithFormat:@"%@", videoID];
             if (vid.length) UYTRefreshResolvedURLsForVideo(vid);
         } @catch (NSException *e) {
-            UYTPatchWarn(@"[uYouPatches] resolved-URL refresh failed: %@", e);
+            UYTPatchWarn(@"[uYouCompatibility] resolved-URL refresh failed: %@", e);
         }
     }
     %orig;
@@ -910,13 +1016,13 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
     @try {
         NSString *videoDesc = video ? [NSString stringWithFormat:@"%@ (%@)", NSStringFromClass([video class]), video] : @"(nil)";
         NSString *audioDesc = audio ? [NSString stringWithFormat:@"%@ (%@)", NSStringFromClass([audio class]), audio] : @"(nil)";
-        UYTPatchInfo(@"[uYouPatches] convertVideo:toAudio: called video=%@ audio=%@", videoDesc, audioDesc);
+        UYTPatchInfo(@"[uYouCompatibility] convertVideo:toAudio: called video=%@ audio=%@", videoDesc, audioDesc);
     } @catch (NSException *e) {
-        UYTPatchWarn(@"[uYouPatches] convertVideo:toAudio: arg description failed: %@", e);
+        UYTPatchWarn(@"[uYouCompatibility] convertVideo:toAudio: arg description failed: %@", e);
     }
     int rc = %orig;
     @try {
-        UYTPatchInfo(@"[uYouPatches] convertVideo:toAudio: rc=%d", rc);
+        UYTPatchInfo(@"[uYouCompatibility] convertVideo:toAudio: rc=%d", rc);
     } @catch (NSException *e) {}
     return rc;
 }
@@ -961,7 +1067,7 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
 - (void)addMetadataToAudioForDownloadItem:(id)item {
     @try {
         id ui = [item valueForKey:@"uYouItem"];
-        UYTDebugInfo(@"[uYouPatches] addMetadata entered file=%@ audio=%@",
+        UYTDebugInfo(@"[uYouCompatibility] addMetadata entered file=%@ audio=%@",
                      [item valueForKey:@"filePath"],
                      ui ? [ui valueForKey:@"tmpAudioPath"] : nil);
     } @catch (NSException *e) {}
@@ -983,13 +1089,13 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
             }
         }
     } @catch (NSException *e) {
-        UYTPatchWarn(@"[uYouPatches] WebM pre-conversion in addMetadata failed: %@", e);
+        UYTPatchWarn(@"[uYouCompatibility] WebM pre-conversion in addMetadata failed: %@", e);
     }
 
     // Anti-hang guard: %orig would sit inside AVAssetExportSession forever
     // if the audio is still WebM - finish without metadata instead.
     if (UYTAudioStillWebm(item)) {
-        UYTPatchWarn(@"[uYouPatches] Audio still WebM after conversion - skipping merge to avoid infinite hang");
+        UYTPatchWarn(@"[uYouCompatibility] Audio still WebM after conversion - skipping merge to avoid infinite hang");
         UYTFallbackToVideoOnly(item);
         return;
     }
@@ -998,7 +1104,7 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
     @try {
         %orig;
     } @catch (NSException *e) {
-        UYTPatchWarn(@"[uYouPatches] addMetadataToAudio failed: %@ for item: %@", e, item);
+        UYTPatchWarn(@"[uYouCompatibility] addMetadataToAudio failed: %@ for item: %@", e, item);
         dispatch_async(dispatch_get_main_queue(), ^{
             [[NSNotificationCenter defaultCenter] postNotificationName:@"uYouDownloadMetadataFailed" object:nil];
         });
@@ -1013,7 +1119,7 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
 - (void)mergeAudioWithMP4VideoForDownloadItem:(id)item {
     @try {
         id ui = [item valueForKey:@"uYouItem"];
-        UYTDebugInfo(@"[uYouPatches] mergeMP4 entered file=%@ audio=%@ video=%@",
+        UYTDebugInfo(@"[uYouCompatibility] mergeMP4 entered file=%@ audio=%@ video=%@",
                      [item valueForKey:@"filePath"],
                      ui ? [ui valueForKey:@"tmpAudioPath"] : nil,
                      ui ? [ui valueForKey:@"tmpVideoPath"] : nil);
@@ -1032,21 +1138,21 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
                 NSString *m4aPath = [[audioPath stringByDeletingPathExtension] stringByAppendingPathExtension:@"m4a"];
                 if (uYouConvertWebmAudioToM4a(audioPath, m4aPath)) {
                     if (UYTPointItemAtConvertedAudio(uyouItem, audioPath, m4aPath)) {
-                        UYTPatchInfo(@"[uYouPatches] Converted webm audio to m4a for merge: %@", m4aPath);
+                        UYTPatchInfo(@"[uYouCompatibility] Converted webm audio to m4a for merge: %@", m4aPath);
                     }
                 } else {
-                    UYTPatchWarn(@"[uYouPatches] WebM to M4A conversion failed, merge may hang: %@", audioPath);
+                    UYTPatchWarn(@"[uYouCompatibility] WebM to M4A conversion failed, merge may hang: %@", audioPath);
                 }
             }
         }
     } @catch (NSException *e) {
-        UYTPatchWarn(@"[uYouPatches] WebM pre-conversion in mergeMP4 failed: %@", e);
+        UYTPatchWarn(@"[uYouCompatibility] WebM pre-conversion in mergeMP4 failed: %@", e);
     }
 
     // Anti-hang (#452/#520/#830 family): if the audio is still WebM the merge
     // would sit at "Converting 0%" forever - finish video-only instead.
     if (UYTAudioStillWebm(item)) {
-        UYTPatchWarn(@"[uYouPatches] Audio still WebM after conversion - skipping merge to avoid infinite hang");
+        UYTPatchWarn(@"[uYouCompatibility] Audio still WebM after conversion - skipping merge to avoid infinite hang");
         UYTFallbackToVideoOnly(item);
         return;
     }
@@ -1057,7 +1163,7 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
     @try {
         %orig;
     } @catch (NSException *e) {
-        UYTPatchWarn(@"[uYouPatches] mergeAudioWithMP4Video failed: %@ for item: %@", e, item);
+        UYTPatchWarn(@"[uYouCompatibility] mergeAudioWithMP4Video failed: %@ for item: %@", e, item);
         // Fall back: use the video file as-is (without merged audio)
         @try {
             uYouItem *uyouItem2 = [item valueForKey:@"uYouItem"];
@@ -1072,7 +1178,7 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
                 }
             }
         } @catch (NSException *innerE) {
-            UYTPatchWarn(@"[uYouPatches] Fallback merge recovery also failed: %@", innerE);
+            UYTPatchWarn(@"[uYouCompatibility] Fallback merge recovery also failed: %@", innerE);
         }
     }
 }
@@ -1080,7 +1186,7 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
 - (void)mergeAudioWithVideoForDownloadItem:(id)item {
     @try {
         id ui = [item valueForKey:@"uYouItem"];
-        UYTDebugInfo(@"[uYouPatches] mergeAV entered file=%@ audio=%@ video=%@",
+        UYTDebugInfo(@"[uYouCompatibility] mergeAV entered file=%@ audio=%@ video=%@",
                      [item valueForKey:@"filePath"],
                      ui ? [ui valueForKey:@"tmpAudioPath"] : nil,
                      ui ? [ui valueForKey:@"tmpVideoPath"] : nil);
@@ -1099,20 +1205,20 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
                 NSString *m4aPath = [[audioPath stringByDeletingPathExtension] stringByAppendingPathExtension:@"m4a"];
                 if (uYouConvertWebmAudioToM4a(audioPath, m4aPath)) {
                     if (UYTPointItemAtConvertedAudio(uyouItem, audioPath, m4aPath)) {
-                        UYTPatchInfo(@"[uYouPatches] Converted webm audio to m4a for merge: %@", m4aPath);
+                        UYTPatchInfo(@"[uYouCompatibility] Converted webm audio to m4a for merge: %@", m4aPath);
                     }
                 } else {
-                    UYTPatchWarn(@"[uYouPatches] WebM to M4A conversion failed, merge may hang: %@", audioPath);
+                    UYTPatchWarn(@"[uYouCompatibility] WebM to M4A conversion failed, merge may hang: %@", audioPath);
                 }
             }
         }
     } @catch (NSException *e) {
-        UYTPatchWarn(@"[uYouPatches] WebM pre-conversion in mergeAudio failed: %@", e);
+        UYTPatchWarn(@"[uYouCompatibility] WebM pre-conversion in mergeAudio failed: %@", e);
     }
 
     // Anti-hang guard (same as above) for the generic audio+video merge path.
     if (UYTAudioStillWebm(item)) {
-        UYTPatchWarn(@"[uYouPatches] Audio still WebM after conversion - skipping merge to avoid infinite hang");
+        UYTPatchWarn(@"[uYouCompatibility] Audio still WebM after conversion - skipping merge to avoid infinite hang");
         UYTFallbackToVideoOnly(item);
         return;
     }
@@ -1123,7 +1229,7 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
     @try {
         %orig;
     } @catch (NSException *e) {
-        UYTPatchWarn(@"[uYouPatches] mergeAudioWithVideo failed: %@ for item: %@", e, item);
+        UYTPatchWarn(@"[uYouCompatibility] mergeAudioWithVideo failed: %@ for item: %@", e, item);
         @try {
             uYouItem *uyouItem2 = [item valueForKey:@"uYouItem"];
             if (uyouItem2) {
@@ -1137,7 +1243,7 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
                 }
             }
         } @catch (NSException *innerE) {
-            UYTPatchWarn(@"[uYouPatches] Fallback merge recovery also failed: %@", innerE);
+            UYTPatchWarn(@"[uYouCompatibility] Fallback merge recovery also failed: %@", innerE);
         }
     }
 }
@@ -1166,11 +1272,11 @@ static void UYTArmStallWatchdog(id item, NSTimeInterval seconds) {
             NSError *fallbackError = nil;
             result = [self moveItemAtPath:srcPath toPath:fallbackPath error:&fallbackError];
             if (result) {
-                UYTPatchInfo(@"[uYouPatches] File moved to Documents fallback: %@", fallbackPath);
+                UYTPatchInfo(@"[uYouCompatibility] File moved to Documents fallback: %@", fallbackPath);
             } else {
                 result = [self copyItemAtPath:srcPath toPath:fallbackPath error:&fallbackError];
                 if (result) {
-                    UYTPatchInfo(@"[uYouPatches] File copied to Documents fallback: %@", fallbackPath);
+                    UYTPatchInfo(@"[uYouCompatibility] File copied to Documents fallback: %@", fallbackPath);
                 }
             }
         }
@@ -1223,7 +1329,6 @@ static void UYTSavePlaybackRate(float rate, BOOL allowNormalRate) {
     if (!allowNormalRate && rate == 1.0f) return;
     uYouSavedPlaybackRate = rate;
     [[NSUserDefaults standardUserDefaults] setFloat:rate forKey:@"uYouSavedPlaybackRate"];
-    [[NSUserDefaults standardUserDefaults] synchronize];
 }
 
 static float UYTRateFromModel(id<UYTPlaybackRateModelLike> model) {
@@ -1256,7 +1361,10 @@ static float UYTHAMPlayerInternalRate(id player) {
 
 // Set while one of uYou's own speed buttons (-, reset, +) is handled, so a
 // pick of 1x there counts as the user's choice like in the native menu (#956).
+// #487: suspend persistence overrides while fullscreen/orientation transitions settle.
 static BOOL gUYTSpeedButtonPressed = NO;
+static BOOL gUYTPlayerTransitioning = NO;
+static NSUInteger gUYTPlayerTransitionGeneration = 0;
 
 static BOOL UYTIsMainVideoPlayer(id playerVC) {
     if (!playerVC) return NO;
@@ -1272,6 +1380,44 @@ static BOOL UYTIsMainVideoPlayer(id playerVC) {
     return YES;
 }
 
+static UIViewController *UYTSpeedViewControllerForView(UIView *view) {
+    UIResponder *responder = view;
+    while (responder) {
+        if ([responder isKindOfClass:[UIViewController class]]) return (UIViewController *)responder;
+        responder = [responder nextResponder];
+    }
+    return nil;
+}
+
+static NSUInteger UYTBeginPlayerTransition(void) {
+    gUYTPlayerTransitioning = YES;
+    return ++gUYTPlayerTransitionGeneration;
+}
+
+static void UYTFinishPlayerTransition(NSUInteger generation, id playerVC, id<UIViewControllerTransitionCoordinator> coordinator) {
+    dispatch_block_t finish = ^{
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (generation != gUYTPlayerTransitionGeneration) return;
+            gUYTPlayerTransitioning = NO;
+            float savedRate = [[NSUserDefaults standardUserDefaults] floatForKey:@"uYouSavedPlaybackRate"];
+            if (savedRate <= 0.0f || savedRate == 1.0f || !UYTIsMainVideoPlayer(playerVC)) return;
+            @try {
+                CGFloat currentRate = [playerVC respondsToSelector:@selector(currentPlaybackRate)] ? ((CGFloat (*)(id, SEL))objc_msgSend)(playerVC, @selector(currentPlaybackRate)) : 0.0f;
+                if (currentRate == 1.0f && [playerVC respondsToSelector:@selector(setPlaybackRate:)])
+                    ((void (*)(id, SEL, float))objc_msgSend)(playerVC, @selector(setPlaybackRate:), savedRate);
+            } @catch (NSException *exception) {
+                UYTPatchWarn(@"[uYouCompatibility] Could not restore playback rate after fullscreen transition: %@", exception);
+            }
+        });
+    };
+
+    if (coordinator && [coordinator respondsToSelector:@selector(animateAlongsideTransition:completion:)]) {
+        BOOL registered = [coordinator animateAlongsideTransition:nil completion:^(__unused id context) { finish(); }];
+        if (registered) return;
+    }
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.6 * NSEC_PER_SEC)), dispatch_get_main_queue(), finish);
+}
+
 %group gYouSpeedFixes
 
 // --- Prevent Speed Reset During Video Transitions (#681) ---
@@ -1284,45 +1430,43 @@ static BOOL UYTIsMainVideoPlayer(id playerVC) {
 }
 
 - (CGFloat)currentPlaybackRate {
-    CGFloat rate = %orig;
-
-    // Rate 1.0 with a saved non-1.0 rate means the system reset it; re-apply.
-    if (rate == 1.0f && uYouSavedPlaybackRate > 0.0f && uYouSavedPlaybackRate != 1.0f) {
-        dispatch_async(dispatch_get_main_queue(), ^{
-            @try {
-                [self setPlaybackRate:uYouSavedPlaybackRate];
-            } @catch (NSException *e) {
-                UYTPatchWarn(@"[uYouPatches] Failed to restore playback rate: %@", e);
-            }
-        });
-    }
-
-    return rate;
+    // Keep this getter side-effect free. YouTube queries it during fullscreen
+    // layout; scheduling a setter from the getter can re-enter the varispeed
+    // controller while its presentation transition is still active.
+    return %orig;
 }
 %end
 
 // --- Enforce Speed on Player VC Level (#681, #795) ---
 %hook YTPlayerViewController
 - (void)setPlaybackRate:(float)rate {
+    // Let YouTube complete its fullscreen/orientation transition without a
+    // second varispeed write. The saved rate is restored once the transition ends.
+    if (gUYTPlayerTransitioning) {
+        %orig(rate);
+        return;
+    }
     if (gUYTSpeedButtonPressed) {
         UYTSavePlaybackRate(rate, YES);
     } else if (rate == 1.0f && uYouSavedPlaybackRate > 0.0f && uYouSavedPlaybackRate != 1.0f && UYTIsMainVideoPlayer(self)) {
-        // uYou resets every new video to 1x. Keep the saved speed, then set it
-        // once more from the top so uYou's own speed label shows it too.
-        float savedRate = uYouSavedPlaybackRate;
-        rate = savedRate;
-        dispatch_async(dispatch_get_main_queue(), ^{
-            [self setPlaybackRate:savedRate];
-        });
+        // Preserve the saved speed inline instead of recursively scheduling a
+        // second setPlaybackRate: call during YouTube's player transition.
+        rate = uYouSavedPlaybackRate;
     }
     %orig(rate);
     UYTSavePlaybackRate(rate, NO);
 }
 
+- (void)viewWillTransitionToSize:(CGSize)size withTransitionCoordinator:(id<UIViewControllerTransitionCoordinator>)coordinator {
+    NSUInteger generation = UYTBeginPlayerTransition();
+    %orig(size, coordinator);
+    UYTFinishPlayerTransition(generation, self, coordinator);
+}
+
 - (void)viewDidAppear:(BOOL)animated {
     %orig(animated);
 
-    if (!UYTIsMainVideoPlayer(self)) return;
+    if (gUYTPlayerTransitioning || !UYTIsMainVideoPlayer(self)) return;
 
     // Restore saved playback rate when player appears (on next runloop)
     float savedRate = [[NSUserDefaults standardUserDefaults] floatForKey:@"uYouSavedPlaybackRate"];
@@ -1333,7 +1477,7 @@ static BOOL UYTIsMainVideoPlayer(id playerVC) {
                     [self setPlaybackRate:savedRate];
                 }
             } @catch (NSException *e) {
-                UYTPatchWarn(@"[uYouPatches] Failed to restore playback rate on appear: %@", e);
+                UYTPatchWarn(@"[uYouCompatibility] Failed to restore playback rate on appear: %@", e);
             }
         });
     }
@@ -1343,7 +1487,7 @@ static BOOL UYTIsMainVideoPlayer(id playerVC) {
 // --- Hook the HAM Player to maintain rate (#681, #917) ---
 %hook HAMPlayerInternal
 - (void)setRate:(float)rate {
-    if (rate == 1.0f && uYouSavedPlaybackRate > 0.0f && uYouSavedPlaybackRate != 1.0f) {
+    if (!gUYTPlayerTransitioning && rate == 1.0f && uYouSavedPlaybackRate > 0.0f && uYouSavedPlaybackRate != 1.0f) {
         // Only block the reset if the player is actively playing (not pausing/resuming)
         float currentRate = UYTHAMPlayerInternalRate(self);
         if (currentRate > 0.0f && currentRate != 1.0f) {
@@ -1360,22 +1504,38 @@ static BOOL UYTIsMainVideoPlayer(id playerVC) {
 %group gUYouSpeedButtons
 %hook YTMainAppControlsOverlayView
 - (void)didPressDecreasePlaybackRate {
+    BOOL wasPressed = gUYTSpeedButtonPressed;
     gUYTSpeedButtonPressed = YES;
-    %orig;
-    gUYTSpeedButtonPressed = NO;
+    @try { %orig; } @finally { gUYTSpeedButtonPressed = wasPressed; }
 }
 - (void)didPressResetPlaybackRate {
+    BOOL wasPressed = gUYTSpeedButtonPressed;
     gUYTSpeedButtonPressed = YES;
-    %orig;
-    gUYTSpeedButtonPressed = NO;
+    @try { %orig; } @finally { gUYTSpeedButtonPressed = wasPressed; }
 }
 - (void)didPressIncreasePlaybackRate {
+    BOOL wasPressed = gUYTSpeedButtonPressed;
     gUYTSpeedButtonPressed = YES;
-    %orig;
-    gUYTSpeedButtonPressed = NO;
+    @try { %orig; } @finally { gUYTSpeedButtonPressed = wasPressed; }
 }
 %end
 %end // gUYouSpeedButtons
+
+%group gUYouFullscreenSpeedTransition
+%hook YTMainAppControlsOverlayView
+- (void)didPressToggleFullscreen {
+    UIViewController *playerVC = UYTSpeedViewControllerForView(self);
+    NSUInteger generation = UYTBeginPlayerTransition();
+    id<UIViewControllerTransitionCoordinator> coordinator = playerVC.transitionCoordinator;
+    @try {
+        %orig;
+    } @finally {
+        coordinator = playerVC.transitionCoordinator ?: coordinator;
+        UYTFinishPlayerTransition(generation, playerVC, coordinator);
+    }
+}
+%end
+%end // gUYouFullscreenSpeedTransition
 
 // Explicit user speed picks via native speed controls (#956): update the saved
 // rate BEFORE %orig so HAMPlayerInternal -setRate: sees the new rate (including
@@ -1500,7 +1660,7 @@ static BOOL UYTIsMainVideoPlayer(id playerVC) {
             }
             return %orig(title, newItems, newDefaults, key, header, footer);
         } @catch (NSException *e) {
-            UYTPatchWarn(@"[uYouPatches] Reorder Tabs Notifications injection failed: %@", e);
+            UYTPatchWarn(@"[uYouCompatibility] Reorder Tabs Notifications injection failed: %@", e);
         }
     }
     return %orig;
@@ -1841,7 +2001,7 @@ static id UYUMakeUYouPivotItem(NSArray *items) {
         id command = UYUMakeUYouBrowseCommand();
         if (command) UYUPivotSet(nested, @"setNavigationEndpoint:", command);
     }
-    UYTDebugInfo(@"[uYouPatches] built uYou pivot item with browseId %@", UYUPivotUYouIdentifier);
+    UYTDebugInfo(@"[uYouCompatibility] built uYou pivot item with browseId %@", UYUPivotUYouIdentifier);
     return supported;
 }
 
@@ -1850,7 +2010,7 @@ static void UYUApplyUYouPivotItem(id bar, id renderer) {
         NSString *setterName = nil;
         NSArray *items = UYUPivotItems(renderer, &setterName);
         if (!items) {
-            UYTDebugInfo(@"[uYouPatches] no pivot item array on %@", NSStringFromClass([bar class]));
+            UYTDebugInfo(@"[uYouCompatibility] no pivot item array on %@", NSStringFromClass([bar class]));
             return;
         }
         NSUInteger originalCount = items.count;
@@ -1870,17 +2030,17 @@ static void UYUApplyUYouPivotItem(id bar, id renderer) {
             } else if (setterName) {
                 UYUPivotSet(renderer, setterName, finalItems);
             } else {
-                UYTPatchWarn(@"[uYouPatches] could not persist pivot bar changes on %@",
+                UYTPatchWarn(@"[uYouCompatibility] could not persist pivot bar changes on %@",
                              NSStringFromClass([bar class]));
             }
         }
 
-        UYTPatchInfo(@"[uYouPatches] %@: %lu -> %lu item(s), changed=%d, removed %lu hidden tab(s), uYou=%d",
+        UYTPatchInfo(@"[uYouCompatibility] %@: %lu -> %lu item(s), changed=%d, removed %lu hidden tab(s), uYou=%d",
                      NSStringFromClass([bar class]), (unsigned long)originalCount,
                      (unsigned long)finalItems.count, (int)changed, (unsigned long)removed,
                      (int)(UYUHasUYouPivotItem(finalItems) && !UYUUYouTabHidden()));
     } @catch (NSException *exception) {
-        UYTPatchWarn(@"[uYouPatches] modern uYou tab injection failed on %@: %@",
+        UYTPatchWarn(@"[uYouCompatibility] modern uYou tab injection failed on %@: %@",
                      NSStringFromClass([bar class]), exception.reason);
     }
 }
@@ -1921,6 +2081,15 @@ static void UYUApplyUYouPivotItem(id bar, id renderer) {
     // Always initialize core uYou fixes
     %init(gYouFixes);
 
+    // uYou's built-in updater is broken; remove its whole Settings section and
+    // disable automatic checks without touching unrelated settings.
+    Class updaterSettingsClass = objc_getClass("SettingsVC");
+    if (updaterSettingsClass && [updaterSettingsClass instancesRespondToSelector:@selector(viewDidLoad)])
+        %init(gUYouUpdaterSettings);
+    Class updaterModelClass = objc_getClass("FRPSettings");
+    if (updaterModelClass && [updaterModelClass instancesRespondToSelector:@selector(setSections:)])
+        %init(gUYouUpdaterSections);
+
     // Notifications row in uYou's Reorder Tabs table
     if (%c(settingsReorderTable)) {
         %init(gReorderTabsIntegration);
@@ -1955,7 +2124,7 @@ static void UYUApplyUYouPivotItem(id bar, id renderer) {
 
     // Always on: downloads flow through these hooks regardless of the
     // kReplaceYTDownloadWithuYou toggle (that toggle only reroutes the button).
-    UYTPatchInfo(@"[uYouPatches] arming gYouDownloadFixes (toggle=%d)", (int)IS_ENABLED(kReplaceYTDownloadWithuYou));
+    UYTPatchInfo(@"[uYouCompatibility] arming gYouDownloadFixes (toggle=%d)", (int)IS_ENABLED(kReplaceYTDownloadWithuYou));
     %init(gYouDownloadFixes);
 
     // Speed fixes: only register when hooked selectors exist on this YouTube
@@ -1982,9 +2151,11 @@ static void UYUApplyUYouPivotItem(id bar, id renderer) {
                 [overlayClass instancesRespondToSelector:@selector(didPressIncreasePlaybackRate)]) {
                 %init(gUYouSpeedButtons);
             }
+            if ([overlayClass instancesRespondToSelector:@selector(didPressToggleFullscreen)])
+                %init(gUYouFullscreenSpeedTransition);
         });
     } else {
-        UYTPatchWarn(@"[uYouPatches] Skipping gYouSpeedFixes: playback-rate selectors missing on this YouTube build");
+        UYTPatchWarn(@"[uYouCompatibility] Skipping gYouSpeedFixes: playback-rate selectors missing on this YouTube build");
     }
 
     if (overlayManagerClass && [overlayManagerClass instancesRespondToSelector:@selector(varispeedSwitchController:didSelectRateModel:)]) {

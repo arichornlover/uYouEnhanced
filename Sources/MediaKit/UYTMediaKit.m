@@ -106,10 +106,10 @@ static void UYTFFProbe(void) {
 NSInteger UYTFFActiveBackend(void) {
     UYTFFProbe();
     if (UYTFFCachedBackend == UYTFFBackendNone) {
-        UYTDebugWarn(@"[uYouPatches] ffmpeg unavailable: %@", UYTFFUnavailableReason());
+        UYTDebugWarn(@"[uYouMediaKit] ffmpeg unavailable: %@", UYTFFUnavailableReason());
     } else {
         BOOL ours = ![UYTFFLoadedRoot isEqualToString:@"@executable_path/Frameworks"];
-        UYTDebugInfo(@"[uYouPatches] ffmpeg backend %ld ready from %@ (%@)",
+        UYTDebugInfo(@"[uYouMediaKit] ffmpeg backend %ld ready from %@ (%@)",
                      (long)UYTFFCachedBackend, UYTFFLoadedRoot ?: @"?",
                      ours ? @"our bundle" : @"YouTube fallback");
     }
@@ -136,14 +136,14 @@ BOOL UYTFFRun(NSArray<NSString *> *arguments) {
     NSString *command = UYTFFCommandLine(arguments);
 
     if (UYTFFCachedBackend == UYTFFBackendNone) {
-        UYTDebugErr(@"[uYouPatches] ffmpeg backend unavailable (%@) - command dropped: %@",
+        UYTDebugErr(@"[uYouMediaKit] ffmpeg backend unavailable (%@) - command dropped: %@",
                     UYTFFUnavailableReason(), command);
         return NO;
     }
 
     Class kitClass = objc_getClass(UYTFFCachedBackend == UYTFFBackendKitNext ? "FFmpegKit" : "MobileFFmpeg");
     if (!kitClass) {
-        UYTDebugErr(@"[uYouPatches] ffmpeg class missing - command dropped: %@", command);
+        UYTDebugErr(@"[uYouMediaKit] ffmpeg class missing - command dropped: %@", command);
         return NO;
     }
 
@@ -206,14 +206,14 @@ BOOL UYTFFRun(NSArray<NSString *> *arguments) {
             }
         }
     } @catch (NSException *e) {
-        UYTDebugErr(@"[uYouPatches] ffmpeg threw while running: %@ (%@)", command, e);
+        UYTDebugErr(@"[uYouMediaKit] ffmpeg threw while running: %@ (%@)", command, e);
         return NO;
     }
 
     if (ok) {
-        UYTDebugInfo(@"[uYouPatches] ffmpeg ok: %@", command);
+        UYTDebugInfo(@"[uYouMediaKit] ffmpeg ok: %@", command);
     } else {
-        UYTDebugWarn(@"[uYouPatches] ffmpeg FAILED (rc=%ld, %@): %@%@", rc,
+        UYTDebugWarn(@"[uYouMediaKit] ffmpeg FAILED (rc=%ld, %@): %@%@", rc,
                      isKitNext ? @"FFmpegKit" : @"MobileFFmpeg", command,
                      detail.length ? [@" -> " stringByAppendingString:detail] : @"");
     }
@@ -283,18 +283,18 @@ BOOL UYTFFConvertWebmAudioToM4a(NSString *webmPath, NSString *m4aPath) {
     if (!webmPath.length || !m4aPath.length) return NO;
     NSFileManager *fm = [NSFileManager defaultManager];
     if (![fm fileExistsAtPath:webmPath]) {
-        UYTDebugWarn(@"[uYouPatches] convert: input missing: %@", webmPath);
+        UYTDebugWarn(@"[uYouMediaKit] convert: input missing: %@", webmPath);
         return NO;
     }
     if ([fm fileExistsAtPath:m4aPath]) [fm removeItemAtPath:m4aPath error:nil];
 
     unsigned long long inSize = UYTSizeOfFile(webmPath);
     UYTContainer container = UYTProbeContainer(webmPath);
-    UYTDebugInfo(@"[uYouPatches] convert %@ (container=%ld, %llu bytes) -> %@",
+    UYTDebugInfo(@"[uYouMediaKit] convert %@ (container=%ld, %llu bytes) -> %@",
                  webmPath, (long)container, inSize, m4aPath);
 
     if (!UYTInputIsUsable(webmPath)) {
-        UYTDebugWarn(@"[uYouPatches] convert: input is empty/truncated (%llu bytes), skipping ffmpeg: %@",
+        UYTDebugWarn(@"[uYouMediaKit] convert: input is empty/truncated (%llu bytes), skipping ffmpeg: %@",
                      inSize, webmPath);
         return NO;
     }
@@ -305,10 +305,10 @@ BOOL UYTFFConvertWebmAudioToM4a(NSString *webmPath, NSString *m4aPath) {
     if (container == UYTContainerMP4) {
         NSError *err = nil;
         if ([fm copyItemAtPath:webmPath toPath:m4aPath error:&err]) {
-            UYTDebugInfo(@"[uYouPatches] audio was already MP4 - copied to %@ without transcode", m4aPath);
+            UYTDebugInfo(@"[uYouMediaKit] audio was already MP4 - copied to %@ without transcode", m4aPath);
             return YES;
         }
-        UYTDebugWarn(@"[uYouPatches] copying mp4 audio to %@ failed: %@",
+        UYTDebugWarn(@"[uYouMediaKit] copying mp4 audio to %@ failed: %@",
                      m4aPath, err.localizedDescription ?: @"unknown");
         return NO;
     }
@@ -332,7 +332,7 @@ BOOL UYTFFConvertWebmAudioToM4a(NSString *webmPath, NSString *m4aPath) {
 
 BOOL UYTFFRemuxVideoAudioToMP4(NSString *videoPath, NSString *audioPath, NSString *outputPath) {
     if (!UYTInputIsUsable(videoPath) || !UYTInputIsUsable(audioPath)) {
-        UYTDebugWarn(@"[uYouPatches] remux skipped: unusable input video=%@ audio=%@",
+        UYTDebugWarn(@"[uYouMediaKit] remux skipped: unusable input video=%@ audio=%@",
                      videoPath, audioPath);
         return NO;
     }
@@ -376,7 +376,7 @@ BOOL UYTFFRemuxVideoAudioToMP4(NSString *videoPath, NSString *audioPath, NSStrin
 BOOL UYTFFConvertWebmVideoToMp4(NSString *webmPath, NSString *mp4Path) {
     if (!webmPath.length || !mp4Path.length) return NO;
     if (!UYTInputIsUsable(webmPath)) {
-        UYTDebugWarn(@"[uYouPatches] webm->mp4 skipped: unusable input %@", webmPath);
+        UYTDebugWarn(@"[uYouMediaKit] webm->mp4 skipped: unusable input %@", webmPath);
         return NO;
     }
     NSFileManager *fm = [NSFileManager defaultManager];
@@ -440,7 +440,7 @@ BOOL UYTFFConvertWebmVideoToMp4(NSString *webmPath, NSString *mp4Path) {
 BOOL UYTFFSmartRemuxToMP4(NSString *videoPath, NSString *audioPath, NSString *outputPath) {
     if (!videoPath.length || !audioPath.length || !outputPath.length) return NO;
     if (!UYTInputIsUsable(videoPath) || !UYTInputIsUsable(audioPath)) {
-        UYTDebugWarn(@"[uYouPatches] smart remux skipped: unusable input video=%@ audio=%@",
+        UYTDebugWarn(@"[uYouMediaKit] smart remux skipped: unusable input video=%@ audio=%@",
                      videoPath, audioPath);
         return NO;
     }
