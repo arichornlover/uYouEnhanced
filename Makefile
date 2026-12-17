@@ -53,10 +53,15 @@ tweak_folder = Tweaks/$(or $($(1)_FOLDER),$(1))
 tweak_dylib = $(THEOS_OBJ_DIR)/$(or $($(1)_DYLIB),$(1)).dylib
 tweak_bundle = Bundles/$(or $($(1)_BUNDLE),$(1)).bundle
 
-$(TWEAK_NAME)_FILES := $(wildcard Sources/*.xm) $(wildcard Sources/*.x) $(wildcard Sources/*.m)
+# Discover source files recursively so domain folders don't need Makefile edits.
+SOURCE_FILES := $(sort $(shell find Sources -type f | grep -E '\.(xm|x|m)$$'))
+SOURCE_INCLUDE_DIRS := $(sort $(shell find Sources -type d))
+
+$(TWEAK_NAME)_FILES := $(SOURCE_FILES)
 $(TWEAK_NAME)_FRAMEWORKS = UIKit Foundation AVFoundation AVKit Photos Accelerate CoreMotion GameController VideoToolbox Security MediaPlayer JavaScriptCore
 $(TWEAK_NAME)_LIBRARIES = bz2 c++ iconv z sqlite3
 $(TWEAK_NAME)_CFLAGS = -fobjc-arc -Wno-deprecated-declarations -Wno-unused-but-set-variable -Wno-nullability-completeness -DTWEAK_VERSION=\"$(PACKAGE_VERSION)\"
+$(TWEAK_NAME)_CFLAGS += $(foreach dir,$(SOURCE_INCLUDE_DIRS),-I$(THEOS_PROJECT_DIR)/$(dir))
 
 ifneq ($(filter iSponsorBlock,$(INCLUDED)),)
 $(TWEAK_NAME)_CFLAGS += -DSPONSORBLOCK_ENABLED=1
