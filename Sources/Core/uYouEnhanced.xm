@@ -1706,14 +1706,6 @@ static void UYTLaunchShortsDownload(UIView *sourceView) {
 %end
 
 // YTClassicVideoQuality: https://github.com/PoomSmart/YTClassicVideoQuality
-
-// Legacy hook retained for reference (YouTubeHeader classes changed in 21.x):
-// %hook YTVideoQualitySwitchControllerFactory
-// - (id)videoQualitySwitchControllerWithParentResponder:(id)responder {
-//     Class originalClass = %c(YTVideoQualitySwitchOriginalController);
-//     return originalClass ? [[originalClass alloc] initWithParentResponder:responder] : %orig;
-// }
-// %end
 %hook YTIMediaQualitySettingsHotConfig
 
 %new(B@:)
@@ -1987,21 +1979,6 @@ static BOOL UYEHideFloatyLabels(id config, SEL selector) {
 %end
 
 %end
-
-// Restore Settings Button in Navigation Bar - @arichornlover & @bhackel - issue #178
-// Historical hook (disabled): compared appVersion against 18.35.4; revalidate before re-enabling.
-// WILL RESULT IN LOSING THE SETTINGS BUTTON!
-// %hook YTRightNavigationButtons
-// - (id)visibleButtons {
-//     Class YTVersionUtilsClass = %c(YTVersionUtils);
-//     NSString *appVersion = [YTVersionUtilsClass performSelector:@selector(appVersion)];
-//     NSComparisonResult result = [appVersion compare:@"18.35.4" options:NSNumericSearch];
-//     if (result == NSOrderedAscending) {
-//         return %orig;
-//     }
-//     return [self dynamicButtons];
-// }
-// %end
 
 // Hide "Get YouTube Premium" in "You" tab - @bhackel
 %group gHidePremiumPromos
@@ -2643,14 +2620,6 @@ static inline UIInterfaceOrientationMask UYTForceLandscapeRightMask(UIInterfaceO
 %end
 %end
 
-// Replace Next & Previous button with Fast forward & Rewind button (legacy reference)
-// %group gReplacePreviousAndNextButton
-// %hook YTColdConfig
-// - (BOOL)replaceNextPaddleWithFastForwardButtonForSingletonVods { return YES; }
-// - (BOOL)replacePreviousPaddleWithRewindButtonForSingletonVods { return YES; }
-// %end
-// %end
-
 // Hide Shadow Overlay Buttons (Play/Pause, Next, previous, Fast forward & Rewind buttons)
 %group gHideVideoPlayerShadowOverlayButtons
 %hook YTMainAppControlsOverlayView
@@ -2688,7 +2657,7 @@ static BOOL YouSliderIsEnabled(void) {
 }
 %end
 
-// Red Progress Bar - v19.10.7+ path (still valid on current 21.x builds)
+// Red Progress Bar - current player-bar decoration implementation
 %hook YTPlayerBarRectangleDecorationView
 - (void)drawRectangleDecorationWithSideMasks:(CGRect)rect {
     if (IS_ENABLED(kRedProgressBar) && !YouSliderIsEnabled()) {
@@ -2731,12 +2700,6 @@ static BOOL YouSliderIsEnabled(void) {
 }
 %end
 
-// Red Progress Bar - legacy path (YouTube v17.33.2-v19.10.7); kept as fallback
-%hook YTInlinePlayerBarContainerView
-- (id)quietProgressBarColor {
-    return [UIColor redColor];
-}
-%end
 %end
 
 // Shorts Quality Picker - @arichornlover
@@ -3362,13 +3325,6 @@ static const void *UYTDownloadDialogHandledKey = &UYTDownloadDialogHandledKey;
 - (void)enableSubheaderBarWithView:(id)arg1 {}
 %end
 
-// Hide the chip bar under the video player? (legacy reference - YTChipCloudCell may no longer exist)
-// %hook YTChipCloudCell
-// - (void)didMoveToWindow {
-//     %orig;
-//     self.hidden = YES;
-// }
-// %end
 %hook YTHeaderContentComboView
 - (void)setFeedHeaderScrollMode:(int)arg1 {
     %orig(
@@ -3669,8 +3625,7 @@ static UILabel *UYEDurationLabel(YTInlinePlayerBarContainerView *bar, SEL _cmd) 
     if (![allKeys containsObject:kReplaceYTDownloadWithuYou]) {
         [[NSUserDefaults standardUserDefaults] setBool:YES forKey:kReplaceYTDownloadWithuYou];
     }
-// uYouAdBlockingWorkaroundLite + uYouAdBlockingWorkaround - initialized in Sources/AdBlocking.xm
-// Fix Casting (legacy reference) - see issue #606; the cold-config flags were removed in QOL 3.
+// uYouAdBlockingWorkaroundLite + uYouAdBlockingWorkaround are initialized in Features/AdBlocking.xm.
     if (![allKeys containsObject:kAdBlockWorkaroundLite]) {
         [[NSUserDefaults standardUserDefaults] setBool:YES forKey:kAdBlockWorkaroundLite];
         [[NSUserDefaults standardUserDefaults] setBool:NO forKey:kAdBlockWorkaround];
