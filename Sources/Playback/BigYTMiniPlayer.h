@@ -1,4 +1,4 @@
-#import "uYouPlus.h"
+#import "uYouEnhanced.h"
 
 // Legacy mini bar classes (YTWatchMiniBarView era, up to v20).
 @interface YTWatchMiniBarView : UIView

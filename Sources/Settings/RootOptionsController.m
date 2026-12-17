@@ -3,7 +3,7 @@
 #import "AppIconOptionsController.h"
 #import "ColourOptionsController.h"
 #import "ColourOptionsController2.h"
-#import "uYouPlus.h"
+#import "uYouEnhanced.h"
 #import <objc/message.h>
 #import <objc/runtime.h>
 

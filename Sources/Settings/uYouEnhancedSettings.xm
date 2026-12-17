@@ -1,5 +1,5 @@
 #import "UYTFileSize.h"
-#import "uYouPlusSettings.h"
+#import "uYouEnhancedSettings.h"
 #import "RootOptionsController.h"
 #import "ColourOptionsController.h"
 #import "ColourOptionsController2.h"
@@ -139,9 +139,9 @@ static NSUInteger UYTApplySettingsString(NSString *settingsString) {
     return applied;
 }
 
-static const NSInteger uYouPlusSection = 500;
+static const NSInteger uYouEnhancedSection = 500;
 
-@interface YTSettingsSectionItemManager (uYouPlus)
+@interface YTSettingsSectionItemManager (uYouEnhanced)
 - (void)updateTweakSectionWithEntry:(id)entry;
 @end
 
@@ -150,12 +150,12 @@ static const NSInteger uYouPlusSection = 500;
 - (void)setSearching:(BOOL)searching;
 @end
 
-extern NSBundle *uYouPlusBundle();
+extern NSBundle *uYouEnhancedBundle();
 
 // Only the uYouEnhanced row gets this artwork. YouTube supplies the current theme's tint.
 %subclass UYESettingsIcon : YTIIcon
 - (UIImage *)iconImageWithColor:(UIColor *)color {
-    UIImage *image = [UIImage imageNamed:@"UI/uye_settings_24pt.png" inBundle:uYouPlusBundle() compatibleWithTraitCollection:nil];
+    UIImage *image = [UIImage imageNamed:@"UI/uye_settings_24pt.png" inBundle:uYouEnhancedBundle() compatibleWithTraitCollection:nil];
     if (!image) return %orig;
     return [image imageWithTintColor:color ?: UIColor.labelColor renderingMode:UIImageRenderingModeAlwaysOriginal];
 }
@@ -240,7 +240,7 @@ static NSArray *UYEFlattenedSearchSections(NSArray *sections) {
 - (void)loadWithModel:(id)model fromView:(UIView *)view {
     %orig;
     @try {
-        if ([[self valueForKey:@"_detailsCategoryID"] integerValue] == uYouPlusSection)
+        if ([[self valueForKey:@"_detailsCategoryID"] integerValue] == uYouEnhancedSection)
             [self setValue:@(YES) forKey:@"_shouldShowSearchBar"];
     } @catch (NSException *exception) {}
 }
@@ -249,7 +249,7 @@ static NSArray *UYEFlattenedSearchSections(NSArray *sections) {
     @try {
         if (![[self valueForKey:@"_shouldShowSearchBar"] boolValue]) return;
         NSNumber *detailsCategoryID = [self valueForKey:@"_detailsCategoryID"];
-        if (!detailsCategoryID || [detailsCategoryID integerValue] != uYouPlusSection) return;
+        if (!detailsCategoryID || [detailsCategoryID integerValue] != uYouEnhancedSection) return;
         if (![self respondsToSelector:@selector(settingsSectionControllers)]) return;
         NSDictionary *sectionControllers = [self settingsSectionControllers];
         if (![sectionControllers isKindOfClass:[NSDictionary class]]) return;
@@ -266,7 +266,7 @@ static NSArray *UYEFlattenedSearchSections(NSArray *sections) {
     // Returning from a category page must show the categorized menu, not the
     // flat toggle list left behind by a previous search.
     @try {
-        if ([[self valueForKey:@"_detailsCategoryID"] integerValue] != uYouPlusSection) return;
+        if ([[self valueForKey:@"_detailsCategoryID"] integerValue] != uYouEnhancedSection) return;
         YTSearchableSettingsViewController *searchableVC = [self valueForKey:@"_searchableSettingsViewController"];
         if (!searchableVC || UYEIsSearching(searchableVC)) return;
         UYERestoreSections(searchableVC, NO);
@@ -314,7 +314,7 @@ static NSArray *UYEFlattenedSearchSections(NSArray *sections) {
     NSMutableArray *mutableOrder = [order mutableCopy];
     NSUInteger insertIndex = [order indexOfObject:@(1)];
     if (insertIndex != NSNotFound)
-        [mutableOrder insertObject:@(uYouPlusSection) atIndex:insertIndex + 1];
+        [mutableOrder insertObject:@(uYouEnhancedSection) atIndex:insertIndex + 1];
     return mutableOrder;
 }
 %end
@@ -328,7 +328,7 @@ static NSArray *UYEFlattenedSearchSections(NSArray *sections) {
 %hook YTSettingsSectionItemManager
 %new(v@:@)
 - (void)updateTweakSectionWithEntry:(id)entry {
-    NSBundle *tweakBundle = uYouPlusBundle();
+    NSBundle *tweakBundle = uYouEnhancedBundle();
     Class YTSettingsSectionItemClass = %c(YTSettingsSectionItem);
     __weak YTSettingsViewController *settingsViewController = nil;
     @try {
@@ -1226,13 +1226,13 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
     if ([settingsViewController respondsToSelector:@selector(setSectionItems:forCategory:title:icon:titleDescription:headerHidden:)]) {
         YTIIcon *icon = [%c(UYESettingsIcon) new];
         icon.iconType = YT_SETTINGS;
-        [settingsViewController setSectionItems:sectionItems forCategory:uYouPlusSection title:LOC(@"APP_NAME") icon:icon titleDescription:LOC(@"UYOUENHANCED_SECTION_DESC") headerHidden:YES];
+        [settingsViewController setSectionItems:sectionItems forCategory:uYouEnhancedSection title:LOC(@"APP_NAME") icon:icon titleDescription:LOC(@"UYOUENHANCED_SECTION_DESC") headerHidden:YES];
     } else
-        [settingsViewController setSectionItems:sectionItems forCategory:uYouPlusSection title:LOC(@"APP_NAME") titleDescription:LOC(@"UYOUENHANCED_SECTION_DESC") headerHidden:YES];
+        [settingsViewController setSectionItems:sectionItems forCategory:uYouEnhancedSection title:LOC(@"APP_NAME") titleDescription:LOC(@"UYOUENHANCED_SECTION_DESC") headerHidden:YES];
 }
 
 - (void)updateSectionForCategory:(NSUInteger)category withEntry:(id)entry {
-    if (category == uYouPlusSection) {
+    if (category == uYouEnhancedSection) {
         [self updateTweakSectionWithEntry:entry];
         return;
     }

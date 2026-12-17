@@ -1,4 +1,4 @@
-#import "uYouPlus.h"
+#import "uYouEnhanced.h"
 
 static UIColor *lcmHexColor = nil;
 static UIColor *const kLowContrastColor = [UIColor colorWithRed:0.56 green:0.56 blue:0.56 alpha:1.0];

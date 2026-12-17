@@ -1,5 +1,5 @@
 #import "ColourOptionsController.h"
-#import "uYouPlus.h"
+#import "uYouEnhanced.h"
 
 @interface ColourOptionsController ()
 @end

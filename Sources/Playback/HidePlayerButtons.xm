@@ -1,4 +1,4 @@
-#import "uYouPlus.h"
+#import "uYouEnhanced.h"
 #import "UYTLog.h"
 
 %group gHidePlayerButtons

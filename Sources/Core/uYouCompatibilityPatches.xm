@@ -1,5 +1,5 @@
-#import "uYouPlus.h"
-#import "uYouPatches.h"
+#import "uYouEnhanced.h"
+#import "uYouCompatibilityPatches.h"
 #import "UYTMediaKit.h"
 #import "DownloadPipeline.h"
 #import <AVFoundation/AVFoundation.h>
@@ -21,7 +21,7 @@
 #define UYTPatchErr(fmt, ...)  HBLogError(fmt, ##__VA_ARGS__)
 #endif
 
-# pragma mark - uYou Patches
+# pragma mark - uYou Compatibility Patches
 // Fixes below carry the issue number they address in the comment above them.
 
 // Shared access group / sideloading utilities
@@ -77,7 +77,7 @@ BOOL uYouIsSideStore() {
 }
 
 // ============================================================================
-// MARK: - Core uYou Fixes
+// MARK: - uYou compatibility fixes
 // ============================================================================
 
 %group gYouFixes
@@ -443,7 +443,7 @@ static void UYUSaveThumbnailImageToPhotos(UIImage *image) {
             [PHAssetChangeRequest creationRequestForAssetFromImage:image];
         } completionHandler:^(BOOL success, NSError *error) {
             if (!success) {
-                UYTDebugWarn(@"[uYouPlus] thumbnail save failed: %@", error.localizedDescription ?: error);
+                UYTDebugWarn(@"[uYouCompatibility] thumbnail save failed: %@", error.localizedDescription ?: error);
             }
             UYUShowThumbnailSaveHUD(success, NO);
         }];
@@ -487,13 +487,13 @@ static void UYUSaveThumbnailForItem(id item) {
         @try {
             UIImage *image = UYUThumbnailImageForSave(item);
             if (!image) {
-                UYTDebugWarn(@"[uYouPlus] no thumbnail image available for save");
+                UYTDebugWarn(@"[uYouCompatibility] no thumbnail image available for save");
                 UYUShowThumbnailSaveHUD(NO, NO);
                 return;
             }
             UYUSaveThumbnailImageToPhotos(image);
         } @catch (NSException *e) {
-            UYTDebugWarn(@"[uYouPlus] thumbnail save exception: %@", e);
+            UYTDebugWarn(@"[uYouCompatibility] thumbnail save exception: %@", e);
             UYUShowThumbnailSaveHUD(NO, NO);
         }
     });
@@ -503,20 +503,20 @@ static void UYUSaveThumbnailForItem(id item) {
 
 %hook DownloadsManager
 - (void)savePhoto:(id)item {
-    UYTDebugInfo(@"[uYouPlus] savePhoto: using safe thumbnail pipeline");
+    UYTDebugInfo(@"[uYouCompatibility] savePhoto: using safe thumbnail pipeline");
     UYUSaveThumbnailForItem(item);
 }
 - (void)saveThumbnail:(id)item {
-    UYTDebugInfo(@"[uYouPlus] saveThumbnail: using safe thumbnail pipeline");
+    UYTDebugInfo(@"[uYouCompatibility] saveThumbnail: using safe thumbnail pipeline");
     UYUSaveThumbnailForItem(item);
 }
 - (void)saveThumbnailToCameraRoll:(id)item {
-    UYTDebugInfo(@"[uYouPlus] saveThumbnailToCameraRoll: using safe thumbnail pipeline");
+    UYTDebugInfo(@"[uYouCompatibility] saveThumbnailToCameraRoll: using safe thumbnail pipeline");
     UYUSaveThumbnailForItem(item);
 }
 - (void)savePhotoToCameraRollWithImage:(UIImage *)image {
     // Never call original; source object may not be a real CGImage-backed UIImage.
-    UYTDebugInfo(@"[uYouPlus] savePhotoToCameraRollWithImage: rerouted to safe thumbnail pipeline");
+    UYTDebugInfo(@"[uYouCompatibility] savePhotoToCameraRollWithImage: rerouted to safe thumbnail pipeline");
     UYUSaveThumbnailForItem(nil);
 }
 %end
@@ -544,10 +544,10 @@ static void UYUSaveThumbnailForItem(id item) {
         loaded = [UIImage imageWithData:(NSData *)image];
     }
     if (!loaded.CGImage) {
-        UYTDebugWarn(@"[uYouPlus] legacySaveImageToCameraRoll: no image in %@", NSStringFromClass([image class]));
+        UYTDebugWarn(@"[uYouCompatibility] legacySaveImageToCameraRoll: no image in %@", NSStringFromClass([image class]));
         return;
     }
-    UYTDebugInfo(@"[uYouPlus] legacySaveImageToCameraRoll: loaded %@ from its file", NSStringFromClass([image class]));
+    UYTDebugInfo(@"[uYouCompatibility] legacySaveImageToCameraRoll: loaded %@ from its file", NSStringFromClass([image class]));
     %orig(loaded, target, selector, contextInfo);
 }
 %end
@@ -1410,7 +1410,7 @@ static BOOL UYTIsMainVideoPlayer(id playerVC) {
 %group gYouFullscreenFixes
 
 // --- Fix Swipe-to-Exit Fullscreen When Related Videos Disabled (#57) ---
-// Note: shouldShowAutonavEndscreen is already hooked in uYouPlus.xm (gSection5).
+// Note: shouldShowAutonavEndscreen is already hooked in uYouEnhanced.xm (gSection5).
 // Ensure the fullscreen engagement overlay doesn't block gestures
 // when related videos are disabled
 %hook YTFullscreenEngagementOverlayController
@@ -1482,7 +1482,7 @@ static BOOL UYTIsMainVideoPlayer(id playerVC) {
 %end
 
 // --- uYou "Reorder Tabs" integration ---------------------------------------
-// Class is declared in uYouPlusThemes.h; category adds the init signature.
+// Class is declared in uYouEnhancedThemes.h; category adds the init signature.
 @interface settingsReorderTable (ReorderTabsIntegration)
 - (instancetype)initWithTitle:(id)title items:(id)items defaultValues:(id)defaults key:(id)key header:(id)header footer:(id)footer;
 @end

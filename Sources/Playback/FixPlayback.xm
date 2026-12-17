@@ -1,5 +1,5 @@
 
-#import "uYouPlus.h"
+#import "uYouEnhanced.h"
 #import "UYTLog.h"
 
 #import <YouTubeHeader/YTIHamplayerConfig.h>
@@ -170,5 +170,5 @@ static NSTimeInterval uytLastPlaybackReload = 0;
     %init(gFixPlaybackRenderer);
     %init(gFixPlayback);
     %init(gFixPlaybackHLS);
-    UYTDebugInfo(@"[uYouPlus] FixPlayback: renderer and error 14 hooks installed");
+    UYTDebugInfo(@"[uYouEnhanced] FixPlayback: renderer and error 14 hooks installed");
 }

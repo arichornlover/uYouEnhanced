@@ -11,7 +11,7 @@
 #import <YouTubeHeader/GPBUnknownField.h>
 #import <YouTubeHeader/GPBUnknownFields.h>
 #import "UYTLog.h"
-#import "uYouPlus.h"
+#import "uYouEnhanced.h"
 
 @interface ELMPBProperties (uYouEnhanced)
 - (id)firstSubmessage;

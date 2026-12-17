@@ -1,7 +1,7 @@
 #import <YouTubeHeader/YTCommonColorPalette.h>
 #import <YouTubeHeader/ASCollectionView.h>
 #import <YouTubeHeader/_ASDisplayView.h>
-#import "uYouPlus.h"
+#import "uYouEnhanced.h"
 
 @interface YTFullscreenEngagementOverlayView : UIView
 @end

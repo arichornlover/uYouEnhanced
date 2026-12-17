@@ -1,4 +1,4 @@
-#import "uYouPlus.h"
+#import "uYouEnhanced.h"
 #import <objc/runtime.h>
 
 // Issue #1018: keep uYou's "Video paused. Continue watching?" prompt disabled.

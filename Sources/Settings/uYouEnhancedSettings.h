@@ -5,7 +5,7 @@
 #import <YouTubeHeader/YTUIUtils.h>
 #import <YouTubeHeader/YTSettingsPickerViewController.h>
 #import <YouTubeHeader/YTToastResponderEvent.h>
-#import "uYouPlus.h"
+#import "uYouEnhanced.h"
 
 @interface YTSettingsCell ()
 - (void)setIndicatorIcon:(int)icon;

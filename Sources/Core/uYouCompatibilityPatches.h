@@ -1,4 +1,4 @@
-#import "uYouPlus.h"
+#import "uYouEnhanced.h"
 #import <YouTubeHeader/GOODialogView.h>
 
 NSString *uYouAccessGroupID();

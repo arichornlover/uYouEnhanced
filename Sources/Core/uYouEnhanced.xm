@@ -1,7 +1,7 @@
-#import "uYouPlus.h"
+#import "uYouEnhanced.h"
 #import "UYTLog.h"
-#import "uYouPlusPatches.h"
-#import "uYouPatches.h"
+#import "uYouEnhancedPatches.h"
+#import "uYouCompatibilityPatches.h"
 #import "DownloadPipeline.h"
 #import <objc/message.h>
 #import <YouTubeHeader/YTReelPlayerViewController.h>
@@ -29,7 +29,7 @@
 #pragma mark - Localization Bundle
 
 // Tweak's bundle for Localizations support - @PoomSmart - https://github.com/PoomSmart/YouPiP/commit/aea2473f64c75d73cab713e1e2d5d0a77675024f
-NSBundle *uYouPlusBundle() {
+NSBundle *uYouEnhancedBundle() {
     static NSBundle *bundle = nil;
     static dispatch_once_t onceToken;
  	dispatch_once(&onceToken, ^{
@@ -41,7 +41,7 @@ NSBundle *uYouPlusBundle() {
     });
     return bundle;
 }
-NSBundle *tweakBundle = uYouPlusBundle();
+NSBundle *tweakBundle = uYouEnhancedBundle();
 
 #pragma mark - Save To Playlist Reroute
 
@@ -99,7 +99,7 @@ static BOOL UYTFireGestureTargets(UIView *view) {
                     [invocation setArgument:&arg atIndex:2];
                 }
                 [invocation invoke];
-                UYTDebugInfo(@"[uYouPlus] Save reroute: fired gesture target %@", actionName);
+                UYTDebugInfo(@"[uYouEnhanced] Save reroute: fired gesture target %@", actionName);
                 return YES;
             }
         } @catch (NSException *e) {}
@@ -114,21 +114,21 @@ static BOOL UYTActivateRealSaveChip(void) {
         if (chip) break;
     }
     if (!chip) {
-        UYTDebugWarn(@"[uYouPlus] Save reroute: real save chip not visible on screen");
+        UYTDebugWarn(@"[uYouEnhanced] Save reroute: real save chip not visible on screen");
         return NO;
     }
 
     if ([chip isKindOfClass:[UIControl class]]) {
         UIControl *control = (UIControl *)chip;
         [control sendActionsForControlEvents:UIControlEventTouchUpInside | UIControlEventTouchUpOutside];
-        UYTDebugInfo(@"[uYouPlus] Save reroute: sent control actions to %@", NSStringFromClass([chip class]));
+        UYTDebugInfo(@"[uYouEnhanced] Save reroute: sent control actions to %@", NSStringFromClass([chip class]));
         return YES;
     }
     if ([chip respondsToSelector:@selector(accessibilityActivate)]) {
         @try {
             BOOL ok = [(id)chip accessibilityActivate];
             if (ok) {
-                UYTDebugInfo(@"[uYouPlus] Save reroute: activated via accessibilityActivate");
+                UYTDebugInfo(@"[uYouEnhanced] Save reroute: activated via accessibilityActivate");
                 return YES;
             }
         } @catch (NSException *e) {}
@@ -139,13 +139,13 @@ static BOOL UYTActivateRealSaveChip(void) {
         SEL tap = @selector(didTapButton:fromRect:inView:);
         if (delegate && [delegate respondsToSelector:tap]) {
             [(id<UYTSlimTapDelegate>)delegate didTapButton:chip fromRect:chip.bounds inView:chip];
-            UYTDebugInfo(@"[uYouPlus] Save reroute: invoked slim action delegate");
+            UYTDebugInfo(@"[uYouEnhanced] Save reroute: invoked slim action delegate");
             return YES;
         }
     }
     if (UYTFireGestureTargets(chip)) return YES;
 
-        UYTDebugWarn(@"[uYouPlus] Save reroute: chip found (%@) but no activation path matched", NSStringFromClass([chip class]));
+        UYTDebugWarn(@"[uYouEnhanced] Save reroute: chip found (%@) but no activation path matched", NSStringFromClass([chip class]));
     return NO;
 }
 
@@ -166,12 +166,12 @@ static BOOL UYTActivateRealSaveChip(void) {
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.6 * NSEC_PER_SEC)),
                            dispatch_get_main_queue(), ^{
                 if (!UYTActivateRealSaveChip()) {
-                    UYTDebugInfo(@"[uYouPlus] Save reroute: real save chip unavailable");
+                    UYTDebugInfo(@"[uYouEnhanced] Save reroute: real save chip unavailable");
                 }
             });
         }
     } @catch (NSException *e) {
-        UYTDebugErr(@"uYouPlus Save reroute exception: %@", e);
+        UYTDebugErr(@"uYouEnhanced Save reroute exception: %@", e);
     }
 }
 @end
@@ -313,7 +313,7 @@ static void UYTDismissUpsellControllerForView(UIView *view) {
                 UIViewController *host = vc.presentingViewController;
                 if (host && !vc.isBeingDismissed && !vc.isBeingPresented &&
                     UYTViewTreeContainsDownloadUpsell(vc.view, 0)) {
-                    UYTDebugInfo(@"[uYouPlus] dismissing download upsell controller");
+                    UYTDebugInfo(@"[uYouEnhanced] dismissing download upsell controller");
                     [host dismissViewControllerAnimated:NO completion:nil];
                     return;
                 }
@@ -337,29 +337,29 @@ static void UYTDismissUpsellControllerForView(UIView *view) {
         // Do not hide arbitrary views; hiding can leave an invisible modal
         // that soft-locks the app.
     } @catch (NSException *e) {
-        UYTDebugWarn(@"[uYouPlus] dismiss upsell failed: %@", e);
+        UYTDebugWarn(@"[uYouEnhanced] dismiss upsell failed: %@", e);
     }
 }
 
 BOOL UYTPresentuYouDownloadMenu(void) {
     static BOOL presenting = NO;
     if (presenting) {
-        UYTDebugInfo(@"[uYouPlus] download reroute ignored reentrant call");
+        UYTDebugInfo(@"[uYouEnhanced] download reroute ignored reentrant call");
         return YES;
     }
 
     YTMainAppControlsOverlayView *overlay = UYTCurrentControlsOverlay();
     if (!(overlay && [overlay respondsToSelector:@selector(uYou)])) {
-        UYTDebugWarn(@"[uYouPlus] download reroute: no YTMainAppControlsOverlayView found");
+        UYTDebugWarn(@"[uYouEnhanced] download reroute: no YTMainAppControlsOverlayView found");
         return NO;
     }
 
     presenting = YES;
     @try {
-        UYTDebugInfo(@"[uYouPlus] download reroute -> uYou download menu");
+        UYTDebugInfo(@"[uYouEnhanced] download reroute -> uYou download menu");
         [overlay uYou];
     } @catch (NSException *e) {
-        UYTDebugWarn(@"[uYouPlus] presenting uYou download menu failed: %@", e);
+        UYTDebugWarn(@"[uYouEnhanced] presenting uYou download menu failed: %@", e);
         presenting = NO;
         return NO;
     }
@@ -382,7 +382,7 @@ BOOL UYTPresentuYouDownloadMenu(void) {
             isDownloadSheet = UYTStringLooksLikeDownloadSheet([[showCommand header] description]);
         }
         if (isDownloadSheet) {
-            UYTDebugInfo(@"[uYouPlus] download sheet detected via sheetId: %@", sheetId);
+            UYTDebugInfo(@"[uYouEnhanced] download sheet detected via sheetId: %@", sheetId);
         }
 
         BOOL elementMatched = NO;
@@ -428,11 +428,11 @@ BOOL UYTPresentuYouDownloadMenu(void) {
 
         if (isDownloadSheet) {
             if (UYTPresentuYouDownloadMenu()) {
-                UYTDebugInfo(@"[uYouPlus] intercepted download sheet%s",
+                UYTDebugInfo(@"[uYouEnhanced] intercepted download sheet%s",
                              elementMatched ? "" : " (sheetId)");
                 return;
             }
-            UYTDebugWarn(@"[uYouPlus] download sheet detected but no YTMainAppControlsOverlayView "
+            UYTDebugWarn(@"[uYouEnhanced] download sheet detected but no YTMainAppControlsOverlayView "
                       "found in the window hierarchy — showing original sheet");
         }
     }
@@ -447,10 +447,10 @@ BOOL UYTPresentuYouDownloadMenu(void) {
 - (void)send {
     if (IS_ENABLED(kReplaceYTDownloadWithuYou)) {
         if (UYTPresentuYouDownloadMenu()) {
-            UYTDebugInfo(@"[uYouPlus] offline button event -> uYou download menu");
+            UYTDebugInfo(@"[uYouEnhanced] offline button event -> uYou download menu");
             return;
         }
-        UYTDebugWarn(@"[uYouPlus] offline button event: no controls overlay, passing through");
+        UYTDebugWarn(@"[uYouEnhanced] offline button event: no controls overlay, passing through");
     }
     %orig;
 }
@@ -535,11 +535,11 @@ static BOOL UYTRerouteOfflineVideoCommand(id command) {
     NSString *playingID = overlay.window ? UYTPlayingVideoID(overlay) : nil;
     NSString *videoID = UYTOfflineEndpointVideoID(endpoint);
     if (!playingID || !videoID || ![videoID isEqualToString:playingID]) {
-        UYTDebugInfo(@"[uYouPlus] offline endpoint for %@ (playing %@): YouTube handles it", videoID, playingID);
+        UYTDebugInfo(@"[uYouEnhanced] offline endpoint for %@ (playing %@): YouTube handles it", videoID, playingID);
         return NO;
     }
     if (!UYTPresentuYouDownloadMenu()) return NO;
-    UYTDebugInfo(@"[uYouPlus] offline endpoint for %@ -> uYou download menu", videoID);
+    UYTDebugInfo(@"[uYouEnhanced] offline endpoint for %@ -> uYou download menu", videoID);
     return YES;
 }
 
@@ -562,7 +562,7 @@ static BOOL UYTRerouteOfflineVideoCommand(id command) {
     if (IS_ENABLED(kReplaceYTDownloadWithuYou)) {
         NSString *desc = [self description] ?: @"";
         if (UYTStringLooksLikeDownloadSheet(desc) && UYTPresentuYouDownloadMenu()) {
-            UYTDebugInfo(@"[uYouPlus] intercepted update-download sheet -> uYou download menu");
+            UYTDebugInfo(@"[uYouEnhanced] intercepted update-download sheet -> uYou download menu");
             return;
         }
     }
@@ -575,7 +575,7 @@ static BOOL UYTRerouteOfflineVideoCommand(id command) {
     if (IS_ENABLED(kReplaceYTDownloadWithuYou)) {
         NSString *desc = [self description] ?: @"";
         if (UYTStringLooksLikeDownloadSheet(desc) && UYTPresentuYouDownloadMenu()) {
-            UYTDebugInfo(@"[uYouPlus] intercepted download tap -> uYou download menu");
+            UYTDebugInfo(@"[uYouEnhanced] intercepted download tap -> uYou download menu");
             return;
         }
     }
@@ -943,7 +943,7 @@ static void UYTShortsStartDownload(NSString *videoID,
                                    BOOL audioOnly) {
     @try {
         if (audioOnly ? !audio.url.length : !video.url.length) {
-            UYTDebugErr(@"[uYouPlus] Shorts download %@ has no URL for selected format", videoID);
+            UYTDebugErr(@"[uYouEnhanced] Shorts download %@ has no URL for selected format", videoID);
             UYTShortsShowErrorHUD(@"Error!\nNo links found");
             return;
         }
@@ -990,7 +990,7 @@ static void UYTShortsStartDownload(NSString *videoID,
             }
         }
 
-        UYTDebugInfo(@"[uYouPlus] Shorts download %@ audioOnly=%d quality=%@",
+        UYTDebugInfo(@"[uYouEnhanced] Shorts download %@ audioOnly=%d quality=%@",
                      videoID, audioOnly, info[@"qualityLabel"]);
         DownloadsManager *manager = [%c(DownloadsManager) sharedInstance];
         if (!manager) {
@@ -1004,7 +1004,7 @@ static void UYTShortsStartDownload(NSString *videoID,
         }
         [manager startDownloadWithRequestItem:request info:info];
     } @catch (NSException *e) {
-        UYTDebugErr(@"[uYouPlus] Shorts download start failed: %@", e);
+        UYTDebugErr(@"[uYouEnhanced] Shorts download start failed: %@", e);
     }
 }
 
@@ -1049,7 +1049,7 @@ static void UYTShortsPresentQualitySheet(NSString *videoID,
                     if ([sheetView respondsToSelector:@selector(imageView)]) {
                         UIImageView *imageView = [sheetView imageView];
                         UIImage *icon = [UIImage imageNamed:@"UI/uye_settings_24pt.png"
-                                                   inBundle:uYouPlusBundle()
+                                                   inBundle:uYouEnhancedBundle()
                               compatibleWithTraitCollection:nil];
                         if (icon) {
                             CGSize size = CGSizeMake(30.0, 30.0);
@@ -1102,7 +1102,7 @@ static void UYTShortsPresentQualitySheet(NSString *videoID,
                 }
             }
         } @catch (NSException *e) {
-            UYTDebugWarn(@"[uYouPlus] Shorts quality sheet failed, using UIAlertController: %@", e);
+            UYTDebugWarn(@"[uYouEnhanced] Shorts quality sheet failed, using UIAlertController: %@", e);
         }
     }
 
@@ -1259,13 +1259,13 @@ static BOOL UYTShortsVersionCheck(void) {
 static void UYTLaunchShortsDownload(UIView *sourceView) {
     @try {
         if (!UYTShortsVersionCheck()) {
-            UYTDebugInfo(@"[uYouPlus] Shorts: YouTube version < 21.15.4, using original uYou behavior");
+            UYTDebugInfo(@"[uYouEnhanced] Shorts: YouTube version < 21.15.4, using original uYou behavior");
             return;
         }
         id reel = UYTReelControllerForView(sourceView);
         NSString *videoID = UYTReelVideoID(reel);
         if (!videoID.length) {
-            UYTDebugWarn(@"[uYouPlus] Shorts download: no active video ID");
+            UYTDebugWarn(@"[uYouEnhanced] Shorts download: no active video ID");
             UYTShortsShowErrorHUD(@"Error!\nNo links found");
             return;
         }
@@ -1295,12 +1295,12 @@ static void UYTLaunchShortsDownload(UIView *sourceView) {
                                                     NSError * _Nullable error) {
             dispatch_async(dispatch_get_main_queue(), ^{
                 if (!formats.count) {
-                    UYTDebugErr(@"[uYouPlus] Shorts download: no formats for %@ (%@)",
+                    UYTDebugErr(@"[uYouEnhanced] Shorts download: no formats for %@ (%@)",
                                 videoID, error.localizedDescription ?: @"none");
                     UYTShortsShowErrorHUD(@"Error!\nNo links found");
                     return;
                 }
-                UYTDebugInfo(@"[uYouPlus] Shorts download resolved %lu formats for %@",
+                UYTDebugInfo(@"[uYouEnhanced] Shorts download resolved %lu formats for %@",
                              (unsigned long)formats.count, videoID);
                 UYTStreamFormat *audio = [UYTDownloadPipeline bestAudioFormat:formats];
                 NSString *preferred = UYTShortsPreferredQuality();
@@ -1323,7 +1323,7 @@ static void UYTLaunchShortsDownload(UIView *sourceView) {
             });
         }];
     } @catch (NSException *e) {
-        UYTDebugErr(@"[uYouPlus] Shorts download failed: %@", e);
+        UYTDebugErr(@"[uYouEnhanced] Shorts download failed: %@", e);
     }
 }
 
@@ -1487,7 +1487,7 @@ static void UYTLaunchShortsDownload(UIView *sourceView) {
 }
 %end
 
-// YTPlayerOverlayManager + NSFileManager fix - moved to Sources/uYouPlusPatches.xm
+// YTPlayerOverlayManager + NSFileManager fix - moved to Sources/Core/uYouEnhancedPatches.xm
 // Remove App Rating Prompt in YouTube (for Sideloaded - iOS 14+) - @arichornlover
 %hook SKStoreReviewController
 + (void)requestReview { }
@@ -2225,7 +2225,7 @@ static BOOL UYEHideFloatyLabels(id config, SEL selector) {
 }
 %end
 
-# pragma mark - Hide Notification Button && SponsorBlock Button && uYouPlus Button
+# pragma mark - Hide Notification Button && SponsorBlock Button && uYouEnhanced Button
 %hook YTRightNavigationButtons
 - (void)layoutSubviews {
     %orig;
@@ -2298,7 +2298,7 @@ static BOOL UYEHideFloatyLabels(id config, SEL selector) {
 %end
 %end
 
-# pragma mark - uYouPlus
+# pragma mark - uYouEnhanced
 
 %group gSection6
 
@@ -2439,7 +2439,7 @@ static inline UIInterfaceOrientationMask UYTForceLandscapeRightMask(UIInterfaceO
                 if (![existing containsObject:NSStringFromSelector(reroute)]) {
                     [(UIControl *)sub addTarget:router action:reroute
                                  forControlEvents:UIControlEventTouchUpInside | UIControlEventTouchUpOutside];
-        UYTDebugInfo(@"[uYouPlus] Save reroute attached via overlay scan (%@ / %@)", ident, lbl);
+        UYTDebugInfo(@"[uYouEnhanced] Save reroute attached via overlay scan (%@ / %@)", ident, lbl);
                 }
             }
         }
@@ -2469,7 +2469,7 @@ static inline UIInterfaceOrientationMask UYTForceLandscapeRightMask(UIInterfaceO
             if (![existing containsObject:NSStringFromSelector(reroute)]) {
                 [button addTarget:router action:reroute
                            forControlEvents:UIControlEventTouchUpInside | UIControlEventTouchUpOutside];
-                UYTDebugInfo(@"[uYouPlus] Save reroute attached to overlay button (%@)", accessibilityLabel);
+                UYTDebugInfo(@"[uYouEnhanced] Save reroute attached to overlay button (%@)", accessibilityLabel);
             }
         }
     }
@@ -3063,7 +3063,7 @@ static const void *UYTDownloadDialogHandledKey = &UYTDownloadDialogHandledKey;
             if (!objc_getAssociatedObject(self, UYTDownloadDialogHandledKey)) {
                 objc_setAssociatedObject(self, UYTDownloadDialogHandledKey, @YES,
                                          OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-                UYTDebugInfo(@"[uYouPlus] download dialog appeared (%@) -> uYou download menu", ident);
+                UYTDebugInfo(@"[uYouEnhanced] download dialog appeared (%@) -> uYou download menu", ident);
                 dispatch_async(dispatch_get_main_queue(), ^{
                     if (UYTPresentuYouDownloadMenu()) {
                         // Dismiss only the confirmed Premium upsell after uYou

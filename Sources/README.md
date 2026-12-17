@@ -12,4 +12,4 @@ Source files are grouped by responsibility. The root `Makefile` discovers `.xm`,
 - `Settings/` — settings UI, controllers, keys, themes, and version spoofing.
 - `Shared/` — cross-cutting utilities used by multiple areas.
 
-Keep headers beside their implementation where practical. Put new code in the folder that owns its behavior, and avoid changing runtime behavior as part of a file-only reorganization. When a change does affect behavior, keep it isolated and describe it separately in the pull request.
+Keep headers beside their implementation where practical. Name uYouEnhanced-owned source files and APIs for uYouEnhanced; isolate compatibility hooks for MiRO92's uYou in `Core/uYouCompatibilityPatches.*`. The packaged `uYouPlus.bundle` resource name is intentionally unchanged for now because existing resource lookups depend on it. Put new code in the folder that owns its behavior, and avoid changing runtime behavior as part of a file-only reorganization. When a change does affect behavior, keep it isolated and describe it separately in the pull request.

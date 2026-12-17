@@ -1,5 +1,5 @@
 #import "AppIconOptionsController.h"
-#import "uYouPlus.h"
+#import "uYouEnhanced.h"
 #import "UYTLog.h"
 #import <notify.h>
 #import <math.h>

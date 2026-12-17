@@ -65,7 +65,7 @@
 #import <YouTubeHeader/YTWatchPlayerViewLayoutSource.h>
 #import <YouTubeHeader/YTWatchPullToFullController.h>
 #import <YouTubeHeader/YTWatchViewController.h>
-#import "uYouPlusThemes.h"
+#import "uYouEnhancedThemes.h"
 
 @class YTAppViewControllerImpl;
 @class YTTabBarController;
@@ -195,8 +195,8 @@ static inline BOOL UYTHideSuggestedVideoEnabled(void) {
     return [defaults boolForKey:kHideSuggestedVideo] || [defaults boolForKey:@"noSuggestedVideo_enabled"];
 }
 
-// Download button reroute helpers (defined in uYouPlus.xm). They are shared with
-// the action-sheet command hooks in uYouPlusPatches.xm.
+// Download button reroute helpers (defined in uYouEnhanced.xm). They are shared with
+// the action-sheet command hooks in uYouEnhancedPatches.xm.
 BOOL UYTPresentuYouDownloadMenu(void);
 BOOL UYTStringLooksLikeDownloadSheet(NSString *text);
 

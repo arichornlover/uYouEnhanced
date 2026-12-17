@@ -1,4 +1,4 @@
-#import "uYouPlus.h"
+#import "uYouEnhanced.h"
 
 // Issue #302: prefer the original audio track when YouTube picks a dubbed one.
 @interface YTIAudioTrack (UYOriginalAudio)

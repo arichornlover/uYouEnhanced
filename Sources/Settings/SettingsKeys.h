@@ -1,5 +1,5 @@
-#import "uYouPlus.h"
-#import "uYouPlusSettings.h"
+#import "uYouEnhanced.h"
+#import "uYouEnhancedSettings.h"
 
 static NSArray * const UYETweakSettingKeys = @[
     kReplaceCopyandPasteButtons, kAppTheme, kOLEDKeyboard,

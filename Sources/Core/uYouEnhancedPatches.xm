@@ -1,4 +1,4 @@
-#import "uYouPlusPatches.h"
+#import "uYouEnhancedPatches.h"
 #import <dlfcn.h>
 #import <fcntl.h>
 #import <limits.h>
@@ -266,7 +266,7 @@ static BOOL showNativeShareSheet(NSString *serializedShareEntity, UIView *source
     if (IS_ENABLED(kReplaceYTDownloadWithuYou) &&
         UYTStringLooksLikeDownloadSheet(desc) &&
         UYTPresentuYouDownloadMenu()) {
-        UYTDebugInfo(@"[uYouPlus] intercepted download action-sheet command -> uYou download menu");
+        UYTDebugInfo(@"[uYouEnhanced] intercepted download action-sheet command -> uYou download menu");
         return;
     }
     NSRegularExpression *regex = [NSRegularExpression regularExpressionWithPattern:@"serialized_share_entity: \"([^\"]+)\"" options:0 error:nil];
