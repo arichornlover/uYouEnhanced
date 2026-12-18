@@ -274,11 +274,13 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 
 BOOL UYTStringLooksLikeDownloadSheet(NSString *text) {
     if (![text isKindOfClass:[NSString class]] || !text.length) return NO;
-    return [text containsString:@"add_to.offline"] ||
-           [text containsString:@"offline_upsell"] ||
-           [text containsString:@"offline.selection"] ||
-           [text containsString:@"offline"] ||
-           [text containsString:@"download"];
+    NSString *identifier = text.lowercaseString;
+    // Match YouTube's specific offline-download sheet identifiers only. Generic
+    // "download"/"offline" text also occurs in comment and channel menus.
+    return [identifier containsString:@"add_to.offline.selection"] ||
+           [identifier containsString:@"offline_upsell"] ||
+           [identifier containsString:@"offline.selection"] ||
+           [identifier containsString:@"offline_selection"];
 }
 
 static BOOL UYTViewIsDownloadUpsell(UIView *view) {
@@ -440,26 +442,35 @@ BOOL UYTPresentuYouDownloadMenu(void) {
 }
 %end
 
-// Replace YouTube's offline/download button event with the uYou menu when the
-// user enabled that option. This covers the path that never reaches the action
-// sheet (and therefore showed the Premium popup).
+// Replace only the player-controls offline button event. YouTube also sends
+// offline-related actions from comments/menus, which must keep their own action.
+static BOOL UYTIsPlayerControlsSource(id source);
+static BOOL UYTOfflineEventIsPlayerOrigin(id event) {
+    for (NSString *key in @[@"fromView", @"sourceView", @"view", @"sender", @"firstResponder"]) {
+        id source = nil;
+        @try { source = [event valueForKey:key]; } @catch (__unused NSException *exception) {}
+        if (UYTIsPlayerControlsSource(source)) return YES;
+    }
+    return NO;
+}
+
 %hook YTOfflineButtonPressedResponderEvent
 - (void)send {
-    if (IS_ENABLED(kReplaceYTDownloadWithuYou)) {
+    if (IS_ENABLED(kReplaceYTDownloadWithuYou) && UYTOfflineEventIsPlayerOrigin(self)) {
         if (UYTPresentuYouDownloadMenu()) {
-            UYTDebugInfo(@"[uYouEnhanced] offline button event -> uYou download menu");
+            UYTDebugInfo(@"[uYouEnhanced] player offline button event -> uYou download menu");
             return;
         }
-        UYTDebugWarn(@"[uYouEnhanced] offline button event: no controls overlay, passing through");
+        UYTDebugWarn(@"[uYouEnhanced] player offline event: no controls overlay, passing through");
     }
     %orig;
 }
 %end
 
-// YouTube 21.x sends its Download button (and Download in a video's menu) to
-// YTOfflineVideoEndpointCommandHandlerImpl as an offlineVideoEndpoint. That
-// handler is what opens the Premium upsell, or the quality dialog for Premium
-// accounts, so open uYou's menu there instead and neither appears (#991).
+// YouTube 21.x sends the player's Download button to
+// YTOfflineVideoEndpointCommandHandlerImpl as an offlineVideoEndpoint. Keep
+// this route restricted to the player-controls source so comment/channel menus
+// continue to use YouTube's own actions (#991, #1069).
 static id UYTOfflineVideoEndpoint(id command) {
     Class endpointClass = %c(YTIOfflineVideoEndpoint);
     if (!endpointClass || !command) return nil;
@@ -472,6 +483,25 @@ static id UYTOfflineVideoEndpoint(id command) {
         }
     } @catch (NSException *e) {}
     return nil;
+}
+
+// Only replace the actual player-controls button. A matching offline endpoint
+// can also occur in comment/channel menus, which must keep YouTube's behavior.
+static BOOL UYTIsPlayerControlsSource(id source) {
+    Class controlsClass = %c(YTMainAppControlsOverlayView);
+    if (!source || !controlsClass) return NO;
+    if ([source isKindOfClass:controlsClass]) return YES;
+
+    if ([source isKindOfClass:[UIView class]]) {
+        for (UIView *view = (UIView *)source; view; view = view.superview) {
+            if ([view isKindOfClass:controlsClass]) return YES;
+        }
+    }
+    for (UIResponder *responder = [source isKindOfClass:[UIResponder class]] ? source : nil;
+         responder; responder = responder.nextResponder) {
+        if ([responder isKindOfClass:controlsClass]) return YES;
+    }
+    return NO;
 }
 
 // The player's menus set videoId. Feed menus set video_entity_key instead and
@@ -517,8 +547,11 @@ static NSString *UYTPlayingVideoID(YTMainAppControlsOverlayView *overlay) {
     return nil;
 }
 
-static BOOL UYTRerouteOfflineVideoCommand(id command) {
+static BOOL UYTRerouteOfflineVideoCommand(id command, id fromView, id sender) {
     if (!IS_ENABLED(kReplaceYTDownloadWithuYou)) return NO;
+    // Matching the video ID alone is not enough: comment menus refer to the
+    // currently playing video too. Require an actual player-controls ancestor.
+    if (!UYTIsPlayerControlsSource(fromView) && !UYTIsPlayerControlsSource(sender)) return NO;
     id endpoint = UYTOfflineVideoEndpoint(command);
     if (!endpoint) return NO;
 
@@ -545,18 +578,17 @@ static BOOL UYTRerouteOfflineVideoCommand(id command) {
 
 %hook YTOfflineVideoEndpointCommandHandlerImpl
 - (void)executeWithCommand:(id)command entry:(id)entry fromView:(id)fromView sender:(id)sender {
-    if (UYTRerouteOfflineVideoCommand(command)) return;
+    if (UYTRerouteOfflineVideoCommand(command, fromView, sender)) return;
     %orig;
 }
 - (void)executeWithCommand:(id)command entry:(id)entry fromView:(id)fromView sender:(id)sender completionBlock:(id)completionBlock {
-    if (UYTRerouteOfflineVideoCommand(command)) return;
+    if (UYTRerouteOfflineVideoCommand(command, fromView, sender)) return;
     %orig;
 }
 %end
 
-// 21.x routes the player's Download button through ELM commands instead of
-// YTOfflineButtonPressedResponderEvent. Intercept both the action sheet command
-// and the generic touch-command handler so the Premium upsell never opens.
+// 21.x also routes player download sheets through ELM. The shared matcher only
+// accepts YouTube's specific offline-sheet identifiers, never generic menu text.
 %hook ELMPBUpdateActionSheetCommand
 - (void)executeWithCommandContext:(ELMCommandContext *)context handler:(id)handler {
     if (IS_ENABLED(kReplaceYTDownloadWithuYou)) {

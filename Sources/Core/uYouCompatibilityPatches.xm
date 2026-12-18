@@ -29,6 +29,8 @@
 
 @interface FRPSettings : NSObject
 @property (nonatomic, strong) NSArray *sections;
+- (instancetype)initWithTitle:(NSString *)title sections:(NSArray *)sections footer:(NSString *)footer;
+- (instancetype)initWithTitle:(NSString *)title sections:(NSArray *)sections;
 @end
 
 static id UYTSettingsValue(id object, NSString *key) {
@@ -111,6 +113,22 @@ static void UYTPruneUYouUpdaterSettings(id settingsController) {
 %hook FRPSettings
 - (void)setSections:(NSArray *)sections {
     %orig(UYTSectionsWithoutUpdater(sections));
+}
+%end
+%end
+
+%group gUYouUpdaterSectionInitWithFooter
+%hook FRPSettings
+- (instancetype)initWithTitle:(NSString *)title sections:(NSArray *)sections footer:(NSString *)footer {
+    return %orig(title, UYTSectionsWithoutUpdater(sections), footer);
+}
+%end
+%end
+
+%group gUYouUpdaterSectionInit
+%hook FRPSettings
+- (instancetype)initWithTitle:(NSString *)title sections:(NSArray *)sections {
+    return %orig(title, UYTSectionsWithoutUpdater(sections));
 }
 %end
 %end
@@ -2089,6 +2107,10 @@ static void UYUApplyUYouPivotItem(id bar, id renderer) {
     Class updaterModelClass = objc_getClass("FRPSettings");
     if (updaterModelClass && [updaterModelClass instancesRespondToSelector:@selector(setSections:)])
         %init(gUYouUpdaterSections);
+    if (updaterModelClass && [updaterModelClass instancesRespondToSelector:@selector(initWithTitle:sections:footer:)])
+        %init(gUYouUpdaterSectionInitWithFooter);
+    if (updaterModelClass && [updaterModelClass instancesRespondToSelector:@selector(initWithTitle:sections:)])
+        %init(gUYouUpdaterSectionInit);
 
     // Notifications row in uYou's Reorder Tabs table
     if (%c(settingsReorderTable)) {
