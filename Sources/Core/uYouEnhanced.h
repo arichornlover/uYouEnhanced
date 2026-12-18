@@ -170,6 +170,7 @@ static NSString *const kYTStartupAnimation = @"ytStartupAnimation_enabled";
 static NSString *const kDisableHints = @"disableHints_enabled";
 static NSString *const kHideiSponsorBlockButton = @"hideiSponsorBlockButton_enabled";
 static NSString *const kHideMessagesButton = @"hideMessagesButton_enabled";
+static NSString *const kStickNavigationBar = @"stickNavigationBar_enabled";
 static NSString *const kHideChipBar = @"hideChipBar_enabled";
 static NSString *const kShowNotificationsTab = @"showNotificationsTab_enabled";
 static NSString *const kHidePlayNextInQueue = @"hidePlayNextInQueue_enabled";
@@ -288,6 +289,10 @@ BOOL UYTStringLooksLikeDownloadSheet(NSString *text);
 
 @interface YTPlaylistHeaderViewController : UIViewController
 @property UIButton *downloadsButton;
+@end
+
+@interface YTHeaderView : UIView
+- (BOOL)stickyNavHeaderEnabled;
 @end
 
 @interface YTRightNavigationButtons : UIView

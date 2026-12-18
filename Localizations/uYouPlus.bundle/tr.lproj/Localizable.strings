@@ -212,6 +212,8 @@
 "SETTINGS_OTHER_CONTROLS" = "Diğer kontroller";
 "HIDE_MESSAGES_BUTTON" = "Hide Messages button";
 "HIDE_MESSAGES_BUTTON_DESC" = "Hides the Messages (DMs/connections) button in the top navigation bar.";
+"STICK_NAVIGATION_BAR" = "Gezinti Çubuğunu Sabitle";
+"STICK_NAVIGATION_BAR_DESC" = "Uygulama içinde gezinirken gezinti çubuğunu sabitler.";
 "AUTO_HIDE_HOME_INDICATOR" = "Ana Ekran Göstergesini Otomatik Gizle";
 "AUTO_HIDE_HOME_INDICATOR_DESC" = "Uygulama ile etkileşim olmadığında iOS Ana Ekran Göstergesini otomatik olarak gizler.";
 "DISABLE_HINTS" = "İpuçlarını devre dışı bırak";

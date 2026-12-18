@@ -212,6 +212,8 @@
 "SETTINGS_OTHER_CONTROLS" = "Inne elementy sterujące";
 "HIDE_MESSAGES_BUTTON" = "Hide Messages button";
 "HIDE_MESSAGES_BUTTON_DESC" = "Hides the Messages (DMs/connections) button in the top navigation bar.";
+"STICK_NAVIGATION_BAR" = "Przypnij menu";
+"STICK_NAVIGATION_BAR_DESC" = "Doczepia pasek nawigacyjny zawsze na górze aplikacji, nawet gdy przewijasz polecane.";
 "AUTO_HIDE_HOME_INDICATOR" = "Automatyczne ukrywanie przycisku strony głównej";
 "AUTO_HIDE_HOME_INDICATOR_DESC" = "";
 "DISABLE_HINTS" = "Wyłącz wskazówki";

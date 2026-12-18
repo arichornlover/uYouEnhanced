@@ -212,6 +212,8 @@
 "SETTINGS_OTHER_CONTROLS" = "Outros controlos";
 "HIDE_MESSAGES_BUTTON" = "Hide Messages button";
 "HIDE_MESSAGES_BUTTON_DESC" = "Hides the Messages (DMs/connections) button in the top navigation bar.";
+"STICK_NAVIGATION_BAR" = "Stick Navigation Bar";
+"STICK_NAVIGATION_BAR_DESC" = "This will make the Navigation Bar stay when scrolling throughout the App.";
 "AUTO_HIDE_HOME_INDICATOR" = "Auto-Hide Home Indicator";
 "AUTO_HIDE_HOME_INDICATOR_DESC" = "Automatically Hides the iOS Home Indicator when not interacting with the App.";
 "DISABLE_HINTS" = "Desativar dicas";

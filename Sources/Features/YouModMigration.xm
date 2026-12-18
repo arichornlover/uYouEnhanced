@@ -135,6 +135,7 @@ static void UYMCopyInverted(NSUserDefaults *defaults, NSString *oldKey, NSString
         kShortsQualityPicker: EnablesShortsQuality,
         kFixPlaybackIssues: FixPlaybackIssues,
         kHideMessagesButton: HideMessages,
+        kStickNavigationBar: StickyNavBar,
         kHideRelatedWatchNexts: HideRelatedVideos,
         kHideCommunityPosts: HideCommunityButtonPanel,
         kYTTapToSeek: TapToSeek,

@@ -3347,6 +3347,13 @@ static const void *UYTDownloadDialogHandledKey = &UYTDownloadDialogHandledKey;
 %end
 %end
 
+// Keep the top navigation header visible while scrolling.
+%group gStickNavigationBar
+%hook YTHeaderView
+- (BOOL)stickyNavHeaderEnabled { return YES; }
+%end
+%end
+
 // Hide the Chip Bar (Upper Bar) in Home feed
 %group gHideChipBar
 %hook YTMySubsFilterHeaderView
@@ -3554,6 +3561,11 @@ static UILabel *UYEDurationLabel(YTInlinePlayerBarContainerView *bar, SEL _cmd) 
     }
     if (IS_ENABLED(kRedProgressBar)) {
         %init(gRedProgressBar);
+    }
+    Class headerViewClass = %c(YTHeaderView);
+    if (IS_ENABLED(kStickNavigationBar) && headerViewClass &&
+        [headerViewClass instancesRespondToSelector:@selector(stickyNavHeaderEnabled)]) {
+        %init(gStickNavigationBar);
     }
     if (IS_ENABLED(kHideChipBar)) {
         %init(gHideChipBar);
