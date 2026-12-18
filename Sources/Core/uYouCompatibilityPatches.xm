@@ -24,7 +24,10 @@
 # pragma mark - uYou Compatibility Patches
 // Fixes below carry the issue number they address in the comment above them.
 
+@class FRPSettings;
+
 @interface SettingsVC : UIViewController
+- (instancetype)initWithSettings:(FRPSettings *)settings;
 @end
 
 @interface FRPSettings : NSObject
@@ -129,6 +132,15 @@ static void UYTPruneUYouUpdaterSettings(id settingsController) {
 %hook FRPSettings
 - (instancetype)initWithTitle:(NSString *)title sections:(NSArray *)sections {
     return %orig(title, UYTSectionsWithoutUpdater(sections));
+}
+%end
+%end
+
+%group gUYouUpdaterSettingsInit
+%hook SettingsVC
+- (instancetype)initWithSettings:(FRPSettings *)settings {
+    UYTPruneUpdaterSections(settings);
+    return %orig(settings);
 }
 %end
 %end
@@ -2112,6 +2124,8 @@ static void UYUApplyUYouPivotItem(id bar, id renderer) {
     Class updaterSettingsClass = objc_getClass("SettingsVC");
     if (updaterSettingsClass && [updaterSettingsClass instancesRespondToSelector:@selector(viewDidLoad)])
         %init(gUYouUpdaterSettings);
+    if (updaterSettingsClass && [updaterSettingsClass instancesRespondToSelector:@selector(initWithSettings:)])
+        %init(gUYouUpdaterSettingsInit);
     Class updaterModelClass = objc_getClass("FRPSettings");
     if (updaterModelClass && [updaterModelClass instancesRespondToSelector:@selector(setSections:)])
         %init(gUYouUpdaterSections);
