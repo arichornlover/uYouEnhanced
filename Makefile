@@ -54,7 +54,8 @@ tweak_dylib = $(THEOS_OBJ_DIR)/$(or $($(1)_DYLIB),$(1)).dylib
 tweak_bundle = Bundles/$(or $($(1)_BUNDLE),$(1)).bundle
 
 # Discover source files recursively so domain folders don't need Makefile edits.
-SOURCE_FILES := $(sort $(shell find Sources -type f | grep -E '\.(xm|x|m)$$'))
+# FFmpegKitWrapper contains reference-only vendor sources and must not be compiled.
+SOURCE_FILES := $(sort $(shell find Sources -type f | grep -E '\.(xm|x|m)$$' | grep -v '^Sources/MediaKit/FFmpegKitWrapper/'))
 SOURCE_INCLUDE_DIRS := $(sort $(shell find Sources -type d))
 
 $(TWEAK_NAME)_FILES := $(SOURCE_FILES)
