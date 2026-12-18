@@ -1453,6 +1453,14 @@ static void UYTFinishPlayerTransition(NSUInteger generation, id playerVC, id<UIV
     // controller while its presentation transition is still active.
     return %orig;
 }
+
+// The overlay controller also receives UIKit size transitions for fullscreen
+// gestures, including interactive iPad transitions that don't call the button.
+- (void)viewWillTransitionToSize:(CGSize)size withTransitionCoordinator:(id<UIViewControllerTransitionCoordinator>)coordinator {
+    NSUInteger generation = UYTBeginPlayerTransition();
+    %orig(size, coordinator);
+    UYTFinishPlayerTransition(generation, self, coordinator);
+}
 %end
 
 // --- Enforce Speed on Player VC Level (#681, #795) ---
