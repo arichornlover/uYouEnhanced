@@ -87,6 +87,13 @@ static NSDictionary<NSString *, NSString *> *UYTYouTubeIcons(void) {
     };
 }
 
+static BOOL UYTYouTubeHasPremiumIcons(void) {
+    NSDictionary *info = [[NSBundle mainBundle] infoDictionary];
+    id rawVersion = info[@"CFBundleShortVersionString"] ?: info[@"CFBundleVersion"];
+    if (![rawVersion isKindOfClass:[NSString class]] || ![(NSString *)rawVersion length]) return NO;
+    return [(NSString *)rawVersion compare:@"21.49.0" options:NSNumericSearch] != NSOrderedAscending;
+}
+
 // The only colors the theme settings actually store are kCustomThemeColor (dark
 // mode background) and kCustomUIColor (LowContrastMode tint). Everything else
 // that older code looked up was never written, so resolve the real keys.
@@ -339,10 +346,13 @@ static NSString *UYTIconErrorDetails(NSError *error) {
     if (keptCount == 0 && scannedBeforePrune)
         UYTDebugErr(@"[uYouEnhanced] AppIcon: nothing usable. iOS only accepts alternate icons declared in the main app Info.plist CFBundleAlternateIcons, as 1024x1024 opaque PNGs inside the main bundle.");
 
-    // PREMIUM: the five official themes YouTube 21.49+ ships for Premium members.
+    // PREMIUM: YouTube 21.49+ ships five official themes. Keep the version gate
+    // as well as runtime plist/image checks so older apps never expose missing icons.
     NSMutableArray<NSString *> *premium = [NSMutableArray array];
-    for (NSString *key in @[@"icon1", @"icon2", @"icon3", @"icon4", @"icon5"]) {
-        if ([altHere objectForKey:key] && [UIImage imageNamed:key]) [premium addObject:key];
+    if (UYTYouTubeHasPremiumIcons()) {
+        for (NSString *key in @[@"icon1", @"icon2", @"icon3", @"icon4", @"icon5"]) {
+            if ([altHere objectForKey:key] && [UIImage imageNamed:key]) [premium addObject:key];
+        }
     }
 
     // CLASSIC: the original icon plus YouTube's old logos.
@@ -519,6 +529,15 @@ static NSString *UYTIconErrorDetails(NSError *error) {
     NSString *entry = tile[kUYTTileNameKey];
     BOOL isDefault = (![entry isKindOfClass:[NSString class]] || entry.length == 0);
     NSString *iconName = isDefault ? nil : entry;
+
+    if (@available(iOS 10.3, *)) {
+        UIApplication *application = [UIApplication sharedApplication];
+        if (![application respondsToSelector:@selector(setAlternateIconName:completionHandler:)] || !application.supportsAlternateIcons) {
+            UYTDebugWarn(@"[uYouEnhanced] App icon change skipped: YouTube's installed Info.plist does not advertise usable alternate icons.");
+            [self showAlertWithTitle:LOC(@"FAILED") message:@"This YouTube build does not expose alternate icons. Rebuild with the current app-icon registration step, then reinstall the IPA."];
+            return;
+        }
+    }
 
     NSString *prefsPath = [NSString stringWithFormat:@"/var/mobile/Library/Preferences/%@.plist", kPrefDomain];
     NSMutableDictionary *prefs = [[NSMutableDictionary alloc] initWithContentsOfFile:prefsPath] ?: [NSMutableDictionary dictionary];

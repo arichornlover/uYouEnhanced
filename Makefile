@@ -105,6 +105,7 @@ UYOU_DYLIB = $(UYOU_PATH)/Library/MobileSubstrate/DynamicLibraries/uYou.dylib
 UYOU_BUNDLE = $(UYOU_PATH)/Library/Application\ Support/uYouBundle.bundle
 # uYou still requests this resource name for its Social Media icon.
 UYOU_SOCIAL_ICON = Assets/uYouMenu/twitter.png
+UYOU_SOCIAL_AVATARS = Assets/uYouMenu/miro92.jpg Assets/uYouMenu/ouni.jpg
 
 include $(THEOS)/makefiles/common.mk
 
@@ -140,6 +141,7 @@ before-all::
 		fi; \
 	fi; \
 	cp $(UYOU_SOCIAL_ICON) $(UYOU_BUNDLE)/twitter.png; \
+	cp $(UYOU_SOCIAL_AVATARS) $(UYOU_BUNDLE)/; \
 	perl -pi -e 's/3\.0\.4/$(UYOU_VERSION)/g' $(UYOU_DYLIB); \
 	$(PRINT_FORMAT_BLUE) "uYou rebranded to $(UYOU_VERSION) (Unofficial Build)";
 

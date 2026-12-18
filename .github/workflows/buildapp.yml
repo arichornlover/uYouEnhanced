@@ -402,6 +402,8 @@ jobs:
           echo "final_ipa=$OUTNAME" >> "$GITHUB_OUTPUT"
 
       - name: Register Alternate App Icons
+        env:
+          YT_VERSION: ${{ steps.prepare_youtube.outputs.youtube_version }}
         run: |
           set -euo pipefail
           IPA="main/packages/${{ steps.strip_ipa.outputs.final_ipa }}"
@@ -411,6 +413,19 @@ jobs:
           RAW_ICON_SRC="../main/Localizations/uYouPlus.bundle/AppIcons"
           ICON_SRC="$RAW_ICON_SRC"
           PB=/usr/libexec/PlistBuddy
+          if [ -z "$YT_VERSION" ]; then
+            echo "::error::YouTube version is missing; refusing to alter app-icon metadata."
+            exit 1
+          fi
+          MIN_PREMIUM_VERSION="21.49.0"
+          FIRST_VERSION="$(printf '%s\n' "$YT_VERSION" "$MIN_PREMIUM_VERSION" | sort -V | head -n1)"
+          PREMIUM_ICONS_SUPPORTED=0
+          if [ "$FIRST_VERSION" = "$MIN_PREMIUM_VERSION" ]; then
+            PREMIUM_ICONS_SUPPORTED=1
+            echo "YouTube $YT_VERSION supports the built-in Premium icon family."
+          else
+            echo "YouTube $YT_VERSION predates built-in Premium icons; preserving only icons present in that app."
+          fi
           BADICONS=0
           for f in "$ICON_SRC"/*.png; do
             SPEC="$(sips -g pixelWidth -g pixelHeight -g hasAlpha "$f" 2>/dev/null | awk '/pixelWidth/{w=$2} /pixelHeight/{h=$2} /hasAlpha/{a=$2} END{print w"x"h" alpha="a}')"
@@ -428,20 +443,52 @@ jobs:
             $PB -c "Add :$ROOT dict" "$PLIST" 2>/dev/null || true
             $PB -c "Add :$ROOT:CFBundleAlternateIcons dict" "$PLIST" 2>/dev/null || true
           done
+          if [ "$PREMIUM_ICONS_SUPPORTED" = 1 ]; then
+            for NAME in icon1 icon2 icon3 icon4 icon5 icon6 icon7; do
+              SOURCE=":CFBundleIcons:CFBundleAlternateIcons:$NAME"
+              DEST=":CFBundleIcons~ipad:CFBundleAlternateIcons:$NAME"
+              if $PB -c "Print $SOURCE" "$PLIST" >/dev/null 2>&1 &&
+                 ! $PB -c "Print $DEST" "$PLIST" >/dev/null 2>&1; then
+                $PB -c "Copy $SOURCE $DEST" "$PLIST"
+                echo "Preserved YouTube's built-in $NAME icon in the iPad icon dictionary."
+              fi
+            done
+          fi
           for f in "$ICON_SRC"/*.png; do
             NAME="$(basename "$f" .png)"
+            case "$NAME" in
+              icon1|icon2|icon3|icon4|icon5|icon6|icon7)
+                echo "::warning::Skipping custom icon '$NAME': reserved for YouTube's built-in icons."
+                continue
+                ;;
+            esac
+            COLLISION=0
+            for ROOT in CFBundleIcons "CFBundleIcons~ipad"; do
+              if $PB -c "Print :$ROOT:CFBundleAlternateIcons:$NAME" "$PLIST" >/dev/null 2>&1; then
+                COLLISION=1
+              fi
+            done
+            if [ "$COLLISION" = 1 ]; then
+              echo "::warning::Skipping custom icon '$NAME': YouTube already declares this alternate icon name."
+              continue
+            fi
+
             cp -f "$f" "Payload/YouTube.app/$NAME.png"
             for ROOT in CFBundleIcons "CFBundleIcons~ipad"; do
-              $PB -c "Add :$ROOT:CFBundleAlternateIcons:$NAME dict" "$PLIST" 2>/dev/null || true
-              $PB -c "Add :$ROOT:CFBundleAlternateIcons:$NAME:CFBundleIconFiles array" "$PLIST" 2>/dev/null || true
-              $PB -c "Add :$ROOT:CFBundleAlternateIcons:$NAME:CFBundleIconFiles:0 string $NAME" "$PLIST" 2>/dev/null || true
-              # iOS also resolves alternate icons through CFBundleIconName. This
-              # key shipped in the v21.14.4 build where switching worked; it was
-              # dropped alongside the pngquant pass in v21.20.4, after which
-              # setAlternateIconName began failing with OSStatus -54.
-              $PB -c "Add :$ROOT:CFBundleAlternateIcons:$NAME:CFBundleIconName string $NAME" "$PLIST" 2>/dev/null || true
+              $PB -c "Add :$ROOT:CFBundleAlternateIcons:$NAME dict" "$PLIST"
+              $PB -c "Add :$ROOT:CFBundleAlternateIcons:$NAME:CFBundleIconFiles array" "$PLIST"
+              $PB -c "Add :$ROOT:CFBundleAlternateIcons:$NAME:CFBundleIconFiles:0 string $NAME" "$PLIST"
+              # Keep this set explicitly: iOS 18 returns OSStatus -54 for custom
+              # icons without the matching alternate-icon asset-catalog name.
+              $PB -c "Add :$ROOT:CFBundleAlternateIcons:$NAME:CFBundleIconName string $NAME" "$PLIST"
+              FILE_ENTRY="$($PB -c "Print :$ROOT:CFBundleAlternateIcons:$NAME:CFBundleIconFiles:0" "$PLIST")"
+              ICON_ENTRY="$($PB -c "Print :$ROOT:CFBundleAlternateIcons:$NAME:CFBundleIconName" "$PLIST")"
+              if [ "$FILE_ENTRY" != "$NAME" ] || [ "$ICON_ENTRY" != "$NAME" ]; then
+                echo "::error::Alternate icon '$NAME' was not registered correctly in $ROOT."
+                exit 1
+              fi
             done
-            echo "Registered alternate icon: $NAME"
+            echo "Registered alternate icon without touching YouTube's built-in entries: $NAME"
           done
           for ROOT in CFBundleIcons "CFBundleIcons~ipad"; do
             COUNT=$($PB -c "Print :$ROOT:CFBundleAlternateIcons" "$PLIST" 2>/dev/null | grep -c "CFBundleIconName" || true)

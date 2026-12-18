@@ -36,6 +36,11 @@
 - (instancetype)initWithTitle:(NSString *)title sections:(NSArray *)sections;
 @end
 
+@interface UserButtonCell : UITableViewCell
+@property (nonatomic, strong) UILabel *titleLabel;
+@property (nonatomic, strong) UIButton *button;
+@end
+
 static id UYTSettingsValue(id object, NSString *key) {
     if (!object || !key.length) return nil;
     @try {
@@ -87,6 +92,13 @@ static NSArray *UYTSectionsWithoutUpdater(NSArray *sections) {
         if (!UYTIsUpdaterSettingsSection(section)) [visibleSections addObject:section];
     }
     return visibleSections.count == sections.count ? sections : [visibleSections copy];
+}
+
+static BOOL UYTControllerSectionIsUpdater(id settingsController, NSInteger sectionIndex) {
+    id settings = UYTSettingsValue(settingsController, @"settings") ?: UYTSettingsValue(settingsController, @"_settings");
+    id sections = UYTSettingsValue(settings, @"sections");
+    if (![sections isKindOfClass:[NSArray class]] || sectionIndex < 0 || (NSUInteger)sectionIndex >= [(NSArray *)sections count]) return NO;
+    return UYTIsUpdaterSettingsSection(((NSArray *)sections)[(NSUInteger)sectionIndex]);
 }
 
 static BOOL UYTPruneUpdaterSections(id owner) {
@@ -145,6 +157,20 @@ static void UYTPruneUYouUpdaterSettings(id settingsController) {
 %end
 %end
 
+%group gUYouUpdaterTable
+%hook SettingsVC
+- (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
+    if (UYTControllerSectionIsUpdater(self, section)) return 0;
+    return %orig(tableView, section);
+}
+
+- (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section {
+    if (UYTControllerSectionIsUpdater(self, section)) return nil;
+    return %orig(tableView, section);
+}
+%end
+%end
+
 %group gUYouUpdaterSettings
 %hook SettingsVC
 - (void)viewDidLoad {
@@ -156,6 +182,117 @@ static void UYTPruneUYouUpdaterSettings(id settingsController) {
 - (void)viewWillAppear:(BOOL)animated {
     %orig(animated);
     UYTPruneUYouUpdaterSettings(self);
+}
+%end
+%end
+
+static NSBundle *UYTMenuResourceBundle(void) {
+    static NSBundle *bundle = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        NSMutableArray<NSString *> *candidates = [NSMutableArray array];
+        NSString *resolved = [[NSBundle mainBundle] pathForResource:@"uYouBundle" ofType:@"bundle"];
+        if (resolved.length) [candidates addObject:resolved];
+        NSString *appBundlePath = [[NSBundle mainBundle].bundlePath stringByAppendingPathComponent:@"Library/Application Support/uYouBundle.bundle"];
+        if (appBundlePath.length) [candidates addObject:appBundlePath];
+        [candidates addObjectsFromArray:@[@"/var/jb/Library/Application Support/uYouBundle.bundle",
+                                         @"/Library/Application Support/uYouBundle.bundle"]];
+        for (NSString *path in candidates) {
+            if ([[NSFileManager defaultManager] fileExistsAtPath:path]) {
+                bundle = [NSBundle bundleWithPath:path];
+                if (bundle) break;
+            }
+        }
+    });
+    return bundle;
+}
+
+static UIImage *UYTMenuCachedImage(NSString *name, NSString *extension) {
+    if (!name.length || !extension.length) return nil;
+    static NSCache<NSString *, UIImage *> *cache = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{ cache = [[NSCache alloc] init]; });
+    NSString *cacheKey = [NSString stringWithFormat:@"%@.%@", name, extension];
+    UIImage *image = [cache objectForKey:cacheKey];
+    if (image) return image;
+    NSBundle *bundle = UYTMenuResourceBundle();
+    NSString *path = [bundle pathForResource:name ofType:extension];
+    if (!path.length) return nil;
+    image = [UIImage imageWithContentsOfFile:path];
+    if (image) [cache setObject:image forKey:cacheKey];
+    return image;
+}
+
+static UIImageView *UYTFirstEmptyMenuImageView(UIView *view) {
+    for (UIView *subview in view.subviews) {
+        if ([subview isKindOfClass:[UIImageView class]]) {
+            UIImageView *imageView = (UIImageView *)subview;
+            if (!imageView.image || imageView.hidden || imageView.alpha < 0.1) return imageView;
+        }
+        UIImageView *nested = UYTFirstEmptyMenuImageView(subview);
+        if (nested) return nested;
+    }
+    return nil;
+}
+
+static void UYTCollectMenuText(UIView *view, NSMutableArray<NSString *> *texts) {
+    if ([view isKindOfClass:[UILabel class]]) {
+        NSString *text = ((UILabel *)view).text;
+        if (text.length) [texts addObject:text];
+    } else if ([view isKindOfClass:[UIButton class]]) {
+        NSString *text = ((UIButton *)view).currentTitle;
+        if (text.length) [texts addObject:text];
+    }
+    for (UIView *subview in view.subviews) UYTCollectMenuText(subview, texts);
+}
+
+static void UYTRepairUYouSocialImage(UserButtonCell *cell) {
+    UILabel *titleLabel = UYTSettingsValue(cell, @"titleLabel");
+    NSMutableArray<NSString *> *texts = [NSMutableArray array];
+    if ([titleLabel isKindOfClass:[UILabel class]] && titleLabel.text.length) [texts addObject:titleLabel.text];
+    if (cell.textLabel.text.length) [texts addObject:cell.textLabel.text];
+    if (cell.button.currentTitle.length) [texts addObject:cell.button.currentTitle];
+    UYTCollectMenuText(cell.contentView, texts);
+    NSString *normalized = [[texts componentsJoinedByString:@" "] lowercaseString];
+    NSString *asset = nil;
+    NSString *extension = @"jpg";
+    BOOL isAvatar = YES;
+    if ([normalized containsString:@"miro92"]) {
+        asset = @"miro92";
+    } else if ([normalized containsString:@"ouni"]) {
+        asset = @"ouni";
+    } else if ([normalized containsString:@"support my"]) {
+        asset = @"donation";
+        extension = @"png";
+        isAvatar = NO;
+    }
+    if (!asset) return;
+
+    UIImage *image = UYTMenuCachedImage(asset, extension);
+    UIImageView *imageView = nil;
+    if (cell.imageView && (!cell.imageView.image || cell.imageView.hidden || cell.imageView.alpha < 0.1))
+        imageView = cell.imageView;
+    if (!imageView) imageView = UYTFirstEmptyMenuImageView(cell.contentView);
+    if (!image || !imageView) return;
+    imageView.image = isAvatar ? [image imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal]
+                               : [image imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
+    imageView.hidden = NO;
+    imageView.alpha = 1.0;
+    imageView.contentMode = isAvatar ? UIViewContentModeScaleAspectFill : UIViewContentModeScaleAspectFit;
+    imageView.clipsToBounds = isAvatar;
+    if (isAvatar) {
+        CGFloat side = MIN(CGRectGetWidth(imageView.bounds), CGRectGetHeight(imageView.bounds));
+        if (side > 0.0) imageView.layer.cornerRadius = side * 0.5;
+    } else {
+        imageView.tintColor = titleLabel.textColor ?: UIColor.labelColor;
+    }
+}
+
+%group gUYouSocialProfileImages
+%hook UserButtonCell
+- (void)layoutSubviews {
+    %orig;
+    UYTRepairUYouSocialImage(self);
 }
 %end
 %end
@@ -2119,6 +2256,17 @@ static void UYUApplyUYouPivotItem(id bar, id renderer) {
     // Always initialize core uYou fixes
     %init(gYouFixes);
 
+    Class socialCellClass = objc_getClass("UserButtonCell");
+    if (socialCellClass && [socialCellClass instancesRespondToSelector:@selector(layoutSubviews)]) {
+        %init(gUYouSocialProfileImages);
+    } else {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            Class lateSocialCellClass = objc_getClass("UserButtonCell");
+            if (lateSocialCellClass && [lateSocialCellClass instancesRespondToSelector:@selector(layoutSubviews)])
+                %init(gUYouSocialProfileImages);
+        });
+    }
+
     // uYou's built-in updater is broken; remove its whole Settings section and
     // disable automatic checks without touching unrelated settings.
     Class updaterSettingsClass = objc_getClass("SettingsVC");
@@ -2126,6 +2274,10 @@ static void UYUApplyUYouPivotItem(id bar, id renderer) {
         %init(gUYouUpdaterSettings);
     if (updaterSettingsClass && [updaterSettingsClass instancesRespondToSelector:@selector(initWithSettings:)])
         %init(gUYouUpdaterSettingsInit);
+    if (updaterSettingsClass &&
+        [updaterSettingsClass instancesRespondToSelector:@selector(tableView:numberOfRowsInSection:)] &&
+        [updaterSettingsClass instancesRespondToSelector:@selector(tableView:titleForHeaderInSection:)])
+        %init(gUYouUpdaterTable);
     Class updaterModelClass = objc_getClass("FRPSettings");
     if (updaterModelClass && [updaterModelClass instancesRespondToSelector:@selector(setSections:)])
         %init(gUYouUpdaterSections);
