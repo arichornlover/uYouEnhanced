@@ -2256,16 +2256,12 @@ static void UYUApplyUYouPivotItem(id bar, id renderer) {
     // Always initialize core uYou fixes
     %init(gYouFixes);
 
-    Class socialCellClass = objc_getClass("UserButtonCell");
-    if (socialCellClass && [socialCellClass instancesRespondToSelector:@selector(layoutSubviews)]) {
-        %init(gUYouSocialProfileImages);
-    } else {
-        dispatch_async(dispatch_get_main_queue(), ^{
-            Class lateSocialCellClass = objc_getClass("UserButtonCell");
-            if (lateSocialCellClass && [lateSocialCellClass instancesRespondToSelector:@selector(layoutSubviews)])
-                %init(gUYouSocialProfileImages);
-        });
-    }
+    // Delay this optional uYou class hook until its injected dylib has loaded.
+    dispatch_async(dispatch_get_main_queue(), ^{
+        Class socialCellClass = objc_getClass("UserButtonCell");
+        if (socialCellClass && [socialCellClass instancesRespondToSelector:@selector(layoutSubviews)])
+            %init(gUYouSocialProfileImages);
+    });
 
     // uYou's built-in updater is broken; remove its whole Settings section and
     // disable automatic checks without touching unrelated settings.
