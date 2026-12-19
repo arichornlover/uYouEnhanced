@@ -432,8 +432,9 @@ static BOOL UYTEventIsInCommentThread(id event) {
             }
             // Fallback: check accessibilityIdentifier containing "comment"
             @try {
-                NSString *ident = value.accessibilityIdentifier;
-                if ([ident isKindOfClass:[NSString class]]) {
+                id identObj = [value valueForKey:@"accessibilityIdentifier"];
+                if (identObj && [identObj isKindOfClass:[NSString class]]) {
+                    NSString *ident = identObj;
                     NSString *lower = [ident lowercaseString];
                     if ([lower containsString:@"comment"] || [lower hasPrefix:@"id.ui."]) return YES;
                 }
