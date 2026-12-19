@@ -402,17 +402,6 @@ static void UYTApplyMenuImageToImageView(UIImageView *imageView, UIImage *image,
 static void UYTApplyMenuImageToButton(id button, UIImage *image, BOOL isAvatar) {
     if (!button || ![image isKindOfClass:[UIImage class]]) return;
     @try {
-        UIButton *uiButton = [button isKindOfClass:[UIButton class]] ? (UIButton *)button : nil;
-        if (uiButton) {
-            UIImage *current = nil;
-            @try { current = [uiButton imageForState:UIControlStateNormal]; } @catch (__unused NSException *e) { current = nil; }
-            if (!current) {
-                UIImage *rendered = isAvatar ? [image imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal]
-                                             : [image imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
-                @try { [uiButton setImage:rendered forState:UIControlStateNormal]; } @catch (__unused NSException *e) {}
-                @try { uiButton.imageView.hidden = NO; uiButton.imageView.alpha = 1.0; } @catch (__unused NSException *e) {}
-            }
-        }
         if ([button respondsToSelector:@selector(imageView)]) {
             id iv = nil;
             @try { iv = [button performSelector:@selector(imageView)]; } @catch (__unused NSException *e) { iv = nil; }

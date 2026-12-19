@@ -377,15 +377,24 @@ static BOOL UYTViewIsInCommentThread(UIView *view) {
         NSString *ident = nil;
         @try { ident = v.accessibilityIdentifier; } @catch (__unused NSException *e) { ident = nil; }
         if ([ident isKindOfClass:[NSString class]]) {
+            // Check for explicit comment thread/cell identifiers
             if ([ident isEqualToString:@"id.ui.comment_thread"] ||
                 [ident hasPrefix:@"id.ui.comment_thread"] ||
                 [ident isEqualToString:@"id.ui.comment_cell"] ||
                 [ident hasPrefix:@"id.ui.comment_cell"]) {
                 return YES;
             }
+            // Fallback: any identifier containing "comment" (case-insensitive)
+            NSString *lowerIdent = [ident lowercaseString];
+            if ([lowerIdent containsString:@"comment"]) return YES;
         }
         NSString *cls = NSStringFromClass([v class]);
-        if ([cls containsString:@"CommentThread"] || [cls containsString:@"CommentCell"]) return YES;
+        // Check for comment-related classes
+        if ([cls containsString:@"CommentThread"] || [cls containsString:@"CommentCell"] ||
+            [cls containsString:@"Comment"]) return YES;
+        // Also check class lowercase for "comment" substring
+        NSString *lowerCls = [cls lowercaseString];
+        if ([lowerCls containsString:@"comment"]) return YES;
     }
     return NO;
 }
