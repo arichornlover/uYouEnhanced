@@ -371,49 +371,52 @@ BOOL UYTPresentuYouDownloadMenu(void) {
 }
 
 
-static BOOL UYTViewIsInsideEngagementPanel(UIView *view) {
+static BOOL UYTViewIsInCommentThread(UIView *view) {
     if (![view isKindOfClass:[UIView class]]) return NO;
-    Class panelClass = objc_getClass("YTEngagementPanelView");
     for (UIView *v = view; v; v = v.superview) {
-        if (panelClass && [v isKindOfClass:panelClass]) return YES;
-        NSString *name = NSStringFromClass([v class]);
-        if ([name containsString:@"EngagementPanel"]) return YES;
+        NSString *ident = nil;
+        @try { ident = v.accessibilityIdentifier; } @catch (__unused NSException *e) { ident = nil; }
+        if ([ident isKindOfClass:[NSString class]]) {
+            if ([ident isEqualToString:@"id.ui.comment_thread"] ||
+                [ident hasPrefix:@"id.ui.comment_thread"] ||
+                [ident isEqualToString:@"id.ui.comment_cell"] ||
+                [ident hasPrefix:@"id.ui.comment_cell"]) {
+                return YES;
+            }
+        }
+        NSString *cls = NSStringFromClass([v class]);
+        if ([cls containsString:@"CommentThread"] || [cls containsString:@"CommentCell"]) return YES;
     }
     return NO;
 }
 
-static BOOL UYTObjectIsInsideEngagementPanel(id source) {
+static BOOL UYTObjectIsInCommentThread(id source) {
     if (!source) return NO;
     @try {
-        Class panelVCClass = objc_getClass("YTEngagementPanelViewController");
-        if (panelVCClass && [source isKindOfClass:panelVCClass]) return YES;
-        if ([source isKindOfClass:[UIView class]]) {
-            if (UYTViewIsInsideEngagementPanel((UIView *)source)) return YES;
-        }
+        if ([source isKindOfClass:[UIView class]]) return UYTViewIsInCommentThread((UIView *)source);
         if ([source respondsToSelector:@selector(view)]) {
             UIView *v = nil;
             @try { v = [source valueForKey:@"view"]; } @catch (__unused NSException *e) { v = nil; }
-            if (UYTViewIsInsideEngagementPanel(v)) return YES;
+            if (UYTViewIsInCommentThread(v)) return YES;
         }
         for (UIResponder *r = [source isKindOfClass:[UIResponder class]] ? (UIResponder *)source : nil; r; r = r.nextResponder) {
-            if (panelVCClass && [r isKindOfClass:panelVCClass]) return YES;
-            if ([r isKindOfClass:[UIView class]] && UYTViewIsInsideEngagementPanel((UIView *)r)) return YES;
-            NSString *name = NSStringFromClass([r class]);
-            if ([name containsString:@"EngagementPanel"]) return YES;
+            if ([r isKindOfClass:[UIView class]] && UYTViewIsInCommentThread((UIView *)r)) return YES;
+            NSString *cls = NSStringFromClass([r class]);
+            if ([cls containsString:@"CommentThread"] || [cls containsString:@"CommentCell"]) return YES;
         }
     } @catch (__unused NSException *e) {}
     return NO;
 }
 
-static BOOL UYTEventIsInsideEngagementPanel(id event) {
+static BOOL UYTEventIsInCommentThread(id event) {
     if (!event) return NO;
     @try {
-        if (UYTObjectIsInsideEngagementPanel(event)) return YES;
+        if (UYTObjectIsInCommentThread(event)) return YES;
         for (NSString *key in @[@"fromView", @"sourceView", @"view", @"sender", @"firstResponder",
                                 @"recognizer", @"commandContext", @"context", @"handler"]) {
             id value = nil;
             @try { value = [event valueForKey:key]; } @catch (__unused NSException *e) { value = nil; }
-            if (UYTObjectIsInsideEngagementPanel(value)) return YES;
+            if (UYTObjectIsInCommentThread(value)) return YES;
         }
     } @catch (__unused NSException *e) {}
     return NO;
@@ -421,7 +424,7 @@ static BOOL UYTEventIsInsideEngagementPanel(id event) {
 %hook YTElementsDefaultSheetController
 + (void)showSheetController:(id)arg1 showCommand:(id)arg2 commandContext:(id)arg3 handler:(id)arg4 {
     if (IS_ENABLED(kReplaceYTDownloadWithuYou) && [arg2 isKindOfClass:%c(ELMPBShowActionSheetCommand)]
-        && !UYTEventIsInsideEngagementPanel(arg3) && !UYTObjectIsInsideEngagementPanel(arg1)) {
+        && !UYTEventIsInCommentThread(arg3) && !UYTObjectIsInCommentThread(arg1) && !UYTObjectIsInCommentThread(arg4)) {
         ELMPBShowActionSheetCommand *showCommand = (ELMPBShowActionSheetCommand *)arg2;
         NSArray *listOptions = [showCommand listOptionArray];
 
@@ -482,7 +485,7 @@ static BOOL UYTEventIsInsideEngagementPanel(id event) {
                 return;
             }
             UYTDebugWarn(@"[uYouEnhanced] download sheet detected but no YTMainAppControlsOverlayView "
-                      "found in the window hierarchy ΓÇö showing original sheet");
+                      "found in the window hierarchy — showing original sheet");
         }
     }
     %orig;
@@ -494,7 +497,7 @@ static BOOL UYTEventIsInsideEngagementPanel(id event) {
 // sheet (and therefore showed the Premium popup).
 %hook YTOfflineButtonPressedResponderEvent
 - (void)send {
-    if (IS_ENABLED(kReplaceYTDownloadWithuYou) && !UYTEventIsInsideEngagementPanel(self)) {
+    if (IS_ENABLED(kReplaceYTDownloadWithuYou) && !UYTEventIsInCommentThread(self)) {
         if (UYTPresentuYouDownloadMenu()) {
             UYTDebugInfo(@"[uYouEnhanced] offline button event -> uYou download menu");
             return;
@@ -608,7 +611,7 @@ static BOOL UYTRerouteOfflineVideoCommand(id command) {
 // and the generic touch-command handler so the Premium upsell never opens.
 %hook ELMPBUpdateActionSheetCommand
 - (void)executeWithCommandContext:(ELMCommandContext *)context handler:(id)handler {
-    if (IS_ENABLED(kReplaceYTDownloadWithuYou) && !UYTEventIsInsideEngagementPanel(context) && !UYTEventIsInsideEngagementPanel(handler)) {
+    if (IS_ENABLED(kReplaceYTDownloadWithuYou) && !UYTEventIsInCommentThread(context) && !UYTEventIsInCommentThread(handler)) {
         NSString *desc = [self description] ?: @"";
         if (UYTStringLooksLikeDownloadSheet(desc) && UYTPresentuYouDownloadMenu()) {
             UYTDebugInfo(@"[uYouEnhanced] intercepted update-download sheet -> uYou download menu");
@@ -621,7 +624,7 @@ static BOOL UYTRerouteOfflineVideoCommand(id command) {
 
 %hook ELMTouchCommandPropertiesHandler
 - (void)handleTap {
-    if (IS_ENABLED(kReplaceYTDownloadWithuYou) && !UYTEventIsInsideEngagementPanel(self)) {
+    if (IS_ENABLED(kReplaceYTDownloadWithuYou) && !UYTEventIsInCommentThread(self)) {
         NSString *desc = [self description] ?: @"";
         if (UYTStringLooksLikeDownloadSheet(desc) && UYTPresentuYouDownloadMenu()) {
             UYTDebugInfo(@"[uYouEnhanced] intercepted download tap -> uYou download menu");
@@ -639,6 +642,8 @@ static BOOL UYTRerouteOfflineVideoCommand(id command) {
     return %orig;
 }
 %end
+
+# pragma mark - Other hooks
 
 #pragma mark - Shorts and modern YouTube selector compatibility
 
