@@ -283,66 +283,6 @@ BOOL UYTStringLooksLikeDownloadSheet(NSString *text) {
            [identifier containsString:@"offline_selection"];
 }
 
-static BOOL UYTViewIsDownloadUpsell(UIView *view) {
-    if (![view isKindOfClass:[UIView class]]) return NO;
-    NSString *identifier = view.accessibilityIdentifier ?: @"";
-    if ([identifier isEqualToString:@"id.add_to.offline.selection.dialog"] ||
-        [identifier containsString:@"offline_upsell"] ||
-        ([identifier containsString:@"add_to.offline"] && [identifier containsString:@"selection"])) {
-        return YES;
-    }
-    NSString *lower = identifier.lowercaseString;
-    return [lower containsString:@"offline"] && [lower containsString:@"dialog"];
-}
-
-static BOOL UYTViewTreeContainsDownloadUpsell(UIView *view, NSUInteger depth) {
-    if (!view || depth > 12) return NO;
-    if (UYTViewIsDownloadUpsell(view)) return YES;
-    for (UIView *subview in view.subviews) {
-        if ([subview isKindOfClass:[UIView class]] && UYTViewTreeContainsDownloadUpsell(subview, depth + 1))
-            return YES;
-    }
-    return NO;
-}
-
-static void UYTDismissUpsellControllerForView(UIView *view) {
-    if (![view isKindOfClass:[UIView class]]) return;
-    @try {
-        UIResponder *responder = view;
-        while (responder) {
-            if ([responder isKindOfClass:[UIViewController class]]) {
-                UIViewController *vc = (UIViewController *)responder;
-                UIViewController *host = vc.presentingViewController;
-                if (host && !vc.isBeingDismissed && !vc.isBeingPresented &&
-                    UYTViewTreeContainsDownloadUpsell(vc.view, 0)) {
-                    UYTDebugInfo(@"[uYouEnhanced] dismissing download upsell controller");
-                    [host dismissViewControllerAnimated:NO completion:nil];
-                    return;
-                }
-                break;
-            }
-            responder = [responder nextResponder];
-        }
-
-        Class modalClass = NSClassFromString(@"GOOModalView");
-        for (UIView *candidate = view; candidate; candidate = [candidate superview]) {
-            if (modalClass && [candidate isKindOfClass:modalClass] &&
-                UYTViewTreeContainsDownloadUpsell(candidate, 0)) {
-                if ([candidate respondsToSelector:@selector(dismiss)]) {
-                    [(id)candidate dismiss];
-                } else {
-                    [candidate removeFromSuperview];
-                }
-                return;
-            }
-        }
-        // Do not hide arbitrary views; hiding can leave an invisible modal
-        // that soft-locks the app.
-    } @catch (NSException *e) {
-        UYTDebugWarn(@"[uYouEnhanced] dismiss upsell failed: %@", e);
-    }
-}
-
 BOOL UYTPresentuYouDownloadMenu(void) {
     static BOOL presenting = NO;
     if (presenting) {
@@ -446,10 +386,17 @@ BOOL UYTPresentuYouDownloadMenu(void) {
 // offline-related actions from comments/menus, which must keep their own action.
 static BOOL UYTIsPlayerControlsSource(id source);
 static BOOL UYTOfflineEventIsPlayerOrigin(id event) {
-    for (NSString *key in @[@"fromView", @"sourceView", @"view", @"sender", @"firstResponder"]) {
+    if (UYTIsPlayerControlsSource(event)) return YES;
+    for (NSString *key in @[@"fromView", @"sourceView", @"view", @"sender", @"firstResponder",
+                            @"recognizer", @"senderState", @"context", @"commandContext"]) {
         id source = nil;
         @try { source = [event valueForKey:key]; } @catch (__unused NSException *exception) {}
         if (UYTIsPlayerControlsSource(source)) return YES;
+        if ([source respondsToSelector:@selector(view)]) {
+            id sourceView = nil;
+            @try { sourceView = [source valueForKey:@"view"]; } @catch (__unused NSException *exception) {}
+            if (UYTIsPlayerControlsSource(sourceView)) return YES;
+        }
     }
     return NO;
 }
@@ -488,18 +435,28 @@ static id UYTOfflineVideoEndpoint(id command) {
 // Only replace the actual player-controls button. A matching offline endpoint
 // can also occur in comment/channel menus, which must keep YouTube's behavior.
 static BOOL UYTIsPlayerControlsSource(id source) {
+    if (!source) return NO;
+    if ([source isKindOfClass:[UIGestureRecognizer class]])
+        return UYTIsPlayerControlsSource([(UIGestureRecognizer *)source view]);
+
     Class controlsClass = %c(YTMainAppControlsOverlayView);
-    if (!source || !controlsClass) return NO;
-    if ([source isKindOfClass:controlsClass]) return YES;
+    Class playerOverlayClass = %c(YTMainAppVideoPlayerOverlayView);
+    Class playerOverlayControllerClass = %c(YTMainAppVideoPlayerOverlayViewController);
+    BOOL (^isPlayerView)(id) = ^BOOL(id candidate) {
+        return (controlsClass && [candidate isKindOfClass:controlsClass]) ||
+               (playerOverlayClass && [candidate isKindOfClass:playerOverlayClass]) ||
+               (playerOverlayControllerClass && [candidate isKindOfClass:playerOverlayControllerClass]);
+    };
+    if (isPlayerView(source)) return YES;
 
     if ([source isKindOfClass:[UIView class]]) {
         for (UIView *view = (UIView *)source; view; view = view.superview) {
-            if ([view isKindOfClass:controlsClass]) return YES;
+            if (isPlayerView(view)) return YES;
         }
     }
     for (UIResponder *responder = [source isKindOfClass:[UIResponder class]] ? source : nil;
          responder; responder = responder.nextResponder) {
-        if ([responder isKindOfClass:controlsClass]) return YES;
+        if (isPlayerView(responder)) return YES;
     }
     return NO;
 }
@@ -591,10 +548,11 @@ static BOOL UYTRerouteOfflineVideoCommand(id command, id fromView, id sender) {
 // accepts YouTube's specific offline-sheet identifiers, never generic menu text.
 %hook ELMPBUpdateActionSheetCommand
 - (void)executeWithCommandContext:(ELMCommandContext *)context handler:(id)handler {
-    if (IS_ENABLED(kReplaceYTDownloadWithuYou)) {
+    BOOL playerOrigin = UYTOfflineEventIsPlayerOrigin(context) || UYTOfflineEventIsPlayerOrigin(handler);
+    if (IS_ENABLED(kReplaceYTDownloadWithuYou) && playerOrigin) {
         NSString *desc = [self description] ?: @"";
         if (UYTStringLooksLikeDownloadSheet(desc) && UYTPresentuYouDownloadMenu()) {
-            UYTDebugInfo(@"[uYouEnhanced] intercepted update-download sheet -> uYou download menu");
+            UYTDebugInfo(@"[uYouEnhanced] intercepted player download sheet -> uYou download menu");
             return;
         }
     }
@@ -604,22 +562,14 @@ static BOOL UYTRerouteOfflineVideoCommand(id command, id fromView, id sender) {
 
 %hook ELMTouchCommandPropertiesHandler
 - (void)handleTap {
-    if (IS_ENABLED(kReplaceYTDownloadWithuYou)) {
+    if (IS_ENABLED(kReplaceYTDownloadWithuYou) && UYTOfflineEventIsPlayerOrigin(self)) {
         NSString *desc = [self description] ?: @"";
         if (UYTStringLooksLikeDownloadSheet(desc) && UYTPresentuYouDownloadMenu()) {
-            UYTDebugInfo(@"[uYouEnhanced] intercepted download tap -> uYou download menu");
+            UYTDebugInfo(@"[uYouEnhanced] intercepted player download tap -> uYou download menu");
             return;
         }
     }
     %orig;
-}
-%end
-
-// Suppress the Premium/upgrade dialog while the download replacement is on.
-%hook YTGlobalConfig
-- (BOOL)shouldBlockUpgradeDialog {
-    if (IS_ENABLED(kReplaceYTDownloadWithuYou)) return YES;
-    return %orig;
 }
 %end
 
@@ -3044,33 +2994,9 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredUpcomingStreamArray(NS
 }
 
 // Shorts Controls Overlay Options
-static const void *UYTDownloadDialogHandledKey = &UYTDownloadDialogHandledKey;
 %hook _ASDisplayView
 - (void)didMoveToWindow {
     %orig;
-
-    // Fallback for YouTube 21.x download dialogs that bypass the ELM command
-    // hooks: replace the Premium upsell with uYou's download menu once.
-    if (IS_ENABLED(kReplaceYTDownloadWithuYou)) {
-        NSString *ident = self.accessibilityIdentifier;
-        if ([ident isEqualToString:@"id.add_to.offline.selection.dialog"] ||
-            ([ident containsString:@"add_to.offline"] && [ident containsString:@"selection.dialog"])) {
-            if (!objc_getAssociatedObject(self, UYTDownloadDialogHandledKey)) {
-                objc_setAssociatedObject(self, UYTDownloadDialogHandledKey, @YES,
-                                         OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-                UYTDebugInfo(@"[uYouEnhanced] download dialog appeared (%@) -> uYou download menu", ident);
-                dispatch_async(dispatch_get_main_queue(), ^{
-                    if (UYTPresentuYouDownloadMenu()) {
-                        // Dismiss only the confirmed Premium upsell after uYou
-                        // has had a chance to present. Never hide the row first.
-                        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.35 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-                            UYTDismissUpsellControllerForView(self);
-                        });
-                    }
-                });
-            }
-        }
-    }
 
     if ((IS_ENABLED(kHideBuySuperThanks)) && ([self.accessibilityIdentifier isEqualToString:@"id.elements.components.suggested_action"])) {
         self.hidden = YES;

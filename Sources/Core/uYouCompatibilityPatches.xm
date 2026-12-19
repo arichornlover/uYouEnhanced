@@ -94,13 +94,6 @@ static NSArray *UYTSectionsWithoutUpdater(NSArray *sections) {
     return visibleSections.count == sections.count ? sections : [visibleSections copy];
 }
 
-static BOOL UYTControllerSectionIsUpdater(id settingsController, NSInteger sectionIndex) {
-    id settings = UYTSettingsValue(settingsController, @"settings") ?: UYTSettingsValue(settingsController, @"_settings");
-    id sections = UYTSettingsValue(settings, @"sections");
-    if (![sections isKindOfClass:[NSArray class]] || sectionIndex < 0 || (NSUInteger)sectionIndex >= [(NSArray *)sections count]) return NO;
-    return UYTIsUpdaterSettingsSection(((NSArray *)sections)[(NSUInteger)sectionIndex]);
-}
-
 static BOOL UYTPruneUpdaterSections(id owner) {
     id sections = UYTSettingsValue(owner, @"sections");
     if (![sections isKindOfClass:[NSArray class]]) return NO;
@@ -153,20 +146,6 @@ static void UYTPruneUYouUpdaterSettings(id settingsController) {
 - (instancetype)initWithSettings:(FRPSettings *)settings {
     UYTPruneUpdaterSections(settings);
     return %orig(settings);
-}
-%end
-%end
-
-%group gUYouUpdaterTable
-%hook SettingsVC
-- (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
-    if (UYTControllerSectionIsUpdater(self, section)) return 0;
-    return %orig(tableView, section);
-}
-
-- (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section {
-    if (UYTControllerSectionIsUpdater(self, section)) return nil;
-    return %orig(tableView, section);
 }
 %end
 %end
@@ -224,26 +203,19 @@ static UIImage *UYTMenuCachedImage(NSString *name, NSString *extension) {
 }
 
 static UIImageView *UYTFirstEmptyMenuImageView(UIView *view) {
-    for (UIView *subview in view.subviews) {
-        if ([subview isKindOfClass:[UIImageView class]]) {
-            UIImageView *imageView = (UIImageView *)subview;
+    if (!view) return nil;
+    NSMutableArray<UIView *> *pending = [NSMutableArray arrayWithArray:view.subviews];
+    NSUInteger inspected = 0;
+    while (pending.count && inspected++ < 128) {
+        UIView *candidate = pending.firstObject;
+        [pending removeObjectAtIndex:0];
+        if ([candidate isKindOfClass:[UIImageView class]]) {
+            UIImageView *imageView = (UIImageView *)candidate;
             if (!imageView.image || imageView.hidden || imageView.alpha < 0.1) return imageView;
         }
-        UIImageView *nested = UYTFirstEmptyMenuImageView(subview);
-        if (nested) return nested;
+        [pending addObjectsFromArray:candidate.subviews];
     }
     return nil;
-}
-
-static void UYTCollectMenuText(UIView *view, NSMutableArray<NSString *> *texts) {
-    if ([view isKindOfClass:[UILabel class]]) {
-        NSString *text = ((UILabel *)view).text;
-        if (text.length) [texts addObject:text];
-    } else if ([view isKindOfClass:[UIButton class]]) {
-        NSString *text = ((UIButton *)view).currentTitle;
-        if (text.length) [texts addObject:text];
-    }
-    for (UIView *subview in view.subviews) UYTCollectMenuText(subview, texts);
 }
 
 static void UYTRepairUYouSocialImage(UserButtonCell *cell) {
@@ -252,7 +224,6 @@ static void UYTRepairUYouSocialImage(UserButtonCell *cell) {
     if ([titleLabel isKindOfClass:[UILabel class]] && titleLabel.text.length) [texts addObject:titleLabel.text];
     if (cell.textLabel.text.length) [texts addObject:cell.textLabel.text];
     if (cell.button.currentTitle.length) [texts addObject:cell.button.currentTitle];
-    UYTCollectMenuText(cell.contentView, texts);
     NSString *normalized = [[texts componentsJoinedByString:@" "] lowercaseString];
     NSString *asset = nil;
     NSString *extension = @"jpg";
@@ -2263,24 +2234,23 @@ static void UYUApplyUYouPivotItem(id bar, id renderer) {
             %init(gUYouSocialProfileImages);
     });
 
-    // uYou's built-in updater is broken; remove its whole Settings section and
-    // disable automatic checks without touching unrelated settings.
-    Class updaterSettingsClass = objc_getClass("SettingsVC");
-    if (updaterSettingsClass && [updaterSettingsClass instancesRespondToSelector:@selector(viewDidLoad)])
-        %init(gUYouUpdaterSettings);
-    if (updaterSettingsClass && [updaterSettingsClass instancesRespondToSelector:@selector(initWithSettings:)])
-        %init(gUYouUpdaterSettingsInit);
-    if (updaterSettingsClass &&
-        [updaterSettingsClass instancesRespondToSelector:@selector(tableView:numberOfRowsInSection:)] &&
-        [updaterSettingsClass instancesRespondToSelector:@selector(tableView:titleForHeaderInSection:)])
-        %init(gUYouUpdaterTable);
-    Class updaterModelClass = objc_getClass("FRPSettings");
-    if (updaterModelClass && [updaterModelClass instancesRespondToSelector:@selector(setSections:)])
-        %init(gUYouUpdaterSections);
-    if (updaterModelClass && [updaterModelClass instancesRespondToSelector:@selector(initWithTitle:sections:footer:)])
-        %init(gUYouUpdaterSectionInitWithFooter);
-    if (updaterModelClass && [updaterModelClass instancesRespondToSelector:@selector(initWithTitle:sections:)])
-        %init(gUYouUpdaterSectionInit);
+    // uYou loads after this tweak's constructor on some installs. Install the
+    // updater hooks on the next main-loop turn, before its SettingsVC is opened.
+    dispatch_async(dispatch_get_main_queue(), ^{
+        Class updaterSettingsClass = objc_getClass("SettingsVC");
+        if (updaterSettingsClass && [updaterSettingsClass instancesRespondToSelector:@selector(viewDidLoad)])
+            %init(gUYouUpdaterSettings);
+        if (updaterSettingsClass && [updaterSettingsClass instancesRespondToSelector:@selector(initWithSettings:)])
+            %init(gUYouUpdaterSettingsInit);
+
+        Class updaterModelClass = objc_getClass("FRPSettings");
+        if (updaterModelClass && [updaterModelClass instancesRespondToSelector:@selector(setSections:)])
+            %init(gUYouUpdaterSections);
+        if (updaterModelClass && [updaterModelClass instancesRespondToSelector:@selector(initWithTitle:sections:footer:)])
+            %init(gUYouUpdaterSectionInitWithFooter);
+        if (updaterModelClass && [updaterModelClass instancesRespondToSelector:@selector(initWithTitle:sections:)])
+            %init(gUYouUpdaterSectionInit);
+    });
 
     // Notifications row in uYou's Reorder Tabs table
     if (%c(settingsReorderTable)) {
