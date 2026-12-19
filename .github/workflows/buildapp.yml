@@ -219,13 +219,13 @@ jobs:
         run: |
           find $THEOS -name "*.sh" -type f | while read -r SCRIPT; do
             if grep -q '| head' "$SCRIPT" 2>/dev/null; then
-              sed -i '' 's/| head/2>\/dev\/null | head/g' "$SCRIPT" 2>/dev/null || true
+              sed -i.bak 's/| head/2>\/dev\/null | head/g' "$SCRIPT" 2>/dev/null || true; rm -f "$SCRIPT.bak"
               echo "Patched: $SCRIPT"
             fi
           done
           find $THEOS -name "*.mk" -type f | while read -r MK; do
             if grep -q '| head' "$MK" 2>/dev/null; then
-              sed -i '' 's/| head/2>\/dev\/null | head/g' "$MK" 2>/dev/null || true
+              sed -i.bak 's/| head/2>\/dev\/null | head/g' "$MK" 2>/dev/null || true; rm -f "$MK.bak"
               echo "Patched: $MK"
             fi
           done
@@ -324,9 +324,9 @@ jobs:
         id: build_package
         run: |
           cd main
-          sed -i '' "s/^BUNDLE_ID .*/BUNDLE_ID = ${{ inputs.bundle_id }}/" Makefile || echo "BUNDLE_ID = ${{ inputs.bundle_id }}" >> Makefile
-          sed -i '' "s/^DISPLAY_NAME .*/DISPLAY_NAME = ${{ inputs.app_name }}/" Makefile || echo "DISPLAY_NAME = ${{ inputs.app_name }}" >> Makefile
-          sed -i '' "s/^export TARGET .*/export TARGET = iphone:clang:${{ inputs.sdk_version }}:15.0/" Makefile || echo "export TARGET = iphone:clang:${{ inputs.sdk_version }}:15.0" >> Makefile
+          sed -i.bak "s/^BUNDLE_ID .*/BUNDLE_ID = ${{ inputs.bundle_id }}/" Makefile && rm -f Makefile.bak || echo "BUNDLE_ID = ${{ inputs.bundle_id }}" >> Makefile
+          sed -i.bak "s/^DISPLAY_NAME .*/DISPLAY_NAME = ${{ inputs.app_name }}/" Makefile && rm -f Makefile.bak || echo "DISPLAY_NAME = ${{ inputs.app_name }}" >> Makefile
+          sed -i.bak "s/^export TARGET .*/export TARGET = iphone:clang:${{ inputs.sdk_version }}:15.0/" Makefile && rm -f Makefile.bak || echo "export TARGET = iphone:clang:${{ inputs.sdk_version }}:15.0" >> Makefile
           tweaks_before="$(ls .theos/obj/*.dylib 2>/dev/null | grep -vc uYouEnhanced || true)"
           make package THEOS_PACKAGE_SCHEME=rootless IPA=Payload/YouTube.app FINALPACKAGE=1 TWEAKS="${{ steps.tweaks.outputs.included }}" REUSE_TWEAKS=1 COMPRESSION=1
           echo "package=$(ls -t packages | head -n1)" >> $GITHUB_OUTPUT

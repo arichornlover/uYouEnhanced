@@ -169,93 +169,214 @@ static NSBundle *UYTMenuResourceBundle(void) {
     static NSBundle *bundle = nil;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
-        NSMutableArray<NSString *> *candidates = [NSMutableArray array];
-        NSString *resolved = [[NSBundle mainBundle] pathForResource:@"uYouBundle" ofType:@"bundle"];
-        if (resolved.length) [candidates addObject:resolved];
-        NSString *appBundlePath = [[NSBundle mainBundle].bundlePath stringByAppendingPathComponent:@"Library/Application Support/uYouBundle.bundle"];
-        if (appBundlePath.length) [candidates addObject:appBundlePath];
-        [candidates addObjectsFromArray:@[@"/var/jb/Library/Application Support/uYouBundle.bundle",
-                                         @"/Library/Application Support/uYouBundle.bundle"]];
-        for (NSString *path in candidates) {
-            if ([[NSFileManager defaultManager] fileExistsAtPath:path]) {
-                bundle = [NSBundle bundleWithPath:path];
-                if (bundle) break;
+        @try {
+            NSMutableArray<NSString *> *candidates = [NSMutableArray array];
+            NSString *resolved = [[NSBundle mainBundle] pathForResource:@"uYouBundle" ofType:@"bundle"];
+            if (resolved.length) [candidates addObject:resolved];
+            NSString *appBundlePath = [[NSBundle mainBundle].bundlePath stringByAppendingPathComponent:@"Library/Application Support/uYouBundle.bundle"];
+            if (appBundlePath.length) [candidates addObject:appBundlePath];
+            [candidates addObjectsFromArray:@[@"/var/jb/Library/Application Support/uYouBundle.bundle",
+                                             @"/Library/Application Support/uYouBundle.bundle"]];
+            for (NSString *path in candidates) {
+                if ([[NSFileManager defaultManager] fileExistsAtPath:path]) {
+                    bundle = [NSBundle bundleWithPath:path];
+                    if (bundle) break;
+                }
             }
+        } @catch (__unused NSException *exception) {
+            bundle = nil;
         }
     });
     return bundle;
 }
 
 static UIImage *UYTMenuCachedImage(NSString *name, NSString *extension) {
-    if (!name.length || !extension.length) return nil;
+    if (![name isKindOfClass:[NSString class]] || ![extension isKindOfClass:[NSString class]] || !name.length || !extension.length) return nil;
     static NSCache<NSString *, UIImage *> *cache = nil;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{ cache = [[NSCache alloc] init]; });
     NSString *cacheKey = [NSString stringWithFormat:@"%@.%@", name, extension];
     UIImage *image = [cache objectForKey:cacheKey];
     if (image) return image;
-    NSBundle *bundle = UYTMenuResourceBundle();
-    NSString *path = [bundle pathForResource:name ofType:extension];
-    if (!path.length) return nil;
-    image = [UIImage imageWithContentsOfFile:path];
-    if (image) [cache setObject:image forKey:cacheKey];
+    @try {
+        NSBundle *bundle = UYTMenuResourceBundle();
+        NSString *path = [bundle pathForResource:name ofType:extension];
+        if (!path.length) return nil;
+        image = [UIImage imageWithContentsOfFile:path];
+        if (image) [cache setObject:image forKey:cacheKey];
+    } @catch (__unused NSException *exception) {
+        return nil;
+    }
     return image;
 }
 
-static UIImageView *UYTFirstEmptyMenuImageView(UIView *view) {
-    if (!view) return nil;
-    NSMutableArray<UIView *> *pending = [NSMutableArray arrayWithArray:view.subviews];
-    NSUInteger inspected = 0;
-    while (pending.count && inspected++ < 128) {
-        UIView *candidate = pending.firstObject;
-        [pending removeObjectAtIndex:0];
-        if ([candidate isKindOfClass:[UIImageView class]]) {
+static UIImageView *UYTFirstEmptyMenuImageView(UIView *view, NSUInteger depth) {
+    if (![view isKindOfClass:[UIView class]] || depth > 3) return nil;
+    @try {
+        NSArray<UIView *> *subviews = [view.subviews copy];
+        if (![subviews isKindOfClass:[NSArray class]]) return nil;
+        for (UIView *candidate in subviews) {
+            if (![candidate isKindOfClass:[UIImageView class]]) continue;
             UIImageView *imageView = (UIImageView *)candidate;
-            if (!imageView.image || imageView.hidden || imageView.alpha < 0.1) return imageView;
+            UIImage *current = nil;
+            @try { current = imageView.image; } @catch (__unused NSException *e) { current = nil; }
+            if (!current) return imageView;
         }
-        [pending addObjectsFromArray:candidate.subviews];
+        for (UIView *candidate in subviews) {
+            if (![candidate isKindOfClass:[UIView class]]) continue;
+            UIImageView *nested = UYTFirstEmptyMenuImageView(candidate, depth + 1);
+            if (nested) return nested;
+        }
+    } @catch (__unused NSException *exception) {
+        return nil;
     }
     return nil;
 }
 
-static void UYTRepairUYouSocialImage(UserButtonCell *cell) {
-    UILabel *titleLabel = UYTSettingsValue(cell, @"titleLabel");
-    NSMutableArray<NSString *> *texts = [NSMutableArray array];
-    if ([titleLabel isKindOfClass:[UILabel class]] && titleLabel.text.length) [texts addObject:titleLabel.text];
-    if (cell.textLabel.text.length) [texts addObject:cell.textLabel.text];
-    if (cell.button.currentTitle.length) [texts addObject:cell.button.currentTitle];
-    NSString *normalized = [[texts componentsJoinedByString:@" "] lowercaseString];
-    NSString *asset = nil;
-    NSString *extension = @"jpg";
-    BOOL isAvatar = YES;
-    if ([normalized containsString:@"miro92"]) {
-        asset = @"miro92";
-    } else if ([normalized containsString:@"ouni"]) {
-        asset = @"ouni";
-    } else if ([normalized containsString:@"support my"]) {
-        asset = @"donation";
-        extension = @"png";
-        isAvatar = NO;
-    }
-    if (!asset) return;
+static NSString *UYTMenuSafeText(id value) {
+    if (![value isKindOfClass:[NSString class]]) return nil;
+    NSString *text = [(NSString *)value stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+    return text.length ? text : nil;
+}
 
-    UIImage *image = UYTMenuCachedImage(asset, extension);
-    UIImageView *imageView = nil;
-    if (cell.imageView && (!cell.imageView.image || cell.imageView.hidden || cell.imageView.alpha < 0.1))
-        imageView = cell.imageView;
-    if (!imageView) imageView = UYTFirstEmptyMenuImageView(cell.contentView);
-    if (!image || !imageView) return;
-    imageView.image = isAvatar ? [image imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal]
-                               : [image imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
-    imageView.hidden = NO;
-    imageView.alpha = 1.0;
-    imageView.contentMode = isAvatar ? UIViewContentModeScaleAspectFill : UIViewContentModeScaleAspectFit;
-    imageView.clipsToBounds = isAvatar;
-    if (isAvatar) {
-        CGFloat side = MIN(CGRectGetWidth(imageView.bounds), CGRectGetHeight(imageView.bounds));
-        if (side > 0.0) imageView.layer.cornerRadius = side * 0.5;
-    } else {
-        imageView.tintColor = titleLabel.textColor ?: UIColor.labelColor;
+static void UYTMenuAppendText(NSMutableArray<NSString *> *texts, id value) {
+    NSString *text = UYTMenuSafeText(value);
+    if (text) [texts addObject:text];
+}
+
+static id UYTMenuSafeValue(id object, NSString *key) {
+    if (!object || !key.length) return nil;
+    @try { return [object valueForKey:key]; } @catch (__unused NSException *e) { return nil; }
+}
+
+static void UYTRepairUYouSocialImage(id cell) {
+    @try {
+        Class cellClass = objc_getClass("UserButtonCell");
+        if (!cell || (cellClass && ![(NSObject *)cell isKindOfClass:cellClass])) return;
+
+        // Only attempt once per cell instance; if we fail, keep original uYou UI.
+        static const void *kUYTMenuImageRepairTried = &kUYTMenuImageRepairTried;
+        @try {
+            if (objc_getAssociatedObject(cell, kUYTMenuImageRepairTried)) return;
+            objc_setAssociatedObject(cell, kUYTMenuImageRepairTried, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        } @catch (__unused NSException *e) {
+            // If association fails, continue but remain defensive.
+        }
+
+        NSMutableArray<NSString *> *texts = [NSMutableArray array];
+        @try { UYTMenuAppendText(texts, [(id)cell accessibilityLabel]); } @catch (__unused NSException *e) {}
+        @try { UYTMenuAppendText(texts, [(id)cell reuseIdentifier]); } @catch (__unused NSException *e) {}
+        @try {
+            if ([(NSObject *)cell respondsToSelector:@selector(textLabel)]) {
+                UILabel *tl = [(UITableViewCell *)cell textLabel];
+                if ([tl isKindOfClass:[UILabel class]]) UYTMenuAppendText(texts, tl.text);
+            }
+        } @catch (__unused NSException *e) {}
+        @try {
+            if ([(NSObject *)cell respondsToSelector:@selector(detailTextLabel)]) {
+                UILabel *dl = [(UITableViewCell *)cell detailTextLabel];
+                if ([dl isKindOfClass:[UILabel class]]) UYTMenuAppendText(texts, dl.text);
+            }
+        } @catch (__unused NSException *e) {}
+
+        id titleLabel = UYTMenuSafeValue(cell, @"titleLabel");
+        @try { if ([titleLabel respondsToSelector:@selector(text)]) UYTMenuAppendText(texts, [titleLabel performSelector:@selector(text)]); } @catch (__unused NSException *e) {}
+
+        id button = UYTMenuSafeValue(cell, @"button");
+        @try { if ([button respondsToSelector:@selector(currentTitle)]) UYTMenuAppendText(texts, [button performSelector:@selector(currentTitle)]); } @catch (__unused NSException *e) {}
+        @try {
+            if ([button respondsToSelector:@selector(titleLabel)]) {
+                id bl = [button performSelector:@selector(titleLabel)];
+                if ([bl respondsToSelector:@selector(text)]) UYTMenuAppendText(texts, [bl performSelector:@selector(text)]);
+            }
+        } @catch (__unused NSException *e) {}
+        // More guessed label/title properties/identifiers.
+        for (NSString *key in @[@"nameLabel", @"usernameLabel", @"handleLabel", @"subtitleLabel", @"headerLabel", @"title", @"name", @"subtitle"]) {
+            id v = UYTMenuSafeValue(cell, key);
+            @try { if ([v respondsToSelector:@selector(text)]) UYTMenuAppendText(texts, [v performSelector:@selector(text)]); } @catch (__unused NSException *e) {}
+            UYTMenuAppendText(texts, v);
+        }
+
+        if (texts.count == 0) return;
+        NSString *normalized = [[texts componentsJoinedByString:@" "] lowercaseString];
+        if (!normalized.length) return;
+
+        // Guessed identifiers/names for the social/support rows.
+        NSString *asset = nil;
+        NSString *extension = @"jpg";
+        BOOL isAvatar = YES;
+        if ([normalized containsString:@"miro92"] || [normalized containsString:@"miro 92"] || [normalized containsString:@"miro"]) {
+            asset = @"miro92";
+        } else if ([normalized containsString:@"ounias"] || [normalized containsString:@"suneo"] || [normalized containsString:@"suno"] ||
+                   [normalized containsString:@"ouni"] || [normalized containsString:@"dayanch96"] || [normalized containsString:@"level3tjg"]) {
+            asset = @"ouni"; // bundled snapshot used for Suneo/OUNIAS row
+        } else if ([normalized containsString:@"support my"] || [normalized containsString:@"donate"] ||
+                   [normalized containsString:@"donation"] || [normalized containsString:@"sponsor"] ||
+                   [normalized containsString:@"coffee"] || [normalized containsString:@"patreon"] ||
+                   [normalized containsString:@"ko-fi"] || [normalized containsString:@"kofi"] ||
+                   [normalized containsString:@"buymeacoffee"] || [normalized containsString:@"paypal"]) {
+            asset = @"donation";
+            extension = @"png";
+            isAvatar = NO;
+        } else {
+            return;
+        }
+
+        UIImage *image = UYTMenuCachedImage(asset, extension);
+        if (!image) return; // no bundled replacement -> keep uYou original
+
+        UIImageView *imageView = nil;
+        // Guess common UIImageView properties/locations. Keep original if none found.
+        for (NSString *key in @[@"avatarImageView", @"profileImageView", @"iconImageView", @"userImageView", @"imgView", @"avatarView", @"logoImageView", @"leftImageView", @"profilePicture", @"profilePic"]) {
+            id v = UYTMenuSafeValue(cell, key);
+            if ([v isKindOfClass:[UIImageView class]]) { imageView = (UIImageView *)v; break; }
+        }
+        @try {
+            if (!imageView && [button respondsToSelector:@selector(imageView)]) {
+                id bv = [button performSelector:@selector(imageView)];
+                if ([bv isKindOfClass:[UIImageView class]]) imageView = (UIImageView *)bv;
+            }
+        } @catch (__unused NSException *e) {}
+        @try {
+            if (!imageView && [button isKindOfClass:[UIView class]]) imageView = UYTFirstEmptyMenuImageView((UIView *)button, 0);
+        } @catch (__unused NSException *e) {}
+        @try {
+            if (!imageView && [(NSObject *)cell respondsToSelector:@selector(contentView)]) {
+                UIView *contentView = [(UITableViewCell *)cell contentView];
+                if ([contentView isKindOfClass:[UIView class]]) imageView = UYTFirstEmptyMenuImageView(contentView, 0);
+            }
+        } @catch (__unused NSException *e) {}
+        @try {
+            if (!imageView && [(NSObject *)cell respondsToSelector:@selector(imageView)]) {
+                id civ = [(UITableViewCell *)cell imageView];
+                if ([civ isKindOfClass:[UIImageView class]]) imageView = (UIImageView *)civ;
+            }
+        } @catch (__unused NSException *e) {}
+        if (![imageView isKindOfClass:[UIImageView class]]) return;
+
+        UIImage *existing = nil;
+        @try { existing = imageView.image; } @catch (__unused NSException *e) { existing = nil; }
+        if (existing) return; // keep original uYou image
+
+        UIImage *rendered = isAvatar ? [image imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal]
+                                    : [image imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
+        if (!rendered) return;
+        @try { imageView.image = rendered; } @catch (__unused NSException *e) { return; }
+        @try { imageView.hidden = NO; } @catch (__unused NSException *e) {}
+        @try { imageView.alpha = 1.0; } @catch (__unused NSException *e) {}
+        @try { imageView.contentMode = isAvatar ? UIViewContentModeScaleAspectFill : UIViewContentModeScaleAspectFit; } @catch (__unused NSException *e) {}
+        @try { imageView.clipsToBounds = isAvatar; } @catch (__unused NSException *e) {}
+        if (!isAvatar) {
+            @try {
+                UIColor *tint = nil;
+                if ([titleLabel respondsToSelector:@selector(textColor)]) tint = [titleLabel performSelector:@selector(textColor)];
+                if (![tint isKindOfClass:[UIColor class]]) tint = [UIColor labelColor];
+                imageView.tintColor = tint;
+            } @catch (__unused NSException *e) {}
+        }
+    } @catch (__unused NSException *exception) {
+        // Fail closed: never crash the uYou menu because of image repair.
+        return;
     }
 }
 
@@ -263,7 +384,11 @@ static void UYTRepairUYouSocialImage(UserButtonCell *cell) {
 %hook UserButtonCell
 - (void)layoutSubviews {
     %orig;
-    UYTRepairUYouSocialImage(self);
+    @try {
+        UYTRepairUYouSocialImage(self);
+    } @catch (__unused NSException *exception) {
+        // Keep original layout if repair fails.
+    }
 }
 %end
 %end
