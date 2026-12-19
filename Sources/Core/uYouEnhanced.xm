@@ -425,7 +425,25 @@ static BOOL UYTEventIsInCommentThread(id event) {
                                 @"recognizer", @"commandContext", @"context", @"handler"]) {
             id value = nil;
             @try { value = [event valueForKey:key]; } @catch (__unused NSException *e) { value = nil; }
-            if (UYTObjectIsInCommentThread(value)) return YES;
+            if (!value) continue;
+            // Check via UIView method
+            if ([value isKindOfClass:[UIView class]]) {
+                if (UYTViewIsInCommentThread((UIView *)value)) return YES;
+            }
+            // Fallback: check accessibilityIdentifier containing "comment"
+            @try {
+                NSString *ident = value.accessibilityIdentifier;
+                if ([ident isKindOfClass:[NSString class]]) {
+                    NSString *lower = [ident lowercaseString];
+                    if ([lower containsString:@"comment"] || [lower hasPrefix:@"id.ui."]) return YES;
+                }
+            } @catch (__unused NSException *e) {}
+            // Fallback: check class name containing "comment"
+            @try {
+                NSString *cls = NSStringFromClass([value class]);
+                NSString *lowerCls = [cls lowercaseString];
+                if ([lowerCls containsString:@"comment"] || [lowerCls hasPrefix:@"id.ui."]) return YES;
+            } @catch (__unused NSException *e) {}
         }
     } @catch (__unused NSException *e) {}
     return NO;
