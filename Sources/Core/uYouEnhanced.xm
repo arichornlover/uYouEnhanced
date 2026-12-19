@@ -3070,9 +3070,8 @@ static const void *UYTDownloadDialogHandledKey = &UYTDownloadDialogHandledKey;
     %orig;
 
     // Fallback for YouTube download dialogs that bypass the ELM command hooks.
-    // Guarded against engagement panels (comments/profile/3-dot panels) so we
-    // don't intercept taps inside those panels.
-    if (IS_ENABLED(kReplaceYTDownloadWithuYou) && !UYTViewIsInsideEngagementPanel(self)) {
+    // Ignore comment thread/cell UI so comment section buttons are not intercepted.
+    if (IS_ENABLED(kReplaceYTDownloadWithuYou) && !UYTViewIsInCommentThread(self)) {
         NSString *ident = self.accessibilityIdentifier;
         if ([ident isEqualToString:@"id.add_to.offline.selection.dialog"] ||
             ([ident containsString:@"add_to.offline"] && [ident containsString:@"selection.dialog"])) {

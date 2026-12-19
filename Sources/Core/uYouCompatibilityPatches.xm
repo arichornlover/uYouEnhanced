@@ -222,13 +222,34 @@ static void UYTRemoveUpdaterViewsFromTable(UITableView *tableView) {
     @try {
         NSArray<UITableViewCell *> *cells = [tableView.visibleCells copy] ?: @[];
         for (UITableViewCell *cell in cells) {
-            NSString *text = UYTMenuNormalizedTextForObject(cell);
-            if (UYTStringIsUpdaterRelated(text)) {
-                // Defensive fallback only: model pruning should already remove section/items.
-                cell.hidden = YES;
-                cell.userInteractionEnabled = NO;
-                cell.accessibilityElementsHidden = YES;
-            }
+            if (![cell isKindOfClass:[UITableViewCell class]]) continue;
+            BOOL matches = NO;
+            @try {
+                UILabel *textLabel = cell.textLabel;
+                if ([textLabel isKindOfClass:[UILabel class]] && UYTStringIsUpdaterRelated(textLabel.text)) matches = YES;
+            } @catch (__unused NSException *e) {}
+            @try {
+                if (!matches) {
+                    NSString *acc = cell.accessibilityLabel;
+                    if ([acc isKindOfClass:[NSString class]] && UYTStringIsUpdaterRelated(acc)) matches = YES;
+                }
+            } @catch (__unused NSException *e) {}
+            @try {
+                if (!matches) {
+                    // FRPLinkCell/FRPSwitchCell-style titleLabel (uYou-specific cells).
+                    id titleLabel = nil;
+                    @try { titleLabel = [cell valueForKey:@"titleLabel"]; } @catch (__unused NSException *e) { titleLabel = nil; }
+                    if ([titleLabel respondsToSelector:@selector(text)]) {
+                        id t = [titleLabel performSelector:@selector(text)];
+                        if ([t isKindOfClass:[NSString class]] && UYTStringIsUpdaterRelated((NSString *)t)) matches = YES;
+                    }
+                }
+            } @catch (__unused NSException *e) {}
+            if (!matches) continue;
+            // Defensive fallback only: model pruning should already remove section/items.
+            cell.hidden = YES;
+            cell.userInteractionEnabled = NO;
+            cell.accessibilityElementsHidden = YES;
         }
     } @catch (__unused NSException *e) {}
 }
