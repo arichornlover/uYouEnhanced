@@ -3,11 +3,6 @@
 #import "uYouEnhancedPatches.h"
 #import "uYouCompatibilityPatches.h"
 #import "DownloadPipeline.h"
-
-// Module includes for maintainability
-#import "uYouEnhanced_Download.xm"
-#import "uYouEnhanced_Visual.xm"
-#import "uYouEnhanced_Player.xm"
 #import <objc/message.h>
 #import <YouTubeHeader/YTReelPlayerViewController.h>
 #import <YouTubeHeader/YTReelHeaderView.h>
@@ -3095,6 +3090,35 @@ static NSMutableArray <YTIItemSectionRenderer *> *filteredUpcomingStreamArray(NS
     return newArray;
 }
 
+// Shorts Controls Overlay Options
+static const void *UYTDownloadDialogHandledKey = &UYTDownloadDialogHandledKey;
+%hook _ASDisplayView
+- (void)didMoveToWindow {
+    %orig;
+
+    // Fallback for YouTube download dialogs that bypass the ELM command hooks.
+    // Ignore comment thread/cell UI so comment section buttons are not intercepted.
+    if (IS_ENABLED(kReplaceYTDownloadWithuYou) && !UYTViewIsInCommentThread(self)) {
+        NSString *ident = self.accessibilityIdentifier;
+        if ([ident isEqualToString:@"id.add_to.offline.selection.dialog"] ||
+            ([ident containsString:@"add_to.offline"] && [ident containsString:@"selection.dialog"])) {
+            if (!objc_getAssociatedObject(self, UYTDownloadDialogHandledKey)) {
+                objc_setAssociatedObject(self, UYTDownloadDialogHandledKey, @YES,
+                                         OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+                UYTDebugInfo(@"[uYouEnhanced] download dialog appeared (%@) -> uYou download menu", ident);
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    if (UYTPresentuYouDownloadMenu()) {
+                        // Dismiss only the confirmed Premium upsell after uYou
+                        // has had a chance to present. Never hide the row first.
+                        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.35 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                            UYTDismissUpsellControllerForView(self);
+                        });
+                    }
+                });
+            }
+        }
+    }
+
     if ((IS_ENABLED(kHideBuySuperThanks)) && ([self.accessibilityIdentifier isEqualToString:@"id.elements.components.suggested_action"])) {
         self.hidden = YES;
     }
@@ -3709,3 +3733,4 @@ static UILabel *UYEDurationLabel(YTInlinePlayerBarContainerView *bar, SEL _cmd) 
         [[NSUserDefaults standardUserDefaults] setBool:YES forKey:@"noSuggestedVideoAtEnd"];
     }
 }
+
