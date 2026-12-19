@@ -212,6 +212,8 @@
 "SETTINGS_OTHER_CONTROLS" = "기타 컨트롤";
 "HIDE_MESSAGES_BUTTON" = "Hide Messages button";
 "HIDE_MESSAGES_BUTTON_DESC" = "Hides the Messages (DMs/connections) button in the top navigation bar.";
+"STICK_NAVIGATION_BAR" = "네비게이션 막대 고정";
+"STICK_NAVIGATION_BAR_DESC" = "앱에서 스크롤할 때 네비게이션 막대가 고정된 위치에 있도록 만듭니다.";
 "AUTO_HIDE_HOME_INDICATOR" = "홈 표시기 자동 숨김";
 "AUTO_HIDE_HOME_INDICATOR_DESC" = "앱을 조작하지 않을 때 iOS의 홈 표시기를 자동으로 숨깁니다.";
 "DISABLE_HINTS" = "힌트 표시하지 않음";

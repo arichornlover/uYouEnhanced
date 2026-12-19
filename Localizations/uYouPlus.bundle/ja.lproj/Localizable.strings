@@ -212,6 +212,8 @@
 "SETTINGS_OTHER_CONTROLS" = "その他の操作";
 "HIDE_MESSAGES_BUTTON" = "Hide Messages button";
 "HIDE_MESSAGES_BUTTON_DESC" = "Hides the Messages (DMs/connections) button in the top navigation bar.";
+"STICK_NAVIGATION_BAR" = "ナビゲーションバーを固定";
+"STICK_NAVIGATION_BAR_DESC" = "アプリ内をスクロールしてもナビゲーションバーが表示されたままにします。";
 "AUTO_HIDE_HOME_INDICATOR" = "自動でホームインジケーターを非表示";
 "AUTO_HIDE_HOME_INDICATOR_DESC" = "アプリを操作していない場合に、iOS のホームインジケーター(画面下部のホームバー)を自動的に非表示にします。";
 "DISABLE_HINTS" = "ヒントを非表示";
