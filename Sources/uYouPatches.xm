@@ -1911,6 +1911,78 @@ static void UYUApplyUYouPivotItem(id bar, id renderer) {
 %end
 %end
 
+// uYou starts non-Home pages by setting the initial pivot and replacing
+// browseIDForHomeTab. Subscriptions can now be absent from the pivot bar.
+static NSString * const UYUSubscriptionsPivot = @"FEsubscriptions";
+static BOOL UYUInitializingPivot;
+static BOOL UYUStartupSceneConnected;
+static __weak UIScene *UYUSubscriptionsStartupScene;
+
+@interface YTPivotBarViewController : UIViewController
+- (instancetype)initWithParentResponder:(id)parentResponder;
+- (void)setSelectedPivotIdentifier:(NSString *)identifier;
+@end
+
+%group gUYouSubscriptionsStartup
+%hook YTPivotBarViewController
+- (instancetype)initWithParentResponder:(id)parentResponder {
+    BOOL wasInitializing = UYUInitializingPivot;
+    UYUInitializingPivot = YES;
+    @try {
+        return %orig;
+    } @finally {
+        UYUInitializingPivot = wasInitializing;
+    }
+}
+
+- (void)setSelectedPivotIdentifier:(NSString *)identifier {
+    if (UYUInitializingPivot && [identifier isEqualToString:UYUSubscriptionsPivot]) return;
+    %orig;
+}
+%end
+
+%hook YTIBrowseRequest
++ (NSString *)browseIDForHomeTab {
+    NSString *browseID = %orig;
+    return [browseID isEqualToString:UYUSubscriptionsPivot] ? [self browseIDForWhatToWatch] : browseID;
+}
+%end
+
+%hook YTSceneDelegate
+- (void)scene:(UIScene *)scene willConnectToSession:(UISceneSession *)session options:(UISceneConnectionOptions *)options {
+    if (!UYUStartupSceneConnected) {
+        UYUStartupSceneConnected = YES;
+        if (!options.URLContexts.count && !options.userActivities.count &&
+            !options.shortcutItem && !options.notificationResponse) {
+            UYUSubscriptionsStartupScene = scene;
+        }
+    }
+    %orig;
+}
+
+- (void)sceneDidBecomeActive:(UIScene *)scene {
+    %orig;
+    if (scene != UYUSubscriptionsStartupScene) return;
+    UYUSubscriptionsStartupScene = nil;
+
+    UIApplication *application = UIApplication.sharedApplication;
+    NSURL *url = [NSURL URLWithString:@"youtube://www.youtube.com/feed/subscriptions"];
+    // Use YouTube's own URL handler to keep routing inside this app.
+    [application.delegate application:application openURL:url sourceApplication:nil annotation:@{}];
+}
+%end
+%end
+
+%group gUYouSubscriptionsStartupInstall
+%hook YTAppDelegate
+- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)options {
+    // Install after uYou's constructor has registered its startup hooks.
+    %init(gUYouSubscriptionsStartup);
+    return %orig;
+}
+%end
+%end
+
 %ctor {
     // Load saved playback rate
     float savedRate = [[NSUserDefaults standardUserDefaults] floatForKey:@"uYouSavedPlaybackRate"];
@@ -1920,6 +1992,18 @@ static void UYUApplyUYouPivotItem(id bar, id renderer) {
 
     // Always initialize core uYou fixes
     %init(gYouFixes);
+
+    if ([[NSUserDefaults.standardUserDefaults stringForKey:@"startupPage"] isEqualToString:UYUSubscriptionsPivot] &&
+        [%c(YTColdConfig) instancesRespondToSelector:NSSelectorFromString(@"mainAppCoreClientIosRemoveSubsFromMinimalPivotBar")] &&
+        [%c(YTPivotBarViewController) instancesRespondToSelector:@selector(initWithParentResponder:)] &&
+        [%c(YTPivotBarViewController) instancesRespondToSelector:@selector(setSelectedPivotIdentifier:)] &&
+        [%c(YTIBrowseRequest) respondsToSelector:@selector(browseIDForHomeTab)] &&
+        [%c(YTIBrowseRequest) respondsToSelector:@selector(browseIDForWhatToWatch)] &&
+        [%c(YTSceneDelegate) instancesRespondToSelector:@selector(scene:willConnectToSession:options:)] &&
+        [%c(YTSceneDelegate) instancesRespondToSelector:@selector(sceneDidBecomeActive:)] &&
+        [%c(YTAppDelegate) instancesRespondToSelector:@selector(application:openURL:sourceApplication:annotation:)]) {
+        %init(gUYouSubscriptionsStartupInstall);
+    }
 
     // Notifications row in uYou's Reorder Tabs table
     if (%c(settingsReorderTable)) {
