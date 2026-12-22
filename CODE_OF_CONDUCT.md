@@ -34,9 +34,8 @@ The following version of the uYouEnhanced tweak is currently supported with feat
 | - | - |
 | `main` | Stable snapshot; accepts PRs when there are no active PRs targeting `main-UPDATED`. |
 | `main-UPDATED` | Active maintained branch during development (preferred PR target while active). |
-| `main-beta` | Branch used when refreshing/resetting `main`. |
+| `main-uyouplus` | Preserved snapshot of the original uYouPlus code before it was discontinued in 2025. |
 | `main-16.42.3LTS` | Legacy/discontinued v16.42.3 branch (may still work in some cases). |
-| `main-nightly` | Experimental/nightly-style branch with in-progress features. |
 
 <details>
   <summary>Exclusive rule for the original uYouPlus devs</summary>
