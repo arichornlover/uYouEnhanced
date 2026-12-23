@@ -373,7 +373,15 @@ static void UYTScheduleHideButtonsForCollectionView(id collectionView) {
         }
         if ([accId isKindOfClass:[NSString class]] && [accId isEqualToString:@"id.video.scrollable_action_bar"] && HideEnabledPrefs().count > 0) {
             id node = nil;
-            @try { node = [self nodeForItemAtIndexPath:indexPath]; } @catch (__unused NSException *e) { node = nil; }
+            @try {
+                SEL sel = NSSelectorFromString(@"nodeForItemAtIndexPath:");
+                if ([self respondsToSelector:sel]) {
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Warc-performSelector-leaks"
+                    node = [self performSelector:sel withObject:indexPath];
+#pragma clang diagnostic pop
+                }
+            } @catch (__unused NSException *e) { node = nil; }
             if (node) {
                 NSString *nodeAccId = nil;
                 NSString *nodeAccLabel = nil;
