@@ -133,6 +133,10 @@
 "HIDE_SHARE_BUTTON_DESC" = "Hides the Share Button under the video player.";
 "HIDE_REMIX_BUTTON" = "Ẩn nút Phối lại";
 "HIDE_REMIX_BUTTON_DESC" = "Hides the Remix Button under the video player.";
+"HIDE_LIKE_BUTTON" = "Hide the Like Button under player";
+"HIDE_LIKE_BUTTON_DESC" = "Hides the Like Button under the video player.";
+"HIDE_DISLIKE_BUTTON" = "Hide the Dislike Button under player";
+"HIDE_DISLIKE_BUTTON_DESC" = "Hides the Dislike Button under the video player.";
 "HIDE_THANKS_BUTTON" = "Hide the Thanks Button under player";
 "HIDE_THANKS_BUTTON_DESC" = "Hides the Thanks Button under the video player.";
 "HIDE_DOWNLOAD_BUTTON" = "Ẩn nút Tải xuống";
@@ -141,6 +145,12 @@
 "HIDE_CLIP_BUTTON_DESC" = "Hides the Clip Button under the video player.";
 "HIDE_SAVE_BUTTON" = "Hide the Save Button under player";
 "HIDE_SAVE_BUTTON_DESC" = "Hides the Save Button under the video player.";
+"HIDE_ASK_BUTTON" = "Hide the Ask Button under player";
+"HIDE_ASK_BUTTON_DESC" = "Hides the Ask Button under the video player.";
+"REPLACE_ASK_WITH_SAVE_BUTTON" = "Replace Ask with Save (iPhone only)";
+"REPLACE_ASK_WITH_SAVE_BUTTON_DESC" = "On iPhone, replaces the Ask Button with the Save Button in the action bar. This option is not shown on iPad.";
+"HIDE_HYPE_BUTTON" = "Hide the Hype Button under player";
+"HIDE_HYPE_BUTTON_DESC" = "Hides the Hype Button under the video player.";
 "HIDE_REPORT_BUTTON" = "Hide the Report Button under player";
 "HIDE_REPORT_BUTTON_DESC" = "Hides the Report Button under the video player.";
 

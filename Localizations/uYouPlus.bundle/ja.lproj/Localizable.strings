@@ -133,6 +133,10 @@
 "HIDE_SHARE_BUTTON_DESC" = "プレーヤーの下にある [共有] ボタンを非表示にします。";
 "HIDE_REMIX_BUTTON" = "[リミックス] ボタンを非表示";
 "HIDE_REMIX_BUTTON_DESC" = "Hides the Remix Button under the video player.";
+"HIDE_LIKE_BUTTON" = "Hide the Like Button under player";
+"HIDE_LIKE_BUTTON_DESC" = "Hides the Like Button under the video player.";
+"HIDE_DISLIKE_BUTTON" = "Hide the Dislike Button under player";
+"HIDE_DISLIKE_BUTTON_DESC" = "Hides the Dislike Button under the video player.";
 "HIDE_THANKS_BUTTON" = "[Thanks] ボタンを非表示";
 "HIDE_THANKS_BUTTON_DESC" = "プレーヤーの下にある [Thanks] ボタンを非表示にします。";
 "HIDE_DOWNLOAD_BUTTON" = "[オフライン] ボタンを非表示";
@@ -141,6 +145,12 @@
 "HIDE_CLIP_BUTTON_DESC" = "Hides the Clip Button under the video player.";
 "HIDE_SAVE_BUTTON" = "[保存] ボタンを非表示";
 "HIDE_SAVE_BUTTON_DESC" = "プレーヤーの下にある [保存] ボタンを非表示にします。";
+"HIDE_ASK_BUTTON" = "Hide the Ask Button under player";
+"HIDE_ASK_BUTTON_DESC" = "Hides the Ask Button under the video player.";
+"REPLACE_ASK_WITH_SAVE_BUTTON" = "Replace Ask with Save (iPhone only)";
+"REPLACE_ASK_WITH_SAVE_BUTTON_DESC" = "On iPhone, replaces the Ask Button with the Save Button in the action bar. This option is not shown on iPad.";
+"HIDE_HYPE_BUTTON" = "Hide the Hype Button under player";
+"HIDE_HYPE_BUTTON_DESC" = "Hides the Hype Button under the video player.";
 "HIDE_REPORT_BUTTON" = "[報告] ボタンを非表示";
 "HIDE_REPORT_BUTTON_DESC" = "プレーヤーの下にある [報告] ボタンを非表示にします。";
 

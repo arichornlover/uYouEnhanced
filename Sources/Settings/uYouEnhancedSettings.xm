@@ -1046,6 +1046,8 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
     );
 
     group = [page addGroup:LOC(@"SETTINGS_HIDE_BUTTONS")];
+    SWITCH(LOC(@"HIDE_LIKE_BUTTON"), LOC(@"HIDE_LIKE_BUTTON_DESC"), kHideLikeButton);
+    SWITCH(LOC(@"HIDE_DISLIKE_BUTTON"), LOC(@"HIDE_DISLIKE_BUTTON_DESC"), kHideDislikeButton);
     SWITCH(LOC(@"HIDE_CONNECT_BUTTON"), LOC(@"HIDE_CONNECT_BUTTON_DESC"), kHideConnectButton);
     SWITCH(LOC(@"HIDE_SHARE_BUTTON"), LOC(@"HIDE_SHARE_BUTTON_DESC"), kHideShareButton);
     SWITCH(LOC(@"HIDE_REMIX_BUTTON"), LOC(@"HIDE_REMIX_BUTTON_DESC"), kHideRemixButton);
@@ -1053,6 +1055,11 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
     SWITCH(LOC(@"HIDE_DOWNLOAD_BUTTON"), LOC(@"HIDE_DOWNLOAD_BUTTON_DESC"), kHideDownloadButton);
     SWITCH(LOC(@"HIDE_CLIP_BUTTON"), LOC(@"HIDE_CLIP_BUTTON_DESC"), kHideClipButton);
     SWITCH(LOC(@"HIDE_SAVE_BUTTON"), LOC(@"HIDE_SAVE_BUTTON_DESC"), kHideSaveToPlaylistButton);
+    SWITCH(LOC(@"HIDE_ASK_BUTTON"), LOC(@"HIDE_ASK_BUTTON_DESC"), kHideAskButton);
+    if ([[UIDevice currentDevice] userInterfaceIdiom] != UIUserInterfaceIdiomPad) {
+        SWITCH(LOC(@"REPLACE_ASK_WITH_SAVE_BUTTON"), LOC(@"REPLACE_ASK_WITH_SAVE_BUTTON_DESC"), kReplaceAskWithSaveButton);
+    }
+    SWITCH(LOC(@"HIDE_HYPE_BUTTON"), LOC(@"HIDE_HYPE_BUTTON_DESC"), kHideHypeButton);
     SWITCH(LOC(@"HIDE_REPORT_BUTTON"), LOC(@"HIDE_REPORT_BUTTON_DESC"), kHideReportButton);
 
     page = [UYESettingsPage pageWithTitle:LOC(@"SETTINGS_SHORTS") subtitle:LOC(@"SETTINGS_SHORTS_DESC") icon:(YTIcon)769];

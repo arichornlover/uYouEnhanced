@@ -133,6 +133,10 @@
 "HIDE_SHARE_BUTTON_DESC" = "Video oynatıcının altındaki Paylaş düğmesini gizler.";
 "HIDE_REMIX_BUTTON" = "Remix düğmesini gizle";
 "HIDE_REMIX_BUTTON_DESC" = "Hides the Remix Button under the video player.";
+"HIDE_LIKE_BUTTON" = "Hide the Like Button under player";
+"HIDE_LIKE_BUTTON_DESC" = "Hides the Like Button under the video player.";
+"HIDE_DISLIKE_BUTTON" = "Hide the Dislike Button under player";
+"HIDE_DISLIKE_BUTTON_DESC" = "Hides the Dislike Button under the video player.";
 "HIDE_THANKS_BUTTON" = "Oynatıcının Altındaki Teşekkür Düğmesini Gizle";
 "HIDE_THANKS_BUTTON_DESC" = "Video oynatıcının altındaki Teşekkür düğmesini gizler.";
 "HIDE_DOWNLOAD_BUTTON" = "İndirme düğmesini gizle";
@@ -141,6 +145,12 @@
 "HIDE_CLIP_BUTTON_DESC" = "Hides the Clip Button under the video player.";
 "HIDE_SAVE_BUTTON" = "Oynatıcının Altındaki Kaydet Düğmesini Gizle";
 "HIDE_SAVE_BUTTON_DESC" = "Video oynatıcının altındaki Kaydet düğmesini gizler.";
+"HIDE_ASK_BUTTON" = "Hide the Ask Button under player";
+"HIDE_ASK_BUTTON_DESC" = "Hides the Ask Button under the video player.";
+"REPLACE_ASK_WITH_SAVE_BUTTON" = "Replace Ask with Save (iPhone only)";
+"REPLACE_ASK_WITH_SAVE_BUTTON_DESC" = "On iPhone, replaces the Ask Button with the Save Button in the action bar. This option is not shown on iPad.";
+"HIDE_HYPE_BUTTON" = "Hide the Hype Button under player";
+"HIDE_HYPE_BUTTON_DESC" = "Hides the Hype Button under the video player.";
 "HIDE_REPORT_BUTTON" = "Oynatıcının Altındaki Bildir Düğmesini Gizle";
 "HIDE_REPORT_BUTTON_DESC" = "Video oynatıcının altındaki Bildir düğmesini gizler.";
 
