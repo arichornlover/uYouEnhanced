@@ -3484,36 +3484,55 @@ static const void *UYTDownloadDialogHandledKey = &UYTDownloadDialogHandledKey;
 %end
 
 // Force iPhone Layout - @arichornlover
-// Reworked for modern iOS / YouTube stability:
+// Modernized for current iOS/iPadOS + YouTube:
 //  - Removed the old private UIKit hooks (UIStatusBarStyleAttributes, UIKBTree,
 //    UIKBRenderer). Their orientation-dependent, ABI-fragile return values could
 //    disagree with UIDevice and wedge YouTube's startup (stuck on the logo).
-//  - Capture the real device idiom once at %ctor, before any hooks are installed.
-//  - Use only public APIs: UIDevice.userInterfaceIdiom for YouTube's device
-//    checks, plus Apple's official UIViewController.overrideTraitCollection
-//    (Phone idiom) on window roots so UIKit traits and app-level checks agree.
-//  - Check the live preference so toggling the setting off takes effect without
-//    leaving stale hooks active.
-// Declared locally because some SDK headers guard this property out; UIKit
-// provides the real getter/setter at runtime (iOS 8+).
-@interface UIViewController (UYTForceIPhoneLayout)
-@property (nonatomic, copy) UITraitCollection *overrideTraitCollection;
-@end
-
+//  - Uses only the public UIDevice.userInterfaceIdiom API (the same signal
+//    YouTube uses for iPhone/iPad layout decisions). No private classes, no
+//    trait overrides, no orientation hacks.
+//  - Captures the real device idiom once at %ctor before installing hooks.
+//  - Boot guard: if the app fails to finish launching while this is enabled, the
+//    next launch auto-disables the toggle and skips the hook so the user is not
+//    stuck on the YouTube logo. This makes the experimental toggle recoverable.
+// NOTE: This spoofs layout idiom only; it cannot reproduce Apple's system-level
+// "iPhone compatibility mode" (smaller screen/canvas). It is iPad-only.
 static BOOL UYTRealDeviceIsPad = NO;
+static NSString *const kUYTForceIPhoneLayoutBootPending = @"uyt_forceIPhoneLayout_bootPending";
 
 static inline BOOL UYTForceIPhoneLayoutEnabled(void) {
     return UYTRealDeviceIsPad && IS_ENABLED(kiPhoneLayout);
 }
 
-static void UYTApplyIPhoneLayoutTraits(UIWindow *window) {
-    if (!UYTForceIPhoneLayoutEnabled()) return;
-    UIViewController *root = window.rootViewController;
-    if (!root) return;
-    UITraitCollection *phoneTraits = [UITraitCollection traitCollectionWithUserInterfaceIdiom:UIUserInterfaceIdiomPhone];
-    if (![root.overrideTraitCollection isEqual:phoneTraits]) {
-        root.overrideTraitCollection = phoneTraits;
+static void UYTForceIPhoneLayoutMarkBootPending(BOOL pending) {
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    [defaults setBool:pending forKey:kUYTForceIPhoneLayoutBootPending];
+    [defaults synchronize];
+}
+
+static BOOL UYTForceIPhoneLayoutConsumeBootGuard(void) {
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    if (![defaults boolForKey:kiPhoneLayout]) {
+        [defaults setBool:NO forKey:kUYTForceIPhoneLayoutBootPending];
+        [defaults synchronize];
+        return NO;
     }
+    if ([defaults boolForKey:kUYTForceIPhoneLayoutBootPending]) {
+        // Previous launch never completed while this was enabled; disable it so
+        // the user can boot and turn it off/on intentionally.
+        [defaults setBool:NO forKey:kiPhoneLayout];
+        [defaults setBool:NO forKey:kUYTForceIPhoneLayoutBootPending];
+        [defaults synchronize];
+        UYTDebugWarn(@"Force iPhone Layout: previous launch did not complete; auto-disabled for safety.");
+        return NO;
+    }
+    return YES;
+}
+
+static void UYTForceIPhoneLayoutClearBootPendingAfterLaunch(void) {
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(8.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        UYTForceIPhoneLayoutMarkBootPending(NO);
+    });
 }
 
 %group giPhoneLayout
@@ -3523,17 +3542,6 @@ static void UYTApplyIPhoneLayoutTraits(UIWindow *window) {
         return UIUserInterfaceIdiomPhone;
     }
     return %orig;
-}
-%end
-
-%hook UIWindow
-- (void)setRootViewController:(UIViewController *)rootViewController {
-    %orig;
-    UYTApplyIPhoneLayoutTraits(self);
-}
-- (void)makeKeyAndVisible {
-    %orig;
-    UYTApplyIPhoneLayoutTraits(self);
 }
 %end
 %end
@@ -3655,8 +3663,10 @@ static UILabel *UYEDurationLabel(YTInlinePlayerBarContainerView *bar, SEL _cmd) 
     }
     // Capture the real device idiom before installing any idiom hooks.
     UYTRealDeviceIsPad = ([[UIDevice currentDevice] userInterfaceIdiom] == UIUserInterfaceIdiomPad);
-    if (UYTForceIPhoneLayoutEnabled()) {
+    if (UYTRealDeviceIsPad && IS_ENABLED(kiPhoneLayout) && UYTForceIPhoneLayoutConsumeBootGuard()) {
+        UYTForceIPhoneLayoutMarkBootPending(YES);
         %init(giPhoneLayout);
+        UYTForceIPhoneLayoutClearBootPendingAfterLaunch();
     }
     if (IS_ENABLED(kStockVolumeHUD)) {
         %init(gStockVolumeHUD);
