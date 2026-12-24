@@ -3494,6 +3494,12 @@ static const void *UYTDownloadDialogHandledKey = &UYTDownloadDialogHandledKey;
 //    (Phone idiom) on window roots so UIKit traits and app-level checks agree.
 //  - Check the live preference so toggling the setting off takes effect without
 //    leaving stale hooks active.
+// Declared locally because some SDK headers guard this property out; UIKit
+// provides the real getter/setter at runtime (iOS 8+).
+@interface UIViewController (UYTForceIPhoneLayout)
+@property (nonatomic, copy) UITraitCollection *overrideTraitCollection;
+@end
+
 static BOOL UYTRealDeviceIsPad = NO;
 
 static inline BOOL UYTForceIPhoneLayoutEnabled(void) {
