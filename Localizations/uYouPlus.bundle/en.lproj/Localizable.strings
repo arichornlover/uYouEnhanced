@@ -274,16 +274,42 @@
 "SETTINGS_YOUTUBE" = "YouTube settings";
 "SETTINGS_YOUTUBE_DESC" = "Choose which sections to hide";
 "APP_SETTINGS_OVERLAY_OPTIONS" = "App Settings Overlay Options";
-"HIDE_ACCOUNT_SECTION" = "Hide `Account` Section";
+"ACCOUNT" = "Account";
+"VIDEO_AND_AUDIO_PREFERENCES" = "Video and audio preferences";
+"HELP_AND_POLICIES" = "Help and policies";
+
+// Account
+"HIDE_GENERAL_SECTION" = "Hide `General` Section";
+"HIDE_SWITCH_MANAGE_ACCOUNT_SECTION" = "Hide `Switch or manage account` Section";
+"HIDE_FAMILY_CENTER_SECTION" = "Hide `Family Center` Section";
+"HIDE_TIME_MANAGEMENT_SECTION" = "Hide `Time management` Section";
+"HIDE_NOTIFICATIONS_SECTION" = "Hide `Notifications` Section";
+"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "Hide `Get YouTube Premium` Section";
+"HIDE_PURCHASES_MEMBERSHIPS_SECTION" = "Hide `Purchases and memberships` Section";
+"HIDE_LANGUAGES_SECTION" = "Hide `Languages` Section";
+"HIDE_MANAGE_ALL_HISTORY_SECTION" = "Hide `History` Section";
+"HIDE_BADGES_SECTION" = "Hide `Badges` Section";
+"HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "Hide `Your data in YouTube` Section";
+"HIDE_LIKENESS_DETECTION_SECTION" = "Hide `Likeness detection` Section";
+"HIDE_PRIVACY_SECTION" = "Hide `Privacy` Section";
+"HIDE_CONNECTED_APPS_SECTION" = "Hide `Connected apps` Section";
+
+// Video and audio preferences
+"HIDE_VIDEO_QUALITY_PREFERENCES_SECTION" = "Hide `Video quality preferences` Section";
+"HIDE_PLAYBACK_SECTION" = "Hide `Playback` Section";
+"HIDE_UPLOADS_SECTION" = "Hide `Uploads` Section";
+"HIDE_LIVE_CHAT_SECTION" = "Hide `Live chat` Section";
+"HIDE_WATCH_ON_TV_SECTION" = "Hide `Watch on TV` Section";
+
+// Help and policies
+"HIDE_HELP_SECTION" = "Hide `Help` Section";
+"HIDE_SEND_FEEDBACK_SECTION" = "Hide `Send feedback` Section";
+"HIDE_TERMS_OF_SERVICE_SECTION" = "Hide `YouTube Terms of Service` Section";
+"HIDE_ABOUT_SECTION" = "Hide `About` Section";
+
+// Other
 "HIDE_AUTOPLAY_SECTION" = "Hide `Autoplay` Section";
 "HIDE_TRY_NEW_FEATURES_SECTION" = "Hide `Try New Features` Section";
-"HIDE_VIDEO_QUALITY_PREFERENCES_SECTION" = "Hide `Video quality preferences` Section";
-"HIDE_NOTIFICATIONS_SECTION" = "Hide `Notifications` Section";
-"HIDE_MANAGE_ALL_HISTORY_SECTION" = "Hide `Manage all history` Section";
-"HIDE_YOUR_DATA_IN_YOUTUBE_SECTION" = "Hide `Your data in YouTube` Section";
-"HIDE_PRIVACY_SECTION" = "Hide `Privacy` Section";
-"HIDE_LIVE_CHAT_SECTION" = "Hide `Live Chat` Section";
-"HIDE_GET_YOUTUBE_PREMIUM_SECTION" = "Hide `Get YouTube Premium` Section";
 
 // ---------------------------------------------------------------------------
 // Advanced & Backup
