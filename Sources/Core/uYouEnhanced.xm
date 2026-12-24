@@ -3483,34 +3483,51 @@ static const void *UYTDownloadDialogHandledKey = &UYTDownloadDialogHandledKey;
 %end
 %end
 
-// iPhone Layout - @arichornlover
+// Force iPhone Layout - @arichornlover
+// Reworked for modern iOS / YouTube stability:
+//  - Removed the old private UIKit hooks (UIStatusBarStyleAttributes, UIKBTree,
+//    UIKBRenderer). Their orientation-dependent, ABI-fragile return values could
+//    disagree with UIDevice and wedge YouTube's startup (stuck on the logo).
+//  - Capture the real device idiom once at %ctor, before any hooks are installed.
+//  - Use only public APIs: UIDevice.userInterfaceIdiom for YouTube's device
+//    checks, plus Apple's official UIViewController.overrideTraitCollection
+//    (Phone idiom) on window roots so UIKit traits and app-level checks agree.
+//  - Check the live preference so toggling the setting off takes effect without
+//    leaving stale hooks active.
+static BOOL UYTRealDeviceIsPad = NO;
+
+static inline BOOL UYTForceIPhoneLayoutEnabled(void) {
+    return UYTRealDeviceIsPad && IS_ENABLED(kiPhoneLayout);
+}
+
+static void UYTApplyIPhoneLayoutTraits(UIWindow *window) {
+    if (!UYTForceIPhoneLayoutEnabled()) return;
+    UIViewController *root = window.rootViewController;
+    if (!root) return;
+    UITraitCollection *phoneTraits = [UITraitCollection traitCollectionWithUserInterfaceIdiom:UIUserInterfaceIdiomPhone];
+    if (![root.overrideTraitCollection isEqual:phoneTraits]) {
+        root.overrideTraitCollection = phoneTraits;
+    }
+}
+
 %group giPhoneLayout
 %hook UIDevice
 - (UIUserInterfaceIdiom)userInterfaceIdiom {
-    return UIUserInterfaceIdiomPhone;
-}
-%end
-%hook UIStatusBarStyleAttributes
-- (long long)idiom {
-    return YES;
-}
-%end
-%hook UIKBTree
-- (long long)nativeIdiom {
-    if ([UIApplication sharedApplication].statusBarOrientation == UIInterfaceOrientationPortrait) {
-        return NO;
-    } else {
-        return YES;
+    if (UYTForceIPhoneLayoutEnabled()) {
+        return UIUserInterfaceIdiomPhone;
     }
+    return %orig;
 }
 %end
-%hook UIKBRenderer
-- (long long)assetIdiom {
-    if ([UIApplication sharedApplication].statusBarOrientation == UIInterfaceOrientationPortrait) {
-        return NO;
-    } else {
-        return YES;
-    }
+
+%hook UIWindow
+- (void)setRootViewController:(UIViewController *)rootViewController {
+    %orig;
+    UYTApplyIPhoneLayoutTraits(self);
+}
+- (void)makeKeyAndVisible {
+    %orig;
+    UYTApplyIPhoneLayoutTraits(self);
 }
 %end
 %end
@@ -3630,7 +3647,9 @@ static UILabel *UYEDurationLabel(YTInlinePlayerBarContainerView *bar, SEL _cmd) 
     if (IS_ENABLED(kHideFullscreenActions)) {
         %init(hideFullscreenActions);
     }
-    if (IS_ENABLED(kiPhoneLayout) && (UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad)) {
+    // Capture the real device idiom before installing any idiom hooks.
+    UYTRealDeviceIsPad = ([[UIDevice currentDevice] userInterfaceIdiom] == UIUserInterfaceIdiomPad);
+    if (UYTForceIPhoneLayoutEnabled()) {
         %init(giPhoneLayout);
     }
     if (IS_ENABLED(kStockVolumeHUD)) {
