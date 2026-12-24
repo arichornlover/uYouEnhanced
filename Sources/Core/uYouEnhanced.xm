@@ -1,4 +1,4 @@
-﻿#import "uYouEnhanced.h"
+#import "uYouEnhanced.h"
 #import "UYTLog.h"
 #import "uYouEnhancedPatches.h"
 #import "uYouCompatibilityPatches.h"
@@ -513,7 +513,7 @@ static BOOL UYTEventIsInCommentThread(id event) {
                 return;
             }
             UYTDebugWarn(@"[uYouEnhanced] download sheet detected but no YTMainAppControlsOverlayView "
-                      "found in the window hierarchy â€” showing original sheet");
+                      "found in the window hierarchy — showing original sheet");
         }
     }
     %orig;
@@ -1326,7 +1326,7 @@ static NSString *UYTYouTubeAppVersion(void) {
 }
 
 // Required YouTube version for the new Shorts download button.
-// Older YouTube versions (â‰¤ 21.14.4) use the original uYou Shorts behavior;
+// Older YouTube versions (≤ 21.14.4) use the original uYou Shorts behavior;
  // 21.15.4+ gets the modern remade button and quality popup.
 #define kYouTubeRequiredVersionForShorts @"21.15.4"
 
@@ -3265,6 +3265,19 @@ static const void *UYTDownloadDialogHandledKey = &UYTDownloadDialogHandledKey;
 
 %end
 
+// App Settings Overlay Options moved to Sources/Core/AppSettingsOverlayOptions.xm
+
+// Miscellaneous
+
+// Hide Home Tab - @bhackel
+%group gHideHomeTab
+%hook YTPivotBarView
+- (void)setRenderer:(YTIPivotBarRenderer *)renderer {
+    UYTDebugInfo(@"bhackel: setting renderer");
+    NSUInteger indexToRemove = -1;
+    NSMutableArray <YTIPivotBarSupportedRenderers *> *itemsArray = renderer.itemsArray;
+    UYTDebugInfo(@"bhackel: starting loop");
+// Iterate over each renderer item
     for (NSUInteger i = 0; i < itemsArray.count; i++) {
         UYTDebugInfo(@"bhackel: iterating index %lu", (unsigned long)i);
         YTIPivotBarSupportedRenderers *item = itemsArray[i];
