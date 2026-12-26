@@ -119,7 +119,7 @@ static NSArray *UYTAllSettingKeys(void) {
     return keys.copy;
 }
 
-NSDictionary *NSUserDefaultsCopyKeysDefaults = @{
+static NSDictionary * const NSDictionary *NSUserDefaultsCopyKeysDefaults = @{
     @"fixCasting_enabled": @1,
     @"inline_muted_playback_enabled": @5,
     @"DEMC_safeAreaConstant": @21.5,
