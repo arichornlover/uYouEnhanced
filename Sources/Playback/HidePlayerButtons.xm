@@ -2,6 +2,11 @@
 #import "UYTLog.h"
 #import <objc/runtime.h>
 
+// Hide player action buttons (Like/Dislike/Share/Ask/Clip/Save/Thanks/Remix/Download/Report/Connect/Comments).
+// Lightweight approach: match known accessibility identifiers/labels (and common slim-action-bar variants),
+// apply visibility on the main thread, and avoid expensive whole-tree description scans.
+// Inspired by the general button-identity filtering approach used by YouMod, implemented independently for this codebase.
+
 %group gHidePlayerButtons
 
 static inline BOOL UYTDeviceIsPad(void) {
@@ -16,7 +21,6 @@ static inline BOOL UYTDeviceIsPad(void) {
 static inline BOOL UYTReplaceAskWithSaveEnabled(void) {
     static BOOL checked = NO;
     static BOOL enabled = NO;
-    // Read once per launch; settings changes take effect on next app launch like most toggles.
     if (!checked) {
         checked = YES;
         enabled = !UYTDeviceIsPad() && IS_ENABLED(kReplaceAskWithSaveButton);
@@ -24,64 +28,24 @@ static inline BOOL UYTReplaceAskWithSaveEnabled(void) {
     return enabled;
 }
 
-static NSDictionary<NSString *, NSString *> *HideToggleMap(void) {
-    static NSDictionary<NSString *, NSString *> *map = nil;
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        NSMutableDictionary<NSString *, NSString *> *m = [@{
-            @"id.video.share.button": @"hideShareButton_enabled",
-            @"id.video.share.button.wrapper": @"hideShareButton_enabled",
-            @"id.ui.add_to.offline.button": @"hideDownloadButton_enabled",
-            @"id.video.remix.button": @"hideRemixButton_enabled",
-            @"id.video.remix.button.wrapper": @"hideRemixButton_enabled",
-            @"clip_button.eml": @"hideClipButton_enabled",
-            @"id.ui.carousel_header": @"hideCommentSection_enabled",
-            @"id.video.thanks.button": @"hideThanksButton_enabled",
-            @"id.video.save_to.playlist.button": @"hideSaveToPlaylistButton_enabled",
-            @"id.video.report.button": @"hideReportButton_enabled",
-            @"id.video.connect.button": @"hideConnectButton_enabled",
-            @"id.video.ask.button": @"hideAskButton_enabled",
-            @"id.video.ask.button.wrapper": @"hideAskButton_enabled",
-            @"slim_video_action_bar_share": @"hideShareButton_enabled",
-            @"slim_video_action_bar_download": @"hideDownloadButton_enabled",
-            @"slim_video_action_bar_remix": @"hideRemixButton_enabled",
-            @"slim_video_action_bar_thanks": @"hideThanksButton_enabled",
-            @"slim_video_action_bar_clip": @"hideClipButton_enabled",
-            @"slim_video_action_bar_save": @"hideSaveToPlaylistButton_enabled",
-            @"slim_video_action_bar_save_to_playlist": @"hideSaveToPlaylistButton_enabled",
-            @"slim_video_action_bar_ask": @"hideAskButton_enabled",
-            @"Like": @"hideLikeButton_enabled",
-            @"Dislike": @"hideDislikeButton_enabled",
-            @"Share": @"hideShareButton_enabled",
-            @"Ask": @"hideAskButton_enabled",
-            @"Download": @"hideDownloadButton_enabled",
-            @"Hype": @"hideHypeButton_enabled",
-            @"Thanks": @"hideThanksButton_enabled",
-            @"Remix": @"hideRemixButton_enabled",
-            @"Clip": @"hideClipButton_enabled",
-            @"Save to playlist": @"hideSaveToPlaylistButton_enabled",
-            @"Save": @"hideSaveToPlaylistButton_enabled",
-            @"Report": @"hideReportButton_enabled",
-            @"connect account": @"hideConnectButton_enabled"
-        } mutableCopy];
-        map = [m copy];
-    });
-    return map;
-}
-
-static NSSet<NSString *> *HideEnabledPrefs(void) {
+static NSSet<NSString *> *UYTEnabledHidePrefs(void) {
     static NSSet<NSString *> *set = nil;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
         NSMutableSet<NSString *> *enabled = [NSMutableSet set];
         NSUserDefaults *defs = [NSUserDefaults standardUserDefaults];
-        for (NSString *pref in [NSSet setWithArray:HideToggleMap().allValues]) {
-            if ([defs boolForKey:pref]) [enabled addObject:pref];
+        NSArray<NSString *> *keys = @[
+            kHideShareButton, kHideDownloadButton, kHideRemixButton, kHideClipButton,
+            kHideThanksButton, kHideSaveToPlaylistButton, kHideReportButton,
+            kHideConnectButton, kHideAskButton, kHideLikeButton, kHideDislikeButton,
+            kHideHypeButton, kHideCommentSection
+        ];
+        for (NSString *k in keys) {
+            @try { if ([defs boolForKey:k]) [enabled addObject:k]; } @catch (__unused NSException *e) {}
         }
-        // iPhone-only convenience: replace Ask with Save by hiding Ask.
         if (UYTReplaceAskWithSaveEnabled()) {
-            [enabled addObject:@"hideAskButton_enabled"];
-            [enabled removeObject:@"hideSaveToPlaylistButton_enabled"];
+            [enabled addObject:kHideAskButton];
+            [enabled removeObject:kHideSaveToPlaylistButton]; // force-show Save when replacing Ask
         }
         set = [enabled copy];
         UYTDebugInfo(@"HidePlayerButtons: %lu hide prefs enabled (replaceAskWithSave=%d)", (unsigned long)set.count, (int)UYTReplaceAskWithSaveEnabled());
@@ -89,91 +53,74 @@ static NSSet<NSString *> *HideEnabledPrefs(void) {
     return set;
 }
 
-static BOOL shouldHideForPref(NSString *pref) {
-    if (!pref) return NO;
-    return [HideEnabledPrefs() containsObject:pref];
+static inline BOOL UYTHasAnyHideRule(void) {
+    return UYTReplaceAskWithSaveEnabled() || UYTEnabledHidePrefs().count > 0;
 }
 
-static NSString *UYTLower(NSString *s) {
-    return s.length ? [s lowercaseString] : s;
+static inline BOOL UYTHideEnabled(NSString *pref) {
+    return pref && [UYTEnabledHidePrefs() containsObject:pref];
 }
 
-static BOOL UYTLooksLikeAskButton(NSString *value) {
-    if (!value.length) return NO;
-    NSString *v = UYTLower(value);
-    return [v isEqualToString:@"ask"] || [v containsString:@"ask.button"] || [v containsString:@"action_bar_ask"] || [v hasSuffix:@".ask"] || [v containsString:@"_ask_"];
+static inline NSString *UYTLower(NSString *s) { return s.length ? [s lowercaseString] : s; }
+
+static inline BOOL UYTIsAsk(NSString *v) {
+    if (!v.length) return NO;
+    NSString *l = UYTLower(v);
+    return [l isEqualToString:@"ask"] || [l containsString:@"ask.button"] || [l containsString:@"action_bar_ask"] || [l containsString:@"youchat"] || [l hasSuffix:@".ask"] || [l containsString:@"_ask_"];
 }
 
-static BOOL UYTLooksLikeSaveButton(NSString *value) {
-    if (!value.length) return NO;
-    NSString *v = UYTLower(value);
-    return [v isEqualToString:@"save"] || [v isEqualToString:@"save to playlist"] || [v containsString:@"save_to.playlist"] || [v containsString:@"action_bar_save"];
+static inline BOOL UYTIsSave(NSString *v) {
+    if (!v.length) return NO;
+    NSString *l = UYTLower(v);
+    return [l isEqualToString:@"save"] || [l isEqualToString:@"save to playlist"] || [l containsString:@"save_to.playlist"] || [l containsString:@"action_bar_save"];
 }
 
-static NSString *prefForMatchedValue(NSString *value) {
+static NSString *UYTPrefForValue(NSString *value) {
     if (!value.length) return nil;
-    NSString *pref = HideToggleMap()[value];
-    if (pref) return pref;
+    NSString *v = UYTLower(value);
 
-    NSString *lower = UYTLower(value);
-    // Fast path for common identifier/label forms.
-    if (UYTLooksLikeAskButton(lower)) return @"hideAskButton_enabled";
-    if (UYTLooksLikeSaveButton(lower)) return @"hideSaveToPlaylistButton_enabled";
+    if ([v isEqualToString:@"like"]) return kHideLikeButton;
+    if ([v isEqualToString:@"dislike"]) return kHideDislikeButton;
+    if ([v isEqualToString:@"share"]) return kHideShareButton;
+    if ([v isEqualToString:@"ask"]) return kHideAskButton;
+    if ([v isEqualToString:@"download"]) return kHideDownloadButton;
+    if ([v isEqualToString:@"hype"]) return kHideHypeButton;
+    if ([v isEqualToString:@"thanks"]) return kHideThanksButton;
+    if ([v isEqualToString:@"remix"]) return kHideRemixButton;
+    if ([v isEqualToString:@"clip"]) return kHideClipButton;
+    if ([v isEqualToString:@"save"] || [v isEqualToString:@"save to playlist"]) return kHideSaveToPlaylistButton;
+    if ([v isEqualToString:@"report"]) return kHideReportButton;
+    if ([v isEqualToString:@"connect account"]) return kHideConnectButton;
 
-    static NSDictionary<NSString *, NSString *> *containsMap = nil;
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        containsMap = @{
-            @"share.button": @"hideShareButton_enabled",
-            @"action_bar_share": @"hideShareButton_enabled",
-            @"add_to.offline.button": @"hideDownloadButton_enabled",
-            @"action_bar_download": @"hideDownloadButton_enabled",
-            @"remix.button": @"hideRemixButton_enabled",
-            @"action_bar_remix": @"hideRemixButton_enabled",
-            @"thanks.button": @"hideThanksButton_enabled",
-            @"action_bar_thanks": @"hideThanksButton_enabled",
-            @"clip_button": @"hideClipButton_enabled",
-            @"action_bar_clip": @"hideClipButton_enabled",
-            @"report.button": @"hideReportButton_enabled",
-            @"connect.button": @"hideConnectButton_enabled",
-            @"ask.button": @"hideAskButton_enabled",
-            @"action_bar_ask": @"hideAskButton_enabled",
-            @"save_to.playlist": @"hideSaveToPlaylistButton_enabled",
-            @"action_bar_save": @"hideSaveToPlaylistButton_enabled",
-        };
-    });
-    for (NSString *needle in containsMap) {
-        if ([lower containsString:needle]) return containsMap[needle];
-    }
+    if (UYTIsAsk(v)) return kHideAskButton;
+    if (UYTIsSave(v)) return kHideSaveToPlaylistButton;
+    if ([v containsString:@"share.button"] || [v containsString:@"action_bar_share"]) return kHideShareButton;
+    if ([v containsString:@"add_to.offline.button"] || [v containsString:@"action_bar_download"]) return kHideDownloadButton;
+    if ([v containsString:@"remix.button"] || [v containsString:@"action_bar_remix"]) return kHideRemixButton;
+    if ([v containsString:@"thanks.button"] || [v containsString:@"action_bar_thanks"]) return kHideThanksButton;
+    if ([v containsString:@"clip_button"] || [v containsString:@"action_bar_clip"]) return kHideClipButton;
+    if ([v containsString:@"report.button"]) return kHideReportButton;
+    if ([v containsString:@"connect.button"]) return kHideConnectButton;
+    if ([v containsString:@"carousel_header"] || [v containsString:@"comment_section"] || [v isEqualToString:@"comments"]) return kHideCommentSection;
     return nil;
 }
 
 static void UYTApplyHiddenState(id view, BOOL hidden) {
     if (!view) return;
     @try {
-        if ([view respondsToSelector:@selector(setHidden:)]) {
-            [(UIView *)view setHidden:hidden];
-        }
-        if ([view respondsToSelector:@selector(setAlpha:)]) {
-            // Keep alpha coherent when we force-show Save for replace-ask mode.
-            [(UIView *)view setAlpha:hidden ? 0.0 : 1.0];
-        }
-        if ([view respondsToSelector:@selector(setUserInteractionEnabled:)]) {
-            [(UIView *)view setUserInteractionEnabled:!hidden];
-        }
-        if ([view respondsToSelector:@selector(setAccessibilityElementsHidden:)]) {
-            [(id)view setAccessibilityElementsHidden:hidden];
-        }
+        if ([view respondsToSelector:@selector(setHidden:)]) [(UIView *)view setHidden:hidden];
+        if ([view respondsToSelector:@selector(setAlpha:)]) [(UIView *)view setAlpha:hidden ? 0.0 : 1.0];
+        if ([view respondsToSelector:@selector(setUserInteractionEnabled:)]) [(UIView *)view setUserInteractionEnabled:!hidden];
+        if ([view respondsToSelector:@selector(setAccessibilityElementsHidden:)]) [(id)view setAccessibilityElementsHidden:hidden];
     } @catch (NSException *ex) {
         UYTDebugErr(@"HidePlayerButtons UYTApplyHiddenState exception: %@", ex);
     }
 }
 
-static void safeSetViewHidden(id view, BOOL hidden) {
+static void UYTSafeSetViewHidden(id view, BOOL hidden) {
     if (!view) return;
     void (^apply)(void) = ^{
         UYTApplyHiddenState(view, hidden);
-        // If this is an ASDisplayNode-like object with a view, also apply to view.
         @try {
             if (![view isKindOfClass:[UIView class]] && [view respondsToSelector:@selector(view)]) {
                 id nodeView = [view performSelector:@selector(view)];
@@ -185,143 +132,123 @@ static void safeSetViewHidden(id view, BOOL hidden) {
     else dispatch_async(dispatch_get_main_queue(), apply);
 }
 
-static BOOL inspectAndHideIfMatch(id view) {
-    if (!view) return NO;
+static BOOL UYTInspectAndHideIfMatch(id view) {
+    if (!view || !UYTHasAnyHideRule()) return NO;
     @try {
         NSString *accId = nil;
-        if ([view respondsToSelector:@selector(accessibilityIdentifier)]) {
-            @try { accId = [view accessibilityIdentifier]; } @catch (__unused NSException *e) { accId = nil; }
-        }
         NSString *accLabel = nil;
-        if ([view respondsToSelector:@selector(accessibilityLabel)]) {
-            @try { accLabel = [view accessibilityLabel]; } @catch (__unused NSException *e) { accLabel = nil; }
-        }
+        @try { if ([view respondsToSelector:@selector(accessibilityIdentifier)]) accId = [view accessibilityIdentifier]; } @catch (__unused NSException *e) {}
+        @try { if ([view respondsToSelector:@selector(accessibilityLabel)]) accLabel = [view accessibilityLabel]; } @catch (__unused NSException *e) {}
 
         NSString *values[2] = { accId, accLabel };
         for (int i = 0; i < 2; i++) {
             NSString *value = values[i];
             if (!value.length) continue;
 
-            // iPhone-only option: replace Ask with Save.
             if (UYTReplaceAskWithSaveEnabled()) {
-                if (UYTLooksLikeAskButton(value)) {
-                    safeSetViewHidden(view, YES);
-                    return YES;
-                }
-                if (UYTLooksLikeSaveButton(value)) {
-                    safeSetViewHidden(view, NO);
-                    return NO;
-                }
+                if (UYTIsAsk(value)) { UYTSafeSetViewHidden(view, YES); return YES; }
+                if (UYTIsSave(value)) { UYTSafeSetViewHidden(view, NO); return NO; }
             }
 
-            NSString *pref = prefForMatchedValue(value);
-            if (pref && shouldHideForPref(pref)) {
-                // Never hide Save when user asked to replace Ask with Save on iPhone.
-                if (UYTReplaceAskWithSaveEnabled() && [pref isEqualToString:@"hideSaveToPlaylistButton_enabled"]) {
-                    safeSetViewHidden(view, NO);
-                    return NO;
-                }
-                safeSetViewHidden(view, YES);
-                return YES;
+            NSString *pref = UYTPrefForValue(value);
+            if (!pref || !UYTHideEnabled(pref)) continue;
+            if (UYTReplaceAskWithSaveEnabled() && [pref isEqualToString:kHideSaveToPlaylistButton]) {
+                UYTSafeSetViewHidden(view, NO);
+                return NO;
             }
-        }
-
-        // Last resort: description scan only when we actually have enabled hide prefs.
-        if (HideEnabledPrefs().count == 0) return NO;
-        NSString *desc = nil;
-        @try { desc = [[view description] copy]; } @catch (__unused NSException *e) { desc = nil; }
-        if (desc.length) {
-            if (UYTReplaceAskWithSaveEnabled() && UYTLooksLikeAskButton(desc)) {
-                safeSetViewHidden(view, YES);
-                return YES;
-            }
-            for (NSString *key in HideToggleMap()) {
-                if ([desc containsString:key]) {
-                    NSString *pref = HideToggleMap()[key];
-                    if (UYTReplaceAskWithSaveEnabled() && [pref isEqualToString:@"hideSaveToPlaylistButton_enabled"]) continue;
-                    if (shouldHideForPref(pref)) {
-                        safeSetViewHidden(view, YES);
-                        return YES;
-                    }
-                }
-            }
+            UYTSafeSetViewHidden(view, YES);
+            return YES;
         }
     } @catch (NSException *ex) {
-        UYTDebugErr(@"HidePlayerButtons inspectAndHideIfMatch exception: %@", ex);
+        UYTDebugErr(@"HidePlayerButtons inspect exception: %@", ex);
     }
     return NO;
 }
 
-static void traverseAndHideViews(UIView *root) {
-    if (![root isKindOfClass:[UIView class]]) return;
+static void UYTTraverseAndHideViews(UIView *root) {
+    if (![root isKindOfClass:[UIView class]] || !UYTHasAnyHideRule()) return;
     @try {
-        inspectAndHideIfMatch(root);
+        UYTInspectAndHideIfMatch(root);
         NSArray<UIView *> *subs = nil;
         @try { subs = [root.subviews copy]; } @catch (__unused NSException *e) { subs = nil; }
-        for (UIView *sv in subs) {
-            if ([sv isKindOfClass:[UIView class]]) traverseAndHideViews(sv);
-        }
+        for (UIView *sub in subs) UYTTraverseAndHideViews(sub);
     } @catch (NSException *ex) {
-        UYTDebugErr(@"HidePlayerButtons traverseAndHideViews exception: %@", ex);
+        UYTDebugErr(@"HidePlayerButtons traverse exception: %@", ex);
     }
 }
 
-static void hideButtonsInActionBarIfNeeded(id collectionView) {
-    if (!collectionView || HideEnabledPrefs().count == 0) return;
-    @try {
-        NSString *accId = nil;
-        if ([collectionView respondsToSelector:@selector(accessibilityIdentifier)]) {
-            @try { accId = [collectionView accessibilityIdentifier]; } @catch (__unused NSException *e) { accId = nil; }
+static BOOL UYTNodeOrViewMatchesHiddenPref(id node, id nodeView) {
+    if (!UYTHasAnyHideRule()) return NO;
+    NSString *nodeAccId = nil;
+    NSString *nodeAccLabel = nil;
+    NSString *viewAccId = nil;
+    NSString *viewAccLabel = nil;
+    @try { if (node && [node respondsToSelector:@selector(accessibilityIdentifier)]) nodeAccId = [node accessibilityIdentifier]; } @catch (__unused NSException *e) {}
+    @try { if (node && [node respondsToSelector:@selector(accessibilityLabel)]) nodeAccLabel = [node accessibilityLabel]; } @catch (__unused NSException *e) {}
+    @try { if (nodeView && [nodeView respondsToSelector:@selector(accessibilityIdentifier)]) viewAccId = [nodeView accessibilityIdentifier]; } @catch (__unused NSException *e) {}
+    @try { if (nodeView && [nodeView respondsToSelector:@selector(accessibilityLabel)]) viewAccLabel = [nodeView accessibilityLabel]; } @catch (__unused NSException *e) {}
+
+    NSString *values[4] = { nodeAccId, nodeAccLabel, viewAccId, viewAccLabel };
+    for (int i = 0; i < 4; i++) {
+        NSString *v = values[i];
+        if (!v.length) continue;
+        if (UYTReplaceAskWithSaveEnabled()) {
+            if (UYTIsSave(v)) return NO;
+            if (UYTIsAsk(v)) return YES;
         }
+        NSString *pref = UYTPrefForValue(v);
+        if (pref && UYTHideEnabled(pref)) {
+            if (UYTReplaceAskWithSaveEnabled() && [pref isEqualToString:kHideSaveToPlaylistButton]) return NO;
+            return YES;
+        }
+    }
+    return NO;
+}
+
+static void UYTHideButtonsInActionBarIfNeeded(id collectionView) {
+    @try {
+        if (!collectionView || !UYTHasAnyHideRule()) return;
+        if (![collectionView respondsToSelector:@selector(accessibilityIdentifier)]) return;
+        NSString *accId = nil;
+        @try { accId = [collectionView accessibilityIdentifier]; } @catch (__unused NSException *e) { accId = nil; }
         if (![accId isKindOfClass:[NSString class]] || ![accId isEqualToString:@"id.video.scrollable_action_bar"]) return;
 
-        NSArray *cells = nil;
-        if ([collectionView respondsToSelector:@selector(visibleCells)]) {
-            @try { cells = [[collectionView visibleCells] copy]; } @catch (__unused NSException *e) { cells = nil; }
-        }
-        if (cells.count == 0 && [collectionView respondsToSelector:@selector(subviews)]) {
-            @try { cells = [[collectionView subviews] copy]; } @catch (__unused NSException *e) { cells = nil; }
-        }
-        if (cells.count == 0) return;
+        NSArray *visibleNodes = nil;
+        @try { if ([collectionView respondsToSelector:@selector(visibleNodes)]) visibleNodes = [collectionView visibleNodes]; } @catch (__unused NSException *e) { visibleNodes = nil; }
+        if (![visibleNodes isKindOfClass:[NSArray class]] || visibleNodes.count == 0) return;
 
         BOOL changed = NO;
-        for (id cell in cells) {
+        for (id node in visibleNodes) {
             @try {
-                if ([cell isKindOfClass:[UIView class]]) {
-                    inspectAndHideIfMatch(cell);
-                    traverseAndHideViews((UIView *)cell);
+                id nodeView = nil;
+                @try { if ([node respondsToSelector:@selector(view)]) nodeView = [node performSelector:@selector(view)]; } @catch (__unused NSException *e) { nodeView = nil; }
+
+                BOOL hide = UYTNodeOrViewMatchesHiddenPref(node, nodeView);
+                if (hide) {
+                    if (nodeView) UYTSafeSetViewHidden(nodeView, YES);
+                    UYTSafeSetViewHidden(node, YES);
                     changed = YES;
                     continue;
                 }
-                // ASCellNode path
-                if ([cell respondsToSelector:@selector(view)]) {
-                    id view = nil;
-                    @try { view = [cell performSelector:@selector(view)]; } @catch (__unused NSException *e) { view = nil; }
-                    if ([view isKindOfClass:[UIView class]]) {
-                        inspectAndHideIfMatch(view);
-                        traverseAndHideViews((UIView *)view);
-                        changed = YES;
-                    }
+
+                // Only scan subviews for nodes that are relevant (keeps cost bounded).
+                if (nodeView && [nodeView isKindOfClass:[UIView class]]) {
+                    UYTTraverseAndHideViews((UIView *)nodeView);
                 }
             } @catch (NSException *ex) {
                 UYTDebugErr(@"HidePlayerButtons cell scan exception: %@", ex);
             }
         }
 
-        // Re-layout once after hiding to reduce visible gaps where the collection layout honors hidden/size changes.
         if (changed) {
-            if ([collectionView respondsToSelector:@selector(setNeedsLayout)]) {
-                @try { [(UIView *)collectionView setNeedsLayout]; } @catch (__unused NSException *e) {}
-            }
-            if ([collectionView respondsToSelector:@selector(layoutIfNeeded)]) {
-                @try { [(UIView *)collectionView layoutIfNeeded]; } @catch (__unused NSException *e) {}
-            }
-            if ([collectionView respondsToSelector:@selector(collectionViewLayout)]) {
-                @try {
+            @try {
+                if ([collectionView respondsToSelector:@selector(setNeedsLayout)]) [(UIView *)collectionView setNeedsLayout];
+                if ([collectionView respondsToSelector:@selector(layoutIfNeeded)]) [(UIView *)collectionView layoutIfNeeded];
+                if ([collectionView respondsToSelector:@selector(collectionViewLayout)]) {
                     id layout = [(UICollectionView *)collectionView collectionViewLayout];
                     if ([layout respondsToSelector:@selector(invalidateLayout)]) [layout invalidateLayout];
-                } @catch (__unused NSException *e) {}
-            }
+                }
+            } @catch (__unused NSException *e) {}
         }
     } @catch (NSException *exception) {
         UYTDebugErr(@"HidePlayerButtons hideButtonsInActionBarIfNeeded exception: %@", exception);
@@ -329,28 +256,21 @@ static void hideButtonsInActionBarIfNeeded(id collectionView) {
 }
 
 static void UYTScheduleHideButtonsForCollectionView(id collectionView) {
-    if (!collectionView || HideEnabledPrefs().count == 0) return;
+    if (!collectionView || !UYTHasAnyHideRule()) return;
     static void *kUYTPlayerButtonsHideScheduled = &kUYTPlayerButtonsHideScheduled;
     @try {
         if (objc_getAssociatedObject(collectionView, kUYTPlayerButtonsHideScheduled)) return;
         objc_setAssociatedObject(collectionView, kUYTPlayerButtonsHideScheduled, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-    } @catch (__unused NSException *e) {
-        // If association fails, still attempt a direct async scan.
-    }
+    } @catch (__unused NSException *e) {}
 
     __weak id weakCollectionView = collectionView;
     dispatch_async(dispatch_get_main_queue(), ^{
         id strongCollectionView = weakCollectionView;
         @try {
-            if (strongCollectionView) {
-                objc_setAssociatedObject(strongCollectionView, kUYTPlayerButtonsHideScheduled, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-            }
+            if (strongCollectionView) objc_setAssociatedObject(strongCollectionView, kUYTPlayerButtonsHideScheduled, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
         } @catch (__unused NSException *e) {}
-        @try {
-            hideButtonsInActionBarIfNeeded(strongCollectionView);
-        } @catch (NSException *e) {
-            UYTDebugErr(@"HidePlayerButtons scheduled hide exception: %@", e);
-        }
+        @try { UYTHideButtonsInActionBarIfNeeded(strongCollectionView); }
+        @catch (NSException *e) { UYTDebugErr(@"HidePlayerButtons scheduled hide exception: %@", e); }
     });
 }
 
@@ -367,36 +287,37 @@ static void UYTScheduleHideButtonsForCollectionView(id collectionView) {
 - (CGSize)calculatedSizeForNodeAtIndexPath:(NSIndexPath *)indexPath {
     CGSize size = %orig;
     @try {
+        if (!UYTHasAnyHideRule()) return size;
         NSString *accId = nil;
-        if ([self respondsToSelector:@selector(accessibilityIdentifier)]) {
-            @try { accId = [self accessibilityIdentifier]; } @catch (__unused NSException *e) { accId = nil; }
-        }
-        if ([accId isKindOfClass:[NSString class]] && [accId isEqualToString:@"id.video.scrollable_action_bar"] && HideEnabledPrefs().count > 0) {
-            id node = nil;
-            @try {
-                SEL sel = NSSelectorFromString(@"nodeForItemAtIndexPath:");
-                if ([self respondsToSelector:sel]) {
+        @try { if ([self respondsToSelector:@selector(accessibilityIdentifier)]) accId = [self accessibilityIdentifier]; } @catch (__unused NSException *e) {}
+        if (![accId isKindOfClass:[NSString class]] || ![accId isEqualToString:@"id.video.scrollable_action_bar"]) return size;
+
+        id node = nil;
+        @try {
+            SEL sel = NSSelectorFromString(@"nodeForItemAtIndexPath:");
+            if ([self respondsToSelector:sel]) {
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Warc-performSelector-leaks"
-                    node = [self performSelector:sel withObject:indexPath];
+                node = [self performSelector:sel withObject:indexPath];
 #pragma clang diagnostic pop
-                }
-            } @catch (__unused NSException *e) { node = nil; }
-            if (node) {
-                NSString *nodeAccId = nil;
-                NSString *nodeAccLabel = nil;
-                @try { if ([node respondsToSelector:@selector(accessibilityIdentifier)]) nodeAccId = [node accessibilityIdentifier]; } @catch (__unused NSException *e) {}
-                @try { if ([node respondsToSelector:@selector(accessibilityLabel)]) nodeAccLabel = [node accessibilityLabel]; } @catch (__unused NSException *e) {}
-                NSString *vals[2] = { nodeAccId, nodeAccLabel };
-                for (int i = 0; i < 2; i++) {
-                    NSString *v = vals[i];
-                    if (!v.length) continue;
-                    if (UYTReplaceAskWithSaveEnabled() && UYTLooksLikeSaveButton(v)) return size;
-                    if (UYTReplaceAskWithSaveEnabled() && UYTLooksLikeAskButton(v)) return CGSizeZero;
-                    NSString *pref = prefForMatchedValue(v);
-                    if (pref && shouldHideForPref(pref)) return CGSizeZero;
-                }
             }
+        } @catch (__unused NSException *e) { node = nil; }
+        if (!node) return size;
+
+        NSString *nodeAccId = nil;
+        NSString *nodeAccLabel = nil;
+        @try { if ([node respondsToSelector:@selector(accessibilityIdentifier)]) nodeAccId = [node accessibilityIdentifier]; } @catch (__unused NSException *e) {}
+        @try { if ([node respondsToSelector:@selector(accessibilityLabel)]) nodeAccLabel = [node accessibilityLabel]; } @catch (__unused NSException *e) {}
+        NSString *vals[2] = { nodeAccId, nodeAccLabel };
+        for (int i = 0; i < 2; i++) {
+            NSString *v = vals[i];
+            if (!v.length) continue;
+            if (UYTReplaceAskWithSaveEnabled()) {
+                if (UYTIsSave(v)) return size;
+                if (UYTIsAsk(v)) return CGSizeZero;
+            }
+            NSString *pref = UYTPrefForValue(v);
+            if (pref && UYTHideEnabled(pref)) return CGSizeZero;
         }
     } @catch (__unused NSException *e) {}
     return size;
@@ -407,7 +328,15 @@ static void UYTScheduleHideButtonsForCollectionView(id collectionView) {
 
 %ctor {
     @try {
-        %init(gHidePlayerButtons);
+        NSUserDefaults *defs = [NSUserDefaults standardUserDefaults];
+        BOOL hasAny = [defs boolForKey:kHideShareButton] || [defs boolForKey:kHideDownloadButton] || [defs boolForKey:kHideRemixButton] ||
+            [defs boolForKey:kHideClipButton] || [defs boolForKey:kHideThanksButton] || [defs boolForKey:kHideSaveToPlaylistButton] ||
+            [defs boolForKey:kHideReportButton] || [defs boolForKey:kHideConnectButton] || [defs boolForKey:kHideAskButton] ||
+            [defs boolForKey:kHideLikeButton] || [defs boolForKey:kHideDislikeButton] || [defs boolForKey:kHideHypeButton] ||
+            [defs boolForKey:kHideCommentSection] || [defs boolForKey:kReplaceAskWithSaveButton];
+        if (hasAny) {
+            %init(gHidePlayerButtons);
+        }
     } @catch (NSException *e) {
         UYTDebugErr(@"HidePlayerButtons ctor exception: %@", e);
     }
