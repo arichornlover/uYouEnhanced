@@ -2,8 +2,8 @@
 # Fetch the FFmpegKitNext wrapper sources needed to understand/extend the
 # uYou download pipeline, into Sources/MediaKit/FFmpegKitWrapper/.
 #
-# These are REFERENCE copies — they are NOT compiled into the tweak (the
-# Makefile wildcard only picks Sources/MediaKit/*.m at the top level).
+# These are REFERENCE copies — they are NOT compiled into the tweak. The root
+# Makefile recursively discovers source files but explicitly excludes this folder.
 # Compiling them standalone requires FFmpeg's C libraries; use the embedded
 # ffmpegkit.framework binary instead.
 #

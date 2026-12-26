@@ -133,6 +133,10 @@
 "HIDE_SHARE_BUTTON_DESC" = "Video oynatıcının altındaki Paylaş düğmesini gizler.";
 "HIDE_REMIX_BUTTON" = "Remix düğmesini gizle";
 "HIDE_REMIX_BUTTON_DESC" = "Hides the Remix Button under the video player.";
+"HIDE_LIKE_BUTTON" = "Hide the Like Button under player";
+"HIDE_LIKE_BUTTON_DESC" = "Hides the Like Button under the video player.";
+"HIDE_DISLIKE_BUTTON" = "Hide the Dislike Button under player";
+"HIDE_DISLIKE_BUTTON_DESC" = "Hides the Dislike Button under the video player.";
 "HIDE_THANKS_BUTTON" = "Oynatıcının Altındaki Teşekkür Düğmesini Gizle";
 "HIDE_THANKS_BUTTON_DESC" = "Video oynatıcının altındaki Teşekkür düğmesini gizler.";
 "HIDE_DOWNLOAD_BUTTON" = "İndirme düğmesini gizle";
@@ -141,6 +145,12 @@
 "HIDE_CLIP_BUTTON_DESC" = "Hides the Clip Button under the video player.";
 "HIDE_SAVE_BUTTON" = "Oynatıcının Altındaki Kaydet Düğmesini Gizle";
 "HIDE_SAVE_BUTTON_DESC" = "Video oynatıcının altındaki Kaydet düğmesini gizler.";
+"HIDE_ASK_BUTTON" = "Hide the Ask Button under player";
+"HIDE_ASK_BUTTON_DESC" = "Hides the Ask Button under the video player.";
+"REPLACE_ASK_WITH_SAVE_BUTTON" = "Replace Ask with Save (iPhone only)";
+"REPLACE_ASK_WITH_SAVE_BUTTON_DESC" = "On iPhone, replaces the Ask Button with the Save Button in the action bar. This option is not shown on iPad.";
+"HIDE_HYPE_BUTTON" = "Hide the Hype Button under player";
+"HIDE_HYPE_BUTTON_DESC" = "Hides the Hype Button under the video player.";
 "HIDE_REPORT_BUTTON" = "Oynatıcının Altındaki Bildir Düğmesini Gizle";
 "HIDE_REPORT_BUTTON_DESC" = "Video oynatıcının altındaki Bildir düğmesini gizler.";
 
@@ -212,6 +222,8 @@
 "SETTINGS_OTHER_CONTROLS" = "Diğer kontroller";
 "HIDE_MESSAGES_BUTTON" = "Hide Messages button";
 "HIDE_MESSAGES_BUTTON_DESC" = "Hides the Messages (DMs/connections) button in the top navigation bar.";
+"STICK_NAVIGATION_BAR" = "Gezinti Çubuğunu Sabitle";
+"STICK_NAVIGATION_BAR_DESC" = "Uygulama içinde gezinirken gezinti çubuğunu sabitler.";
 "AUTO_HIDE_HOME_INDICATOR" = "Ana Ekran Göstergesini Otomatik Gizle";
 "AUTO_HIDE_HOME_INDICATOR_DESC" = "Uygulama ile etkileşim olmadığında iOS Ana Ekran Göstergesini otomatik olarak gizler.";
 "DISABLE_HINTS" = "İpuçlarını devre dışı bırak";
@@ -245,7 +257,7 @@
 "ENABLE_YT_STARTUP_ANIMATION" = "YouTube başlangıç animasyonunu etkinleştir";
 "ENABLE_YT_STARTUP_ANIMATION_DESC" = "";
 "IPHONE_LAYOUT" = "iPhone düzenini zorla";
-"IPHONE_LAYOUT_DESC" = "";
+"IPHONE_LAYOUT_DESC" = "Forces iPhone-style layout on iPad. App restart is required. If the app fails to boot, force-quit and relaunch once to auto-recover.";
 "SETTINGS_LOGO" = "YouTube logosu";
 "HIDE_YOUTUBE_LOGO" = "YouTube Logosunu Gizle";
 "HIDE_YOUTUBE_LOGO_DESC" = "YouTube Logosunu YouTube uygulamasında gizlemek için bu seçeneği açın.";
@@ -261,7 +273,7 @@
 "SETTINGS_YOUTUBE" = "YouTube ayarları";
 "SETTINGS_YOUTUBE_DESC" = "Gizlenecek bölümleri seçin";
 "APP_SETTINGS_OVERLAY_OPTIONS" = "Uygulama Ayarları Katman Seçenekleri";
-"HIDE_ACCOUNT_SECTION" = "`Hesap` Bölümünü Gizle";
+"HIDE_SWITCH_MANAGE_ACCOUNT_SECTION" = "`Hesap` Bölümünü Gizle";
 "HIDE_AUTOPLAY_SECTION" = "`Otomatik Oynatma` Bölümünü Gizle";
 "HIDE_TRY_NEW_FEATURES_SECTION" = "`Yeni Özellikleri Deneyin` Bölümünü Gizle";
 "HIDE_VIDEO_QUALITY_PREFERENCES_SECTION" = "`Video Kalitesi Tercihleri` Bölümünü Gizle";
@@ -315,3 +327,21 @@
 "ADD_TITLE" = "Başlığınızı buraya ekleyin...";
 "SUPPORT_THE_DEVELOPERS" = "Geliştiricileri Destekleyin";
 "SUPPORT_THE_DEVELOPERS_DESC" = "MiRO92, PoomSmart, level3tjg, BandarHL, julioverne & Galactic-dev";
+"HIDE_GENERAL_SECTION" = "Hide `General` Section";
+"HIDE_FAMILY_CENTER_SECTION" = "Hide `Family Center` Section";
+"HIDE_TIME_MANAGEMENT_SECTION" = "Hide `Time management` Section";
+"HIDE_PURCHASES_MEMBERSHIPS_SECTION" = "Hide `Purchases and memberships` Section";
+"HIDE_LANGUAGES_SECTION" = "Hide `Languages` Section";
+"HIDE_BADGES_SECTION" = "Hide `Badges` Section";
+"HIDE_LIKENESS_DETECTION_SECTION" = "Hide `Likeness detection` Section";
+"HIDE_CONNECTED_APPS_SECTION" = "Hide `Connected apps` Section";
+"HIDE_PLAYBACK_SECTION" = "Hide `Playback` Section";
+"HIDE_UPLOADS_SECTION" = "Hide `Uploads` Section";
+"HIDE_WATCH_ON_TV_SECTION" = "Hide `Watch on TV` Section";
+"HIDE_HELP_SECTION" = "Hide `Help` Section";
+"HIDE_SEND_FEEDBACK_SECTION" = "Hide `Send feedback` Section";
+"HIDE_TERMS_OF_SERVICE_SECTION" = "Hide `YouTube Terms of Service` Section";
+"HIDE_ABOUT_SECTION" = "Hide `About` Section";
+"ACCOUNT" = "Account";
+"VIDEO_AND_AUDIO_PREFERENCES" = "Video and audio preferences";
+"HELP_AND_POLICIES" = "Help and policies";

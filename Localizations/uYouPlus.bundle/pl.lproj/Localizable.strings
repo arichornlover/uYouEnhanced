@@ -133,6 +133,10 @@
 "HIDE_SHARE_BUTTON_DESC" = "";
 "HIDE_REMIX_BUTTON" = "Ukryj przycisk Remix";
 "HIDE_REMIX_BUTTON_DESC" = "Hides the Remix Button under the video player.";
+"HIDE_LIKE_BUTTON" = "Hide the Like Button under player";
+"HIDE_LIKE_BUTTON_DESC" = "Hides the Like Button under the video player.";
+"HIDE_DISLIKE_BUTTON" = "Hide the Dislike Button under player";
+"HIDE_DISLIKE_BUTTON_DESC" = "Hides the Dislike Button under the video player.";
 "HIDE_THANKS_BUTTON" = "Ukryj przycisk dzięki pod odtwarzaczem";
 "HIDE_THANKS_BUTTON_DESC" = "";
 "HIDE_DOWNLOAD_BUTTON" = "Ukryj przycisk Pobierania";
@@ -141,6 +145,12 @@
 "HIDE_CLIP_BUTTON_DESC" = "Hides the Clip Button under the video player.";
 "HIDE_SAVE_BUTTON" = "Ukryj przycisk zapisz pod odtwarzaczem";
 "HIDE_SAVE_BUTTON_DESC" = "";
+"HIDE_ASK_BUTTON" = "Hide the Ask Button under player";
+"HIDE_ASK_BUTTON_DESC" = "Hides the Ask Button under the video player.";
+"REPLACE_ASK_WITH_SAVE_BUTTON" = "Replace Ask with Save (iPhone only)";
+"REPLACE_ASK_WITH_SAVE_BUTTON_DESC" = "On iPhone, replaces the Ask Button with the Save Button in the action bar. This option is not shown on iPad.";
+"HIDE_HYPE_BUTTON" = "Hide the Hype Button under player";
+"HIDE_HYPE_BUTTON_DESC" = "Hides the Hype Button under the video player.";
 "HIDE_REPORT_BUTTON" = "Ukryj przycisk zgłoś pod odtwarzaczem";
 "HIDE_REPORT_BUTTON_DESC" = "";
 
@@ -212,6 +222,8 @@
 "SETTINGS_OTHER_CONTROLS" = "Inne elementy sterujące";
 "HIDE_MESSAGES_BUTTON" = "Hide Messages button";
 "HIDE_MESSAGES_BUTTON_DESC" = "Hides the Messages (DMs/connections) button in the top navigation bar.";
+"STICK_NAVIGATION_BAR" = "Przypnij menu";
+"STICK_NAVIGATION_BAR_DESC" = "Doczepia pasek nawigacyjny zawsze na górze aplikacji, nawet gdy przewijasz polecane.";
 "AUTO_HIDE_HOME_INDICATOR" = "Automatyczne ukrywanie przycisku strony głównej";
 "AUTO_HIDE_HOME_INDICATOR_DESC" = "";
 "DISABLE_HINTS" = "Wyłącz wskazówki";
@@ -245,7 +257,7 @@
 "ENABLE_YT_STARTUP_ANIMATION" = "Włącz animację YouTube podczas uruchamiania aplikacji";
 "ENABLE_YT_STARTUP_ANIMATION_DESC" = "";
 "IPHONE_LAYOUT" = "Wymuś wygląd iPhone";
-"IPHONE_LAYOUT_DESC" = "";
+"IPHONE_LAYOUT_DESC" = "Forces iPhone-style layout on iPad. App restart is required. If the app fails to boot, force-quit and relaunch once to auto-recover.";
 "SETTINGS_LOGO" = "Logo YouTube";
 "HIDE_YOUTUBE_LOGO" = "Ukryj logo YouTube";
 "HIDE_YOUTUBE_LOGO_DESC" = "Ukrywa logo YouTube w aplikacji";
@@ -261,7 +273,7 @@
 "SETTINGS_YOUTUBE" = "Ustawienia YouTube";
 "SETTINGS_YOUTUBE_DESC" = "Wybierz sekcje do ukrycia";
 "APP_SETTINGS_OVERLAY_OPTIONS" = "Opcje ustawień wyglądu aplikacji";
-"HIDE_ACCOUNT_SECTION" = "Ukryj sekcje `Konto`";
+"HIDE_SWITCH_MANAGE_ACCOUNT_SECTION" = "Ukryj sekcje `Konto`";
 "HIDE_AUTOPLAY_SECTION" = "Ukryj sekcję `Autoodtwarzanie`";
 "HIDE_TRY_NEW_FEATURES_SECTION" = "Ukryj sekcję `Wypróbuj nowe funkcje`";
 "HIDE_VIDEO_QUALITY_PREFERENCES_SECTION" = "Ukryj sekcję `Ustawienia jakości video`";
@@ -315,3 +327,21 @@
 "ADD_TITLE" = "Dodaj tytuł...";
 "SUPPORT_THE_DEVELOPERS" = "Wspomó twórców";
 "SUPPORT_THE_DEVELOPERS_DESC" = "MiRO92, PoomSmart, level3tjg, BandarHL, julioverne & Galactic-dev";
+"HIDE_GENERAL_SECTION" = "Hide `General` Section";
+"HIDE_FAMILY_CENTER_SECTION" = "Hide `Family Center` Section";
+"HIDE_TIME_MANAGEMENT_SECTION" = "Hide `Time management` Section";
+"HIDE_PURCHASES_MEMBERSHIPS_SECTION" = "Hide `Purchases and memberships` Section";
+"HIDE_LANGUAGES_SECTION" = "Hide `Languages` Section";
+"HIDE_BADGES_SECTION" = "Hide `Badges` Section";
+"HIDE_LIKENESS_DETECTION_SECTION" = "Hide `Likeness detection` Section";
+"HIDE_CONNECTED_APPS_SECTION" = "Hide `Connected apps` Section";
+"HIDE_PLAYBACK_SECTION" = "Hide `Playback` Section";
+"HIDE_UPLOADS_SECTION" = "Hide `Uploads` Section";
+"HIDE_WATCH_ON_TV_SECTION" = "Hide `Watch on TV` Section";
+"HIDE_HELP_SECTION" = "Hide `Help` Section";
+"HIDE_SEND_FEEDBACK_SECTION" = "Hide `Send feedback` Section";
+"HIDE_TERMS_OF_SERVICE_SECTION" = "Hide `YouTube Terms of Service` Section";
+"HIDE_ABOUT_SECTION" = "Hide `About` Section";
+"ACCOUNT" = "Account";
+"VIDEO_AND_AUDIO_PREFERENCES" = "Video and audio preferences";
+"HELP_AND_POLICIES" = "Help and policies";

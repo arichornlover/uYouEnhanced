@@ -12,7 +12,7 @@ DISPLAY_NAME ?= YouTube
 BUNDLE_ID ?= com.google.ios.youtube
 
 ifndef YOUTUBE_VERSION
-YOUTUBE_VERSION = 21.49.5
+YOUTUBE_VERSION = 21.50.4
 endif
 # UYOU_BASE_VERSION is the upstream deb we download; UYOU_VERSION is the
 # unofficial release label written into the package and rebranded binary.
@@ -53,10 +53,16 @@ tweak_folder = Tweaks/$(or $($(1)_FOLDER),$(1))
 tweak_dylib = $(THEOS_OBJ_DIR)/$(or $($(1)_DYLIB),$(1)).dylib
 tweak_bundle = Bundles/$(or $($(1)_BUNDLE),$(1)).bundle
 
-$(TWEAK_NAME)_FILES := $(wildcard Sources/*.xm) $(wildcard Sources/*.x) $(wildcard Sources/*.m)
+# Discover source files recursively so domain folders don't need Makefile edits.
+# FFmpegKitWrapper contains reference-only vendor sources and must not be compiled.
+SOURCE_FILES := $(sort $(shell find Sources -type f | grep -E '\.(xm|x|m)$$' | grep -v '^Sources/MediaKit/FFmpegKitWrapper/'))
+SOURCE_INCLUDE_DIRS := $(sort $(shell find Sources -type d))
+
+$(TWEAK_NAME)_FILES := $(SOURCE_FILES)
 $(TWEAK_NAME)_FRAMEWORKS = UIKit Foundation AVFoundation AVKit Photos Accelerate CoreMotion GameController VideoToolbox Security MediaPlayer JavaScriptCore
 $(TWEAK_NAME)_LIBRARIES = bz2 c++ iconv z sqlite3
 $(TWEAK_NAME)_CFLAGS = -fobjc-arc -Wno-deprecated-declarations -Wno-unused-but-set-variable -Wno-nullability-completeness -DTWEAK_VERSION=\"$(PACKAGE_VERSION)\"
+$(TWEAK_NAME)_CFLAGS += $(foreach dir,$(SOURCE_INCLUDE_DIRS),-I$(THEOS_PROJECT_DIR)/$(dir))
 
 ifneq ($(filter iSponsorBlock,$(INCLUDED)),)
 $(TWEAK_NAME)_CFLAGS += -DSPONSORBLOCK_ENABLED=1
@@ -97,6 +103,9 @@ UYOU_PATH = Tweaks/uYou
 UYOU_DEB = $(UYOU_PATH)/com.miro.uyou_$(UYOU_BASE_VERSION)_iphoneos-arm.deb
 UYOU_DYLIB = $(UYOU_PATH)/Library/MobileSubstrate/DynamicLibraries/uYou.dylib
 UYOU_BUNDLE = $(UYOU_PATH)/Library/Application\ Support/uYouBundle.bundle
+# uYou still requests this resource name for its Social Media icon.
+UYOU_SOCIAL_ICON = Assets/uYouMenu/twitter.png
+UYOU_SOCIAL_AVATARS = Assets/uYouMenu/miro92.jpg Assets/uYouMenu/ouni.jpg
 
 include $(THEOS)/makefiles/common.mk
 
@@ -131,6 +140,8 @@ before-all::
 			$(PRINT_FORMAT_ERROR) "Failed to extract uYou"; exit 1; \
 		fi; \
 	fi; \
+	cp $(UYOU_SOCIAL_ICON) $(UYOU_BUNDLE)/twitter.png; \
+	cp $(UYOU_SOCIAL_AVATARS) $(UYOU_BUNDLE)/; \
 	perl -pi -e 's/3\.0\.4/$(UYOU_VERSION)/g' $(UYOU_DYLIB); \
 	$(PRINT_FORMAT_BLUE) "uYou rebranded to $(UYOU_VERSION) (Unofficial Build)";
 
