@@ -214,7 +214,15 @@ static void UYTHideButtonsInActionBarIfNeeded(id collectionView) {
         if (![accId isKindOfClass:[NSString class]] || ![accId isEqualToString:@"id.video.scrollable_action_bar"]) return;
 
         NSArray *visibleNodes = nil;
-        @try { if ([collectionView respondsToSelector:@selector(visibleNodes)]) visibleNodes = [collectionView visibleNodes]; } @catch (__unused NSException *e) { visibleNodes = nil; }
+        SEL visibleNodesSel = NSSelectorFromString(@"visibleNodes");
+        @try {
+            if ([collectionView respondsToSelector:visibleNodesSel]) {
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Warc-performSelector-leaks"
+                visibleNodes = [collectionView performSelector:visibleNodesSel];
+#pragma clang diagnostic pop
+            }
+        } @catch (__unused NSException *e) { visibleNodes = nil; }
         if (![visibleNodes isKindOfClass:[NSArray class]] || visibleNodes.count == 0) return;
 
         BOOL changed = NO;
