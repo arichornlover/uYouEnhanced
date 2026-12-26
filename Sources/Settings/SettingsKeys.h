@@ -56,11 +56,23 @@ static NSArray * const UYETweakSettingKeys = @[
 ];
 
 static NSArray * const uYouTweakSettingKeys = @[
+    // uYou core/menu keys (best-effort coverage for Copy/Paste Settings)
+    @"showedWelcomeVC",
     @"hideShortsTab", @"hideCreateTab", @"hideCastButton",
     @"relatedVideosAtTheEndOfYTVideos",
     @"removeYouTubeAds", @"backgroundPlayback", @"disableAgeRestriction",
     @"iPadLayout", @"noSuggestedVideoAtEnd", @"shortsProgressBar",
     @"hideShortsCells", @"removeShortsCell", @"startupPage",
+    @"RYouTube", @"RYouTubeAds", @"RYouTubeTrackers",
+    @"RYTVideoAds", @"RYTInlineAds", @"RYTFeedAds",
+    @"RYTShortsAds", @"RYTMustBeWatchedAds", @"RYTAllowShortsAds",
+    @"allowAudioAndVideoMixing", @"autoSkipAds", @"blockAllAds",
+    @"speedControls", @"disableCasting", @"allowHDOnCellularData",
+    @"disableHints", @"alwaysShowRemainingTime",
+    @"hideHoverCards", @"hideEndScreenCards", @"disableYouTubeKidsPopup",
+    @"YTMiniPlayerEnabled", @"hideiSponsorBlockButton", @"disableAutoPlay",
+    @"fullscreenToTheLeft", @"fullscreenToTheRight",
+    @"hideReels", @"PIPEnabled", @"OAHPIPEnabled",
 ];
 
 static NSArray * const YouPiPTweakSettingKeys = @[
