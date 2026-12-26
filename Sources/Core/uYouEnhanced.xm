@@ -1549,6 +1549,7 @@ static void UYTLaunchShortsDownload(UIView *sourceView) {
 // Activate FLEX
 static NSString * const kUYTBootPendingKey = @"uyt_bootPending";
 static NSString * const kUYTBootFailCountKey = @"uyt_bootFailCount";
+static NSString * const kUYTForceIPhoneLayoutBootPending = @"uyt_forceIPhoneLayout_bootPending";
 
 static void UYTResetTweakPreferencesForSafety(void) {
     @try {
@@ -3505,7 +3506,6 @@ static const void *UYTDownloadDialogHandledKey = &UYTDownloadDialogHandledKey;
 // NOTE: This spoofs layout idiom only; it cannot reproduce Apple's system-level
 // "iPhone compatibility mode" (smaller screen/canvas). It is iPad-only.
 static BOOL UYTRealDeviceIsPad = NO;
-static NSString *const kUYTForceIPhoneLayoutBootPending = @"uyt_forceIPhoneLayout_bootPending";
 
 static inline BOOL UYTForceIPhoneLayoutEnabled(void) {
     return UYTRealDeviceIsPad && IS_ENABLED(kiPhoneLayout);
