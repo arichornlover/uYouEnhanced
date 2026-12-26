@@ -1,5 +1,6 @@
 #import "uYouEnhanced.h"
 #import "UYTLog.h"
+#import "../Settings/SettingsKeys.h"
 #import "uYouEnhancedPatches.h"
 #import "uYouCompatibilityPatches.h"
 #import "DownloadPipeline.h"
@@ -1546,9 +1547,71 @@ static void UYTLaunchShortsDownload(UIView *sourceView) {
 
 
 // Activate FLEX
+static NSString * const kUYTBootPendingKey = @"uyt_bootPending";
+static NSString * const kUYTBootFailCountKey = @"uyt_bootFailCount";
+
+static void UYTResetTweakPreferencesForSafety(void) {
+    @try {
+        NSUserDefaults *defs = [NSUserDefaults standardUserDefaults];
+        NSArray *keys = UYTAllSettingKeys();
+        for (NSString *key in keys) {
+            @try { [defs removeObjectForKey:key]; } @catch (__unused NSException *e) {}
+        }
+        // Also clear common runtime flags that can trap startup.
+        NSArray<NSString *> *extra = @[
+            kUYTForceIPhoneLayoutBootPending,
+            @"uyt_lastLaunchCrashed",
+        ];
+        for (NSString *key in extra) {
+            @try { [defs removeObjectForKey:key]; } @catch (__unused NSException *e) {}
+        }
+        [defs removeObjectForKey:kUYTBootPendingKey];
+        [defs removeObjectForKey:kUYTBootFailCountKey];
+        [defs synchronize];
+        UYTDebugWarn(@"[UYE] Boot safety net reset tweak preferences (account/session not touched).");
+    } @catch (NSException *e) {
+        UYTDebugErr(@"[UYE] Boot safety net reset failed: %@", e);
+    }
+}
+
+static void UYTBootGuardMarkLaunchStarted(void) {
+    @try {
+        NSUserDefaults *defs = [NSUserDefaults standardUserDefaults];
+        BOOL pending = [defs boolForKey:kUYTBootPendingKey];
+        NSInteger fails = [defs integerForKey:kUYTBootFailCountKey];
+        if (pending) {
+            fails += 1;
+            [defs setInteger:fails forKey:kUYTBootFailCountKey];
+            UYTDebugWarn(@"[UYE] Previous launch did not complete cleanly (count=%ld).", (long)fails);
+        } else {
+            // Fresh clean state.
+            if (fails > 0) [defs setInteger:0 forKey:kUYTBootFailCountKey];
+        }
+        [defs setBool:YES forKey:kUYTBootPendingKey];
+        [defs synchronize];
+
+        // Two consecutive incomplete launches => reset tweak prefs only (no account sign-out).
+        if (fails >= 2) {
+            UYTResetTweakPreferencesForSafety();
+        }
+    } @catch (NSException *e) {
+        UYTDebugErr(@"[UYE] Boot guard start failed: %@", e);
+    }
+}
+
+static void UYTBootGuardMarkLaunchCompleted(void) {
+    @try {
+        NSUserDefaults *defs = [NSUserDefaults standardUserDefaults];
+        [defs setBool:NO forKey:kUYTBootPendingKey];
+        [defs setInteger:0 forKey:kUYTBootFailCountKey];
+        [defs synchronize];
+    } @catch (__unused NSException *e) {}
+}
+
 %hook YTAppDelegate
 - (BOOL)application:(UIApplication *)application
     didFinishLaunchingWithOptions:(NSDictionary<UIApplicationLaunchOptionsKey, id> *)launchOptions {
+    UYTBootGuardMarkLaunchStarted();
     BOOL didFinishLaunching = %orig;
 
     if (IS_ENABLED(kFlex)) {
@@ -1562,6 +1625,12 @@ static void UYTLaunchShortsDownload(UIView *sourceView) {
 
     if (IS_ENABLED(kDisableResumeToShorts)) {
     }
+
+    // Mark boot as completed shortly after launch returns; if startup loops/crashes before this,
+    // the next launch will trip the safety net and reset tweak prefs (not account data).
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(12 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        UYTBootGuardMarkLaunchCompleted();
+    });
 
     return didFinishLaunching;
 }

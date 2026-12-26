@@ -6,10 +6,6 @@
 #import "UYTLog.h"
 #import <objc/message.h>
 
-@interface YTSettingsSectionItemManager (UYTGeneralFallback)
-- (void)updateTweakSectionWithEntry:(id)entry;
-@end
-
 static inline BOOL UYTSectionHidden(NSString *key) {
     @try {
         return IS_ENABLED(key);
@@ -27,7 +23,7 @@ static inline BOOL UYTSectionHidden(NSString *key) {
         if (UYTSectionHidden(kHideGeneralSection)) {
             UYTDebugInfo(@"[UYE] Hiding settings section: updateGeneralSectionWithEntry:");
             // When General is hidden, fall back to uYouEnhanced as the default section.
-            if ([self respondsToSelector:@selector(updateTweakSectionWithEntry:)]) {
+            if ([(id)self respondsToSelector:@selector(updateTweakSectionWithEntry:)]) {
                 @try { ((void (*)(id, SEL, id))objc_msgSend)(self, @selector(updateTweakSectionWithEntry:), entry); }
                 @catch (__unused NSException *e) {}
             }
@@ -40,7 +36,7 @@ static inline BOOL UYTSectionHidden(NSString *key) {
     @try {
         if (UYTSectionHidden(kHideGeneralSection)) {
             UYTDebugInfo(@"[UYE] Hiding settings section: updateMainSectionWithEntry:");
-            if ([self respondsToSelector:@selector(updateTweakSectionWithEntry:)]) {
+            if ([(id)self respondsToSelector:@selector(updateTweakSectionWithEntry:)]) {
                 @try { ((void (*)(id, SEL, id))objc_msgSend)(self, @selector(updateTweakSectionWithEntry:), entry); }
                 @catch (__unused NSException *e) {}
             }
