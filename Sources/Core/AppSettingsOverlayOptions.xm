@@ -6,6 +6,10 @@
 #import "UYTLog.h"
 #import <objc/message.h>
 
+@interface YTSettingsSectionItemManager (UYTGeneralFallback)
+- (void)updateTweakSectionWithEntry:(id)entry;
+@end
+
 static inline BOOL UYTSectionHidden(NSString *key) {
     @try {
         return IS_ENABLED(key);
