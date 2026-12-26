@@ -257,7 +257,7 @@
 "ENABLE_YT_STARTUP_ANIMATION" = "Enable YouTube startup animation";
 "ENABLE_YT_STARTUP_ANIMATION_DESC" = "";
 "IPHONE_LAYOUT" = "Force iPhone layout";
-"IPHONE_LAYOUT_DESC" = "";
+"IPHONE_LAYOUT_DESC" = "Forces iPhone-style layout on iPad. App restart is required. If the app fails to boot, force-quit and relaunch once to auto-recover.";
 "SETTINGS_LOGO" = "YouTube-logó";
 "HIDE_YOUTUBE_LOGO" = "Hide YouTube Logo";
 "HIDE_YOUTUBE_LOGO_DESC" = "Toggle this to hide the YouTube Logo in the YouTube App.";

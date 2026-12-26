@@ -1151,7 +1151,7 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
     group = [page addGroup:LOC(@"SETTINGS_APP")];
     [group addLink:appIcon];
     SWITCH2(LOC(@"ENABLE_YT_STARTUP_ANIMATION"), LOC(@"ENABLE_YT_STARTUP_ANIMATION_DESC"), kYTStartupAnimation);
-    SWITCH2(LOC(@"IPHONE_LAYOUT"), LOC(@"IPHONE_LAYOUT_DESC"), kiPhoneLayout);
+    SWITCH2(LOC(@"IPHONE_LAYOUT"), LOC(@"RESTART_REQUIRED"), kiPhoneLayout);
 
     group = [page addGroup:LOC(@"SETTINGS_LOGO")];
     SWITCH(LOC(@"HIDE_YOUTUBE_LOGO"), LOC(@"HIDE_YOUTUBE_LOGO_DESC"), kHideYouTubeLogo);
@@ -1211,9 +1211,7 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
     SWITCH2(LOC(@"HIDE_TERMS_OF_SERVICE_SECTION"), LOC(@"RESTART_REQUIRED"), kHideTermsOfServiceSection);
     SWITCH2(LOC(@"HIDE_ABOUT_SECTION"), LOC(@"RESTART_REQUIRED"), kHideAboutSection);
 
-    group = [page addGroup:LOC(@"APP_SETTINGS_OVERLAY_OPTIONS")];
-    SWITCH2(LOC(@"HIDE_AUTOPLAY_SECTION"), LOC(@"RESTART_REQUIRED"), kDisableAutoplaySection);
-    SWITCH2(LOC(@"HIDE_TRY_NEW_FEATURES_SECTION"), LOC(@"RESTART_REQUIRED"), kDisableTryNewFeaturesSection);
+
 
     page = [UYESettingsPage pageWithTitle:LOC(@"SETTINGS_ADVANCED") subtitle:nil icon:YT_SETTINGS];
     [pages addObject:page];

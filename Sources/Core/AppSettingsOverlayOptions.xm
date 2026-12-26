@@ -4,6 +4,7 @@
 // selectors on a given YouTube version do not crash.
 #import "uYouEnhanced.h"
 #import "UYTLog.h"
+#import <objc/message.h>
 
 static inline BOOL UYTSectionHidden(NSString *key) {
     @try {
@@ -18,10 +19,31 @@ static inline BOOL UYTSectionHidden(NSString *key) {
 
 // Account
 - (void)updateGeneralSectionWithEntry:(id)entry {
-    @try { if (UYTSectionHidden(kHideGeneralSection)) { UYTDebugInfo(@"[UYE] Hiding settings section: updateGeneralSectionWithEntry:"); return; } %orig; } @catch (NSException *e) { UYTDebugErr(@"[UYE] updateGeneralSectionWithEntry: %@", e); }
+    @try {
+        if (UYTSectionHidden(kHideGeneralSection)) {
+            UYTDebugInfo(@"[UYE] Hiding settings section: updateGeneralSectionWithEntry:");
+            // When General is hidden, fall back to uYouEnhanced as the default section.
+            if ([self respondsToSelector:@selector(updateTweakSectionWithEntry:)]) {
+                @try { ((void (*)(id, SEL, id))objc_msgSend)(self, @selector(updateTweakSectionWithEntry:), entry); }
+                @catch (__unused NSException *e) {}
+            }
+            return;
+        }
+        %orig;
+    } @catch (NSException *e) { UYTDebugErr(@"[UYE] updateGeneralSectionWithEntry: %@", e); }
 }
 - (void)updateMainSectionWithEntry:(id)entry {
-    @try { if (UYTSectionHidden(kHideGeneralSection)) { UYTDebugInfo(@"[UYE] Hiding settings section: updateMainSectionWithEntry:"); return; } %orig; } @catch (NSException *e) { UYTDebugErr(@"[UYE] updateMainSectionWithEntry: %@", e); }
+    @try {
+        if (UYTSectionHidden(kHideGeneralSection)) {
+            UYTDebugInfo(@"[UYE] Hiding settings section: updateMainSectionWithEntry:");
+            if ([self respondsToSelector:@selector(updateTweakSectionWithEntry:)]) {
+                @try { ((void (*)(id, SEL, id))objc_msgSend)(self, @selector(updateTweakSectionWithEntry:), entry); }
+                @catch (__unused NSException *e) {}
+            }
+            return;
+        }
+        %orig;
+    } @catch (NSException *e) { UYTDebugErr(@"[UYE] updateMainSectionWithEntry: %@", e); }
 }
 - (void)updateAccountSwitcherSectionWithEntry:(id)entry {
     @try { if (UYTSectionHidden(kDisableAccountSection)) { UYTDebugInfo(@"[UYE] Hiding settings section: updateAccountSwitcherSectionWithEntry:"); return; } %orig; } @catch (NSException *e) { UYTDebugErr(@"[UYE] updateAccountSwitcherSectionWithEntry: %@", e); }
@@ -37,6 +59,19 @@ static inline BOOL UYTSectionHidden(NSString *key) {
 }
 - (void)updatePremiumPromosSectionWithEntry:(id)entry {
     @try { if (UYTSectionHidden(kHidePremiumPromos)) { UYTDebugInfo(@"[UYE] Hiding settings section: updatePremiumPromosSectionWithEntry:"); return; } %orig; } @catch (NSException *e) { UYTDebugErr(@"[UYE] updatePremiumPromosSectionWithEntry: %@", e); }
+}
+// YouTube has used multiple names for this section across versions; keep a small set of safe fallbacks.
+- (void)updatePremiumSectionWithEntry:(id)entry {
+    @try { if (UYTSectionHidden(kHidePremiumPromos)) { UYTDebugInfo(@"[UYE] Hiding settings section: updatePremiumSectionWithEntry:"); return; } %orig; } @catch (NSException *e) { UYTDebugErr(@"[UYE] updatePremiumSectionWithEntry: %@", e); }
+}
+- (void)updateGetYouTubePremiumSectionWithEntry:(id)entry {
+    @try { if (UYTSectionHidden(kHidePremiumPromos)) { UYTDebugInfo(@"[UYE] Hiding settings section: updateGetYouTubePremiumSectionWithEntry:"); return; } %orig; } @catch (NSException *e) { UYTDebugErr(@"[UYE] updateGetYouTubePremiumSectionWithEntry: %@", e); }
+}
+- (void)updateYouTubePremiumSectionWithEntry:(id)entry {
+    @try { if (UYTSectionHidden(kHidePremiumPromos)) { UYTDebugInfo(@"[UYE] Hiding settings section: updateYouTubePremiumSectionWithEntry:"); return; } %orig; } @catch (NSException *e) { UYTDebugErr(@"[UYE] updateYouTubePremiumSectionWithEntry: %@", e); }
+}
+- (void)updateYouTubePremiumUpsellSectionWithEntry:(id)entry {
+    @try { if (UYTSectionHidden(kHidePremiumPromos)) { UYTDebugInfo(@"[UYE] Hiding settings section: updateYouTubePremiumUpsellSectionWithEntry:"); return; } %orig; } @catch (NSException *e) { UYTDebugErr(@"[UYE] updateYouTubePremiumUpsellSectionWithEntry: %@", e); }
 }
 - (void)updateSubscriptionProductsSectionWithEntry:(id)entry {
     @try { if (UYTSectionHidden(kHidePurchasesAndMembershipsSection)) { UYTDebugInfo(@"[UYE] Hiding settings section: updateSubscriptionProductsSectionWithEntry:"); return; } %orig; } @catch (NSException *e) { UYTDebugErr(@"[UYE] updateSubscriptionProductsSectionWithEntry: %@", e); }
@@ -55,6 +90,12 @@ static inline BOOL UYTSectionHidden(NSString *key) {
 }
 - (void)updateLikenessSectionWithEntry:(id)entry {
     @try { if (UYTSectionHidden(kHideLikenessDetectionSection)) { UYTDebugInfo(@"[UYE] Hiding settings section: updateLikenessSectionWithEntry:"); return; } %orig; } @catch (NSException *e) { UYTDebugErr(@"[UYE] updateLikenessSectionWithEntry: %@", e); }
+}
+- (void)updateLikenessSettingsSectionWithEntry:(id)entry {
+    @try { if (UYTSectionHidden(kHideLikenessDetectionSection)) { UYTDebugInfo(@"[UYE] Hiding settings section: updateLikenessSettingsSectionWithEntry:"); return; } %orig; } @catch (NSException *e) { UYTDebugErr(@"[UYE] updateLikenessSettingsSectionWithEntry: %@", e); }
+}
+- (void)updateLikenessPreferencesSectionWithEntry:(id)entry {
+    @try { if (UYTSectionHidden(kHideLikenessDetectionSection)) { UYTDebugInfo(@"[UYE] Hiding settings section: updateLikenessPreferencesSectionWithEntry:"); return; } %orig; } @catch (NSException *e) { UYTDebugErr(@"[UYE] updateLikenessPreferencesSectionWithEntry: %@", e); }
 }
 - (void)updatePrivacySectionWithEntry:(id)entry {
     @try { if (UYTSectionHidden(kDisablePrivacySection)) { UYTDebugInfo(@"[UYE] Hiding settings section: updatePrivacySectionWithEntry:"); return; } %orig; } @catch (NSException *e) { UYTDebugErr(@"[UYE] updatePrivacySectionWithEntry: %@", e); }
@@ -76,6 +117,12 @@ static inline BOOL UYTSectionHidden(NSString *key) {
         UYTDebugErr(@"[UYE] accountBadgesSettingsItemWithEntry: %@", e);
         return %orig;
     }
+}
+- (void)updateBadgesSectionWithEntry:(id)entry {
+    @try { if (UYTSectionHidden(kHideBadgesSection)) { UYTDebugInfo(@"[UYE] Hiding settings section: updateBadgesSectionWithEntry:"); return; } %orig; } @catch (NSException *e) { UYTDebugErr(@"[UYE] updateBadgesSectionWithEntry: %@", e); }
+}
+- (void)updateAccountBadgesSectionWithEntry:(id)entry {
+    @try { if (UYTSectionHidden(kHideBadgesSection)) { UYTDebugInfo(@"[UYE] Hiding settings section: updateAccountBadgesSectionWithEntry:"); return; } %orig; } @catch (NSException *e) { UYTDebugErr(@"[UYE] updateAccountBadgesSectionWithEntry: %@", e); }
 }
 
 // Video and audio preferences
@@ -118,44 +165,39 @@ static inline BOOL UYTSectionHidden(NSString *key) {
     @try { if (UYTSectionHidden(kHideAboutSection)) { UYTDebugInfo(@"[UYE] Hiding settings section: updateAboutSectionWithEntry:"); return; } %orig; } @catch (NSException *e) { UYTDebugErr(@"[UYE] updateAboutSectionWithEntry: %@", e); }
 }
 
-// Legacy/other toggles still exposed
-- (void)updateAutoplaySectionWithEntry:(id)entry {
-    @try { if (UYTSectionHidden(kDisableAutoplaySection)) { UYTDebugInfo(@"[UYE] Hiding settings section: updateAutoplaySectionWithEntry:"); return; } %orig; } @catch (NSException *e) { UYTDebugErr(@"[UYE] updateAutoplaySectionWithEntry: %@", e); }
-}
-- (void)updatePremiumEarlyAccessSectionWithEntry:(id)entry {
-    @try { if (UYTSectionHidden(kDisableTryNewFeaturesSection)) { UYTDebugInfo(@"[UYE] Hiding settings section: updatePremiumEarlyAccessSectionWithEntry:"); return; } %orig; } @catch (NSException *e) { UYTDebugErr(@"[UYE] updatePremiumEarlyAccessSectionWithEntry: %@", e); }
-}
 
 %end
 %end
 
 %ctor {
     @try {
-        if (IS_ENABLED(kHideGeneralSection) ||
-            IS_ENABLED(kDisableAccountSection) ||
-            IS_ENABLED(kHideFamilyCenterSection) ||
-            IS_ENABLED(kHideTimeManagementSection) ||
-            IS_ENABLED(kDisableNotificationsSection) ||
-            IS_ENABLED(kHidePremiumPromos) ||
-            IS_ENABLED(kHidePurchasesAndMembershipsSection) ||
-            IS_ENABLED(kHideLanguagesSection) ||
-            IS_ENABLED(kDisableManageAllHistorySection) ||
-            IS_ENABLED(kHideBadgesSection) ||
-            IS_ENABLED(kDisableYourDataInYouTubeSection) ||
-            IS_ENABLED(kHideLikenessDetectionSection) ||
-            IS_ENABLED(kDisablePrivacySection) ||
-            IS_ENABLED(kHideConnectedAppsSection) ||
-            IS_ENABLED(kDisableVideoQualityPreferencesSection) ||
-            IS_ENABLED(kHidePlaybackSection) ||
-            IS_ENABLED(kHideUploadsSection) ||
-            IS_ENABLED(kDisableLiveChatSection) ||
-            IS_ENABLED(kHideWatchOnTVSection) ||
-            IS_ENABLED(kHideHelpSection) ||
-            IS_ENABLED(kHideSendFeedbackSection) ||
-            IS_ENABLED(kHideTermsOfServiceSection) ||
-            IS_ENABLED(kHideAboutSection) ||
-            IS_ENABLED(kDisableAutoplaySection) ||
-            IS_ENABLED(kDisableTryNewFeaturesSection)) {
+        NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+        BOOL any = [defaults boolForKey:kHideGeneralSection] ||
+            [defaults boolForKey:kDisableAccountSection] ||
+            [defaults boolForKey:kHideFamilyCenterSection] ||
+            [defaults boolForKey:kHideTimeManagementSection] ||
+            [defaults boolForKey:kDisableNotificationsSection] ||
+            [defaults boolForKey:kHidePremiumPromos] ||
+            [defaults boolForKey:kHidePurchasesAndMembershipsSection] ||
+            [defaults boolForKey:kHideLanguagesSection] ||
+            [defaults boolForKey:kDisableManageAllHistorySection] ||
+            [defaults boolForKey:kHideBadgesSection] ||
+            [defaults boolForKey:kDisableYourDataInYouTubeSection] ||
+            [defaults boolForKey:kHideLikenessDetectionSection] ||
+            [defaults boolForKey:kDisablePrivacySection] ||
+            [defaults boolForKey:kHideConnectedAppsSection] ||
+            [defaults boolForKey:kDisableVideoQualityPreferencesSection] ||
+            [defaults boolForKey:kHidePlaybackSection] ||
+            [defaults boolForKey:kHideUploadsSection] ||
+            [defaults boolForKey:kDisableLiveChatSection] ||
+            [defaults boolForKey:kHideWatchOnTVSection] ||
+            [defaults boolForKey:kHideHelpSection] ||
+            [defaults boolForKey:kHideSendFeedbackSection] ||
+            [defaults boolForKey:kHideTermsOfServiceSection] ||
+            [defaults boolForKey:kHideAboutSection] ||
+            [defaults boolForKey:kDisableAutoplaySection] ||
+            [defaults boolForKey:kDisableTryNewFeaturesSection];
+        if (any) {
             %init(gAppSettingsOverlayOptions);
             UYTDebugInfo(@"[UYE] App Settings Overlay section hiding enabled");
         }

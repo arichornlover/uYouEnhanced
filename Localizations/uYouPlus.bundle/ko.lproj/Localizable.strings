@@ -257,7 +257,7 @@
 "ENABLE_YT_STARTUP_ANIMATION" = "YouTube 시작 애니메이션을 표시합니다.";
 "ENABLE_YT_STARTUP_ANIMATION_DESC" = "";
 "IPHONE_LAYOUT" = "아이폰 화면배치";
-"IPHONE_LAYOUT_DESC" = "";
+"IPHONE_LAYOUT_DESC" = "Forces iPhone-style layout on iPad. App restart is required. If the app fails to boot, force-quit and relaunch once to auto-recover.";
 "SETTINGS_LOGO" = "YouTube 로고";
 "HIDE_YOUTUBE_LOGO" = "YouTube 로고 숨기기";
 "HIDE_YOUTUBE_LOGO_DESC" = "앱에서 YouTube 로고를 숨깁니다.";

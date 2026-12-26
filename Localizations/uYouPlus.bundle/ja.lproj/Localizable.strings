@@ -257,7 +257,7 @@
 "ENABLE_YT_STARTUP_ANIMATION" = "YouTube 起動時にアニメーションを表示";
 "ENABLE_YT_STARTUP_ANIMATION_DESC" = "";
 "IPHONE_LAYOUT" = "iPhone のレイアウトを強制";
-"IPHONE_LAYOUT_DESC" = "";
+"IPHONE_LAYOUT_DESC" = "Forces iPhone-style layout on iPad. App restart is required. If the app fails to boot, force-quit and relaunch once to auto-recover.";
 "SETTINGS_LOGO" = "YouTube ロゴ";
 "HIDE_YOUTUBE_LOGO" = "YouTube ロゴを非表示";
 "HIDE_YOUTUBE_LOGO_DESC" = "YouTube アプリ内の YouTube ロゴを非表示にします。";
