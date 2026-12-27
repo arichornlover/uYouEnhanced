@@ -275,11 +275,13 @@ static YTMainAppControlsOverlayView *UYTCurrentControlsOverlay(void) {
 
 BOOL UYTStringLooksLikeDownloadSheet(NSString *text) {
     if (![text isKindOfClass:[NSString class]] || !text.length) return NO;
-    return [text containsString:@"add_to.offline"] ||
-           [text containsString:@"offline_upsell"] ||
-           [text containsString:@"offline.selection"] ||
-           [text containsString:@"offline"] ||
-           [text containsString:@"download"];
+    NSString *lower = text.lowercaseString;
+    // Match specific offline/download sheet identifiers only.
+    // Broad tokens like "download"/"offline" can appear in comments or channel UI.
+    return [lower containsString:@"add_to.offline.selection"] ||
+           [lower containsString:@"offline_upsell"] ||
+           [lower containsString:@"offline.selection"] ||
+           [lower containsString:@"offline_selection"];
 }
 
 static BOOL UYTViewIsDownloadUpsell(UIView *view) {
@@ -413,6 +415,37 @@ static BOOL UYTObjectIsInCommentThread(id source) {
             if ([r isKindOfClass:[UIView class]] && UYTViewIsInCommentThread((UIView *)r)) return YES;
             NSString *cls = NSStringFromClass([r class]);
             if ([cls containsString:@"CommentThread"] || [cls containsString:@"CommentCell"]) return YES;
+        }
+    } @catch (__unused NSException *e) {}
+    return NO;
+}
+
+static BOOL UYTIsPlayerControlsSource(id source) {
+    if (!source) return NO;
+    @try {
+        Class controlsClass = %c(YTMainAppControlsOverlayView);
+        if (controlsClass && [source isKindOfClass:controlsClass]) return YES;
+
+        if ([source isKindOfClass:[UIView class]]) {
+            for (UIView *view = (UIView *)source; view; view = view.superview) {
+                if (controlsClass && [view isKindOfClass:controlsClass]) return YES;
+                NSString *ident = view.accessibilityIdentifier ?: @"";
+                if ([ident isEqualToString:@"id.video.player.controls_overlay"] ||
+                    [ident isEqualToString:@"id.player.controls_overlay"]) {
+                    return YES;
+                }
+            }
+        }
+
+        for (UIResponder *r = [source isKindOfClass:[UIResponder class]] ? (UIResponder *)source : nil; r; r = r.nextResponder) {
+            if (controlsClass && [r isKindOfClass:controlsClass]) return YES;
+            if ([r isKindOfClass:[UIView class]]) {
+                NSString *ident = ((UIView *)r).accessibilityIdentifier ?: @"";
+                if ([ident isEqualToString:@"id.video.player.controls_overlay"] ||
+                    [ident isEqualToString:@"id.player.controls_overlay"]) {
+                    return YES;
+                }
+            }
         }
     } @catch (__unused NSException *e) {}
     return NO;
@@ -598,8 +631,13 @@ static NSString *UYTPlayingVideoID(YTMainAppControlsOverlayView *overlay) {
     return nil;
 }
 
-static BOOL UYTRerouteOfflineVideoCommand(id command) {
+static BOOL UYTRerouteOfflineVideoCommand(id command, id fromView, id sender) {
     if (!IS_ENABLED(kReplaceYTDownloadWithuYou)) return NO;
+
+    // Never reroute from comment/profile UI; only reroute player-control actions (#1069).
+    if (UYTObjectIsInCommentThread(fromView) || UYTObjectIsInCommentThread(sender)) return NO;
+    if ((fromView || sender) && !UYTIsPlayerControlsSource(fromView) && !UYTIsPlayerControlsSource(sender)) return NO;
+
     id endpoint = UYTOfflineVideoEndpoint(command);
     if (!endpoint) return NO;
 
@@ -626,11 +664,11 @@ static BOOL UYTRerouteOfflineVideoCommand(id command) {
 
 %hook YTOfflineVideoEndpointCommandHandlerImpl
 - (void)executeWithCommand:(id)command entry:(id)entry fromView:(id)fromView sender:(id)sender {
-    if (UYTRerouteOfflineVideoCommand(command)) return;
+    if (UYTRerouteOfflineVideoCommand(command, fromView, sender)) return;
     %orig;
 }
 - (void)executeWithCommand:(id)command entry:(id)entry fromView:(id)fromView sender:(id)sender completionBlock:(id)completionBlock {
-    if (UYTRerouteOfflineVideoCommand(command)) return;
+    if (UYTRerouteOfflineVideoCommand(command, fromView, sender)) return;
     %orig;
 }
 %end
@@ -640,7 +678,9 @@ static BOOL UYTRerouteOfflineVideoCommand(id command) {
 // and the generic touch-command handler so the Premium upsell never opens.
 %hook ELMPBUpdateActionSheetCommand
 - (void)executeWithCommandContext:(ELMCommandContext *)context handler:(id)handler {
-    if (IS_ENABLED(kReplaceYTDownloadWithuYou) && !UYTEventIsInCommentThread(context) && !UYTEventIsInCommentThread(handler)) {
+    if (IS_ENABLED(kReplaceYTDownloadWithuYou)
+        && !UYTEventIsInCommentThread(context)
+        && !UYTEventIsInCommentThread(handler)) {
         NSString *desc = [self description] ?: @"";
         if (UYTStringLooksLikeDownloadSheet(desc) && UYTPresentuYouDownloadMenu()) {
             UYTDebugInfo(@"[uYouEnhanced] intercepted update-download sheet -> uYou download menu");
@@ -653,7 +693,8 @@ static BOOL UYTRerouteOfflineVideoCommand(id command) {
 
 %hook ELMTouchCommandPropertiesHandler
 - (void)handleTap {
-    if (IS_ENABLED(kReplaceYTDownloadWithuYou) && !UYTEventIsInCommentThread(self)) {
+    if (IS_ENABLED(kReplaceYTDownloadWithuYou)
+        && !UYTEventIsInCommentThread(self)) {
         NSString *desc = [self description] ?: @"";
         if (UYTStringLooksLikeDownloadSheet(desc) && UYTPresentuYouDownloadMenu()) {
             UYTDebugInfo(@"[uYouEnhanced] intercepted download tap -> uYou download menu");
