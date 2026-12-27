@@ -2111,7 +2111,7 @@ static void UYTApplyRateFromOverlay(id overlay, float rate) {
 
 static void UYTUpdateIPadSpeedButtonTitle(UIButton *btn, float rate) {
     if (!btn) return;
-    NSString *title = (fabs(rate - 1.0f) < 0.01f) ? @"1x" : [NSString stringWithFormat:@"%.2gx", rate];
+    NSString *title = (rate > 0.99f && rate < 1.01f) ? @"1x" : [NSString stringWithFormat:@"%.2gx", rate];
     [btn setTitle:title forState:UIControlStateNormal];
 }
 
@@ -2122,7 +2122,8 @@ static void UYTStepIPadSpeed(id overlay, UIButton *btn, BOOL increase) {
     int idx = 3; // 1.0
     float best = 999.0f;
     for (int i = 0; i < count; i++) {
-        float d = fabsf(steps[i] - current);
+        float d = steps[i] - current;
+        if (d < 0) d = -d;
         if (d < best) { best = d; idx = i; }
     }
     int next = increase ? MIN(count - 1, idx + 1) : MAX(0, idx - 1);
@@ -2141,17 +2142,16 @@ static void UYTStepIPadSpeed(id overlay, UIButton *btn, BOOL increase) {
         for (UIView *sub in [self.subviews copy]) {
             if (![sub isKindOfClass:[UIControl class]]) continue;
             UIControl *ctrl = (UIControl *)sub;
-            NSArray *dec = [ctrl actionsForTarget:self forControlEvent:UIControlEventTouchUpInside] ?: @[];
-            NSArray *inc = dec; // same target; check common names
+            NSArray<NSString *> *actions = [ctrl actionsForTarget:self forControlEvent:UIControlEventTouchUpInside] ?: @[];
             BOOL isUYouSpeed = NO;
-            for (NSString *a in dec) {
+            for (NSString *a in actions) {
                 if ([a isEqualToString:@"didPressDecreasePlaybackRate"] ||
                     [a isEqualToString:@"didPressIncreasePlaybackRate"] ||
                     [a isEqualToString:@"didPressResetPlaybackRate"]) {
-                    isUYouSpeed = YES; break;
+                    isUYouSpeed = YES;
+                    break;
                 }
             }
-            (void)inc;
             if (isUYouSpeed) {
                 ctrl.hidden = YES;
                 ctrl.alpha = 0.0;
