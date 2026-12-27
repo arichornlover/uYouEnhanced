@@ -1825,9 +1825,19 @@ static float uYouSavedPlaybackRate = 0.0f;
 - (float)rate;
 @end
 
-static void UYTSavePlaybackRate(float rate, BOOL allowNormalRate) {
+static void UYTSavePlaybackRate(float rate, BOOL isExplicitPick) {
+    // Persist only explicit user choices (speed buttons / speed menu).
+    // Auto-saving transient/system rates can lock playback speed unexpectedly (#1072).
+    if (!isExplicitPick) return;
     if (rate <= 0.0f) return;
-    if (!allowNormalRate && rate == 1.0f) return;
+
+    if (rate == 1.0f) {
+        // User explicitly chose normal speed: clear saved override.
+        uYouSavedPlaybackRate = 0.0f;
+        [[NSUserDefaults standardUserDefaults] setFloat:0.0f forKey:@"uYouSavedPlaybackRate"];
+        return;
+    }
+
     uYouSavedPlaybackRate = rate;
     [[NSUserDefaults standardUserDefaults] setFloat:rate forKey:@"uYouSavedPlaybackRate"];
 }
@@ -1881,6 +1891,11 @@ static BOOL UYTIsMainVideoPlayer(id playerVC) {
     return YES;
 }
 
+// Tracks whether the most recent speed/player event came from the main video player.
+// Shorts players use the same VC/player classes for hold-to-speed; we must not persist
+// their temporary 2x or block the 1x reset when the gesture ends (#1073).
+static BOOL gUYTMainPlayerActive = YES;
+
 static UIViewController *UYTSpeedViewControllerForView(UIView *view) {
     UIResponder *responder = view;
     while (responder) {
@@ -1925,9 +1940,7 @@ static void UYTFinishPlayerTransition(NSUInteger generation, id playerVC, id<UIV
 %hook YTMainAppVideoPlayerOverlayViewController
 - (void)setPlaybackRate:(CGFloat)rate {
     %orig(rate);
-
-    // Save the rate if user explicitly set it (not a system reset to 1.0)
-    UYTSavePlaybackRate((float)rate, NO);
+    // Do not auto-persist here; transient 1.0/transition values caused speed lock issues (#1072/#1073).
 }
 
 - (CGFloat)currentPlaybackRate {
@@ -1955,9 +1968,17 @@ static void UYTFinishPlayerTransition(NSUInteger generation, id playerVC, id<UIV
         %orig(rate);
         return;
     }
+
+    // Shorts hold-to-speed uses the same player classes; don't persist that temporary rate.
+    gUYTMainPlayerActive = UYTIsMainVideoPlayer(self);
+    if (!gUYTMainPlayerActive) {
+        %orig(rate);
+        return;
+    }
+
     if (gUYTSpeedButtonPressed) {
         UYTSavePlaybackRate(rate, YES);
-    } else if (rate == 1.0f && uYouSavedPlaybackRate > 0.0f && uYouSavedPlaybackRate != 1.0f && UYTIsMainVideoPlayer(self)) {
+    } else if (rate == 1.0f && uYouSavedPlaybackRate > 0.0f && uYouSavedPlaybackRate != 1.0f) {
         // Preserve the saved speed inline instead of recursively scheduling a
         // second setPlaybackRate: call during YouTube's player transition.
         rate = uYouSavedPlaybackRate;
@@ -1975,7 +1996,8 @@ static void UYTFinishPlayerTransition(NSUInteger generation, id playerVC, id<UIV
 - (void)viewDidAppear:(BOOL)animated {
     %orig(animated);
 
-    if (gUYTPlayerTransitioning || !UYTIsMainVideoPlayer(self)) return;
+    gUYTMainPlayerActive = UYTIsMainVideoPlayer(self);
+    if (gUYTPlayerTransitioning || !gUYTMainPlayerActive) return;
 
     // Restore saved playback rate when player appears (on next runloop)
     float savedRate = [[NSUserDefaults standardUserDefaults] floatForKey:@"uYouSavedPlaybackRate"];
@@ -1996,7 +2018,7 @@ static void UYTFinishPlayerTransition(NSUInteger generation, id playerVC, id<UIV
 // --- Hook the HAM Player to maintain rate (#681, #917) ---
 %hook HAMPlayerInternal
 - (void)setRate:(float)rate {
-    if (!gUYTPlayerTransitioning && rate == 1.0f && uYouSavedPlaybackRate > 0.0f && uYouSavedPlaybackRate != 1.0f) {
+    if (gUYTMainPlayerActive && !gUYTPlayerTransitioning && rate == 1.0f && uYouSavedPlaybackRate > 0.0f && uYouSavedPlaybackRate != 1.0f) {
         // Only block the reset if the player is actively playing (not pausing/resuming)
         float currentRate = UYTHAMPlayerInternalRate(self);
         if (currentRate > 0.0f && currentRate != 1.0f) {
@@ -2045,6 +2067,158 @@ static void UYTFinishPlayerTransition(NSUInteger generation, id playerVC, id<UIV
 }
 %end
 %end // gUYouFullscreenSpeedTransition
+
+// #487 (iPad): uYou's built-in playback speed controls can crash during fullscreen transitions.
+// On iPad, suppress those controls/actions and provide a small native replacement above play/pause.
+%group gUYouIPadSafeSpeedControls
+static const void *kUYTIPadSpeedButtonKey = &kUYTIPadSpeedButtonKey;
+
+static BOOL UYTIsiPadDevice(void) {
+    static BOOL isPad;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        isPad = ([[UIDevice currentDevice] userInterfaceIdiom] == UIUserInterfaceIdiomPad);
+    });
+    return isPad;
+}
+
+static float UYTCurrentRateForOverlay(id overlay) {
+    @try {
+        id delegate = [overlay respondsToSelector:@selector(delegate)] ? ((id (*)(id, SEL))objc_msgSend)(overlay, @selector(delegate)) : nil;
+        if (delegate && [delegate respondsToSelector:@selector(currentPlaybackRate)]) {
+            float r = (float)((CGFloat (*)(id, SEL))objc_msgSend)(delegate, @selector(currentPlaybackRate));
+            if (r > 0.0f) return r;
+        }
+    } @catch (__unused NSException *e) {}
+    return (uYouSavedPlaybackRate > 0.0f) ? uYouSavedPlaybackRate : 1.0f;
+}
+
+static void UYTApplyRateFromOverlay(id overlay, float rate) {
+    @try {
+        id delegate = [overlay respondsToSelector:@selector(delegate)] ? ((id (*)(id, SEL))objc_msgSend)(overlay, @selector(delegate)) : nil;
+        if (delegate && [delegate respondsToSelector:@selector(setPlaybackRate:)]) {
+            gUYTSpeedButtonPressed = YES;
+            @try {
+                ((void (*)(id, SEL, float))objc_msgSend)(delegate, @selector(setPlaybackRate:), rate);
+            } @finally {
+                gUYTSpeedButtonPressed = NO;
+            }
+            UYTSavePlaybackRate(rate, YES);
+            return;
+        }
+    } @catch (__unused NSException *e) {}
+}
+
+static void UYTUpdateIPadSpeedButtonTitle(UIButton *btn, float rate) {
+    if (!btn) return;
+    NSString *title = (fabs(rate - 1.0f) < 0.01f) ? @"1x" : [NSString stringWithFormat:@"%.2gx", rate];
+    [btn setTitle:title forState:UIControlStateNormal];
+}
+
+static void UYTStepIPadSpeed(id overlay, UIButton *btn, BOOL increase) {
+    static float steps[] = {0.25f, 0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 1.75f, 2.0f, 2.5f, 3.0f};
+    int count = (int)(sizeof(steps) / sizeof(steps[0]));
+    float current = UYTCurrentRateForOverlay(overlay);
+    int idx = 3; // 1.0
+    float best = 999.0f;
+    for (int i = 0; i < count; i++) {
+        float d = fabsf(steps[i] - current);
+        if (d < best) { best = d; idx = i; }
+    }
+    int next = increase ? MIN(count - 1, idx + 1) : MAX(0, idx - 1);
+    float rate = steps[next];
+    UYTApplyRateFromOverlay(overlay, rate);
+    UYTUpdateIPadSpeedButtonTitle(btn, rate);
+}
+
+%hook YTMainAppControlsOverlayView
+- (void)layoutSubviews {
+    %orig;
+    if (!UYTIsiPadDevice()) return;
+
+    // Hide original uYou speed controls on iPad to avoid the known fullscreen crash (#487).
+    @try {
+        for (UIView *sub in [self.subviews copy]) {
+            if (![sub isKindOfClass:[UIControl class]]) continue;
+            UIControl *ctrl = (UIControl *)sub;
+            NSArray *dec = [ctrl actionsForTarget:self forControlEvent:UIControlEventTouchUpInside] ?: @[];
+            NSArray *inc = dec; // same target; check common names
+            BOOL isUYouSpeed = NO;
+            for (NSString *a in dec) {
+                if ([a isEqualToString:@"didPressDecreasePlaybackRate"] ||
+                    [a isEqualToString:@"didPressIncreasePlaybackRate"] ||
+                    [a isEqualToString:@"didPressResetPlaybackRate"]) {
+                    isUYouSpeed = YES; break;
+                }
+            }
+            (void)inc;
+            if (isUYouSpeed) {
+                ctrl.hidden = YES;
+                ctrl.alpha = 0.0;
+                ctrl.userInteractionEnabled = NO;
+            }
+        }
+    } @catch (__unused NSException *e) {}
+
+    // Add a simple safe replacement button above play/pause.
+    UIButton *btn = objc_getAssociatedObject(self, kUYTIPadSpeedButtonKey);
+    if (!btn) {
+        btn = [UIButton buttonWithType:UIButtonTypeSystem];
+        btn.tag = 4871;
+        btn.titleLabel.font = [UIFont boldSystemFontOfSize:13];
+        [btn setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
+        btn.backgroundColor = [[UIColor blackColor] colorWithAlphaComponent:0.35];
+        btn.layer.cornerRadius = 14;
+        btn.contentEdgeInsets = UIEdgeInsetsMake(4, 10, 4, 10);
+        btn.accessibilityLabel = @"Playback speed";
+        [btn addTarget:self action:@selector(uyt_ipadSpeedTapped:) forControlEvents:UIControlEventTouchUpInside];
+        UILongPressGestureRecognizer *lp = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(uyt_ipadSpeedLongPressed:)];
+        [btn addGestureRecognizer:lp];
+        objc_setAssociatedObject(self, kUYTIPadSpeedButtonKey, btn, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        [self addSubview:btn];
+    }
+
+    UYTUpdateIPadSpeedButtonTitle(btn, UYTCurrentRateForOverlay(self));
+    if (btn.superview != self) [self addSubview:btn];
+
+    // Position above center play/pause area.
+    CGSize s = self.bounds.size;
+    CGFloat w = 52.0;
+    CGFloat h = 28.0;
+    btn.frame = CGRectMake((s.width - w) / 2.0, (s.height / 2.0) - 72.0, w, h);
+    btn.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin | UIViewAutoresizingFlexibleRightMargin | UIViewAutoresizingFlexibleTopMargin | UIViewAutoresizingFlexibleBottomMargin;
+    [self bringSubviewToFront:btn];
+}
+
+%new
+- (void)uyt_ipadSpeedTapped:(UIButton *)btn {
+    @try { UYTStepIPadSpeed(self, btn, YES); } @catch (__unused NSException *e) {}
+}
+
+%new
+- (void)uyt_ipadSpeedLongPressed:(UILongPressGestureRecognizer *)gr {
+    if (gr.state != UIGestureRecognizerStateBegan) return;
+    @try {
+        UIButton *btn = (UIButton *)gr.view;
+        UYTStepIPadSpeed(self, btn, NO);
+    } @catch (__unused NSException *e) {}
+}
+
+// Prevent the original uYou iPad crash path even if triggered by other code.
+- (void)didPressDecreasePlaybackRate {
+    if (UYTIsiPadDevice()) { @try { UIButton *btn = objc_getAssociatedObject(self, kUYTIPadSpeedButtonKey); UYTStepIPadSpeed(self, btn, NO); } @catch (__unused NSException *e) {} return; }
+    %orig;
+}
+- (void)didPressResetPlaybackRate {
+    if (UYTIsiPadDevice()) { @try { UYTApplyRateFromOverlay(self, 1.0f); UIButton *btn = objc_getAssociatedObject(self, kUYTIPadSpeedButtonKey); UYTUpdateIPadSpeedButtonTitle(btn, 1.0f); } @catch (__unused NSException *e) {} return; }
+    %orig;
+}
+- (void)didPressIncreasePlaybackRate {
+    if (UYTIsiPadDevice()) { @try { UIButton *btn = objc_getAssociatedObject(self, kUYTIPadSpeedButtonKey); UYTStepIPadSpeed(self, btn, YES); } @catch (__unused NSException *e) {} return; }
+    %orig;
+}
+%end
+%end // gUYouIPadSafeSpeedControls
 
 // Explicit user speed picks via native speed controls (#956): update the saved
 // rate BEFORE %orig so HAMPlayerInternal -setRate: sees the new rate (including
@@ -2760,10 +2934,16 @@ static __weak UIScene *UYUSubscriptionsStartupScene;
         // uYou adds its speed buttons when it starts, which is after this.
         dispatch_async(dispatch_get_main_queue(), ^{
             Class overlayClass = %c(YTMainAppControlsOverlayView);
+            BOOL isiPad = ([[UIDevice currentDevice] userInterfaceIdiom] == UIUserInterfaceIdiomPad);
             if ([overlayClass instancesRespondToSelector:@selector(didPressDecreasePlaybackRate)] &&
                 [overlayClass instancesRespondToSelector:@selector(didPressResetPlaybackRate)] &&
                 [overlayClass instancesRespondToSelector:@selector(didPressIncreasePlaybackRate)]) {
-                %init(gUYouSpeedButtons);
+                if (isiPad) {
+                    // #487: replace uYou's iPad speed controls with a safe native control.
+                    %init(gUYouIPadSafeSpeedControls);
+                } else {
+                    %init(gUYouSpeedButtons);
+                }
             }
             if ([overlayClass instancesRespondToSelector:@selector(didPressToggleFullscreen)])
                 %init(gUYouFullscreenSpeedTransition);
