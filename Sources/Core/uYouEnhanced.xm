@@ -470,14 +470,14 @@ static BOOL UYTEventIsInCommentThread(id event) {
                 if (identObj && [identObj isKindOfClass:[NSString class]]) {
                     NSString *ident = identObj;
                     NSString *lower = [ident lowercaseString];
-                    if ([lower containsString:@"comment"] || [lower hasPrefix:@"id.ui."]) return YES;
+                    if ([lower containsString:@"comment"]) return YES;
                 }
             } @catch (__unused NSException *e) {}
             // Fallback: check class name containing "comment"
             @try {
                 NSString *cls = NSStringFromClass([value class]);
                 NSString *lowerCls = [cls lowercaseString];
-                if ([lowerCls containsString:@"comment"] || [lowerCls hasPrefix:@"id.ui."]) return YES;
+                if ([lowerCls containsString:@"comment"]) return YES;
             } @catch (__unused NSException *e) {}
         }
     } @catch (__unused NSException *e) {}
