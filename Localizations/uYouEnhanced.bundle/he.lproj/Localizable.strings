@@ -75,6 +75,7 @@
 "HIDE_YTMUSIC_BUTTON" = "Hide YouTube Music button";
 "HIDE_YTMUSIC_BUTTON_DESC" = "Hides YouTube Music button that appears with Premium";
 "HIDE_ISPONSORBLOCK" = "Hide iSponsorBlock button";
+"HIDE_GONERINO" = "Hide Gonerino button";
 "HIDE_PREVIOUS_AND_NEXT_BUTTON" = "הסתר את הקודם והבא";
 "HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "הסתר את כפתורי הקודם והבא בתצוגת השליטה בסרטון.";
 "HIDE_COLLAPSE_BUTTON" = "Hide Collapse Button";

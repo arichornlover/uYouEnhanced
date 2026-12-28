@@ -75,6 +75,7 @@
 "HIDE_YTMUSIC_BUTTON" = "[YouTube Music] ボタンを非表示";
 "HIDE_YTMUSIC_BUTTON_DESC" = "[YouTube Music] ボタンを非表示にします。";
 "HIDE_ISPONSORBLOCK" = "iSponsorBlock ボタンを非表示";
+"HIDE_GONERINO" = "Hide Gonerino button";
 "HIDE_PREVIOUS_AND_NEXT_BUTTON" = "前の動画に戻る / 次の動画に進むボタンを非表示";
 "HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "プレイリストを含む全ての動画から非表示にします。";
 "HIDE_COLLAPSE_BUTTON" = "最小化ボタンを非表示";

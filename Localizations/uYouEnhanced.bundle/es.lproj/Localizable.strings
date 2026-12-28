@@ -75,6 +75,7 @@
 "HIDE_YTMUSIC_BUTTON" = "Ocultar botón de YouTube Music";
 "HIDE_YTMUSIC_BUTTON_DESC" = "Oculta el botón de YouTube Music que aparece con Premium";
 "HIDE_ISPONSORBLOCK" = "Ocultar botón iSponsorBlock";
+"HIDE_GONERINO" = "Hide Gonerino button";
 "HIDE_PREVIOUS_AND_NEXT_BUTTON" = "Ocultar el botón de Anterior y Siguiente";
 "HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "Oculta el botón de Anterior y Siguiente en los botones superpuestos.";
 "HIDE_COLLAPSE_BUTTON" = "Ocultar Botón de Colapso";

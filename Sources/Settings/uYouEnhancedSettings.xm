@@ -984,11 +984,16 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
     SWITCH(LOC(@"HIDE_AUTOPLAY_SWITCH"), LOC(@"HIDE_AUTOPLAY_SWITCH_DESC"), kHideAutoplaySwitch);
     SWITCH(LOC(@"HIDE_SUBTITLES_BUTTON"), LOC(@"HIDE_SUBTITLES_BUTTON_DESC"), kHideCC);
     SWITCH(LOC(@"HIDE_YTMUSIC_BUTTON"), LOC(@"HIDE_YTMUSIC_BUTTON_DESC"), kHideYTMusicButton);
-    // Show the toggle whenever iSponsorBlock is present at runtime, including
-    // builds where it is injected as a separate dylib instead of being built in.
+    // Show these toggles whenever the corresponding tweak is present at runtime,
+    // including builds where it is injected as a separate dylib instead of being built in.
     if (objc_getClass("SponsorBlockSettingsController") != Nil ||
         objc_getClass("SponsorBlockViewController") != Nil) {
         SWITCH(LOC(@"HIDE_ISPONSORBLOCK"), nil, kHideiSponsorBlockButton);
+    }
+    if (objc_getClass("GonerinoSettingsSection") != Nil ||
+        objc_getClass("WordManager") != Nil ||
+        NSClassFromString(@"GonerinoSettingsSection") != Nil) {
+        SWITCH(LOC(@"HIDE_GONERINO"), nil, kHideGonerinoButton);
     }
     SWITCH2(LOC(@"HIDE_PREVIOUS_AND_NEXT_BUTTON"), LOC(@"HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC"), kHidePreviousAndNextButton);
     SWITCH(LOC(@"HIDE_COLLAPSE_BUTTON"), LOC(@"HIDE_COLLAPSE_BUTTON_DESC"), kDisableCollapseButton);

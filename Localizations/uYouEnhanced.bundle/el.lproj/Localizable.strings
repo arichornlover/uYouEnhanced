@@ -75,6 +75,7 @@
 "HIDE_YTMUSIC_BUTTON" = "Hide YouTube Music button";
 "HIDE_YTMUSIC_BUTTON_DESC" = "Hides YouTube Music button that appears with Premium";
 "HIDE_ISPONSORBLOCK" = "Hide iSponsorBlock";
+"HIDE_GONERINO" = "Hide Gonerino button";
 "HIDE_PREVIOUS_AND_NEXT_BUTTON" = "Κρύψτε το προηγούμενο και το επόμενο κουμπί";
 "HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "Κρύψτε το προηγούμενο και το επόμενο κουμπί κατά την αναπαραγωγή βίντεο.";
 "HIDE_COLLAPSE_BUTTON" = "Hide Collapse Button";

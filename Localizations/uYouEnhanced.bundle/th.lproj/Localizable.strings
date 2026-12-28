@@ -75,6 +75,7 @@
 "HIDE_YTMUSIC_BUTTON" = "ซ่อนปุ่ม YouTube Music";
 "HIDE_YTMUSIC_BUTTON_DESC" = "ซ่อนปุ่ม YouTube Music ที่แสดงเมื่อมีบัญชี Premium";
 "HIDE_ISPONSORBLOCK" = "ซ่อนปุ่ม iSponsorBlock";
+"HIDE_GONERINO" = "Hide Gonerino button";
 "HIDE_PREVIOUS_AND_NEXT_BUTTON" = "ซ่อนปุ่มก่อนหน้าและถัดไป";
 "HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "ซ่อนในทุกวิดีโอรวมถึงเพลย์ลิสต์";
 "HIDE_COLLAPSE_BUTTON" = "ซ่อนปุ่มย่อ";

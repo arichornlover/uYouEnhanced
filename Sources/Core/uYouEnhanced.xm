@@ -2398,7 +2398,7 @@ static BOOL UYEHideFloatyLabels(id config, SEL selector) {
 }
 %end
 
-# pragma mark - Hide Notification Button && SponsorBlock Button && uYouEnhanced Button
+# pragma mark - Hide Notification Button && SponsorBlock Button && Gonerino Button
 %hook YTRightNavigationButtons
 - (void)layoutSubviews {
     %orig;
@@ -2444,6 +2444,37 @@ static BOOL UYEHideFloatyLabels(id config, SEL selector) {
 
         sponsorBlockButton.hidden = YES;
         sponsorBlockButton.frame = CGRectZero;
+    }
+
+    // Gonerino adds a custom nav-bar action button (GonerinoButtonPressed:).
+    // Hide it when requested, including builds where Gonerino is injected separately.
+    if (IS_ENABLED(kHideGonerinoButton)) {
+        id gonerinoButton = nil;
+        @try {
+            if ([self respondsToSelector:@selector(actionButton)]) {
+                gonerinoButton = [self valueForKey:@"actionButton"];
+            }
+        } @catch (__unused NSException *exception) {
+            gonerinoButton = nil;
+        }
+
+        if (!gonerinoButton) {
+            for (id button in self.visibleButtons) {
+                if (![button isKindOfClass:[UIControl class]]) continue;
+                UIControl *ctrl = (UIControl *)button;
+                NSArray<NSString *> *actions = [ctrl actionsForTarget:self forControlEvent:UIControlEventTouchUpInside] ?: @[];
+                if ([actions containsObject:@"actionButtonPressed:"] ||
+                    [actions containsObject:@"GonerinoButtonPressed:"]) {
+                    gonerinoButton = ctrl;
+                    break;
+                }
+            }
+        }
+
+        if ([gonerinoButton isKindOfClass:[UIView class]]) {
+            ((UIView *)gonerinoButton).hidden = YES;
+            ((UIView *)gonerinoButton).frame = CGRectZero;
+        }
     }
 }
 %end

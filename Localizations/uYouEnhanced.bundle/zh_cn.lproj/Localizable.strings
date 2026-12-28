@@ -75,6 +75,7 @@
 "HIDE_YTMUSIC_BUTTON" = "隐藏YouTube Music按钮";
 "HIDE_YTMUSIC_BUTTON_DESC" = "隐藏 YouTube Music 这个随YouTube Premium出现的按钮";
 "HIDE_ISPONSORBLOCK" = "隐藏 iSponsorBlock 按钮";
+"HIDE_GONERINO" = "Hide Gonerino button";
 "HIDE_PREVIOUS_AND_NEXT_BUTTON" = "隐藏上一个/下一个按钮";
 "HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "隐藏视频播放器控制界面上的上一个/下一个按钮。";
 "HIDE_COLLAPSE_BUTTON" = "隐藏“收起”按钮";

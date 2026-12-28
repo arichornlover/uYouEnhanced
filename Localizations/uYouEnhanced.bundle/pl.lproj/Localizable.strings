@@ -75,6 +75,7 @@
 "HIDE_YTMUSIC_BUTTON" = "Ukryj przycisk YouTube Music";
 "HIDE_YTMUSIC_BUTTON_DESC" = "Ukrywa przycisk odtwarzania w YouTube Music dla kont premium";
 "HIDE_ISPONSORBLOCK" = "Ukryj przycisk iSponsorBlock";
+"HIDE_GONERINO" = "Hide Gonerino button";
 "HIDE_PREVIOUS_AND_NEXT_BUTTON" = "Ukryj przyciski Poprzedni i Następny";
 "HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "Ukryj przyciski Poprzedni i Następny w okładce sterowania filmu.";
 "HIDE_COLLAPSE_BUTTON" = "Ukryj przycisk zwinięcia";

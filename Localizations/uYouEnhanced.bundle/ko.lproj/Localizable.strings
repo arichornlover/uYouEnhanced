@@ -75,6 +75,7 @@
 "HIDE_YTMUSIC_BUTTON" = "YouTube 뮤직 버튼 숨기기";
 "HIDE_YTMUSIC_BUTTON_DESC" = "프리미엄과 함께 나타나는 YouTube 뮤직 버튼을 숨깁니다";
 "HIDE_ISPONSORBLOCK" = "iSponsorBlock 버튼 숨기기";
+"HIDE_GONERINO" = "Hide Gonerino button";
 "HIDE_PREVIOUS_AND_NEXT_BUTTON" = "이전, 다음 재생 버튼 숨기기";
 "HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "재생목록을 포함하여 모든 영상에서 숨깁니다.";
 "HIDE_COLLAPSE_BUTTON" = "모두 보이기 버튼 숨기기";

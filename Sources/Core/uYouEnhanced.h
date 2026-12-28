@@ -191,6 +191,7 @@ static NSString *const kHideYouTubeLogo = @"hideYouTubeLogo_enabled";
 static NSString *const kYTStartupAnimation = @"ytStartupAnimation_enabled";
 static NSString *const kDisableHints = @"disableHints_enabled";
 static NSString *const kHideiSponsorBlockButton = @"hideiSponsorBlockButton_enabled";
+static NSString *const kHideGonerinoButton = @"hideGonerinoButton_enabled";
 static NSString *const kHideMessagesButton = @"hideMessagesButton_enabled";
 static NSString *const kStickNavigationBar = @"stickNavigationBar_enabled";
 static NSString *const kHideChipBar = @"hideChipBar_enabled";

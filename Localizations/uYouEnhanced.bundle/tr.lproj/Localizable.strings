@@ -75,6 +75,7 @@
 "HIDE_YTMUSIC_BUTTON" = "YouTube Music düğmesini gizle";
 "HIDE_YTMUSIC_BUTTON_DESC" = "Premium ile birlikte görünen YouTube Music düğmesini gizler.";
 "HIDE_ISPONSORBLOCK" = "iSponsorBlock düğmesini gizle";
+"HIDE_GONERINO" = "Hide Gonerino button";
 "HIDE_PREVIOUS_AND_NEXT_BUTTON" = "Önceki ve sonraki düğmeleri gizle";
 "HIDE_PREVIOUS_AND_NEXT_BUTTON_DESC" = "Tüm videolarda, çalma listeleri dahil, gizler";
 "HIDE_COLLAPSE_BUTTON" = "Daraltma Düğmesini Gizle";
