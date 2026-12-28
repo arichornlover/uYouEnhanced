@@ -24,6 +24,7 @@ jobs:
           git submodule add https://github.com/therealFoxster/DontEatMyContent.git Tweaks/DontEatMyContent
           git submodule add https://github.com/PoomSmart/FLEXing.git Tweaks/FLEXing
           git submodule add https://github.com/Galactic-Dev/iSponsorBlock.git Tweaks/iSponsorBlock
+          git submodule add https://github.com/castdrian/Gonerino.git Tweaks/Gonerino
           git submodule add https://github.com/PoomSmart/PSHeader.git Tweaks/PSHeader
           git submodule add https://github.com/aricloverEXTRA/Return-YouTube-Dislikes.git Tweaks/Return-YouTube-Dislikes
           git submodule add https://github.com/PoomSmart/YouGroupSettings.git Tweaks/YouGroupSettings
@@ -49,7 +50,7 @@ jobs:
           git commit -m "added uYouEnhanced submodules"
           git push origin
 
-# ⬇️ this is for updating the submodules all at once. it's not recommended for use due to errors.
+# this is for updating the submodules all at once. it's not recommended for use due to errors.
 
 #     - name: Update submodules
 #       run: |
@@ -59,13 +60,15 @@ jobs:
 #         git push origin
 #       continue-on-error: true
 
-# ⬇️ this is the current method of updating the submodules for uYouEnhanced
+# this is the current method of updating the submodules for uYouEnhanced
 
       - name: Update submodules
         run: |
           git submodule update --init --recursive --remote Tweaks/Alderis
           git add .
           git submodule update --init --recursive --remote Tweaks/DontEatMyContent
+          git add .
+          git submodule update --init --recursive --remote Tweaks/Gonerino
           git add .
           git submodule update --init --recursive --remote Tweaks/YTHoldForSpeed
           git add .
@@ -116,11 +119,12 @@ jobs:
           git push origin
         continue-on-error: true
 
-# ⬇️ this is required for adding custom submodule(s) that include a .bundle file. it is recommended for use.
+# this is required for adding custom submodule(s) that include a .bundle file. it is recommended for use.
 
       - name: Make .bundle files
         run: |
           cd Bundles
+          ln -s ../Tweaks/Gonerino/layout/Library/Application\ Support/Gonerino.bundle Gonerino.bundle
           ln -s ../Tweaks/uYouLocalization/layout/Library/Application\ Support/uYouLocalization.bundle uYouLocalization.bundle
           ln -s ../Tweaks/YTHoldForSpeed/layout/Library/Application\ Support/YTHoldForSpeed.bundle YTHoldForSpeed.bundle
           ln -s ../Tweaks/YouGroupSettings/layout/Library/Application\ Support/YouGroupSettings.bundle YouGroupSettings.bundle
@@ -130,11 +134,12 @@ jobs:
           git commit -m "Added bundles"
           git push origin
 
-# ⬇️ this is only necessary if you want to delete .bundle files if you planned on removing submodule(s) or your custom submodule(s).
+# this is only necessary if you want to delete .bundle files if you planned on removing submodule(s) or your custom submodule(s).
 
 #     - name: Delete .bundle files
 #       run: |
 #         cd Bundles
+#         rm -f Gonerino.bundle
 #         rm -f MrBeastify.bundle
 #         rm -f uYouLocalization.bundle
 #         rm -f YTHoldForSpeed.bundle

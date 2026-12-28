@@ -11,11 +11,6 @@ on:
         default: "26.5"
         required: true
         type: string
-      uyou_version:
-        description: "uYou Version"
-        default: "3.0.6"
-        required: true
-        type: string
       decrypted_youtube_url:
         description: "Direct URL of the decrypted YouTube IPA"
         default: ""
@@ -49,6 +44,11 @@ on:
       # One checkbox per tweak. Except for the first two, they have to be named like in the Makefile.
       sponsorblock:
         description: "iSponsorBlock: skips sponsored parts of videos"
+        default: false
+        required: false
+        type: boolean
+      Gonerino:
+        description: "Gonerino: block channels/videos/keywords and filter feeds"
         default: false
         required: false
         type: boolean
@@ -335,7 +335,6 @@ jobs:
         env:
           THEOS: ${{ github.workspace }}/theos
           UYOU_BASE_VERSION: "3.0.4"
-          UYOU_VERSION: ${{ inputs.uyou_version }}
 
       - name: Save compiled tweaks
         if: ${{ steps.build_package.outputs.new_tweaks != '0' }}
@@ -358,7 +357,7 @@ jobs:
       - name: Inject Tweaks Into IPA
         run: |
           IPA_IN="main/packages/${{ steps.build_package.outputs.package }}"
-          OUTNAME="uYouEnhanced_${{ env.YT_VERSION }}_v${{ inputs.uyou_version }}.ipa"
+          OUTNAME="uYouEnhanced_${{ env.YT_VERSION }}_v3.0.6.ipa"
           tweaks="OpenYouTubeSafariExtension.appex"
           for f in main/packages/*.deb; do
             [ -f "$f" ] && tweaks="$tweaks $f"
@@ -370,7 +369,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          OUTNAME="uYouEnhanced_${{ env.YT_VERSION }}_v${{ inputs.uyou_version }}.ipa"
+          OUTNAME="uYouEnhanced_${{ env.YT_VERSION }}_v3.0.6.ipa"
           if [ ! -f "$OUTNAME" ]; then
             OUTNAME="$(basename "$(find . -maxdepth 3 -name 'uYouEnhanced_*.ipa' -print -quit)")"
           fi
@@ -410,7 +409,7 @@ jobs:
           rm -rf iconwork && mkdir -p iconwork/icons && cd iconwork
           unzip -q "../$IPA" "Payload/YouTube.app/Info.plist"
           PLIST="Payload/YouTube.app/Info.plist"
-          RAW_ICON_SRC="../main/Localizations/uYouPlus.bundle/AppIcons"
+          RAW_ICON_SRC="../main/Localizations/uYouEnhanced.bundle/AppIcons"
           ICON_SRC="$RAW_ICON_SRC"
           PB=/usr/libexec/PlistBuddy
           if [ -z "$YT_VERSION" ]; then
@@ -499,14 +498,12 @@ jobs:
           cd .. && rm -rf iconwork
           echo "Alternate icons registered into $(basename "$IPA")"
 
-      - name: Rebrand IPA Filename (3.0.4 -> ${{ inputs.uyou_version }})
-        env:
-          UYOU_VERSION: ${{ inputs.uyou_version }}
+      - name: Rebrand IPA Filename (3.0.4 -> 3.0.6)
         run: |
           set -euo pipefail
           cd main/packages
           OLD="${{ steps.strip_ipa.outputs.final_ipa }}"
-          NEW="${OLD//3.0.4/$UYOU_VERSION}"
+          NEW="${OLD//3.0.4/3.0.6}"
           if [ "$OLD" != "$NEW" ] && [ -f "$OLD" ]; then
             mv "$OLD" "$NEW"
             echo "Renamed: $OLD -> $NEW"
@@ -519,10 +516,9 @@ jobs:
         if: ${{ inputs.upload_artifact }}
         uses: actions/upload-artifact@v7
         env:
-          UYOU_VERSION: ${{ inputs.uyou_version }}
           YOUTUBE_VERSION: ${{ steps.prepare_youtube.outputs.youtube_version }}
         with:
-          name: uYouEnhanced_${{ env.YOUTUBE_VERSION }}_${{ env.UYOU_VERSION }}
+          name: uYouEnhanced_${{ env.YOUTUBE_VERSION }}_3.0.6
           path: ${{ github.workspace }}/main/packages/${{ env.RENAMED_IPA || steps.strip_ipa.outputs.final_ipa }}
           if-no-files-found: error
 
@@ -532,11 +528,10 @@ jobs:
         uses: softprops/action-gh-release@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          UYOU_VERSION: ${{ inputs.uyou_version }}
           YOUTUBE_VERSION: ${{ steps.prepare_youtube.outputs.youtube_version }}
         with:
-          tag_name: v${{ env.YOUTUBE_VERSION }}-${{ env.UYOU_VERSION }}-(${{ github.run_number }})
-          name: v${{ env.YOUTUBE_VERSION }}-${{ env.UYOU_VERSION }}-(${{ github.run_number }})
+          tag_name: v${{ env.YOUTUBE_VERSION }}-3.0.6-(${{ github.run_number }})
+          name: v${{ env.YOUTUBE_VERSION }}-3.0.6-(${{ github.run_number }})
           body: "Tweaks: ${{ steps.tweaks.outputs.included }}"
           files: main/packages/*.ipa
           draft: true

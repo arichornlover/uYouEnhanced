@@ -106,3 +106,6 @@
 [submodule "Tweaks/YTAmbientLight"]
 	path = Tweaks/YTAmbientLight
 	url = https://github.com/aricloverEXTRA/YTAmbientLight.git
+[submodule "Tweaks/Gonerino"]
+	path = Tweaks/Gonerino
+	url = https://github.com/castdrian/Gonerino.git

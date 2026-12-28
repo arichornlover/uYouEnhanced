@@ -28,7 +28,7 @@ PACKAGE_VERSION = $(YOUTUBE_VERSION)-$(UYOU_VERSION)
 # The tweaks to include. Leave some out with    make package EXCLUDE="YouPiP YTIcons"
 # or name all the ones you want with            make package TWEAKS="YouPiP YTUHD"
 DEFAULT_TWEAKS = DontEatMyContent FLEX ReturnYouTubeDislikes YTABConfig YTHoldForSpeed YTClassicVideoQuality YTIcons YTweaks YouLoop YouPiP YouQuality YouSlider YouSpeed YouTimeStamp YouTubeLegacy
-ALL_TWEAKS = $(DEFAULT_TWEAKS) iSponsorBlock YouMute YTUHD
+ALL_TWEAKS = $(DEFAULT_TWEAKS) Gonerino iSponsorBlock YouMute YTUHD
 TWEAKS ?= $(DEFAULT_TWEAKS)
 
 ifneq ($(filter-out $(ALL_TWEAKS),$(TWEAKS) $(EXCLUDE)),)
@@ -153,7 +153,7 @@ before-package::
 
 else
 before-package::
-	@mkdir -p $(THEOS_STAGING_DIR)/Library/Application\ Support; cp -r Localizations/uYouPlus.bundle $(THEOS_STAGING_DIR)/Library/Application\ Support/
+	@mkdir -p $(THEOS_STAGING_DIR)/Library/Application\ Support; cp -r Localizations/uYouEnhanced.bundle $(THEOS_STAGING_DIR)/Library/Application\ Support/
 endif
 after-stage::
 	@bash tools/stage-ffmpeg.sh "$(THEOS_STAGING_DIR)"
