@@ -32,7 +32,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/arichornlover/uYouEnhanced">
+  <a href="https://github.com/qnblackcat/uYouPlus/assets/77606385/c1a1c58a-5d4d-48a6-bb98-d00086719ccc">
     <img src="https://github.com/arichornlover/uYouEnhanced/assets/78001398/10a89169-266a-42a3-a5e9-8839c1dc9e76" alt="UYOUPLUS_SCREENSHOTS">
   </a>
 </p>
@@ -379,13 +379,13 @@ On [this repo's issue tracker](https://github.com/arichornlover/uYouEnhanced/iss
 # Building
 
 See [arichornlover/Building - Wiki](https://github.com/arichornlover/uYouEnhanced/wiki/Building)
-or the [uYouEnhanced build guide in the README](https://github.com/arichornlover/uYouEnhanced#building).
+or [qnblackcat/Building - Wiki](https://github.com/qnblackcat/uYouPlus/wiki/Building).
 
 **Choosing tweaks:** on the **Run workflow** page, untick the tweaks you don't want. If you build it yourself, leave them out with `make package EXCLUDE="YouPiP YTIcons"`.
 
 # Installation
 
-See the [uYouEnhanced Wiki](https://github.com/arichornlover/uYouEnhanced/wiki/).
+See [Installation - Wiki](https://github.com/qnblackcat/uYouPlus/wiki/Installation).
 
 # Support the developers
 <a href="https://buymeacoffee.com/dayanch96"><img src="https://github.com/YTLitePlus/Assets/blob/main/Github/Buttons/Donations/Dayanch96(buymeacoffee).png" width="200"></a>
@@ -414,7 +414,7 @@ See the [uYouEnhanced Wiki](https://github.com/arichornlover/uYouEnhanced/wiki/)
 
 # Wiki
 
-See the [uYouEnhanced Wiki](https://github.com/arichornlover/uYouEnhanced/wiki/)
+See [arichornlover - Wiki](https://github.com/arichornlover/uYouEnhanced/wiki/) or [qnblackcat - Wiki](https://github.com/qnblackcat/uYouPlus/wiki/)
 
 Scrolled all the way to the bottom?
 Then it is a huge thank you to **qnblackcat**, **PoomSmart**, and all the other developers whose work that made this whole uYouEnhanced fork possible!
