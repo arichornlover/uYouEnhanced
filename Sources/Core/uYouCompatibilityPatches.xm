@@ -1883,11 +1883,14 @@ static BOOL UYTIsMainVideoPlayer(id playerVC) {
         if ([playerVC respondsToSelector:@selector(contentVideoPlayerOverlay)]) {
             id overlay = [playerVC valueForKey:@"contentVideoPlayerOverlay"];
             Class mainOverlayClass = %c(YTMainAppVideoPlayerOverlayViewController);
-            if (overlay && mainOverlayClass && ![overlay isKindOfClass:mainOverlayClass]) {
-                return NO;
+            // No overlay / non-main overlay means this is not the main watch player.
+            // Shorts players can report a nil overlay on YouTube 21.x (#1073).
+            if (mainOverlayClass) {
+                return overlay && [overlay isKindOfClass:mainOverlayClass];
             }
         }
     } @catch (NSException *e) {}
+    // Fallback when overlay/type cannot be inspected: preserve legacy main-player behavior.
     return YES;
 }
 
@@ -2095,17 +2098,28 @@ static float UYTCurrentRateForOverlay(id overlay) {
 
 static void UYTApplyRateFromOverlay(id overlay, float rate) {
     @try {
-        id delegate = [overlay respondsToSelector:@selector(delegate)] ? ((id (*)(id, SEL))objc_msgSend)(overlay, @selector(delegate)) : nil;
-        if (delegate && [delegate respondsToSelector:@selector(setPlaybackRate:)]) {
-            gUYTSpeedButtonPressed = YES;
-            @try {
-                ((void (*)(id, SEL, float))objc_msgSend)(delegate, @selector(setPlaybackRate:), rate);
-            } @finally {
-                gUYTSpeedButtonPressed = NO;
-            }
-            UYTSavePlaybackRate(rate, YES);
-            return;
+        id target = nil;
+        if ([overlay respondsToSelector:@selector(delegate)]) {
+            id delegate = ((id (*)(id, SEL))objc_msgSend)(overlay, @selector(delegate));
+            if ([delegate respondsToSelector:@selector(setPlaybackRate:)]) target = delegate;
         }
+        if (!target) {
+            for (UIResponder *r = [overlay isKindOfClass:[UIResponder class]] ? (UIResponder *)overlay : nil;
+                 r && !target; r = r.nextResponder) {
+                if ([r respondsToSelector:@selector(setPlaybackRate:)]) target = r;
+            }
+        }
+        if (!target) return;
+
+        BOOL wasPressed = gUYTSpeedButtonPressed;
+        gUYTSpeedButtonPressed = YES;
+        @try {
+            // setPlaybackRate: takes CGFloat (double on arm64), not float.
+            ((void (*)(id, SEL, CGFloat))objc_msgSend)(target, @selector(setPlaybackRate:), (CGFloat)rate);
+        } @finally {
+            gUYTSpeedButtonPressed = wasPressed;
+        }
+        UYTSavePlaybackRate(rate, YES);
     } @catch (__unused NSException *e) {}
 }
 
@@ -2226,7 +2240,7 @@ static void UYTStepIPadSpeed(id overlay, UIButton *btn, BOOL increase) {
 %group gVarispeedPersistence
 %hook YTPlayerViewController
 - (void)varispeedSwitchController:(id)controller didSelectRate:(float)rate {
-    UYTSavePlaybackRate(rate, YES);
+    if (UYTIsMainVideoPlayer(self)) UYTSavePlaybackRate(rate, YES);
     %orig;
 }
 %end
@@ -2235,7 +2249,7 @@ static void UYTStepIPadSpeed(id overlay, UIButton *btn, BOOL increase) {
 %group gVarispeedOverlayPersistence
 %hook YTPlayerOverlayManager
 - (void)varispeedSwitchController:(id)controller didSelectRate:(float)rate {
-    UYTSavePlaybackRate(rate, YES);
+    if (UYTIsMainVideoPlayer(UYTSpeedViewControllerForView(self))) UYTSavePlaybackRate(rate, YES);
     %orig;
 }
 %end
@@ -2244,7 +2258,7 @@ static void UYTStepIPadSpeed(id overlay, UIButton *btn, BOOL increase) {
 %group gVarispeedOverlayModelPersistence
 %hook YTPlayerOverlayManager
 - (void)varispeedSwitchController:(id)controller didSelectRateModel:(id)model {
-    UYTSavePlaybackRate(UYTRateFromModel(model), YES);
+    if (UYTIsMainVideoPlayer(UYTSpeedViewControllerForView(self))) UYTSavePlaybackRate(UYTRateFromModel(model), YES);
     %orig;
 }
 %end
@@ -2826,9 +2840,19 @@ static __weak UIScene *UYUSubscriptionsStartupScene;
 %end
 %end
 
+static NSString *const kUYTPlaybackRateFixVersionKey = @"uYouSavedPlaybackRateFixVersion";
+
 %ctor {
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    // One-time clear of stale saved rates from the Shorts 2x lock bug (#1073).
+    // Prevents an old bad value from persisting after updating.
+    if ([defaults integerForKey:kUYTPlaybackRateFixVersionKey] < 1) {
+        [defaults removeObjectForKey:@"uYouSavedPlaybackRate"];
+        [defaults setInteger:1 forKey:kUYTPlaybackRateFixVersionKey];
+    }
+
     // Load saved playback rate
-    float savedRate = [[NSUserDefaults standardUserDefaults] floatForKey:@"uYouSavedPlaybackRate"];
+    float savedRate = [defaults floatForKey:@"uYouSavedPlaybackRate"];
     if (savedRate > 0.0f) {
         uYouSavedPlaybackRate = savedRate;
     }
@@ -2934,22 +2958,23 @@ static __weak UIScene *UYUSubscriptionsStartupScene;
         // uYou adds its speed buttons when it starts, which is after this.
         dispatch_async(dispatch_get_main_queue(), ^{
             Class overlayClass = %c(YTMainAppControlsOverlayView);
-            BOOL isiPad = ([[UIDevice currentDevice] userInterfaceIdiom] == UIUserInterfaceIdiomPad);
-            if ([overlayClass instancesRespondToSelector:@selector(didPressDecreasePlaybackRate)] &&
+            if (!UYTIsiPadDevice() &&
+                [overlayClass instancesRespondToSelector:@selector(didPressDecreasePlaybackRate)] &&
                 [overlayClass instancesRespondToSelector:@selector(didPressResetPlaybackRate)] &&
                 [overlayClass instancesRespondToSelector:@selector(didPressIncreasePlaybackRate)]) {
-                if (isiPad) {
-                    // #487: replace uYou's iPad speed controls with a safe native control.
-                    %init(gUYouIPadSafeSpeedControls);
-                } else {
-                    %init(gUYouSpeedButtons);
-                }
+                %init(gUYouSpeedButtons);
             }
             if ([overlayClass instancesRespondToSelector:@selector(didPressToggleFullscreen)])
                 %init(gUYouFullscreenSpeedTransition);
         });
     } else {
         UYTPatchWarn(@"[uYouCompatibility] Skipping gYouSpeedFixes: playback-rate selectors missing on this YouTube build");
+    }
+
+    // #487: on iPad, always replace uYou's closed-source playback speed controls,
+    // even if the rate-persistence hooks were skipped for this YouTube build.
+    if (UYTIsiPadDevice()) {
+        %init(gUYouIPadSafeSpeedControls);
     }
 
     if (overlayManagerClass && [overlayManagerClass instancesRespondToSelector:@selector(varispeedSwitchController:didSelectRateModel:)]) {
