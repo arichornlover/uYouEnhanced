@@ -34,11 +34,16 @@ NSBundle *uYouEnhancedBundle() {
     static NSBundle *bundle = nil;
     static dispatch_once_t onceToken;
  	dispatch_once(&onceToken, ^{
-        NSString *tweakBundlePath = [[NSBundle mainBundle] pathForResource:@"uYouPlus" ofType:@"bundle"];
+        NSString *tweakBundlePath = [[NSBundle mainBundle] pathForResource:@"uYouEnhanced" ofType:@"bundle"];
+        if (!tweakBundlePath)
+            tweakBundlePath = [[NSBundle mainBundle] pathForResource:@"uYouPlus" ofType:@"bundle"];
         if (tweakBundlePath)
             bundle = [NSBundle bundleWithPath:tweakBundlePath];
-        else
-            bundle = [NSBundle bundleWithPath:ROOT_PATH_NS(@"/Library/Application Support/uYouPlus.bundle")];
+        else {
+            bundle = [NSBundle bundleWithPath:ROOT_PATH_NS(@"/Library/Application Support/uYouEnhanced.bundle")];
+            if (!bundle)
+                bundle = [NSBundle bundleWithPath:ROOT_PATH_NS(@"/Library/Application Support/uYouPlus.bundle")];
+        }
     });
     return bundle;
 }
@@ -3473,7 +3478,7 @@ static const void *UYTDownloadDialogHandledKey = &UYTDownloadDialogHandledKey;
 
 %group gSection13
 
-// Hide "Play next in queue" - qnblackcat/uYouPlus#1138
+// Hide "Play next in queue" (upstream uYouPlus fix reference: qnblackcat/uYouPlus#1138)
 %hook YTMenuItemVisibilityHandler
 - (BOOL)shouldShowServiceItemRenderer:(YTIMenuConditionalServiceItemRenderer *)renderer {
     if (IS_ENABLED(kHidePlayNextInQueue) && renderer.icon.iconType == YT_QUEUE_PLAY_NEXT) {
