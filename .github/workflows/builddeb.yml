@@ -1,0 +1,77 @@
+# 🎯 PLACEHOLDER: Deb build workflow for main branch
+# ⚠️ This is a template only - the REAL workflow is on main-UPDATED branch
+#    with the actual deb packages, localization bundle, and Makefile changes.
+#    See: https://github.com/arichornlover/uYouEnhanced/tree/main-UPDATED
+#
+# To test the actual deb build workflow, switch to main-UPDATED branch:
+#   git checkout main-UPDATED
+# Then run: gh workflow run builddeb.yml -f variant=full
+#
+# This placeholder ensures the workflow appears in the GitHub Actions tab
+# on the main branch without attempting to build on a branch without
+# the required deb packaging infrastructure.
+
+name: Build uYouEnhanced Deb (Placeholder)
+
+on:
+  workflow_dispatch:
+    inputs:
+      sdk_version:
+        description: "iOS SDK Version (placeholder only)"
+        default: "26.5"
+        required: true
+        type: string
+      decrypted_youtube_url:
+        description: "YouTube IPA URL (placeholder only)"
+        default: ""
+        required: true
+        type: string
+      bundle_id:
+        description: "Bundle ID (placeholder only)"
+        default: "com.google.ios.youtube"
+        required: true
+        type: string
+      app_name:
+        description: "App name (placeholder only)"
+        default: "YouTube"
+        required: true
+        type: string
+      variant:
+        description: "Variant: full or compatibility"
+        default: "full"
+        required: true
+        type: string
+      upload_artifact:
+        description: "Upload artifact"
+        default: false
+        required: false
+        type: boolean
+      create_release:
+        description: "Create release"
+        default: true
+        required: false
+        type: boolean
+
+jobs:
+  build:
+    name: Placeholder - see main-UPDATED
+    runs-on: macos-26-intel
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        run: echo "This is a placeholder workflow on main branch."
+        shell: bash
+
+      - name: Note
+        run: |
+          echo "========================================="
+          echo "REAL workflow is on main-UPDATED branch"
+          echo "See: .github/workflows/builddeb.yml"
+          echo "========================================="
+        shell: bash
+
+      - name: Done
+        run: echo "Placeholder complete - use main-UPDATED for real builds"
+        shell: bash
