@@ -1,0 +1,277 @@
+name: Build uYouEnhanced Debs
+
+on:
+  workflow_dispatch:
+    inputs:
+      sdk_version:
+        description: "iOS SDK Version"
+        default: "26.5"
+        required: true
+        type: string
+      decrypted_youtube_url:
+        description: "Direct URL of the decrypted YouTube IPA"
+        default: ""
+        required: true
+        type: string
+      bundle_id:
+        description: "Modify the bundle ID"
+        default: "com.google.ios.youtube"
+        required: true
+        type: string
+      app_name:
+        description: "Modify the app name"
+        default: "YouTube"
+        required: true
+        type: string
+      variant:
+        description: "Which deb variant to build: full or compatibility"
+        default: "full"
+        required: true
+        type: string
+      upload_artifact:
+        description: "Upload deb as artifact"
+        default: false
+        required: false
+        type: boolean
+      create_release:
+        description: "Create a draft release"
+        default: true
+        required: false
+        type: boolean
+
+env:
+  HOMEBREW_NO_AUTO_UPDATE: 1
+
+jobs:
+  build:
+    name: Build ${{ inputs.variant }} Deb
+    runs-on: macos-26-intel
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout Main
+        uses: actions/checkout@v7
+        with:
+          path: main
+          ref: ${{ github.event.inputs.commit_id || github.ref }}
+          submodules: recursive
+
+      - name: Install Dependencies
+        run: |
+          curl -fsSL -o /usr/local/bin/ldid https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/ldid_macosx_x86_64
+          chmod +x /usr/local/bin/ldid
+          HOMEBREW_NO_INSTALL_UPGRADE=1 HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1 brew install make
+        timeout-minutes: 15
+
+      - name: Install GNU sed (macOS)
+        if: runner.os == 'macOS'
+        run: brew install gnu-sed
+
+      - name: Ensure GNU sed on PATH (macOS)
+        if: runner.os == 'macOS'
+        run: echo "$(brew --prefix gnu-sed)/libexec/gnubin" >> $GITHUB_PATH
+
+      - name: Set PATH
+        run: echo "$(brew --prefix make)/libexec/gnubin" >> $GITHUB_PATH
+
+      - name: Setup Theos
+        uses: actions/checkout@v7
+        with:
+          repository: theos/theos
+          ref: master
+          path: theos
+          submodules: recursive
+
+      - name: SDK Caching
+        id: SDK
+        uses: actions/cache@v6
+        with:
+          path: theos/sdks/
+          key: iOS-${{ inputs.sdk_version }}-SDK
+
+      - name: Download iOS SDK
+        if: steps.SDK.outputs.cache-hit != 'true'
+        run: |
+          git clone --quiet -n --depth=1 --filter=tree:0 https://github.com/aricloverALT/sdks/ sdks
+          cd sdks
+          git sparse-checkout set --no-cone iPhoneOS${{ inputs.sdk_version }}.sdk
+          git checkout --quiet
+          mv *.sdk $THEOS/sdks
+        env:
+          THEOS: ${{ github.workspace }}/theos
+
+      - name: Setup Theos Jailed
+        uses: actions/checkout@v7
+        with:
+          repository: qnblackcat/theos-jailed
+          ref: master
+          path: theos-jailed
+
+      - name: Install Theos Jailed
+        run: ./theos-jailed/install
+        env:
+          THEOS: ${{ github.workspace }}/theos
+
+      - name: Fix Theos broken pipe issue
+        run: |
+          find $THEOS -name "*.sh" -type f | while read -r SCRIPT; do
+            if grep -q '| head' "$SCRIPT" 2>/dev/null; then
+              sed -i.bak 's/| head/2>\/dev\/null | head/g' "$SCRIPT" 2>/dev/null || true; rm -f "$SCRIPT.bak"
+              echo "Patched: $SCRIPT"
+            fi
+          done
+          find $THEOS -name "*.mk" -type f | while read -r MK; do
+            if grep -q '| head' "$MK" 2>/dev/null; then
+              sed -i.bak 's/| head/2>\/dev\/null | head/g' "$MK" 2>/dev/null || true; rm -f "$MK.bak"
+              echo "Patched: $MK"
+            fi
+          done
+          echo "Broken pipe fixes applied"
+
+      - name: Install cyan and tbd
+        run: |
+          pipx install https://github.com/asdfzxcvbn/pyzule-rw/archive/main.zip
+          wget --quiet "https://github.com/inoahdev/tbd/releases/download/2.2/tbd-mac" -O /usr/local/bin/tbd
+          chmod +x /usr/local/bin/tbd
+
+      - name: Hash YT ipa url
+        run: |
+          URL_YT="$(jq -r '.inputs.decrypted_youtube_url' $GITHUB_EVENT_PATH)"
+          echo ::add-mask::$URL_YT
+          echo URL_YT=$URL_YT >> $GITHUB_ENV
+
+      - name: Prepare YouTube iPA
+        id: prepare_youtube
+        run: |
+          wget "$YOUTUBE_URL" --quiet -O main/YouTube.ipa
+          cd main
+          mv YouTube.ipa YouTube.zip
+          unzip -q YouTube.zip
+          youtube_version=$(defaults read "$(pwd)/Payload/YouTube.app/Info" CFBundleVersion)
+          echo "YT_VERSION=$youtube_version" >> $GITHUB_ENV
+          echo "youtube_version=${youtube_version}" >> $GITHUB_OUTPUT
+        env:
+          YOUTUBE_URL: ${{ env.URL_YT }}
+
+      - name: Restore FFmpegKit cache
+        id: ffmpeg_cache
+        uses: actions/cache/restore@v6
+        with:
+          path: main/modules/ffmpeg
+          key: ffmpegkit-${{ runner.os }}-${{ runner.arch }}-v9.0.2-${{ hashFiles('main/tools/fetch-ffmpegkit.sh') }}
+
+      - name: Build FFmpegKit from source
+        if: ${{ steps.ffmpeg_cache.outputs.cache-hit != 'true' }}
+        env:
+          HOMEBREW_PREFIX: ${{ runner.arch == 'X64' && '/usr/local' || '/opt/homebrew' }}
+        run: |
+          brew install autoconf automake libtool pkgconf
+          cd main
+          bash tools/fetch-ffmpegkit.sh
+        timeout-minutes: 120
+
+      - name: Save FFmpegKit cache
+        if: ${{ steps.ffmpeg_cache.outputs.cache-hit != 'true' && hashFiles('main/modules/ffmpeg/**') != '' }}
+        uses: actions/cache/save@v6
+        with:
+          path: main/modules/ffmpeg
+          key: ${{ steps.ffmpeg_cache.outputs.cache-primary-key }}
+
+      - name: Build Deb Variant
+        id: build_deb
+        run: |
+          cd main
+          VARIANT="${{ inputs.variant }}"
+          
+          if [ "$VARIANT" = "full" ]; then
+            # Full uYouEnhanced deb: use default Makefile flow
+            # This downloads uYou 3.0.4, rebrands to 3.0.6, compiles all tweaks, packages deb
+            make package THEOS_PACKAGE_SCHEME=rootless REUSE_TWEAKS=1 COMPRESSION=1 TWEAKS=""
+            echo "deb_variant=full" > deb_info.txt
+            echo "deb_file=$(ls packages/*.deb 2>/dev/null | head -n1)" >> deb_info.txt
+          elif [ "$VARIANT" = "compatibility" ]; then
+            # Compatibility deb: take uYou 3.0.4 base, add patches dylibs on top
+            # Use the already-downloaded uYou 3.0.4 deb from Tweaks/uYou/
+            UYOU_DEB_PATH="Tweaks/uYou/com.miro.uyou_3.0.4_iphoneos-arm.deb"
+            if [ ! -f "$UYOU_DEB_PATH" ]; then
+              echo "::error::uYou 3.0.4 deb not found at $UYOU_DEB_PATH"
+              exit 1
+            fi
+            
+            # Extract uYou 3.0.4 deb
+            rm -rf uYouBase
+            mkdir uYouBase
+            tar -xf "$UYOU_DEB_PATH" -C uYouBase
+            
+            # Build only the core patches dylibs (uYouCompatibilityPatches, DownloadPipeline, MediaKit)
+            # We compile just these specific tweak components
+            # First, make a minimal Makefile that only builds the needed dylibs
+            make package THEOS_PACKAGE_SCHEME=rootless REUSE_TWEAKS=1 COMPRESSION=1 \
+              TWEAKS="uYouCompatibilityPatches" 2>&1 | tail -5
+            
+            # Now add the compiled dylibs to the base deb
+            # Copy uYou.dylib and rebrand
+            UYOU_DYLIB=$(ls .theos/obj/uYou*.dylib 2>/dev/null | head -n1)
+            if [ -n "$UYOU_DYLIB" ]; then
+              cp "$UYOU_DYLIB" uYouBase/Library/MobileSubstrate/DynamicLibraries/
+              # Rebrand version from 3.0.4 to 3.0.6-unofficial
+              perl -pi -e 's/3\.0\.4/3.0.6-unofficial/g' uYouBase/Library/MobileSubstrate/DynamicLibraries/uYou.dylib
+              echo "Rebranded uYou.dylib to 3.0.6-unofficial"
+            fi
+            
+            # Copy MediaKit dylib if built
+            for dylib in .theos/obj/libUYTMediaKit.dylib .theos/obj/UYTMediaKit.dylib; do
+              if [ -f "$dylib" ]; then
+                cp "$dylib" uYouBase/Library/MobileSubstrate/DynamicLibraries/
+                echo "Copied MediaKit dylib: $(basename $dylib)"
+              fi
+            done
+            
+            # Copy DownloadPipeline dylib if built
+            for dylib in .theos/obj/libDownloadPipeline.dylib .theos/obj/DownloadPipeline.dylib; do
+              if [ -f "$dylib" ]; then
+                cp "$dylib" uYouBase/Library/MobileSubstrate/DynamicLibraries/
+                echo "Copied DownloadPipeline dylib: $(basename $dylib)"
+              fi
+            done
+            
+            # Repack the deb
+            NEW_DEB="uYou_3.0.6-unofficial_iphoneos-arm.deb"
+            cd uYouBase && dpkg-deb -b . ../../../main/packages/$NEW_DEB 2>&1 | tail -3
+            cd ..
+            
+            echo "deb_variant=compatibility" > deb_info.txt
+            echo "deb_file=main/packages/$NEW_DEB" >> deb_info.txt
+          else
+            echo "::error::Unknown variant: $VARIANT. Use 'full' or 'compatibility'"
+            exit 1
+          fi
+          
+          # Output deb info for subsequent steps
+          echo "deb_variant=$VARIANT" >> $GITHUB_OUTPUT
+          cat deb_info.txt >> $GITHUB_OUTPUT
+
+      - name: Upload Artifact
+        if: ${{ inputs.upload_artifact }}
+        uses: actions/upload-artifact@v7
+        env:
+          YOUTUBE_VERSION: ${{ steps.prepare_youtube.outputs.youtube_version }}
+        with:
+          name: uYouEnhanced_${{ env.YOUTUBE_VERSION }}_${{ inputs.variant }}
+          path: main/packages/*.deb
+          if-no-files-found: error
+
+      - name: Create Release
+        if: ${{ inputs.create_release }}
+        id: create_release
+        uses: softprops/action-gh-release@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          YOUTUBE_VERSION: ${{ steps.prepare_youtube.outputs.youtube_version }}
+        with:
+          tag_name: v${{ env.YOUTUBE_VERSION }}-3.0.6-${{ github.run_number }}-${{ inputs.variant }}
+          name: v${{ env.YOUTUBE_VERSION }}-3.0.6-${{ github.run_number }}-${{ inputs.variant }}
+          body: "Variant: ${{ inputs.variant }} | Tweaks: ${{ steps.tweaks.outputs.included }}"
+          files: main/packages/*.deb
+          draft: true
