@@ -1899,11 +1899,20 @@ static BOOL UYTIsMainVideoPlayer(id playerVC) {
 // their temporary 2x or block the 1x reset when the gesture ends (#1073).
 static BOOL gUYTMainPlayerActive = YES;
 
-static UIViewController *UYTSpeedViewControllerForView(UIView *view) {
-    UIResponder *responder = view;
-    while (responder) {
-        if ([responder isKindOfClass:[UIViewController class]]) return (UIViewController *)responder;
-        responder = [responder nextResponder];
+static UIViewController *UYTSpeedViewControllerForView(id view) {
+    // Walk responder chain starting from view if it is a UIView
+    if ([view isKindOfClass:[UIView class]]) {
+        UIResponder *responder = (UIView *)view;
+        while (responder) {
+            if ([responder isKindOfClass:[UIViewController class]]) return (UIViewController *)responder;
+            responder = [responder nextResponder];
+        }
+    }
+    // If view itself is a UIViewController
+    if ([view isKindOfClass:[UIViewController class]]) return (UIViewController *)view;
+    // Try next responder (handles YTPlayerOverlayManager and similar)
+    if (view && [view respondsToSelector:@selector(nextResponder)]) {
+        return UYTSpeedViewControllerForView([view nextResponder]);
     }
     return nil;
 }
