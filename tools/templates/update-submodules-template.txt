@@ -24,7 +24,7 @@ jobs:
           git submodule add https://github.com/therealFoxster/DontEatMyContent.git Tweaks/DontEatMyContent
           git submodule add https://github.com/PoomSmart/FLEXing.git Tweaks/FLEXing
           git submodule add https://github.com/Galactic-Dev/iSponsorBlock.git Tweaks/iSponsorBlock
-          git submodule add https://github.com/castdrian/Gonerino.git Tweaks/Gonerino
+          git submodule add https://github.com/aricloverEXTRA/Gonerino.git Tweaks/Gonerino
           git submodule add https://github.com/PoomSmart/PSHeader.git Tweaks/PSHeader
           git submodule add https://github.com/aricloverEXTRA/Return-YouTube-Dislikes.git Tweaks/Return-YouTube-Dislikes
           git submodule add https://github.com/PoomSmart/YouGroupSettings.git Tweaks/YouGroupSettings

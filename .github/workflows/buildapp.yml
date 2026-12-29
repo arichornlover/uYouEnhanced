@@ -298,6 +298,14 @@ jobs:
           if [ "$(printf '%s\n' 20.24.4 "$YT_VERSION" | sort -V | head -n1)" != 20.24.4 ]; then
             included="$included YouTubeLegacy"
           fi
+          # Gonerino expects YouTube 21.35.3+; leave it out on older versions to avoid crashes.
+          if printf '%s\n' "$included" | tr ' ' '\n' | grep -qx 'Gonerino'; then
+            if [ "$(printf '%s\n' 21.35.3 "$YT_VERSION" | sort -V | head -n1)" != 21.35.3 ]; then
+              included="$(printf '%s\n' $included | tr ' ' '\n' | grep -vx 'Gonerino' | tr '\n' ' ' | sed 's/ *$//')"
+              left_out="$(printf '%s\n' $left_out Gonerino | tr ' ' '\n' | awk 'NF && !seen[$0]++' | sort | tr '\n' ' ' | sed 's/ *$//')"
+              echo "::warning::Gonerino requires YouTube 21.35.3+ (selected version: $YT_VERSION). It will be left out for this build."
+            fi
+          fi
           echo "included=$included" >> $GITHUB_OUTPUT
           {
             echo "### YouTube $YT_VERSION"
