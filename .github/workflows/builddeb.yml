@@ -170,24 +170,37 @@ jobs:
           cd main
           VARIANT="${{ inputs.variant }}"
 
-          # Override rootless scheme in Makefile so debs stage into rootful /Library paths
+          # 1. Rootful build (iphoneos-arm)
           make package \
             THEOS_PACKAGE_SCHEME="" \
             SDK_VERSION="${{ inputs.sdk_version }}" \
             YOUTUBE_VERSION="${{ steps.prepare_youtube.outputs.youtube_version }}" \
             FINALPACKAGE=1 REUSE_TWEAKS=1 COMPRESSION=1 TWEAKS=""
 
-          BUILT_DEB="$(ls -t packages/*.deb 2>/dev/null | head -n1)"
-          if [ -z "$BUILT_DEB" ]; then
-            echo "::error::make package did not produce a .deb"
+          BUILT_DEB_ARM="$(ls -t packages/*_iphoneos-arm.deb 2>/dev/null | head -n1)"
+          if [ -z "$BUILT_DEB_ARM" ]; then
+            echo "::error::make package did not produce a rootful .deb"
+            exit 1
+          fi
+
+          # 2. Rootless build (iphoneos-arm64)
+          make package \
+            THEOS_PACKAGE_SCHEME=rootless \
+            SDK_VERSION="${{ inputs.sdk_version }}" \
+            YOUTUBE_VERSION="${{ steps.prepare_youtube.outputs.youtube_version }}" \
+            FINALPACKAGE=1 REUSE_TWEAKS=1 COMPRESSION=1 TWEAKS=""
+
+          BUILT_DEB_ARM64="$(ls -t packages/*_iphoneos-arm64.deb 2>/dev/null | head -n1)"
+          if [ -z "$BUILT_DEB_ARM64" ]; then
+            echo "::error::make package did not produce a rootless .deb"
             exit 1
           fi
 
           if [ "$VARIANT" = "full" ]; then
             echo "deb_variant=full" > deb_info.txt
-            echo "deb_file=$BUILT_DEB" >> deb_info.txt
+            echo "deb_file=$BUILT_DEB_ARM" >> deb_info.txt
           elif [ "$VARIANT" = "compatibility" ]; then
-            # Compatibility deb: uYou 3.0.4 base with the rebranded uYou.dylib
+            # Compatibility debs: uYou 3.0.4 base with the rebranded uYou.dylib
             # and the freshly built uYouEnhanced.dylib (with all patches) on top.
             UYOU_DEB_PATH="Tweaks/uYou/com.miro.uyou_3.0.4_iphoneos-arm.deb"
             if [ ! -f "$UYOU_DEB_PATH" ]; then
@@ -218,18 +231,36 @@ jobs:
             cp "$UYOU_ENHANCED_DYLIB" "$UYOU_ENHANCED_PLIST" "$DYNLIB_DIR/"
 
             # Carry over any staged resources (bundles, frameworks, localizations).
-            for resource in "Library/Application Support" "Library/Frameworks"; do
-              if [ -d ".theos/_/$resource" ]; then
-                mkdir -p "uYouBase/$resource"
-                cp -R ".theos/_/$resource/." "uYouBase/$resource/"
-              fi
+            for prefix in ".theos/_" ".theos/_/var/jb"; do
+              for resource in "Library/Application Support" "Library/Frameworks"; do
+                if [ -d "$prefix/$resource" ]; then
+                  mkdir -p "uYouBase/$resource"
+                  cp -R "$prefix/$resource/." "uYouBase/$resource/"
+                fi
+              done
             done
 
-            NEW_DEB="uYou_3.0.6-unofficial_iphoneos-arm.deb"
-            dpkg-deb -b uYouBase "packages/$NEW_DEB"
-            rm -f "$BUILT_DEB"
+            # Pack rootful compatibility deb (iphoneos-arm)
+            NEW_DEB_ARM="uYou_3.0.6-unofficial_iphoneos-arm.deb"
+            "$THEOS/bin/dm.pl" -b uYouBase "packages/$NEW_DEB_ARM"
+
+            # Convert uYouBase to rootless layout and pack (iphoneos-arm64)
+            rm -rf uYouBaseRootless
+            mkdir -p uYouBaseRootless/var/jb
+            cp -R uYouBase/DEBIAN uYouBaseRootless/DEBIAN
+            cp -R uYouBase/Library uYouBaseRootless/var/jb/Library
+            sed -i.bak \
+              -e 's/^Architecture: iphoneos-arm$/Architecture: iphoneos-arm64/' \
+              -e 's|file:////Library/|file:////var/jb/Library/|g' \
+              uYouBaseRootless/DEBIAN/control
+            rm -f uYouBaseRootless/DEBIAN/control.bak
+
+            NEW_DEB_ARM64="uYou_3.0.6-unofficial_iphoneos-arm64.deb"
+            "$THEOS/bin/dm.pl" -b uYouBaseRootless "packages/$NEW_DEB_ARM64"
+
+            rm -f "$BUILT_DEB_ARM" "$BUILT_DEB_ARM64"
             echo "deb_variant=compatibility" > deb_info.txt
-            echo "deb_file=packages/$NEW_DEB" >> deb_info.txt
+            echo "deb_file=packages/$NEW_DEB_ARM" >> deb_info.txt
           else
             echo "::error::Unknown variant: $VARIANT. Use 'full' or 'compatibility'"
             exit 1
