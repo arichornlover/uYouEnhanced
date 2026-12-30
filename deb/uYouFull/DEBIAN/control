@@ -2,12 +2,12 @@ Package: com.arichornlover.uyouenhanced
 Name: uYouEnhanced
 Architecture: iphoneos-arm
 Version: 3.0.6-unofficial
-Description: uYouEnhanced 3.0.6-unofficial - Full uYouEnhanced build with all code, settings, and features. Continuation of uYouPlus with rebranding, DownloadPipeline, MediaKit, uYouCompatibilityPatches, and Gonerino integration.
+Description: uYouEnhanced 3.0.6-unofficial - Full uYouEnhanced build with all code, settings, and features. Continuation of uYouPlus.
 Maintainer: arichornlover
 Author: arichornlover
 Section: Tweaks
-Depends: firmware (>= 13.0), mobilesubstrate, com.miro.uyou (>= 3.0.4), com.miro.uyouimport
+Depends: firmware (>= 15.0), mobilesubstrate, com.miro.uyou (>= 3.0.4), com.miro.uyouimport
 Conflicts: com.miro.uyou, com.miro.uyourootless, com.miro.easyyt, com.miro.ytnoshorts
 Recommends: com.ps.youmute, com.ps.youpip, com.ps.youquality, com.ps.ytabconfig, com.ps.ytvideooverlay, libflex, weeb.lillie.youtubedislikesreturn
 Icon: file:////Library/Application Support/uYouBundle.bundle/icon_clipped.png
-Tag: purpose::extension, compatible_min::ios13
+Tag: purpose::extension, compatible_min::ios15
