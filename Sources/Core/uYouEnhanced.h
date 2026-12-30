@@ -71,7 +71,6 @@
 @class YTTabBarController;
 
 extern NSBundle *tweakBundle;
-NSBundle *uYouEnhancedBundle(void);
 
 #define LOC(x) [tweakBundle localizedStringForKey:x value:nil table:nil]
 #define IS_ENABLED(k) [[NSUserDefaults standardUserDefaults] boolForKey:k]
