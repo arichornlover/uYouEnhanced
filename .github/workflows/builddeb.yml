@@ -196,9 +196,13 @@ jobs:
             fi
 
             rm -rf uYouBase
-            mkdir -p uYouBase
+            mkdir -p uYouBase/DEBIAN
             tar -xf "$UYOU_DEB_PATH" -C uYouBase
-            cp ../deb/uYouCompatibility/DEBIAN/control uYouBase/DEBIAN/control
+            tar -xf uYouBase/control.tar* -C uYouBase/DEBIAN
+            tar -xf uYouBase/data.tar* -C uYouBase
+            rm -f uYouBase/debian-binary uYouBase/control.tar* uYouBase/data.tar*
+
+            cp deb/uYouCompatibility/DEBIAN/control uYouBase/DEBIAN/control
 
             DYNLIB_DIR="uYouBase/Library/MobileSubstrate/DynamicLibraries"
             mkdir -p "$DYNLIB_DIR"
@@ -214,7 +218,7 @@ jobs:
             cp "$UYOU_ENHANCED_DYLIB" "$UYOU_ENHANCED_PLIST" "$DYNLIB_DIR/"
 
             # Carry over any staged resources (bundles, frameworks, localizations).
-            for resource in "Library/Application Support" "Library/Frameworks" "Library/Application Support/uYouEnhanced.bundle"; do
+            for resource in "Library/Application Support" "Library/Frameworks"; do
               if [ -d ".theos/_/$resource" ]; then
                 mkdir -p "uYouBase/$resource"
                 cp -R ".theos/_/$resource/." "uYouBase/$resource/"
@@ -255,4 +259,3 @@ jobs:
           body: "Variant: ${{ inputs.variant }} | YouTube: ${{ env.YT_VERSION }}"
           files: main/packages/*.deb
           draft: true
-
