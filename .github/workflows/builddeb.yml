@@ -57,7 +57,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           path: main
-          ref: ${{ github.event.inputs.commit_id || github.ref }}
+          ref: ${{ github.ref }}
           submodules: recursive
 
       - name: Install Dependencies
@@ -104,18 +104,6 @@ jobs:
         env:
           THEOS: ${{ github.workspace }}/theos
 
-      - name: Setup Theos Jailed
-        uses: actions/checkout@v7
-        with:
-          repository: qnblackcat/theos-jailed
-          ref: master
-          path: theos-jailed
-
-      - name: Install Theos Jailed
-        run: ./theos-jailed/install
-        env:
-          THEOS: ${{ github.workspace }}/theos
-
       - name: Fix Theos broken pipe issue
         run: |
           find $THEOS -name "*.sh" -type f | while read -r SCRIPT; do
@@ -131,12 +119,6 @@ jobs:
             fi
           done
           echo "Broken pipe fixes applied"
-
-      - name: Install cyan and tbd
-        run: |
-          pipx install https://github.com/asdfzxcvbn/pyzule-rw/archive/main.zip
-          wget --quiet "https://github.com/inoahdev/tbd/releases/download/2.2/tbd-mac" -O /usr/local/bin/tbd
-          chmod +x /usr/local/bin/tbd
 
       - name: Hash YT ipa url
         run: |
@@ -188,9 +170,9 @@ jobs:
           cd main
           VARIANT="${{ inputs.variant }}"
 
-          # No THEOS_PACKAGE_SCHEME=rootless: these debs use rootful (iphoneos-arm)
-          # paths and controls, matching the uYou 3.0.4 base deb.
+          # Override rootless scheme in Makefile so debs stage into rootful /Library paths
           make package \
+            THEOS_PACKAGE_SCHEME="" \
             SDK_VERSION="${{ inputs.sdk_version }}" \
             YOUTUBE_VERSION="${{ steps.prepare_youtube.outputs.youtube_version }}" \
             FINALPACKAGE=1 REUSE_TWEAKS=1 COMPRESSION=1 TWEAKS=""
@@ -273,3 +255,4 @@ jobs:
           body: "Variant: ${{ inputs.variant }} | YouTube: ${{ env.YT_VERSION }}"
           files: main/packages/*.deb
           draft: true
+
