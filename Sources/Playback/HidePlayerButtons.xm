@@ -63,16 +63,35 @@ static inline BOOL UYTHideEnabled(NSString *pref) {
 
 static inline NSString *UYTLower(NSString *s) { return s.length ? [s lowercaseString] : s; }
 
+static inline BOOL UYTIsActionBarIdentifier(NSString *accId) {
+    if (![accId isKindOfClass:[NSString class]]) return NO;
+    // Known iPad and iPhone action bar accessibility identifiers.
+    return [accId isEqualToString:@"id.video.scrollable_action_bar"] ||
+           [accId isEqualToString:@"id.video.player_action_bar"] ||
+           [accId isEqualToString:@"id.video.action_bar"] ||
+           [accId isEqualToString:@"id.video.overflow_action_bar"];
+}
+
 static inline BOOL UYTIsAsk(NSString *v) {
     if (!v.length) return NO;
     NSString *l = UYTLower(v);
-    return [l isEqualToString:@"ask"] || [l containsString:@"ask.button"] || [l containsString:@"action_bar_ask"] || [l containsString:@"youchat"] || [l hasSuffix:@".ask"] || [l containsString:@"_ask_"];
+    // iPhone YouTube patterns (expanded from original)
+    return [l isEqualToString:@"ask"] || [l containsString:@"ask.button"] || [l containsString:@"action_bar_ask"] ||
+           [l containsString:@"youchat"] || [l hasSuffix:@".ask"] || [l containsString:@"_ask_"] ||
+           // iPhone-specific: more/overflow/dots patterns
+           [l isEqualToString:@"more"] || [l containsString:@"overflow"] || [l containsString:@"dots"] ||
+           [l containsString:@"additional_action"] || [l containsString:@"see_more"];
 }
 
 static inline BOOL UYTIsSave(NSString *v) {
     if (!v.length) return NO;
     NSString *l = UYTLower(v);
-    return [l isEqualToString:@"save"] || [l isEqualToString:@"save to playlist"] || [l containsString:@"save_to.playlist"] || [l containsString:@"action_bar_save"];
+    // iPhone YouTube patterns (expanded from original)
+    return [l isEqualToString:@"save"] || [l isEqualToString:@"save to playlist"] || [l containsString:@"save_to.playlist"] ||
+           [l containsString:@"action_bar_save"] ||
+           // iPhone-specific: download/save video patterns
+           [l isEqualToString:@"download"] || [l containsString:@"save_video"] ||
+           [l containsString:@"saveclip"] || [l containsString:@"save_link"];
 }
 
 static NSString *UYTPrefForValue(NSString *value) {
@@ -83,14 +102,20 @@ static NSString *UYTPrefForValue(NSString *value) {
     if ([v isEqualToString:@"dislike"]) return kHideDislikeButton;
     if ([v isEqualToString:@"share"]) return kHideShareButton;
     if ([v isEqualToString:@"ask"]) return kHideAskButton;
+    if ([v isEqualToString:@"ask_button"]) return kHideAskButton; // iPhone variant
     if ([v isEqualToString:@"download"]) return kHideDownloadButton;
     if ([v isEqualToString:@"hype"]) return kHideHypeButton;
     if ([v isEqualToString:@"thanks"]) return kHideThanksButton;
     if ([v isEqualToString:@"remix"]) return kHideRemixButton;
     if ([v isEqualToString:@"clip"]) return kHideClipButton;
-    if ([v isEqualToString:@"save"] || [v isEqualToString:@"save to playlist"]) return kHideSaveToPlaylistButton;
+    if ([v isEqualToString:@"save"]) return kHideSaveToPlaylistButton; // iPhone: exact save
+    if ([v isEqualToString:@"save to playlist"]) return kHideSaveToPlaylistButton;
     if ([v isEqualToString:@"report"]) return kHideReportButton;
     if ([v isEqualToString:@"connect account"]) return kHideConnectButton;
+
+    // iPhone-specific direct matches
+    if ([v isEqualToString:@"more"]) return kHideCommentSection; // iPhone: more button often hides comment section
+    if ([v isEqualToString:@"overflow"]) return kHideCommentSection; // iPhone: overflow button
 
     if (UYTIsAsk(v)) return kHideAskButton;
     if (UYTIsSave(v)) return kHideSaveToPlaylistButton;
@@ -211,7 +236,7 @@ static void UYTHideButtonsInActionBarIfNeeded(id collectionView) {
         if (![collectionView respondsToSelector:@selector(accessibilityIdentifier)]) return;
         NSString *accId = nil;
         @try { accId = [collectionView accessibilityIdentifier]; } @catch (__unused NSException *e) { accId = nil; }
-        if (![accId isKindOfClass:[NSString class]] || ![accId isEqualToString:@"id.video.scrollable_action_bar"]) return;
+        if (!UYTIsActionBarIdentifier(accId)) return;
 
         NSArray *visibleNodes = nil;
         SEL visibleNodesSel = NSSelectorFromString(@"visibleNodes");
@@ -223,7 +248,22 @@ static void UYTHideButtonsInActionBarIfNeeded(id collectionView) {
 #pragma clang diagnostic pop
             }
         } @catch (__unused NSException *e) { visibleNodes = nil; }
-        if (![visibleNodes isKindOfClass:[NSArray class]] || visibleNodes.count == 0) return;
+        if (![visibleNodes isKindOfClass:[NSArray class]] || visibleNodes.count == 0) {
+            // Fallback: visibleNodes selector missing or returned no nodes,
+            // traverse all subviews guaranteed to find buttons
+            UYTTraverseAndHideViews((UIView *)collectionView);
+            if (collectionView) {
+                @try {
+                    if ([collectionView respondsToSelector:@selector(setNeedsLayout)]) [(UIView *)collectionView setNeedsLayout];
+                    if ([collectionView respondsToSelector:@selector(layoutIfNeeded)]) [(UIView *)collectionView layoutIfNeeded];
+                    if ([collectionView respondsToSelector:@selector(collectionViewLayout)]) {
+                        id layout = [(UICollectionView *)collectionView collectionViewLayout];
+                        if ([layout respondsToSelector:@selector(invalidateLayout)]) [layout invalidateLayout];
+                    }
+                } @catch (__unused NSException *e) {}
+            }
+            return;
+        }
 
         BOOL changed = NO;
         for (id node in visibleNodes) {
@@ -298,7 +338,7 @@ static void UYTScheduleHideButtonsForCollectionView(id collectionView) {
         if (!UYTHasAnyHideRule()) return size;
         NSString *accId = nil;
         @try { if ([self respondsToSelector:@selector(accessibilityIdentifier)]) accId = [self accessibilityIdentifier]; } @catch (__unused NSException *e) {}
-        if (![accId isKindOfClass:[NSString class]] || ![accId isEqualToString:@"id.video.scrollable_action_bar"]) return size;
+        if (!UYTIsActionBarIdentifier(accId)) return size;
 
         id node = nil;
         @try {
