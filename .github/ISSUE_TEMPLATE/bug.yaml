@@ -119,15 +119,16 @@ body:
 
 - type: checkboxes
   attributes:
-    label: Which tweaks were included in your build? (check all that apply)
+    label: Which tweaks were included in your build? (check all that apply, this is optional as long if the bug report isn't related to these.)
     description: |
       Match the tweak checkboxes selected in `buildapp.yml` (or omitted via `make package EXCLUDE="..."` if built locally).
       **Note:** Helpers like `YTVideoOverlay` are bundled automatically when required by player button tweaks.
     options:
-    - label: Default configuration (all tweaks marked "Enabled by default" below)
-    - label: iSponsorBlock (Off by default)
-    - label: YTUHD (Off by default)
-    - label: YouMute (Off by default)
+    - label: Default configuration (all tweaks marked "Enabled by default" below, no need to checkbox them if you checked this checkbox)
+    - label: iSponsorBlock
+    - label: Gonerino
+    - label: YTUHD
+    - label: YouMute
     - label: ReturnYouTubeDislikes (Enabled by default)
     - label: YouPiP (Enabled by default)
     - label: YouLoop (Enabled by default)
