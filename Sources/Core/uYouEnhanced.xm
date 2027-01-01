@@ -2420,55 +2420,76 @@ static BOOL UYEHideFloatyLabels(id config, SEL selector) {
         if (messagesButton) [messagesButton setHidden:YES];
     }
 
+    // Resolve iSponsorBlock/Gonerino nav-bar buttons for hide + overlap fixes.
+    // Not guarded by compile flags: these tweaks may be injected separately.
+    YTQTMButton *sponsorBlockButton = nil;
+    @try {
+        NSMapTable *buttons = [self valueForKey:@"_buttons"];
+        NSUInteger isbIndex = 'ispb';
+        sponsorBlockButton = [buttons objectForKey:@(isbIndex)];
+    } @catch (__unused NSException *exception) {
+        sponsorBlockButton = nil;
+    }
+    if (!sponsorBlockButton && [self respondsToSelector:@selector(sponsorBlockButton)]) {
+        @try { sponsorBlockButton = self.sponsorBlockButton; } @catch (__unused NSException *e) { sponsorBlockButton = nil; }
+    }
+
+    UIView *gonerinoButton = nil;
+    @try {
+        if ([self respondsToSelector:@selector(actionButton)]) {
+            id actionButton = [self valueForKey:@"actionButton"];
+            if ([actionButton isKindOfClass:[UIView class]]) gonerinoButton = (UIView *)actionButton;
+        }
+    } @catch (__unused NSException *exception) {
+        gonerinoButton = nil;
+    }
+    if (!gonerinoButton) {
+        for (id button in self.visibleButtons) {
+            if (![button isKindOfClass:[UIControl class]]) continue;
+            UIControl *ctrl = (UIControl *)button;
+            NSArray<NSString *> *actions = [ctrl actionsForTarget:self forControlEvent:UIControlEventTouchUpInside] ?: @[];
+            if ([actions containsObject:@"actionButtonPressed:"] ||
+                [actions containsObject:@"GonerinoButtonPressed:"]) {
+                gonerinoButton = ctrl;
+                break;
+            }
+        }
+    }
+
     // Not guarded by SPONSORBLOCK_ENABLED: several sideload setups inject
     // iSponsorBlock as a separate dylib, so the button can exist even in a
     // build where the optional tweak was not compiled in (#1028/#1036).
-    if (IS_ENABLED(kHideiSponsorBlockButton)) {
-        YTQTMButton *sponsorBlockButton = nil;
-        @try {
-            NSMapTable *buttons = [self valueForKey:@"_buttons"];
-            NSUInteger isbIndex = 'ispb';
-            sponsorBlockButton = [buttons objectForKey:@(isbIndex)];
-        } @catch (__unused NSException *exception) {
-            sponsorBlockButton = nil;
-        }
-
-        if (!sponsorBlockButton && [self respondsToSelector:@selector(sponsorBlockButton)]) {
-            sponsorBlockButton = self.sponsorBlockButton;
-        }
-
+    if (IS_ENABLED(kHideiSponsorBlockButton) && sponsorBlockButton) {
         sponsorBlockButton.hidden = YES;
         sponsorBlockButton.frame = CGRectZero;
     }
 
     // Gonerino adds a custom nav-bar action button (GonerinoButtonPressed:).
     // Hide it when requested, including builds where Gonerino is injected separately.
-    if (IS_ENABLED(kHideGonerinoButton)) {
-        id gonerinoButton = nil;
-        @try {
-            if ([self respondsToSelector:@selector(actionButton)]) {
-                gonerinoButton = [self valueForKey:@"actionButton"];
-            }
-        } @catch (__unused NSException *exception) {
-            gonerinoButton = nil;
-        }
+    if (IS_ENABLED(kHideGonerinoButton) && gonerinoButton) {
+        gonerinoButton.hidden = YES;
+        gonerinoButton.frame = CGRectZero;
+    }
 
-        if (!gonerinoButton) {
-            for (id button in self.visibleButtons) {
-                if (![button isKindOfClass:[UIControl class]]) continue;
-                UIControl *ctrl = (UIControl *)button;
-                NSArray<NSString *> *actions = [ctrl actionsForTarget:self forControlEvent:UIControlEventTouchUpInside] ?: @[];
-                if ([actions containsObject:@"actionButtonPressed:"] ||
-                    [actions containsObject:@"GonerinoButtonPressed:"]) {
-                    gonerinoButton = ctrl;
-                    break;
+    // Visual fix: when both buttons are present/visible they can overlap in the nav bar.
+    // Nudge Gonerino slightly to the right of iSponsorBlock.
+    if ([sponsorBlockButton isKindOfClass:[UIView class]] && [gonerinoButton isKindOfClass:[UIView class]]) {
+        UIView *isbView = (UIView *)sponsorBlockButton;
+        if (!isbView.hidden && !gonerinoButton.hidden && isbView.alpha > 0.01 && gonerinoButton.alpha > 0.01 &&
+            isbView.superview && gonerinoButton.superview) {
+            CGRect isbFrame = isbView.frame;
+            CGRect gonFrame = gonerinoButton.frame;
+            const CGFloat gap = 8.0;
+            BOOL overlaps = CGRectIntersectsRect(CGRectInset(isbFrame, -2, -2), gonFrame);
+            BOOL tooClose = fabs(CGRectGetMinX(gonFrame) - CGRectGetMinX(isbFrame)) < (isbFrame.size.width * 0.5);
+            if ((overlaps || tooClose) && isbFrame.size.width > 0 && gonFrame.size.width > 0) {
+                CGRect adjusted = gonFrame;
+                adjusted.origin.x = CGRectGetMaxX(isbFrame) + gap;
+                // Only apply if it keeps the button on-screen.
+                if (adjusted.origin.x + adjusted.size.width < gonerinoButton.superview.bounds.size.width + 40) {
+                    gonerinoButton.frame = adjusted;
                 }
             }
-        }
-
-        if ([gonerinoButton isKindOfClass:[UIView class]]) {
-            ((UIView *)gonerinoButton).hidden = YES;
-            ((UIView *)gonerinoButton).frame = CGRectZero;
         }
     }
 }
