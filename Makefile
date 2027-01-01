@@ -55,7 +55,13 @@ tweak_bundle = Bundles/$(or $($(1)_BUNDLE),$(1)).bundle
 
 # Discover source files recursively so domain folders don't need Makefile edits.
 # FFmpegKitWrapper contains reference-only vendor sources and must not be compiled.
+ifeq ($(COMPATIBILITY_BUILD),1)
+# Compatibility variant: only the uYou download/patch surface (no uYouEnhanced UI/features).
+# Includes FFmpegKitNext/MediaKit wrapper sources required for muxing/converting.
+SOURCE_FILES := $(sort $(shell find Sources/Downloads Sources/MediaKit Sources/Shared -type f | grep -E '\.(xm|x|m)$$')) Sources/Core/uYouCompatibilityPatches.xm
+else
 SOURCE_FILES := $(sort $(shell find Sources -type f | grep -E '\.(xm|x|m)$$' | grep -v '^Sources/MediaKit/FFmpegKitWrapper/'))
+endif
 SOURCE_INCLUDE_DIRS := $(sort $(shell find Sources -type d))
 
 $(TWEAK_NAME)_FILES := $(SOURCE_FILES)
@@ -154,8 +160,10 @@ before-package::
 	@bash tools/stage-ffmpeg.sh "$(THEOS_PROJECT_DIR)/Bundles"
 
 else
+ifneq ($(COMPATIBILITY_BUILD),1)
 before-package::
 	@mkdir -p $(THEOS_STAGING_DIR)/Library/Application\ Support; cp -r Localizations/uYouEnhanced.bundle $(THEOS_STAGING_DIR)/Library/Application\ Support/
+endif
 endif
 after-stage::
 	@bash tools/stage-ffmpeg.sh "$(THEOS_STAGING_DIR)"

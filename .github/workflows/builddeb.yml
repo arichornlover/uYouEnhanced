@@ -170,12 +170,28 @@ jobs:
           cd main
           VARIANT="${{ inputs.variant }}"
 
+          COMMON_ARGS=(
+            SDK_VERSION="${{ inputs.sdk_version }}"
+            YOUTUBE_VERSION="${{ steps.prepare_youtube.outputs.youtube_version }}"
+            FINALPACKAGE=1
+            REUSE_TWEAKS=1
+            COMPRESSION=1
+          )
+
+          if [ "$VARIANT" = "full" ]; then
+            MAKE_ARGS=("${COMMON_ARGS[@]}" TWEAKS="")
+          elif [ "$VARIANT" = "compatibility" ]; then
+            # Compatibility = uYou 3.0.4 base + rebranded uYou.dylib + a small
+            # uYouEnhanced patch dylib (Downloads/MediaKit/Shared + uYouCompatibilityPatches only).
+            MAKE_ARGS=("${COMMON_ARGS[@]}" COMPATIBILITY_BUILD=1 TWEAKS="")
+          else
+            echo "::error::Unknown variant: $VARIANT. Use 'full' or 'compatibility'"
+            exit 1
+          fi
+
           # 1. Rootful build (iphoneos-arm)
-          make package \
-            THEOS_PACKAGE_SCHEME="" \
-            SDK_VERSION="${{ inputs.sdk_version }}" \
-            YOUTUBE_VERSION="${{ steps.prepare_youtube.outputs.youtube_version }}" \
-            FINALPACKAGE=1 REUSE_TWEAKS=1 COMPRESSION=1 TWEAKS=""
+          rm -rf .theos/_
+          make package THEOS_PACKAGE_SCHEME="" "${MAKE_ARGS[@]}"
 
           BUILT_DEB_ARM="$(ls -t packages/*_iphoneos-arm.deb 2>/dev/null | head -n1)"
           if [ -z "$BUILT_DEB_ARM" ]; then
@@ -183,12 +199,14 @@ jobs:
             exit 1
           fi
 
+          # Capture rootful staging before rootless rebuild overwrites .theos/_.
+          rm -rf staging-rootful
+          mkdir -p staging-rootful
+          cp -R .theos/_/. staging-rootful/
+
           # 2. Rootless build (iphoneos-arm64)
-          make package \
-            THEOS_PACKAGE_SCHEME=rootless \
-            SDK_VERSION="${{ inputs.sdk_version }}" \
-            YOUTUBE_VERSION="${{ steps.prepare_youtube.outputs.youtube_version }}" \
-            FINALPACKAGE=1 REUSE_TWEAKS=1 COMPRESSION=1 TWEAKS=""
+          rm -rf .theos/_
+          make package THEOS_PACKAGE_SCHEME=rootless "${MAKE_ARGS[@]}"
 
           BUILT_DEB_ARM64="$(ls -t packages/*_iphoneos-arm64.deb 2>/dev/null | head -n1)"
           if [ -z "$BUILT_DEB_ARM64" ]; then
@@ -201,69 +219,82 @@ jobs:
             echo "deb_file=$BUILT_DEB_ARM" >> deb_info.txt
           elif [ "$VARIANT" = "compatibility" ]; then
             # Compatibility debs: uYou 3.0.4 base with the rebranded uYou.dylib
-            # and the freshly built uYouEnhanced.dylib (with all patches) on top.
+            # and the freshly built compatibility uYouEnhanced.dylib on top.
             UYOU_DEB_PATH="Tweaks/uYou/com.miro.uyou_3.0.4_iphoneos-arm.deb"
             if [ ! -f "$UYOU_DEB_PATH" ]; then
               echo "::error::uYou 3.0.4 deb not found at $UYOU_DEB_PATH"
               exit 1
             fi
 
-            rm -rf uYouBase
-            mkdir -p uYouBase/DEBIAN
-            tar -xf "$UYOU_DEB_PATH" -C uYouBase
-            tar -xf uYouBase/control.tar* -C uYouBase/DEBIAN
-            tar -xf uYouBase/data.tar* -C uYouBase
-            rm -f uYouBase/debian-binary uYouBase/control.tar* uYouBase/data.tar*
+            build_compat_deb() {
+              local STAGING_DIR="$1"
+              local ARCH="$2"
+              local OUT_DEB="$3"
+              local WORKDIR
+              WORKDIR="$(mktemp -d)"
 
-            cp deb/uYouCompatibility/DEBIAN/control uYouBase/DEBIAN/control
+              mkdir -p "$WORKDIR/DEBIAN"
+              tar -xf "$UYOU_DEB_PATH" -C "$WORKDIR"
+              tar -xf "$WORKDIR"/control.tar* -C "$WORKDIR/DEBIAN"
+              tar -xf "$WORKDIR"/data.tar* -C "$WORKDIR"
+              rm -f "$WORKDIR"/debian-binary "$WORKDIR"/control.tar* "$WORKDIR"/data.tar*
 
-            DYNLIB_DIR="uYouBase/Library/MobileSubstrate/DynamicLibraries"
-            mkdir -p "$DYNLIB_DIR"
-            cp Tweaks/uYou/Library/MobileSubstrate/DynamicLibraries/uYou.dylib "$DYNLIB_DIR/"
-            cp Tweaks/uYou/Library/MobileSubstrate/DynamicLibraries/uYou.plist "$DYNLIB_DIR/"
+              cp deb/uYouCompatibility/DEBIAN/control "$WORKDIR/DEBIAN/control"
 
-            UYOU_ENHANCED_DYLIB="$(find .theos/_ -name 'uYouEnhanced.dylib' -print -quit)"
-            UYOU_ENHANCED_PLIST="$(find .theos/_ -name 'uYouEnhanced.plist' -print -quit)"
-            if [ -z "$UYOU_ENHANCED_DYLIB" ] || [ -z "$UYOU_ENHANCED_PLIST" ]; then
-              echo "::error::uYouEnhanced dylib or filter plist missing from Theos staging"
-              exit 1
-            fi
-            cp "$UYOU_ENHANCED_DYLIB" "$UYOU_ENHANCED_PLIST" "$DYNLIB_DIR/"
+              local DYNLIB_DIR="$WORKDIR/Library/MobileSubstrate/DynamicLibraries"
+              mkdir -p "$DYNLIB_DIR"
+              cp Tweaks/uYou/Library/MobileSubstrate/DynamicLibraries/uYou.dylib "$DYNLIB_DIR/"
+              cp Tweaks/uYou/Library/MobileSubstrate/DynamicLibraries/uYou.plist "$DYNLIB_DIR/"
 
-            # Carry over any staged resources (bundles, frameworks, localizations).
-            for prefix in ".theos/_" ".theos/_/var/jb"; do
-              for resource in "Library/Application Support" "Library/Frameworks"; do
-                if [ -d "$prefix/$resource" ]; then
-                  mkdir -p "uYouBase/$resource"
-                  cp -R "$prefix/$resource/." "uYouBase/$resource/"
-                fi
-              done
-            done
+              local PATCH_DYLIB PATCH_PLIST
+              PATCH_DYLIB="$(find "$STAGING_DIR" -name 'uYouEnhanced.dylib' -print -quit)"
+              PATCH_PLIST="$(find "$STAGING_DIR" -name 'uYouEnhanced.plist' -print -quit)"
+              if [ -z "$PATCH_DYLIB" ] || [ -z "$PATCH_PLIST" ]; then
+                echo "::error::uYouEnhanced dylib or filter plist missing from staging ($ARCH)"
+                exit 1
+              fi
+              cp "$PATCH_DYLIB" "$PATCH_PLIST" "$DYNLIB_DIR/"
 
-            # Pack rootful compatibility deb (iphoneos-arm)
-            NEW_DEB_ARM="uYou_3.0.6-unofficial_iphoneos-arm.deb"
-            "$THEOS/bin/dm.pl" -b uYouBase "packages/$NEW_DEB_ARM"
+              # Carry over only resources needed by the compatibility patch surface
+              # (MediaKit FFmpeg bundle/frameworks). Avoid copying full uYouEnhanced
+              # UI bundles/localizations, which makes the compat deb unnecessarily large.
+              local STAGE_PREFIX="$STAGING_DIR"
+              if [ -d "$STAGING_DIR/var/jb/Library" ]; then
+                STAGE_PREFIX="$STAGING_DIR/var/jb"
+              fi
 
-            # Convert uYouBase to rootless layout and pack (iphoneos-arm64)
-            rm -rf uYouBaseRootless
-            mkdir -p uYouBaseRootless/var/jb
-            cp -R uYouBase/DEBIAN uYouBaseRootless/DEBIAN
-            cp -R uYouBase/Library uYouBaseRootless/var/jb/Library
-            sed -i.bak \
-              -e 's/^Architecture: iphoneos-arm$/Architecture: iphoneos-arm64/' \
-              -e 's|file:////Library/|file:////var/jb/Library/|g' \
-              uYouBaseRootless/DEBIAN/control
-            rm -f uYouBaseRootless/DEBIAN/control.bak
+              if [ -d "$STAGE_PREFIX/Library/Frameworks" ]; then
+                mkdir -p "$WORKDIR/Library/Frameworks"
+                cp -R "$STAGE_PREFIX/Library/Frameworks/." "$WORKDIR/Library/Frameworks/"
+              fi
+              # Keep uYou's own Application Support bundle from the base deb; add
+              # uYouMedia.bundle only if the patch build staged it.
+              if [ -d "$STAGE_PREFIX/Library/Application Support/uYouMedia.bundle" ]; then
+                mkdir -p "$WORKDIR/Library/Application Support"
+                cp -R "$STAGE_PREFIX/Library/Application Support/uYouMedia.bundle" "$WORKDIR/Library/Application Support/"
+              fi
 
-            NEW_DEB_ARM64="uYou_3.0.6-unofficial_iphoneos-arm64.deb"
-            "$THEOS/bin/dm.pl" -b uYouBaseRootless "packages/$NEW_DEB_ARM64"
+              if [ "$ARCH" = "iphoneos-arm64" ]; then
+                mkdir -p "$WORKDIR/var/jb"
+                mv "$WORKDIR/Library" "$WORKDIR/var/jb/Library"
+                sed -i.bak \
+                  -e 's/^Architecture: iphoneos-arm$/Architecture: iphoneos-arm64/' \
+                  -e 's|file:////Library/|file:////var/jb/Library/|g' \
+                  "$WORKDIR/DEBIAN/control"
+                rm -f "$WORKDIR/DEBIAN/control.bak"
+              fi
+
+              "$THEOS/bin/dm.pl" -b "$WORKDIR" "packages/$OUT_DEB"
+              rm -rf "$WORKDIR"
+            }
+
+            mkdir -p packages
+            build_compat_deb "staging-rootful" "iphoneos-arm" "uYou_3.0.6-unofficial_iphoneos-arm.deb"
+            build_compat_deb ".theos/_" "iphoneos-arm64" "uYou_3.0.6-unofficial_iphoneos-arm64.deb"
 
             rm -f "$BUILT_DEB_ARM" "$BUILT_DEB_ARM64"
             echo "deb_variant=compatibility" > deb_info.txt
-            echo "deb_file=packages/$NEW_DEB_ARM" >> deb_info.txt
-          else
-            echo "::error::Unknown variant: $VARIANT. Use 'full' or 'compatibility'"
-            exit 1
+            echo "deb_file=packages/uYou_3.0.6-unofficial_iphoneos-arm.deb" >> deb_info.txt
           fi
 
           # Output deb info for subsequent steps
