@@ -191,6 +191,30 @@ static BOOL UYEIsSearching(YTSearchableSettingsViewController *searchableVC) {
     }
 }
 
+static NSString *UYESearchText(YTSearchableSettingsViewController *searchableVC) {
+    @try {
+        id searchController = nil;
+        @try { searchController = [searchableVC valueForKey:@"_searchController"]; } @catch (__unused NSException *e) {}
+        if (!searchController) { @try { searchController = [searchableVC valueForKey:@"searchController"]; } @catch (__unused NSException *e) {} }
+        if (searchController && [searchController respondsToSelector:@selector(searchBar)]) {
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Warc-performSelector-leaks"
+            UISearchBar *searchBar = (UISearchBar *)[searchController performSelector:@selector(searchBar)];
+#pragma clang diagnostic pop
+            if ([searchBar isKindOfClass:[UISearchBar class]]) return searchBar.text ?: @"";
+        }
+        UISearchBar *searchBar = nil;
+        @try { searchBar = [searchableVC valueForKey:@"_searchBar"]; } @catch (__unused NSException *e) {}
+        if (!searchBar) { @try { searchBar = [searchableVC valueForKey:@"searchBar"]; } @catch (__unused NSException *e) {} }
+        if ([searchBar isKindOfClass:[UISearchBar class]]) return searchBar.text ?: @"";
+    } @catch (__unused NSException *e) {}
+    return @"";
+}
+
+static BOOL UYEHasActiveSearchQuery(YTSearchableSettingsViewController *searchableVC) {
+    return UYESearchText(searchableVC).length > 0;
+}
+
 static NSArray *UYEFlattenedSearchSections(NSArray *sections);
 
 // Re-store the categorized menu as the display layout (or its flat form as the
@@ -264,11 +288,13 @@ static NSArray *UYEFlattenedSearchSections(NSArray *sections) {
 - (void)viewWillAppear:(BOOL)animated {
     %orig(animated);
     // Returning from a category page must show the categorized menu, not the
-    // flat toggle list left behind by a previous search.
+    // flat toggle list left behind by a previous search. But if the user still
+    // has a search query typed, keep the flat/search mode so results stay
+    // consistent (and tapping/backing doesn't break the grouped menu state).
     @try {
         if ([[self valueForKey:@"_detailsCategoryID"] integerValue] != uYouEnhancedSection) return;
         YTSearchableSettingsViewController *searchableVC = [self valueForKey:@"_searchableSettingsViewController"];
-        if (!searchableVC || UYEIsSearching(searchableVC)) return;
+        if (!searchableVC || UYEIsSearching(searchableVC) || UYEHasActiveSearchQuery(searchableVC)) return;
         UYERestoreSections(searchableVC, NO);
     } @catch (NSException *exception) {}
 }
@@ -294,9 +320,11 @@ static NSArray *UYEFlattenedSearchSections(NSArray *sections) {
         objc_setAssociatedObject(self, &UYEOriginalSectionsKey, sections, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     }
 
-    // Only flatten while a search is actually active. Normal layout stores
-    // (initial load, back navigation, clearing search) must stay categorized.
-    NSArray *storedSections = UYEIsSearching(self) ? UYEFlattenedSearchSections(sections) : sections;
+    // Flatten while search is active OR while a query is typed. This keeps
+    // search results consistent when navigating into/back from a category and
+    // prevents the categorized layout from replacing the search index.
+    BOOL searchActive = UYEIsSearching(self) || UYEHasActiveSearchQuery(self);
+    NSArray *storedSections = searchActive ? UYEFlattenedSearchSections(sections) : sections;
     %orig(storedSections);
 }
 

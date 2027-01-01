@@ -98,6 +98,9 @@ $(TWEAK_NAME)_EMBED_FRAMEWORKS = $(_THEOS_LOCAL_DATA_DIR)/$(THEOS_OBJ_DIR_NAME)/
 endif
 LEFT_OUT = $(filter-out $(INCLUDED),$(ALL_TWEAKS) YTVideoOverlay)
 $(TWEAK_NAME)_EMBED_BUNDLES = $(filter-out $(foreach tweak,$(LEFT_OUT),$(call tweak_bundle,$(tweak))),$(wildcard Bundles/*.bundle))
+ifneq ($(COMPATIBILITY_BUILD),1)
+$(TWEAK_NAME)_EMBED_BUNDLES += Localizations/uYouEnhanced.bundle
+endif
 $(TWEAK_NAME)_EMBED_EXTENSIONS = $(wildcard Extensions/*.appex)
 
 INSTALL_TARGET_PROCESSES = YouTube
