@@ -7,6 +7,25 @@
 #import <objc/message.h>
 #import <objc/runtime.h>
 
+// Compatibility builds compile this file without uYouEnhanced.xm, so avoid linking
+// against the global tweakBundle symbol. Resolve localization locally.
+static NSBundle *UYTCompatBundle(void) {
+    static NSBundle *bundle = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        NSString *tweakBundlePath = [[NSBundle mainBundle] pathForResource:@"uYouEnhanced" ofType:@"bundle"];
+        if (tweakBundlePath)
+            bundle = [NSBundle bundleWithPath:tweakBundlePath];
+        if (!bundle)
+            bundle = [NSBundle bundleWithPath:ROOT_PATH_NS(@"/Library/Application Support/uYouEnhanced.bundle")];
+        if (!bundle)
+            bundle = [NSBundle mainBundle];
+    });
+    return bundle;
+}
+#undef LOC
+#define LOC(x) [UYTCompatBundle() localizedStringForKey:x value:nil table:nil]
+
 // ---------------------------------------------------------------------------
 // UYTLog compat
 // ---------------------------------------------------------------------------

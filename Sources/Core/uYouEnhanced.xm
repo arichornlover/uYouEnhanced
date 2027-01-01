@@ -2472,7 +2472,7 @@ static BOOL UYEHideFloatyLabels(id config, SEL selector) {
     }
 
     // Visual fix: when both buttons are present/visible they can overlap in the nav bar.
-    // Nudge Gonerino slightly to the right of iSponsorBlock.
+    // Nudge Gonerino slightly to the LEFT of iSponsorBlock.
     if ([sponsorBlockButton isKindOfClass:[UIView class]] && [gonerinoButton isKindOfClass:[UIView class]]) {
         UIView *isbView = (UIView *)sponsorBlockButton;
         if (!isbView.hidden && !gonerinoButton.hidden && isbView.alpha > 0.01 && gonerinoButton.alpha > 0.01 &&
@@ -2481,12 +2481,13 @@ static BOOL UYEHideFloatyLabels(id config, SEL selector) {
             CGRect gonFrame = gonerinoButton.frame;
             const CGFloat gap = 8.0;
             BOOL overlaps = CGRectIntersectsRect(CGRectInset(isbFrame, -2, -2), gonFrame);
-            BOOL tooClose = fabs(CGRectGetMinX(gonFrame) - CGRectGetMinX(isbFrame)) < (isbFrame.size.width * 0.5);
-            if ((overlaps || tooClose) && isbFrame.size.width > 0 && gonFrame.size.width > 0) {
+            BOOL tooCloseToRight = CGRectGetMinX(gonFrame) >= CGRectGetMinX(isbFrame) - 2 &&
+                                   CGRectGetMinX(gonFrame) < CGRectGetMaxX(isbFrame) + gap + 2;
+            if ((overlaps || tooCloseToRight) && isbFrame.size.width > 0 && gonFrame.size.width > 0) {
                 CGRect adjusted = gonFrame;
-                adjusted.origin.x = CGRectGetMaxX(isbFrame) + gap;
-                // Only apply if it keeps the button on-screen.
-                if (adjusted.origin.x + adjusted.size.width < gonerinoButton.superview.bounds.size.width + 40) {
+                adjusted.origin.x = CGRectGetMinX(isbFrame) - gap - adjusted.size.width;
+                // Only apply if it stays on-screen.
+                if (adjusted.origin.x >= -20) {
                     gonerinoButton.frame = adjusted;
                 }
             }
