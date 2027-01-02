@@ -52,6 +52,7 @@ static NSArray * const UYETweakSettingKeys = @[
     kHideUpcomingStreams,
     kReplaceThumbnailsWithStillFrames,
     kFloatyPivotBar,
+    kUYEiPadSafeSpeedControls,
     @"showedWelcomeVC",
 ];
 

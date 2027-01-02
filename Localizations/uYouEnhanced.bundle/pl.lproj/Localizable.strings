@@ -70,6 +70,9 @@
 "ENABLE_SAVE_TO_PLAYLIST_BUTTON_DESC" = "Włącza przycisk zapisz na playliście w sterowaniu odtwarzaczem";
 "HIDE_AUTOPLAY_SWITCH" = "Ukryj przycisk Autoodtwarzanie";
 "HIDE_AUTOPLAY_SWITCH_DESC" = "Ukrywa przycisk Autoodtwarzanie w okładce odtwarzacza filmów.";
+"SETTINGS_PLAYBACK_SPEED" = "Playback speed";
+"UYE_IPAD_SAFE_SPEED_CONTROLS" = "Playback speed controls (iPad-safe)";
+"UYE_IPAD_SAFE_SPEED_CONTROLS_DESC" = "Replaces uYou's broken iPad playback speed controls with a safer uYouEnhanced control. Tap to cycle speed, long-press to reset to 1x. Only available on iPad.";
 "HIDE_SUBTITLES_BUTTON" = "Ukryj przycisk Napisy";
 "HIDE_SUBTITLES_BUTTON_DESC" = "Ukrywa przycisk Napisy w okładce odtwarzacza filmów.";
 "HIDE_YTMUSIC_BUTTON" = "Ukryj przycisk YouTube Music";

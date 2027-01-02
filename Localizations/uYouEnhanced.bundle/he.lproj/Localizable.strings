@@ -70,6 +70,9 @@
 "ENABLE_SAVE_TO_PLAYLIST_BUTTON_DESC" = "Enable the Save To Playlist Button in video controls overlay.";
 "HIDE_AUTOPLAY_SWITCH" = "הסתר את כפתור ההפעלה האוטומטית";
 "HIDE_AUTOPLAY_SWITCH_DESC" = "הסתר את כפתור ההפעלה האוטומטית בתצוגת השליטה בסרטון.";
+"SETTINGS_PLAYBACK_SPEED" = "Playback speed";
+"UYE_IPAD_SAFE_SPEED_CONTROLS" = "Playback speed controls (iPad-safe)";
+"UYE_IPAD_SAFE_SPEED_CONTROLS_DESC" = "Replaces uYou's broken iPad playback speed controls with a safer uYouEnhanced control. Tap to cycle speed, long-press to reset to 1x. Only available on iPad.";
 "HIDE_SUBTITLES_BUTTON" = "הסתר את כפתור הכתוביות";
 "HIDE_SUBTITLES_BUTTON_DESC" = "הסתר את כפתור הכתוביות בתצוגת השליטה בסרטון.";
 "HIDE_YTMUSIC_BUTTON" = "Hide YouTube Music button";

@@ -2395,6 +2395,188 @@ static BOOL UYEHideFloatyLabels(id config, SEL selector) {
 }
 %end
 
+# pragma mark - Gonerino navigation button layout
+
+static UIView *UYEGonerinoButtonInRightNav(YTRightNavigationButtons *owner) {
+    UIView *gonView = nil;
+    @try {
+        if ([owner respondsToSelector:@selector(actionButton)]) {
+            id actionButton = [owner valueForKey:@"actionButton"];
+            if ([actionButton isKindOfClass:[UIView class]]) gonView = (UIView *)actionButton;
+        }
+    } @catch (__unused NSException *e) {
+        gonView = nil;
+    }
+    if (!gonView) {
+        for (UIView *sub in [owner.subviews copy]) {
+            if (![sub isKindOfClass:[UIControl class]]) continue;
+            UIControl *ctrl = (UIControl *)sub;
+            NSArray<NSString *> *actions = [ctrl actionsForTarget:owner forControlEvent:UIControlEventTouchUpInside] ?: @[];
+            if ([actions containsObject:@"actionButtonPressed:"] ||
+                [actions containsObject:@"GonerinoButtonPressed:"]) {
+                gonView = ctrl;
+                break;
+            }
+        }
+    }
+    if (!gonView) {
+        for (UIView *sub in [owner.subviews copy]) {
+            NSString *label = sub.accessibilityLabel.lowercaseString ?: @"";
+            if ([label containsString:@"gonerino"]) {
+                gonView = sub;
+                break;
+            }
+        }
+    }
+    return gonView;
+}
+
+static CGFloat UYEMedianCGFloat(NSMutableArray<NSNumber *> *values, CGFloat fallback) {
+    if (values.count == 0) return fallback;
+    [values sortUsingSelector:@selector(compare:)];
+    NSUInteger mid = values.count / 2;
+    if (values.count % 2 == 0) {
+        return ([values[mid - 1] doubleValue] + [values[mid] doubleValue]) / 2.0;
+    }
+    return [values[mid] doubleValue];
+}
+
+static const void *kUYEGonerinoNavIconInsetsAppliedKey = &kUYEGonerinoNavIconInsetsAppliedKey;
+
+// Gonerino creates its button in initWithFrame:/initWithCoder: at (0,0,40,40)
+// with flexible right margin, before YouTube adds its own buttons. Because the
+// button is not in YouTube's _buttons map, YouTube's layoutSubviews never sets
+// its frame and it sits at the bottom of the z-order behind every other button.
+// Align only Gonerino's button to YouTube's own button size/gap/row, place it
+// LEFT of iSponsorBlock (the leftmost peer), and bring it above the peers.
+static void UYELayoutGonerinoNavigationButton(YTRightNavigationButtons *owner) {
+    UIView *gonView = UYEGonerinoButtonInRightNav(owner);
+    if (![gonView isKindOfClass:[UIView class]] || gonView.hidden || gonView.alpha <= 0.01 ||
+        gonView.superview != owner) return;
+
+    NSMutableArray<UIView *> *peers = [NSMutableArray array];
+    NSArray *visibleButtons = nil;
+    @try { visibleButtons = owner.visibleButtons; } @catch (__unused NSException *e) { visibleButtons = nil; }
+    for (id button in visibleButtons ?: @[]) {
+        if (![button isKindOfClass:[UIView class]]) continue;
+        UIView *v = (UIView *)button;
+        if (v == gonView || v.hidden || v.alpha <= 0.01 || v.superview != owner) continue;
+        if (v.bounds.size.width < 20.0 || v.bounds.size.height < 20.0) continue;
+        if (![peers containsObject:v]) [peers addObject:v];
+    }
+    // Also include buttons from _buttons (and an explicitly exposed sponsorBlockButton)
+    // in case visibleButtons is unavailable or omits injected buttons.
+    NSMutableArray *extraPeers = [NSMutableArray array];
+    @try {
+        id buttons = [owner valueForKey:@"_buttons"];
+        if ([buttons isKindOfClass:[NSDictionary class]]) {
+            [extraPeers addObjectsFromArray:[(NSDictionary *)buttons allValues]];
+        } else if ([buttons isKindOfClass:[NSMapTable class]]) {
+            for (id v in [(NSMapTable *)buttons objectEnumerator]) {
+                if (v) [extraPeers addObject:v];
+            }
+        }
+    } @catch (__unused NSException *e) {}
+    @try {
+        if ([owner respondsToSelector:@selector(sponsorBlockButton)]) {
+            id sb = owner.sponsorBlockButton;
+            if (sb) [extraPeers addObject:sb];
+        }
+    } @catch (__unused NSException *e) {}
+    for (id button in extraPeers) {
+        if (![button isKindOfClass:[UIView class]]) continue;
+        UIView *v = (UIView *)button;
+        if (v == gonView || v.hidden || v.alpha <= 0.01 || v.superview != owner) continue;
+        if (v.bounds.size.width < 20.0 || v.bounds.size.height < 20.0) continue;
+        if (![peers containsObject:v]) [peers addObject:v];
+    }
+    if (peers.count == 0) return;
+
+    [peers sortUsingComparator:^NSComparisonResult(UIView *a, UIView *b) {
+        CGFloat ax = CGRectGetMinX(a.frame);
+        CGFloat bx = CGRectGetMinX(b.frame);
+        if (ax < bx) return NSOrderedAscending;
+        if (ax > bx) return NSOrderedDescending;
+        return NSOrderedSame;
+    }];
+
+    NSMutableArray<NSNumber *> *widths = [NSMutableArray array];
+    NSMutableArray<NSNumber *> *heights = [NSMutableArray array];
+    NSMutableArray<NSNumber *> *gaps = [NSMutableArray array];
+    for (UIView *p in peers) {
+        [widths addObject:@(p.bounds.size.width)];
+        [heights addObject:@(p.bounds.size.height)];
+    }
+    for (NSUInteger i = 1; i < peers.count; i++) {
+        CGFloat g = CGRectGetMinX(((UIView *)peers[i]).frame) - CGRectGetMaxX(((UIView *)peers[i - 1]).frame);
+        if (g >= -1.0 && g <= 24.0) [gaps addObject:@(MAX(0.0, g))];
+    }
+    CGFloat btnW = MIN(56.0, MAX(32.0, UYEMedianCGFloat(widths, 40.0)));
+    CGFloat btnH = MIN(56.0, MAX(32.0, UYEMedianCGFloat(heights, owner.bounds.size.height > 28.0 ? owner.bounds.size.height : 40.0)));
+    CGFloat gap = MIN(16.0, UYEMedianCGFloat(gaps, 8.0));
+
+    CGFloat centerY = owner.bounds.size.height / 2.0;
+    UIView *leftmost = peers.firstObject;
+    for (UIView *p in peers) {
+        if (fabs(CGRectGetMidY(p.frame) - centerY) < fabs(CGRectGetMidY(leftmost.frame) - centerY)) {
+            leftmost = p;
+        }
+    }
+    CGFloat y = CGRectGetMidY(leftmost.frame) - btnH / 2.0;
+    if (y < 0.0 || y + btnH > owner.bounds.size.height + 1.0) y = centerY - btnH / 2.0;
+    if (y < 0.0) y = 0.0;
+
+    CGFloat leading = owner.leadingPadding;
+    if (leading <= 0.0 || leading > 24.0) leading = 0.0;
+    CGFloat targetX = CGRectGetMinX(leftmost.frame) - gap - btnW;
+    if (targetX < leading) targetX = leading;
+
+    // Keep Gonerino left of every visible peer even if YouTube's row is tight.
+    for (UIView *p in peers) {
+        if (fabs(CGRectGetMidY(p.frame) - (y + btnH / 2.0)) > btnH * 0.75) continue;
+        if (targetX + btnW > CGRectGetMinX(p.frame) - 0.5) {
+            targetX = MAX(leading, CGRectGetMinX(p.frame) - btnW);
+        }
+    }
+
+    CGRect desired = CGRectMake(targetX, y, btnW, btnH);
+    if (fabs(gonView.frame.origin.x - desired.origin.x) > 0.5 ||
+        fabs(gonView.frame.origin.y - desired.origin.y) > 0.5 ||
+        fabs(gonView.frame.size.width - desired.size.width) > 0.5 ||
+        fabs(gonView.frame.size.height - desired.size.height) > 0.5) {
+        gonView.frame = desired;
+        gonView.autoresizingMask = UIViewAutoresizingFlexibleRightMargin | UIViewAutoresizingFlexibleBottomMargin;
+    }
+
+    NSUInteger gonIndex = [owner.subviews indexOfObject:gonView];
+    for (UIView *p in peers) {
+        NSUInteger idx = [owner.subviews indexOfObject:p];
+        if (idx != NSNotFound && idx > gonIndex) {
+            [owner bringSubviewToFront:gonView];
+            break;
+        }
+    }
+
+    // Gonerino's image is 20pt of icon plus 12pt of trailing padding baked into
+    // the bitmap, which makes the icon look off-center inside a 40pt button.
+    if (!objc_getAssociatedObject(gonView, kUYEGonerinoNavIconInsetsAppliedKey)) {
+        @try {
+            if ([gonView isKindOfClass:[UIButton class]]) {
+                UIButton *gonButton = (UIButton *)gonView;
+                UIImage *img = [gonButton imageForState:UIControlStateNormal];
+                if (img.size.width > 22.0 && img.size.width <= 44.0 && img.size.height <= 30.0) {
+                    CGFloat nudge = (img.size.width - 20.0) / 2.0;
+                    gonButton.imageEdgeInsets = UIEdgeInsetsMake(0.0, nudge, 0.0, -nudge);
+                    objc_setAssociatedObject(gonView, kUYEGonerinoNavIconInsetsAppliedKey, @YES,
+                                             OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+                }
+            }
+        } @catch (__unused NSException *e) {}
+    }
+}
+
+static const void *kUYEGonerinoNavLayoutScheduledKey = &kUYEGonerinoNavLayoutScheduledKey;
+
 # pragma mark - Hide Notification Button && SponsorBlock Button && Gonerino Button
 %hook YTRightNavigationButtons
 - (void)layoutSubviews {
@@ -2473,28 +2655,29 @@ static BOOL UYEHideFloatyLabels(id config, SEL selector) {
         gonerinoButton.frame = CGRectZero;
     }
 
-    // Visual fix: when both buttons are present/visible they can overlap in the nav bar.
-    // Nudge Gonerino slightly to the LEFT of iSponsorBlock.
-    if ([sponsorBlockButton isKindOfClass:[UIView class]] && [gonerinoButton isKindOfClass:[UIView class]]) {
-        UIView *isbView = (UIView *)sponsorBlockButton;
-        if (!isbView.hidden && !gonerinoButton.hidden && isbView.alpha > 0.01 && gonerinoButton.alpha > 0.01 &&
-            isbView.superview && gonerinoButton.superview) {
-            CGRect isbFrame = isbView.frame;
-            CGRect gonFrame = gonerinoButton.frame;
-            const CGFloat gap = 8.0;
-            BOOL overlaps = CGRectIntersectsRect(CGRectInset(isbFrame, -2, -2), gonFrame);
-            BOOL tooCloseToRight = CGRectGetMinX(gonFrame) >= CGRectGetMinX(isbFrame) - 2 &&
-                                   CGRectGetMinX(gonFrame) < CGRectGetMaxX(isbFrame) + gap + 2;
-            if ((overlaps || tooCloseToRight) && isbFrame.size.width > 0 && gonFrame.size.width > 0) {
-                CGRect adjusted = gonFrame;
-                adjusted.origin.x = CGRectGetMinX(isbFrame) - gap - adjusted.size.width;
-                // Only apply if it stays on-screen.
-                if (adjusted.origin.x >= -20) {
-                    gonerinoButton.frame = adjusted;
-                }
-            }
-        }
+    UYELayoutGonerinoNavigationButton(self);
+    [self uyt_scheduleGonerinoNavLayout];
+}
+
+- (void)didMoveToWindow {
+    %orig;
+    [self uyt_scheduleGonerinoNavLayout];
+}
+
+%new
+- (void)uyt_scheduleGonerinoNavLayout {
+    if (![NSThread isMainThread]) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self uyt_scheduleGonerinoNavLayout];
+        });
+        return;
     }
+    if (objc_getAssociatedObject(self, kUYEGonerinoNavLayoutScheduledKey)) return;
+    objc_setAssociatedObject(self, kUYEGonerinoNavLayoutScheduledKey, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    dispatch_async(dispatch_get_main_queue(), ^{
+        objc_setAssociatedObject(self, kUYEGonerinoNavLayoutScheduledKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        UYELayoutGonerinoNavigationButton(self);
+    });
 }
 %end
 

@@ -70,6 +70,9 @@
 "ENABLE_SAVE_TO_PLAYLIST_BUTTON_DESC" = "在播放器控制器层启用保存到播放列表按钮。";
 "HIDE_AUTOPLAY_SWITCH" = "隐藏自动播放模式开关";
 "HIDE_AUTOPLAY_SWITCH_DESC" = "隐藏视频播放器控制界面上的自动播放开关。";
+"SETTINGS_PLAYBACK_SPEED" = "Playback speed";
+"UYE_IPAD_SAFE_SPEED_CONTROLS" = "Playback speed controls (iPad-safe)";
+"UYE_IPAD_SAFE_SPEED_CONTROLS_DESC" = "Replaces uYou's broken iPad playback speed controls with a safer uYouEnhanced control. Tap to cycle speed, long-press to reset to 1x. Only available on iPad.";
 "HIDE_SUBTITLES_BUTTON" = "隐藏字幕按钮";
 "HIDE_SUBTITLES_BUTTON_DESC" = "隐藏视频播放器控制界面上的字幕按钮。";
 "HIDE_YTMUSIC_BUTTON" = "隐藏YouTube Music按钮";

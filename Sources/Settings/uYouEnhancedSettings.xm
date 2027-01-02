@@ -1043,6 +1043,13 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
     SWITCH(LOC(@"HIDE_COLLAPSE_BUTTON"), LOC(@"HIDE_COLLAPSE_BUTTON_DESC"), kDisableCollapseButton);
     SWITCH(LOC(@"HIDE_FULLSCREEN_BUTTON"), LOC(@"HIDE_FULLSCREEN_BUTTON_DESC"), kDisableFullscreenButton);
 
+    // Replacement for uYou's broken iPad "Playback Speed Controls" (removed from
+    // uYou Settings >> Video Player on iPad).
+    if ([[UIDevice currentDevice] userInterfaceIdiom] == UIUserInterfaceIdiomPad) {
+        group = [page addGroup:LOC(@"SETTINGS_PLAYBACK_SPEED")];
+        SWITCH(LOC(@"UYE_IPAD_SAFE_SPEED_CONTROLS"), LOC(@"UYE_IPAD_SAFE_SPEED_CONTROLS_DESC"), kUYEiPadSafeSpeedControls);
+    }
+
     group = [page addGroup:LOC(@"SETTINGS_PROGRESS")];
     SWITCH2(LOC(@"RED_PROGRESS_BAR"), LOC(@"RED_PROGRESS_BAR_DESC"), kRedProgressBar);
     SWITCH2(LOC(@"HIDE_HEATWAVES_BAR"), LOC(@"HIDE_HEATWAVES_BAR_DESC"), kHideHeatwaves);

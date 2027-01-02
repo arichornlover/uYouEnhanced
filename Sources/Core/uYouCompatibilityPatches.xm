@@ -55,10 +55,17 @@ static NSBundle *UYTCompatBundle(void) {
 - (instancetype)initWithTitle:(NSString *)title sections:(NSArray *)sections;
 @end
 
+@interface FRPSection : NSObject
+@property (nonatomic, strong) NSArray *items;
+- (instancetype)initWithTitle:(NSString *)title footer:(NSString *)footer items:(NSArray *)items;
+@end
+
 @interface UserButtonCell : UITableViewCell
 @property (nonatomic, strong) UILabel *titleLabel;
 @property (nonatomic, strong) UIButton *button;
 @end
+
+static NSArray<NSBundle *> *UYTMenuResourceBundles(void);
 
 static id UYTSettingsValue(id object, NSString *key) {
     if (!object || !key.length) return nil;
@@ -69,22 +76,106 @@ static id UYTSettingsValue(id object, NSString *key) {
     }
 }
 
+static NSArray<NSString *> *UYTLocalizedMenuStringsForKeys(NSArray<NSString *> *keys) {
+    NSArray<NSBundle *> *bundles = UYTMenuResourceBundles();
+    if (!bundles.count) return @[];
+    NSMutableArray<NSString *> *values = [NSMutableArray array];
+    for (NSString *key in keys) {
+        for (NSBundle *bundle in bundles) {
+            NSString *value = [bundle localizedStringForKey:key value:nil table:@"Localizable"];
+            if (![value isKindOfClass:[NSString class]] || !value.length || [value isEqualToString:key]) {
+                value = [bundle localizedStringForKey:key value:nil table:nil];
+            }
+            if ([value isKindOfClass:[NSString class]] && value.length &&
+                ![value isEqualToString:key]) {
+                [values addObject:value];
+            }
+        }
+    }
+    return values;
+}
+
+static BOOL UYTStringMatchesAny(NSString *text, NSArray<NSString *> *candidates) {
+    if (![text isKindOfClass:[NSString class]]) return NO;
+    NSString *trimmed = [text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+    if (!trimmed.length) return NO;
+    for (NSString *candidate in candidates) {
+        if ([trimmed caseInsensitiveCompare:candidate] == NSOrderedSame) return YES;
+    }
+    return NO;
+}
+
 static BOOL UYTStringIsUpdaterRelated(NSString *text) {
     if (![text isKindOfClass:[NSString class]]) return NO;
     NSString *trimmed = [text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
     if (!trimmed.length) return NO;
     NSString *lower = [trimmed lowercaseString];
-    if ([trimmed caseInsensitiveCompare:@"uYou Updates"] == NSOrderedSame ||
-        [trimmed caseInsensitiveCompare:@"Automatically Check For Updates"] == NSOrderedSame ||
-        [trimmed caseInsensitiveCompare:@"Check For Update"] == NSOrderedSame ||
-        [trimmed caseInsensitiveCompare:@"Check For Updates"] == NSOrderedSame ||
-        [trimmed caseInsensitiveCompare:@"automaticallyCheckForUpdates"] == NSOrderedSame) {
-        return YES;
-    }
+    static NSArray<NSString *> *updaterStrings;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        NSMutableArray<NSString *> *strings = [NSMutableArray arrayWithObjects:
+            @"uYou Updates", @"Automatically Check For Updates", @"Check For Update",
+            @"Check For Updates", @"automaticallyCheckForUpdates", @"Check Update",
+            @"Update uYou", @"uYouCheckUpdate", nil];
+        [strings addObjectsFromArray:UYTLocalizedMenuStringsForKeys(@[
+            @"UYOU UPDATES", @"UYOU_UPDATES", @"UPDATES", @"CHECK_FOR_UPDATES",
+            @"CHECK_FOR_UPDATE", @"Automatically Check For Updates", @"Check For Update",
+            @"AUTOMATICALLY_CHECK_FOR_UPDATES", @"automaticallyCheckForUpdates",
+            @"UPDATE_UYOU", @"UYOU_UPDATE", @"CHECK_UPDATE", @"UPDATE NOW",
+        ])];
+        updaterStrings = [strings copy];
+    });
+    if (UYTStringMatchesAny(trimmed, updaterStrings)) return YES;
     // Conservative fallback for the same broken updater rows only.
-    if ([lower containsString:@"check for update"] && [lower containsString:@"u"]) return YES;
-    if ([lower isEqualToString:@"uyou updates"]) return YES;
+    if ([lower containsString:@"check for update"]) return YES;
+    if ([lower containsString:@"uyou"] && [lower containsString:@"update"]) return YES;
     return NO;
+}
+
+static inline BOOL UYTIsIPadDeviceCompat(void) {
+    static BOOL isPad;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        isPad = ([[UIDevice currentDevice] userInterfaceIdiom] == UIUserInterfaceIdiomPad);
+    });
+    return isPad;
+}
+
+// On iPad we force uYou's "Playback Speed Controls" (Video Player) OFF and remove
+// its row; the uYouEnhanced replacement lives in uYouEnhanced Settings.
+static BOOL UYTStringIsBrokenIPadSpeedControl(NSString *text) {
+    if (!UYTIsIPadDeviceCompat() || ![text isKindOfClass:[NSString class]]) return NO;
+    NSString *trimmed = [text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+    if (!trimmed.length) return NO;
+    NSString *lower = [trimmed lowercaseString];
+    static NSArray<NSString *> *speedStrings;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        NSMutableArray<NSString *> *strings = [NSMutableArray arrayWithObjects:
+            @"Playback Speed Controls", @"Playback speed controls",
+            @"speedControls", @"speed_controls", @"speedcontrols_enabled",
+            @"showPlaybackSpeedControls", nil];
+        [strings addObjectsFromArray:UYTLocalizedMenuStringsForKeys(@[
+            @"Playback Speed Controls", @"PLAYBACK_SPEED_CONTROLS", @"SPEED_CONTROLS",
+            @"SPEEDCONTROLS", @"UYOU_PLAYBACK_SPEED_CONTROLS",
+            @"SHOW_PLAYBACK_SPEED_CONTROLS", @"speedControls",
+        ])];
+        speedStrings = [strings copy];
+    });
+    if (UYTStringMatchesAny(trimmed, speedStrings)) return YES;
+    if ([lower containsString:@"playback speed controls"]) return YES;
+    return NO;
+}
+
+static void UYTForceDisableIPadUYouSpeedControls(void) {
+    if (!UYTIsIPadDeviceCompat()) return;
+    @try {
+        NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+        if ([defaults boolForKey:@"speedControls"]) {
+            [defaults setBool:NO forKey:@"speedControls"];
+            [defaults synchronize];
+        }
+    } @catch (__unused NSException *e) {}
 }
 
 static BOOL UYTIsUpdaterSettingsItem(id item) {
@@ -93,10 +184,12 @@ static BOOL UYTIsUpdaterSettingsItem(id item) {
     NSString *lowerClass = [className lowercaseString];
     if ([lowerClass isEqualToString:@"uyoucheckupdate"] || [lowerClass containsString:@"checkupdate"]) return YES;
 
-    for (NSString *key in @[@"title", @"text", @"label", @"name", @"key", @"identifier", @"settingKey", @"preferenceKey", @"defaultsKey", @"selector"]) {
+    for (NSString *key in @[@"title", @"text", @"label", @"name", @"key", @"identifier", @"settingKey", @"preferenceKey", @"defaultsKey", @"selector", @"headerTitle", @"footerTitle"]) {
         id value = UYTSettingsValue(item, key);
         if ([value isKindOfClass:[NSString class]]) {
-            if (UYTStringIsUpdaterRelated((NSString *)value)) return YES;
+            NSString *s = (NSString *)value;
+            if (UYTStringIsUpdaterRelated(s)) return YES;
+            if (UYTStringIsBrokenIPadSpeedControl(s)) return YES;
         }
     }
     return NO;
@@ -113,6 +206,11 @@ static BOOL UYTIsUpdaterSettingsSection(id section) {
     if (UYTStringIsUpdaterRelated(header)) return YES;
     NSString *footer = UYTSettingsValue(section, @"footer");
     if (UYTStringIsUpdaterRelated(footer)) return YES;
+    // uYou's menu often puts "uYou Updates" in headerTitle/footerTitle.
+    NSString *headerTitle = UYTSettingsValue(section, @"headerTitle");
+    if (UYTStringIsUpdaterRelated(headerTitle)) return YES;
+    NSString *footerTitle = UYTSettingsValue(section, @"footerTitle");
+    if (UYTStringIsUpdaterRelated(footerTitle)) return YES;
 
     for (NSString *key in @[@"items", @"cells", @"rows", @"options"]) {
         id entries = UYTSettingsValue(section, key);
@@ -208,6 +306,9 @@ static void UYTPruneUYouUpdaterSettings(id settingsController) {
 - (void)setSections:(NSArray *)sections {
     %orig(UYTSectionsWithoutUpdater(sections));
 }
+- (NSArray *)sections {
+    return UYTSectionsWithoutUpdater(%orig);
+}
 %end
 %end
 
@@ -227,9 +328,37 @@ static void UYTPruneUYouUpdaterSettings(id settingsController) {
 %end
 %end
 
+// uYou builds "uYou Updates" as an FRPSection with updater rows. Strip those
+// rows (and the iPad-broken "Playback Speed Controls" row) at section creation
+// so no empty updater section header is ever rendered.
+%group gUYouUpdaterFRPSection
+%hook FRPSection
+- (instancetype)initWithTitle:(NSString *)title footer:(NSString *)footer items:(NSArray *)items {
+    if (UYTStringIsUpdaterRelated(title) || UYTStringIsBrokenIPadSpeedControl(title)) {
+        items = @[];
+    } else {
+        NSMutableArray *visibleItems = [NSMutableArray array];
+        for (id item in items ?: @[]) {
+            if (!UYTIsUpdaterSettingsItem(item)) [visibleItems addObject:item];
+        }
+        items = visibleItems.count == [(NSArray *)items count] ? items : [visibleItems copy];
+    }
+    return %orig(title, footer, items);
+}
+- (void)setItems:(NSArray *)items {
+    NSMutableArray *visibleItems = [NSMutableArray array];
+    for (id item in items ?: @[]) {
+        if (!UYTIsUpdaterSettingsItem(item)) [visibleItems addObject:item];
+    }
+    %orig(visibleItems.count == [(NSArray *)items count] ? items : [visibleItems copy]);
+}
+%end
+%end
+
 %group gUYouUpdaterSettingsInit
 %hook SettingsVC
 - (instancetype)initWithSettings:(FRPSettings *)settings {
+    UYTForceDisableIPadUYouSpeedControls();
     UYTPruneUpdaterSections(settings);
     return %orig(settings);
 }
@@ -270,24 +399,41 @@ static void UYTRemoveUpdaterViewsFromTable(UITableView *tableView) {
             cell.userInteractionEnabled = NO;
             cell.accessibilityElementsHidden = YES;
         }
+        // Hide any leftover "uYou Updates" section header/footer labels.
+        for (UIView *sub in [tableView.subviews copy]) {
+            if (![sub isKindOfClass:[UILabel class]]) continue;
+            UILabel *label = (UILabel *)sub;
+            if (UYTStringIsUpdaterRelated(label.text)) {
+                label.hidden = YES;
+            }
+        }
     } @catch (__unused NSException *e) {}
+}
+
+static void UYTCleanUYouUpdaterViews(id controller) {
+    UYTForceDisableIPadUYouSpeedControls();
+    UYTPruneUYouUpdaterSettings(controller);
+    id tableView = UYTSettingsValue(controller, @"tableView") ?: UYTSettingsValue(controller, @"_tableView");
+    if ([tableView isKindOfClass:[UITableView class]]) UYTRemoveUpdaterViewsFromTable((UITableView *)tableView);
 }
 
 %group gUYouUpdaterSettings
 %hook SettingsVC
 - (void)viewDidLoad {
+    UYTForceDisableIPadUYouSpeedControls();
     UYTPruneUYouUpdaterSettings(self);
     %orig;
-    UYTPruneUYouUpdaterSettings(self);
-    id tableView = UYTSettingsValue(self, @"tableView") ?: UYTSettingsValue(self, @"_tableView");
-    if ([tableView isKindOfClass:[UITableView class]]) UYTRemoveUpdaterViewsFromTable((UITableView *)tableView);
+    UYTCleanUYouUpdaterViews(self);
 }
 
 - (void)viewWillAppear:(BOOL)animated {
     %orig(animated);
-    UYTPruneUYouUpdaterSettings(self);
-    id tableView = UYTSettingsValue(self, @"tableView") ?: UYTSettingsValue(self, @"_tableView");
-    if ([tableView isKindOfClass:[UITableView class]]) UYTRemoveUpdaterViewsFromTable((UITableView *)tableView);
+    UYTCleanUYouUpdaterViews(self);
+}
+
+- (void)viewDidLayoutSubviews {
+    %orig;
+    UYTCleanUYouUpdaterViews(self);
 }
 %end
 %end
@@ -295,35 +441,81 @@ static void UYTRemoveUpdaterViewsFromTable(UITableView *tableView) {
 %group gUYouUpdaterTable
 %hook SettingsVC
 - (void)reloadData {
+    UYTForceDisableIPadUYouSpeedControls();
     UYTPruneUYouUpdaterSettings(self);
     %orig;
 }
 %end
 %end
 
-static NSBundle *UYTMenuResourceBundle(void) {
-    static NSBundle *bundle = nil;
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        @try {
-            NSMutableArray<NSString *> *candidates = [NSMutableArray array];
-            NSString *resolved = [[NSBundle mainBundle] pathForResource:@"uYouBundle" ofType:@"bundle"];
+static BOOL UYTUpdaterVCHooksInstalled = NO;
+static BOOL UYTUpdaterModelHooksInstalled = NO;
+static BOOL UYTUpdaterSectionHooksInstalled = NO;
+static int UYTUpdaterInstallAttempts = 0;
+
+static void UYTInstallUpdaterHooks(void) {
+    Class vcClass = objc_getClass("SettingsVC");
+    if (vcClass && !UYTUpdaterVCHooksInstalled &&
+        [vcClass instancesRespondToSelector:@selector(viewDidLoad)]) {
+        %init(gUYouUpdaterSettings);
+        if ([vcClass instancesRespondToSelector:@selector(initWithSettings:)])
+            %init(gUYouUpdaterSettingsInit);
+        if ([vcClass instancesRespondToSelector:@selector(reloadData)])
+            %init(gUYouUpdaterTable);
+        UYTUpdaterVCHooksInstalled = YES;
+    }
+    Class modelClass = objc_getClass("FRPSettings");
+    if (modelClass && !UYTUpdaterModelHooksInstalled) {
+        if ([modelClass instancesRespondToSelector:@selector(setSections:)])
+            %init(gUYouUpdaterSections);
+        if ([modelClass instancesRespondToSelector:@selector(initWithTitle:sections:footer:)])
+            %init(gUYouUpdaterSectionInitWithFooter);
+        if ([modelClass instancesRespondToSelector:@selector(initWithTitle:sections:)])
+            %init(gUYouUpdaterSectionInit);
+        UYTUpdaterModelHooksInstalled = YES;
+    }
+    Class sectionClass = objc_getClass("FRPSection");
+    if (sectionClass && !UYTUpdaterSectionHooksInstalled) {
+        if ([sectionClass instancesRespondToSelector:@selector(initWithTitle:footer:items:)])
+            %init(gUYouUpdaterFRPSection);
+        UYTUpdaterSectionHooksInstalled = YES;
+    }
+    if (UYTUpdaterVCHooksInstalled && UYTUpdaterModelHooksInstalled &&
+        UYTUpdaterSectionHooksInstalled) return;
+    // uYou's dylib can load after this tweak's constructor; keep trying briefly.
+    if (UYTUpdaterInstallAttempts++ < 20) {
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.5 * NSEC_PER_SEC)),
+                       dispatch_get_main_queue(), ^{
+            UYTInstallUpdaterHooks();
+        });
+    }
+}
+
+static NSArray<NSBundle *> *UYTMenuResourceBundles(void) {
+    NSMutableArray<NSBundle *> *bundles = [NSMutableArray array];
+    @try {
+        NSMutableArray<NSString *> *candidates = [NSMutableArray array];
+        for (NSString *name in @[@"uYouLocalization", @"uYouBundle"]) {
+            NSString *resolved = [[NSBundle mainBundle] pathForResource:name ofType:@"bundle"];
             if (resolved.length) [candidates addObject:resolved];
-            NSString *appBundlePath = [[NSBundle mainBundle].bundlePath stringByAppendingPathComponent:@"Library/Application Support/uYouBundle.bundle"];
+            NSString *appBundlePath = [[NSBundle mainBundle].bundlePath stringByAppendingPathComponent:
+                                       [NSString stringWithFormat:@"Library/Application Support/%@.bundle", name]];
             if (appBundlePath.length) [candidates addObject:appBundlePath];
-            [candidates addObjectsFromArray:@[@"/var/jb/Library/Application Support/uYouBundle.bundle",
-                                             @"/Library/Application Support/uYouBundle.bundle"]];
-            for (NSString *path in candidates) {
-                if ([[NSFileManager defaultManager] fileExistsAtPath:path]) {
-                    bundle = [NSBundle bundleWithPath:path];
-                    if (bundle) break;
-                }
-            }
-        } @catch (__unused NSException *exception) {
-            bundle = nil;
+            [candidates addObjectsFromArray:@[
+                [NSString stringWithFormat:@"/var/jb/Library/Application Support/%@.bundle", name],
+                [NSString stringWithFormat:@"/Library/Application Support/%@.bundle", name],
+            ]];
         }
-    });
-    return bundle;
+        for (NSString *path in candidates) {
+            if ([[NSFileManager defaultManager] fileExistsAtPath:path]) {
+                NSBundle *bundle = [NSBundle bundleWithPath:path];
+                if (bundle && ![bundles containsObject:bundle]) [bundles addObject:bundle];
+            }
+        }
+    } @catch (__unused NSException *exception) {
+        return bundles;
+    }
+    return bundles;
 }
 
 static UIImage *UYTMenuCachedImage(NSString *name, NSString *extension) {
@@ -335,10 +527,11 @@ static UIImage *UYTMenuCachedImage(NSString *name, NSString *extension) {
     UIImage *image = [cache objectForKey:cacheKey];
     if (image) return image;
     @try {
-        NSBundle *bundle = UYTMenuResourceBundle();
-        NSString *path = [bundle pathForResource:name ofType:extension];
-        if (!path.length) return nil;
-        image = [UIImage imageWithContentsOfFile:path];
+        for (NSBundle *bundle in UYTMenuResourceBundles()) {
+            NSString *path = [bundle pathForResource:name ofType:extension];
+            if (path.length) image = [UIImage imageWithContentsOfFile:path];
+            if (image) break;
+        }
         if (image) [cache setObject:image forKey:cacheKey];
     } @catch (__unused NSException *exception) {
         return nil;
@@ -2104,22 +2297,14 @@ static void UYTFinishPlayerTransition(NSUInteger generation, id playerVC, id<UIV
 %group gUYouIPadSafeSpeedControls
 static const void *kUYTIPadSpeedButtonKey = &kUYTIPadSpeedButtonKey;
 
-static BOOL UYTIsiPadDevice(void) {
-    static BOOL isPad;
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        isPad = ([[UIDevice currentDevice] userInterfaceIdiom] == UIUserInterfaceIdiomPad);
-    });
-    return isPad;
-}
-
 static inline BOOL UYTSpeedControlsEnabledPref(void) {
-    // uYou "Playback Speed Controls" key (matches SettingsKeys.h / uYou settings).
+    // uYouEnhanced replacement for uYou's broken iPad "Playback Speed Controls".
+    // Default OFF so we don't surprise users; the option is in uYouEnhanced Settings
+    // (Player controls > Playback speed) and replaces uYou's disabled Video Player row.
     @try {
-        if ([[NSUserDefaults standardUserDefaults] objectForKey:@"speedControls"] == nil) return YES; // default-on
-        return [[NSUserDefaults standardUserDefaults] boolForKey:@"speedControls"];
+        return [[NSUserDefaults standardUserDefaults] boolForKey:kUYEiPadSafeSpeedControls];
     } @catch (__unused NSException *e) {}
-    return YES;
+    return NO;
 }
 
 static float UYTCurrentRateForOverlay(id overlay) {
@@ -2192,7 +2377,7 @@ static void UYTStepIPadSpeed(id overlay, UIButton *btn, BOOL increase) {
 
 static void UYTSyncIPadSpeedButton(id self) {
     UIButton *btn = objc_getAssociatedObject(self, kUYTIPadSpeedButtonKey);
-    if (!UYTIsiPadDevice()) {
+    if (!UYTIsIPadDeviceCompat()) {
         if (btn) btn.hidden = YES;
         return;
     }
@@ -2219,9 +2404,21 @@ static void UYTSyncIPadSpeedButton(id self) {
                 ctrl.userInteractionEnabled = NO;
             }
         }
+        for (NSString *prop in @[@"decreasePlaybackRateButtonView",
+                                 @"resetPlaybackRateButtonView",
+                                 @"increasePlaybackRateButtonView"]) {
+            if (![self respondsToSelector:NSSelectorFromString(prop)]) continue;
+            UIView *speedView = nil;
+            @try { speedView = [self valueForKey:prop]; } @catch (__unused NSException *e) { speedView = nil; }
+            if ([speedView isKindOfClass:[UIView class]] && speedView != btn) {
+                speedView.hidden = YES;
+                speedView.alpha = 0.0;
+                speedView.userInteractionEnabled = NO;
+            }
+        }
     } @catch (__unused NSException *e) {}
 
-    // Respect uYou "Playback Speed Controls" setting.
+    // Respect the uYouEnhanced iPad-safe "Playback speed controls" setting.
     if (!UYTSpeedControlsEnabledPref()) {
         if (btn) { btn.hidden = YES; btn.userInteractionEnabled = NO; }
         return;
@@ -2301,7 +2498,7 @@ static void UYTSyncIPadSpeedButton(id self) {
 // On iPad, ignore uYou's original broken handlers (crash on fullscreen). Only our
 // safe replacement acts when "Playback Speed Controls" is enabled.
 - (void)didPressDecreasePlaybackRate {
-    if (UYTIsiPadDevice()) { 
+    if (UYTIsIPadDeviceCompat()) { 
         if (UYTSpeedControlsEnabledPref()) {
             @try { UIButton *btn = objc_getAssociatedObject(self, kUYTIPadSpeedButtonKey); UYTStepIPadSpeed(self, btn, NO); } @catch (__unused NSException *e) {}
         }
@@ -2310,7 +2507,7 @@ static void UYTSyncIPadSpeedButton(id self) {
     %orig;
 }
 - (void)didPressResetPlaybackRate {
-    if (UYTIsiPadDevice()) { 
+    if (UYTIsIPadDeviceCompat()) { 
         if (UYTSpeedControlsEnabledPref()) {
             @try { UYTApplyRateFromOverlay(self, 1.0f); UIButton *btn = objc_getAssociatedObject(self, kUYTIPadSpeedButtonKey); UYTUpdateIPadSpeedButtonTitle(btn, 1.0f); } @catch (__unused NSException *e) {}
         }
@@ -2319,7 +2516,7 @@ static void UYTSyncIPadSpeedButton(id self) {
     %orig;
 }
 - (void)didPressIncreasePlaybackRate {
-    if (UYTIsiPadDevice()) { 
+    if (UYTIsIPadDeviceCompat()) { 
         if (UYTSpeedControlsEnabledPref()) {
             @try { UIButton *btn = objc_getAssociatedObject(self, kUYTIPadSpeedButtonKey); UYTStepIPadSpeed(self, btn, YES); } @catch (__unused NSException *e) {}
         }
@@ -2979,24 +3176,9 @@ static NSString *const kUYTPlaybackRateFixVersionKey = @"uYouSavedPlaybackRateFi
     });
 
     // uYou loads after this tweak's constructor on some installs. Install the
-    // updater hooks on the next main-loop turn, before its SettingsVC is opened.
-    dispatch_async(dispatch_get_main_queue(), ^{
-        Class updaterSettingsClass = objc_getClass("SettingsVC");
-        if (updaterSettingsClass && [updaterSettingsClass instancesRespondToSelector:@selector(viewDidLoad)])
-            %init(gUYouUpdaterSettings);
-        if (updaterSettingsClass && [updaterSettingsClass instancesRespondToSelector:@selector(initWithSettings:)])
-            %init(gUYouUpdaterSettingsInit);
-        if (updaterSettingsClass && [updaterSettingsClass instancesRespondToSelector:@selector(reloadData)])
-            %init(gUYouUpdaterTable);
-
-        Class updaterModelClass = objc_getClass("FRPSettings");
-        if (updaterModelClass && [updaterModelClass instancesRespondToSelector:@selector(setSections:)])
-            %init(gUYouUpdaterSections);
-        if (updaterModelClass && [updaterModelClass instancesRespondToSelector:@selector(initWithTitle:sections:footer:)])
-            %init(gUYouUpdaterSectionInitWithFooter);
-        if (updaterModelClass && [updaterModelClass instancesRespondToSelector:@selector(initWithTitle:sections:)])
-            %init(gUYouUpdaterSectionInit);
-    });
+    // updater hooks (and retry briefly) before its SettingsVC is opened.
+    UYTForceDisableIPadUYouSpeedControls();
+    UYTInstallUpdaterHooks();
 
     // Notifications row in uYou's Reorder Tabs table
     if (%c(settingsReorderTable)) {
@@ -3054,7 +3236,7 @@ static NSString *const kUYTPlaybackRateFixVersionKey = @"uYouSavedPlaybackRateFi
         // uYou adds its speed buttons when it starts, which is after this.
         dispatch_async(dispatch_get_main_queue(), ^{
             Class overlayClass = %c(YTMainAppControlsOverlayView);
-            if (!UYTIsiPadDevice() &&
+            if (!UYTIsIPadDeviceCompat() &&
                 [overlayClass instancesRespondToSelector:@selector(didPressDecreasePlaybackRate)] &&
                 [overlayClass instancesRespondToSelector:@selector(didPressResetPlaybackRate)] &&
                 [overlayClass instancesRespondToSelector:@selector(didPressIncreasePlaybackRate)]) {
@@ -3069,7 +3251,7 @@ static NSString *const kUYTPlaybackRateFixVersionKey = @"uYouSavedPlaybackRateFi
 
     // #487: on iPad, always replace uYou's closed-source playback speed controls,
     // even if the rate-persistence hooks were skipped for this YouTube build.
-    if (UYTIsiPadDevice()) {
+    if (UYTIsIPadDeviceCompat()) {
         %init(gUYouIPadSafeSpeedControls);
     }
 

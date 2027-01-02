@@ -211,6 +211,7 @@ static NSString *const kHideWatchMoreShorts = @"hideWatchMoreShorts_enabled";
 static NSString *const kHideUpcomingStreams = @"hideUpcomingStreams_enabled";
 static NSString *const kReplaceThumbnailsWithStillFrames = @"replaceThumbnailsWithStillFrames_enabled";
 static NSString *const kFloatyPivotBar = @"floatyPivotBar_enabled";
+static NSString *const kUYEiPadSafeSpeedControls = @"uyeIPadSafeSpeedControls_enabled";
 
 // The settings toggle writes kHideSuggestedVideo, while older hooks/migrations
 // used noSuggestedVideo_enabled. Accept both so existing configs keep working.

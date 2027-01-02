@@ -70,6 +70,9 @@
 "ENABLE_SAVE_TO_PLAYLIST_BUTTON_DESC" = "비디오 재생 오버레이에서 재생목록에 저장 버튼을 사용합니다.";
 "HIDE_AUTOPLAY_SWITCH" = "자동재생 스위치 숨기기";
 "HIDE_AUTOPLAY_SWITCH_DESC" = "";
+"SETTINGS_PLAYBACK_SPEED" = "Playback speed";
+"UYE_IPAD_SAFE_SPEED_CONTROLS" = "Playback speed controls (iPad-safe)";
+"UYE_IPAD_SAFE_SPEED_CONTROLS_DESC" = "Replaces uYou's broken iPad playback speed controls with a safer uYouEnhanced control. Tap to cycle speed, long-press to reset to 1x. Only available on iPad.";
 "HIDE_SUBTITLES_BUTTON" = "자막 버튼 숨기기";
 "HIDE_SUBTITLES_BUTTON_DESC" = "";
 "HIDE_YTMUSIC_BUTTON" = "YouTube 뮤직 버튼 숨기기";
