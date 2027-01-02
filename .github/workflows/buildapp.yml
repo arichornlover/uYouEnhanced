@@ -11,11 +11,6 @@ on:
         default: "26.5"
         required: true
         type: string
-      uyou_version:
-        description: "uYou Version"
-        default: "3.0.6"
-        required: true
-        type: string
       decrypted_youtube_url:
         description: "Direct URL of the decrypted YouTube IPA"
         default: ""
@@ -49,6 +44,11 @@ on:
       # One checkbox per tweak. Except for the first two, they have to be named like in the Makefile.
       sponsorblock:
         description: "iSponsorBlock: skips sponsored parts of videos"
+        default: false
+        required: false
+        type: boolean
+      Gonerino:
+        description: "Gonerino: block channels/videos/keywords and filter feeds"
         default: false
         required: false
         type: boolean
@@ -219,13 +219,13 @@ jobs:
         run: |
           find $THEOS -name "*.sh" -type f | while read -r SCRIPT; do
             if grep -q '| head' "$SCRIPT" 2>/dev/null; then
-              sed -i '' 's/| head/2>\/dev\/null | head/g' "$SCRIPT" 2>/dev/null || true
+              sed -i.bak 's/| head/2>\/dev\/null | head/g' "$SCRIPT" 2>/dev/null || true; rm -f "$SCRIPT.bak"
               echo "Patched: $SCRIPT"
             fi
           done
           find $THEOS -name "*.mk" -type f | while read -r MK; do
             if grep -q '| head' "$MK" 2>/dev/null; then
-              sed -i '' 's/| head/2>\/dev\/null | head/g' "$MK" 2>/dev/null || true
+              sed -i.bak 's/| head/2>\/dev\/null | head/g' "$MK" 2>/dev/null || true; rm -f "$MK.bak"
               echo "Patched: $MK"
             fi
           done
@@ -298,6 +298,14 @@ jobs:
           if [ "$(printf '%s\n' 20.24.4 "$YT_VERSION" | sort -V | head -n1)" != 20.24.4 ]; then
             included="$included YouTubeLegacy"
           fi
+          # Gonerino expects YouTube 21.35.3+; leave it out on older versions to avoid crashes.
+          if printf '%s\n' "$included" | tr ' ' '\n' | grep -qx 'Gonerino'; then
+            if [ "$(printf '%s\n' 21.35.3 "$YT_VERSION" | sort -V | head -n1)" != 21.35.3 ]; then
+              included="$(printf '%s\n' $included | tr ' ' '\n' | grep -vx 'Gonerino' | tr '\n' ' ' | sed 's/ *$//')"
+              left_out="$(printf '%s\n' $left_out Gonerino | tr ' ' '\n' | awk 'NF && !seen[$0]++' | sort | tr '\n' ' ' | sed 's/ *$//')"
+              echo "::warning::Gonerino requires YouTube 21.35.3+ (selected version: $YT_VERSION). It will be left out for this build."
+            fi
+          fi
           echo "included=$included" >> $GITHUB_OUTPUT
           {
             echo "### YouTube $YT_VERSION"
@@ -324,9 +332,9 @@ jobs:
         id: build_package
         run: |
           cd main
-          sed -i '' "s/^BUNDLE_ID .*/BUNDLE_ID = ${{ inputs.bundle_id }}/" Makefile || echo "BUNDLE_ID = ${{ inputs.bundle_id }}" >> Makefile
-          sed -i '' "s/^DISPLAY_NAME .*/DISPLAY_NAME = ${{ inputs.app_name }}/" Makefile || echo "DISPLAY_NAME = ${{ inputs.app_name }}" >> Makefile
-          sed -i '' "s/^export TARGET .*/export TARGET = iphone:clang:${{ inputs.sdk_version }}:15.0/" Makefile || echo "export TARGET = iphone:clang:${{ inputs.sdk_version }}:15.0" >> Makefile
+          sed -i.bak "s/^BUNDLE_ID .*/BUNDLE_ID = ${{ inputs.bundle_id }}/" Makefile && rm -f Makefile.bak || echo "BUNDLE_ID = ${{ inputs.bundle_id }}" >> Makefile
+          sed -i.bak "s/^DISPLAY_NAME .*/DISPLAY_NAME = ${{ inputs.app_name }}/" Makefile && rm -f Makefile.bak || echo "DISPLAY_NAME = ${{ inputs.app_name }}" >> Makefile
+          sed -i.bak "s/^export TARGET .*/export TARGET = iphone:clang:${{ inputs.sdk_version }}:15.0/" Makefile && rm -f Makefile.bak || echo "export TARGET = iphone:clang:${{ inputs.sdk_version }}:15.0" >> Makefile
           tweaks_before="$(ls .theos/obj/*.dylib 2>/dev/null | grep -vc uYouEnhanced || true)"
           make package THEOS_PACKAGE_SCHEME=rootless IPA=Payload/YouTube.app FINALPACKAGE=1 TWEAKS="${{ steps.tweaks.outputs.included }}" REUSE_TWEAKS=1 COMPRESSION=1
           echo "package=$(ls -t packages | head -n1)" >> $GITHUB_OUTPUT
@@ -335,7 +343,6 @@ jobs:
         env:
           THEOS: ${{ github.workspace }}/theos
           UYOU_BASE_VERSION: "3.0.4"
-          UYOU_VERSION: ${{ inputs.uyou_version }}
 
       - name: Save compiled tweaks
         if: ${{ steps.build_package.outputs.new_tweaks != '0' }}
@@ -358,7 +365,7 @@ jobs:
       - name: Inject Tweaks Into IPA
         run: |
           IPA_IN="main/packages/${{ steps.build_package.outputs.package }}"
-          OUTNAME="uYouEnhanced_${{ env.YT_VERSION }}_v${{ inputs.uyou_version }}.ipa"
+          OUTNAME="uYouEnhanced_${{ env.YT_VERSION }}_v3.0.6.ipa"
           tweaks="OpenYouTubeSafariExtension.appex"
           for f in main/packages/*.deb; do
             [ -f "$f" ] && tweaks="$tweaks $f"
@@ -370,7 +377,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          OUTNAME="uYouEnhanced_${{ env.YT_VERSION }}_v${{ inputs.uyou_version }}.ipa"
+          OUTNAME="uYouEnhanced_${{ env.YT_VERSION }}_v3.0.6.ipa"
           if [ ! -f "$OUTNAME" ]; then
             OUTNAME="$(basename "$(find . -maxdepth 3 -name 'uYouEnhanced_*.ipa' -print -quit)")"
           fi
@@ -402,15 +409,30 @@ jobs:
           echo "final_ipa=$OUTNAME" >> "$GITHUB_OUTPUT"
 
       - name: Register Alternate App Icons
+        env:
+          YT_VERSION: ${{ steps.prepare_youtube.outputs.youtube_version }}
         run: |
           set -euo pipefail
           IPA="main/packages/${{ steps.strip_ipa.outputs.final_ipa }}"
           rm -rf iconwork && mkdir -p iconwork/icons && cd iconwork
           unzip -q "../$IPA" "Payload/YouTube.app/Info.plist"
           PLIST="Payload/YouTube.app/Info.plist"
-          RAW_ICON_SRC="../main/Localizations/uYouPlus.bundle/AppIcons"
+          RAW_ICON_SRC="../main/Localizations/uYouEnhanced.bundle/AppIcons"
           ICON_SRC="$RAW_ICON_SRC"
           PB=/usr/libexec/PlistBuddy
+          if [ -z "$YT_VERSION" ]; then
+            echo "::error::YouTube version is missing; refusing to alter app-icon metadata."
+            exit 1
+          fi
+          MIN_PREMIUM_VERSION="21.49.0"
+          FIRST_VERSION="$(printf '%s\n' "$YT_VERSION" "$MIN_PREMIUM_VERSION" | sort -V | head -n1)"
+          PREMIUM_ICONS_SUPPORTED=0
+          if [ "$FIRST_VERSION" = "$MIN_PREMIUM_VERSION" ]; then
+            PREMIUM_ICONS_SUPPORTED=1
+            echo "YouTube $YT_VERSION supports the built-in Premium icon family."
+          else
+            echo "YouTube $YT_VERSION predates built-in Premium icons; preserving only icons present in that app."
+          fi
           BADICONS=0
           for f in "$ICON_SRC"/*.png; do
             SPEC="$(sips -g pixelWidth -g pixelHeight -g hasAlpha "$f" 2>/dev/null | awk '/pixelWidth/{w=$2} /pixelHeight/{h=$2} /hasAlpha/{a=$2} END{print w"x"h" alpha="a}')"
@@ -428,20 +450,52 @@ jobs:
             $PB -c "Add :$ROOT dict" "$PLIST" 2>/dev/null || true
             $PB -c "Add :$ROOT:CFBundleAlternateIcons dict" "$PLIST" 2>/dev/null || true
           done
+          if [ "$PREMIUM_ICONS_SUPPORTED" = 1 ]; then
+            for NAME in icon1 icon2 icon3 icon4 icon5 icon6 icon7; do
+              SOURCE=":CFBundleIcons:CFBundleAlternateIcons:$NAME"
+              DEST=":CFBundleIcons~ipad:CFBundleAlternateIcons:$NAME"
+              if $PB -c "Print $SOURCE" "$PLIST" >/dev/null 2>&1 &&
+                 ! $PB -c "Print $DEST" "$PLIST" >/dev/null 2>&1; then
+                $PB -c "Copy $SOURCE $DEST" "$PLIST"
+                echo "Preserved YouTube's built-in $NAME icon in the iPad icon dictionary."
+              fi
+            done
+          fi
           for f in "$ICON_SRC"/*.png; do
             NAME="$(basename "$f" .png)"
+            case "$NAME" in
+              icon1|icon2|icon3|icon4|icon5|icon6|icon7)
+                echo "::warning::Skipping custom icon '$NAME': reserved for YouTube's built-in icons."
+                continue
+                ;;
+            esac
+            COLLISION=0
+            for ROOT in CFBundleIcons "CFBundleIcons~ipad"; do
+              if $PB -c "Print :$ROOT:CFBundleAlternateIcons:$NAME" "$PLIST" >/dev/null 2>&1; then
+                COLLISION=1
+              fi
+            done
+            if [ "$COLLISION" = 1 ]; then
+              echo "::warning::Skipping custom icon '$NAME': YouTube already declares this alternate icon name."
+              continue
+            fi
+
             cp -f "$f" "Payload/YouTube.app/$NAME.png"
             for ROOT in CFBundleIcons "CFBundleIcons~ipad"; do
-              $PB -c "Add :$ROOT:CFBundleAlternateIcons:$NAME dict" "$PLIST" 2>/dev/null || true
-              $PB -c "Add :$ROOT:CFBundleAlternateIcons:$NAME:CFBundleIconFiles array" "$PLIST" 2>/dev/null || true
-              $PB -c "Add :$ROOT:CFBundleAlternateIcons:$NAME:CFBundleIconFiles:0 string $NAME" "$PLIST" 2>/dev/null || true
-              # iOS also resolves alternate icons through CFBundleIconName. This
-              # key shipped in the v21.14.4 build where switching worked; it was
-              # dropped alongside the pngquant pass in v21.20.4, after which
-              # setAlternateIconName began failing with OSStatus -54.
-              $PB -c "Add :$ROOT:CFBundleAlternateIcons:$NAME:CFBundleIconName string $NAME" "$PLIST" 2>/dev/null || true
+              $PB -c "Add :$ROOT:CFBundleAlternateIcons:$NAME dict" "$PLIST"
+              $PB -c "Add :$ROOT:CFBundleAlternateIcons:$NAME:CFBundleIconFiles array" "$PLIST"
+              $PB -c "Add :$ROOT:CFBundleAlternateIcons:$NAME:CFBundleIconFiles:0 string $NAME" "$PLIST"
+              # Keep this set explicitly: iOS 18 returns OSStatus -54 for custom
+              # icons without the matching alternate-icon asset-catalog name.
+              $PB -c "Add :$ROOT:CFBundleAlternateIcons:$NAME:CFBundleIconName string $NAME" "$PLIST"
+              FILE_ENTRY="$($PB -c "Print :$ROOT:CFBundleAlternateIcons:$NAME:CFBundleIconFiles:0" "$PLIST")"
+              ICON_ENTRY="$($PB -c "Print :$ROOT:CFBundleAlternateIcons:$NAME:CFBundleIconName" "$PLIST")"
+              if [ "$FILE_ENTRY" != "$NAME" ] || [ "$ICON_ENTRY" != "$NAME" ]; then
+                echo "::error::Alternate icon '$NAME' was not registered correctly in $ROOT."
+                exit 1
+              fi
             done
-            echo "Registered alternate icon: $NAME"
+            echo "Registered alternate icon without touching YouTube's built-in entries: $NAME"
           done
           for ROOT in CFBundleIcons "CFBundleIcons~ipad"; do
             COUNT=$($PB -c "Print :$ROOT:CFBundleAlternateIcons" "$PLIST" 2>/dev/null | grep -c "CFBundleIconName" || true)
@@ -452,14 +506,12 @@ jobs:
           cd .. && rm -rf iconwork
           echo "Alternate icons registered into $(basename "$IPA")"
 
-      - name: Rebrand IPA Filename (3.0.4 -> ${{ inputs.uyou_version }})
-        env:
-          UYOU_VERSION: ${{ inputs.uyou_version }}
+      - name: Rebrand IPA Filename (3.0.4 -> 3.0.6)
         run: |
           set -euo pipefail
           cd main/packages
           OLD="${{ steps.strip_ipa.outputs.final_ipa }}"
-          NEW="${OLD//3.0.4/$UYOU_VERSION}"
+          NEW="${OLD//3.0.4/3.0.6}"
           if [ "$OLD" != "$NEW" ] && [ -f "$OLD" ]; then
             mv "$OLD" "$NEW"
             echo "Renamed: $OLD -> $NEW"
@@ -472,10 +524,9 @@ jobs:
         if: ${{ inputs.upload_artifact }}
         uses: actions/upload-artifact@v7
         env:
-          UYOU_VERSION: ${{ inputs.uyou_version }}
           YOUTUBE_VERSION: ${{ steps.prepare_youtube.outputs.youtube_version }}
         with:
-          name: uYouEnhanced_${{ env.YOUTUBE_VERSION }}_${{ env.UYOU_VERSION }}
+          name: uYouEnhanced_${{ env.YOUTUBE_VERSION }}_3.0.6
           path: ${{ github.workspace }}/main/packages/${{ env.RENAMED_IPA || steps.strip_ipa.outputs.final_ipa }}
           if-no-files-found: error
 
@@ -485,11 +536,10 @@ jobs:
         uses: softprops/action-gh-release@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          UYOU_VERSION: ${{ inputs.uyou_version }}
           YOUTUBE_VERSION: ${{ steps.prepare_youtube.outputs.youtube_version }}
         with:
-          tag_name: v${{ env.YOUTUBE_VERSION }}-${{ env.UYOU_VERSION }}-(${{ github.run_number }})
-          name: v${{ env.YOUTUBE_VERSION }}-${{ env.UYOU_VERSION }}-(${{ github.run_number }})
+          tag_name: v${{ env.YOUTUBE_VERSION }}-3.0.6-(${{ github.run_number }})
+          name: v${{ env.YOUTUBE_VERSION }}-3.0.6-(${{ github.run_number }})
           body: "Tweaks: ${{ steps.tweaks.outputs.included }}"
           files: main/packages/*.ipa
           draft: true

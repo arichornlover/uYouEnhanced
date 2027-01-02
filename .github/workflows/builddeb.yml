@@ -1,77 +1,323 @@
-# 🎯 PLACEHOLDER: Deb build workflow for main branch
-# ⚠️ This is a template only - the REAL workflow is on main-UPDATED branch
-#    with the actual deb packages, localization bundle, and Makefile changes.
-#    See: https://github.com/arichornlover/uYouEnhanced/tree/main-UPDATED
-#
-# To test the actual deb build workflow, switch to main-UPDATED branch:
-#   git checkout main-UPDATED
-# Then run: gh workflow run builddeb.yml -f variant=full
-#
-# This placeholder ensures the workflow appears in the GitHub Actions tab
-# on the main branch without attempting to build on a branch without
-# the required deb packaging infrastructure.
-
-name: Build uYouEnhanced Deb (Placeholder)
+name: Build uYouEnhanced Debs
 
 on:
   workflow_dispatch:
     inputs:
       sdk_version:
-        description: "iOS SDK Version (placeholder only)"
+        description: "iOS SDK Version"
         default: "26.5"
         required: true
         type: string
       decrypted_youtube_url:
-        description: "YouTube IPA URL (placeholder only)"
+        description: "Direct URL of the decrypted YouTube IPA"
         default: ""
         required: true
         type: string
       bundle_id:
-        description: "Bundle ID (placeholder only)"
+        description: "Modify the bundle ID"
         default: "com.google.ios.youtube"
         required: true
         type: string
       app_name:
-        description: "App name (placeholder only)"
+        description: "Modify the app name"
         default: "YouTube"
         required: true
         type: string
       variant:
-        description: "Variant: full or compatibility"
+        description: "Which deb variant to build: full or compatibility"
         default: "full"
         required: true
         type: string
       upload_artifact:
-        description: "Upload artifact"
+        description: "Upload deb as artifact"
         default: false
         required: false
         type: boolean
       create_release:
-        description: "Create release"
+        description: "Create a draft release"
         default: true
         required: false
         type: boolean
 
+env:
+  HOMEBREW_NO_AUTO_UPDATE: 1
+
 jobs:
   build:
-    name: Placeholder - see main-UPDATED
+    name: Build ${{ inputs.variant }} Deb
     runs-on: macos-26-intel
     permissions:
       contents: write
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      THEOS: ${{ github.workspace }}/theos
 
     steps:
-      - name: Checkout
-        run: echo "This is a placeholder workflow on main branch."
-        shell: bash
+      - name: Checkout Main
+        uses: actions/checkout@v7
+        with:
+          path: main
+          ref: ${{ github.ref }}
+          submodules: recursive
 
-      - name: Note
+      - name: Install Dependencies
         run: |
-          echo "========================================="
-          echo "REAL workflow is on main-UPDATED branch"
-          echo "See: .github/workflows/builddeb.yml"
-          echo "========================================="
-        shell: bash
+          curl -fsSL -o /usr/local/bin/ldid https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/ldid_macosx_x86_64
+          chmod +x /usr/local/bin/ldid
+          HOMEBREW_NO_INSTALL_UPGRADE=1 HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1 brew install make
+        timeout-minutes: 15
 
-      - name: Done
-        run: echo "Placeholder complete - use main-UPDATED for real builds"
-        shell: bash
+      - name: Install GNU sed (macOS)
+        if: runner.os == 'macOS'
+        run: brew install gnu-sed
+
+      - name: Ensure GNU sed on PATH (macOS)
+        if: runner.os == 'macOS'
+        run: echo "$(brew --prefix gnu-sed)/libexec/gnubin" >> $GITHUB_PATH
+
+      - name: Set PATH
+        run: echo "$(brew --prefix make)/libexec/gnubin" >> $GITHUB_PATH
+
+      - name: Setup Theos
+        uses: actions/checkout@v7
+        with:
+          repository: theos/theos
+          ref: master
+          path: theos
+          submodules: recursive
+
+      - name: SDK Caching
+        id: SDK
+        uses: actions/cache@v6
+        with:
+          path: theos/sdks/
+          key: iOS-${{ inputs.sdk_version }}-SDK
+
+      - name: Download iOS SDK
+        if: steps.SDK.outputs.cache-hit != 'true'
+        run: |
+          git clone --quiet -n --depth=1 --filter=tree:0 https://github.com/aricloverALT/sdks/ sdks
+          cd sdks
+          git sparse-checkout set --no-cone iPhoneOS${{ inputs.sdk_version }}.sdk
+          git checkout --quiet
+          mv *.sdk $THEOS/sdks
+        env:
+          THEOS: ${{ github.workspace }}/theos
+
+      - name: Fix Theos broken pipe issue
+        run: |
+          find $THEOS -name "*.sh" -type f | while read -r SCRIPT; do
+            if grep -q '| head' "$SCRIPT" 2>/dev/null; then
+              sed -i.bak 's/| head/2>\/dev\/null | head/g' "$SCRIPT" 2>/dev/null || true; rm -f "$SCRIPT.bak"
+              echo "Patched: $SCRIPT"
+            fi
+          done
+          find $THEOS -name "*.mk" -type f | while read -r MK; do
+            if grep -q '| head' "$MK" 2>/dev/null; then
+              sed -i.bak 's/| head/2>\/dev\/null | head/g' "$MK" 2>/dev/null || true; rm -f "$MK.bak"
+              echo "Patched: $MK"
+            fi
+          done
+          echo "Broken pipe fixes applied"
+
+      - name: Hash YT ipa url
+        run: |
+          URL_YT="$(jq -r '.inputs.decrypted_youtube_url' $GITHUB_EVENT_PATH)"
+          echo ::add-mask::$URL_YT
+          echo URL_YT=$URL_YT >> $GITHUB_ENV
+
+      - name: Prepare YouTube iPA
+        id: prepare_youtube
+        run: |
+          wget "$YOUTUBE_URL" --quiet -O main/YouTube.ipa
+          cd main
+          mv YouTube.ipa YouTube.zip
+          unzip -q YouTube.zip
+          youtube_version=$(defaults read "$(pwd)/Payload/YouTube.app/Info" CFBundleVersion)
+          echo "YT_VERSION=$youtube_version" >> $GITHUB_ENV
+          echo "youtube_version=${youtube_version}" >> $GITHUB_OUTPUT
+        env:
+          YOUTUBE_URL: ${{ env.URL_YT }}
+
+      - name: Restore FFmpegKit cache
+        id: ffmpeg_cache
+        uses: actions/cache/restore@v6
+        with:
+          path: main/modules/ffmpeg
+          key: ffmpegkit-${{ runner.os }}-${{ runner.arch }}-v9.0.2-${{ hashFiles('main/tools/fetch-ffmpegkit.sh') }}
+
+      - name: Build FFmpegKit from source
+        if: ${{ steps.ffmpeg_cache.outputs.cache-hit != 'true' }}
+        env:
+          HOMEBREW_PREFIX: ${{ runner.arch == 'X64' && '/usr/local' || '/opt/homebrew' }}
+        run: |
+          brew install autoconf automake libtool pkgconf
+          cd main
+          bash tools/fetch-ffmpegkit.sh
+        timeout-minutes: 120
+
+      - name: Save FFmpegKit cache
+        if: ${{ steps.ffmpeg_cache.outputs.cache-hit != 'true' && hashFiles('main/modules/ffmpeg/**') != '' }}
+        uses: actions/cache/save@v6
+        with:
+          path: main/modules/ffmpeg
+          key: ${{ steps.ffmpeg_cache.outputs.cache-primary-key }}
+
+      - name: Build Deb Variant
+        id: build_deb
+        run: |
+          set -euo pipefail
+          cd main
+          VARIANT="${{ inputs.variant }}"
+
+          COMMON_ARGS=(
+            SDK_VERSION="${{ inputs.sdk_version }}"
+            YOUTUBE_VERSION="${{ steps.prepare_youtube.outputs.youtube_version }}"
+            FINALPACKAGE=1
+            REUSE_TWEAKS=1
+            COMPRESSION=1
+          )
+
+          if [ "$VARIANT" = "full" ]; then
+            MAKE_ARGS=("${COMMON_ARGS[@]}" TWEAKS="")
+          elif [ "$VARIANT" = "compatibility" ]; then
+            # Compatibility = uYou 3.0.4 base + rebranded uYou.dylib + a small
+            # uYouEnhanced patch dylib (Downloads/MediaKit/Shared + uYouCompatibilityPatches only).
+            MAKE_ARGS=("${COMMON_ARGS[@]}" COMPATIBILITY_BUILD=1 TWEAKS="")
+          else
+            echo "::error::Unknown variant: $VARIANT. Use 'full' or 'compatibility'"
+            exit 1
+          fi
+
+          # 1. Rootful build (iphoneos-arm)
+          rm -rf .theos/_
+          make package THEOS_PACKAGE_SCHEME="" "${MAKE_ARGS[@]}"
+
+          BUILT_DEB_ARM="$(ls -t packages/*_iphoneos-arm.deb 2>/dev/null | head -n1)"
+          if [ -z "$BUILT_DEB_ARM" ]; then
+            echo "::error::make package did not produce a rootful .deb"
+            exit 1
+          fi
+
+          # Capture rootful staging before rootless rebuild overwrites .theos/_.
+          rm -rf staging-rootful
+          mkdir -p staging-rootful
+          cp -R .theos/_/. staging-rootful/
+
+          # 2. Rootless build (iphoneos-arm64)
+          rm -rf .theos/_
+          make package THEOS_PACKAGE_SCHEME=rootless "${MAKE_ARGS[@]}"
+
+          BUILT_DEB_ARM64="$(ls -t packages/*_iphoneos-arm64.deb 2>/dev/null | head -n1)"
+          if [ -z "$BUILT_DEB_ARM64" ]; then
+            echo "::error::make package did not produce a rootless .deb"
+            exit 1
+          fi
+
+          if [ "$VARIANT" = "full" ]; then
+            echo "deb_variant=full" > deb_info.txt
+            echo "deb_file=$BUILT_DEB_ARM" >> deb_info.txt
+          elif [ "$VARIANT" = "compatibility" ]; then
+            # Compatibility debs: uYou 3.0.4 base with the rebranded uYou.dylib
+            # and the freshly built compatibility uYouEnhanced.dylib on top.
+            UYOU_DEB_PATH="Tweaks/uYou/com.miro.uyou_3.0.4_iphoneos-arm.deb"
+            if [ ! -f "$UYOU_DEB_PATH" ]; then
+              echo "::error::uYou 3.0.4 deb not found at $UYOU_DEB_PATH"
+              exit 1
+            fi
+
+            build_compat_deb() {
+              local STAGING_DIR="$1"
+              local ARCH="$2"
+              local OUT_DEB="$3"
+              local WORKDIR
+              WORKDIR="$(mktemp -d)"
+
+              mkdir -p "$WORKDIR/DEBIAN"
+              tar -xf "$UYOU_DEB_PATH" -C "$WORKDIR"
+              tar -xf "$WORKDIR"/control.tar* -C "$WORKDIR/DEBIAN"
+              tar -xf "$WORKDIR"/data.tar* -C "$WORKDIR"
+              rm -f "$WORKDIR"/debian-binary "$WORKDIR"/control.tar* "$WORKDIR"/data.tar*
+
+              cp deb/uYouCompatibility/DEBIAN/control "$WORKDIR/DEBIAN/control"
+
+              local DYNLIB_DIR="$WORKDIR/Library/MobileSubstrate/DynamicLibraries"
+              mkdir -p "$DYNLIB_DIR"
+              cp Tweaks/uYou/Library/MobileSubstrate/DynamicLibraries/uYou.dylib "$DYNLIB_DIR/"
+              cp Tweaks/uYou/Library/MobileSubstrate/DynamicLibraries/uYou.plist "$DYNLIB_DIR/"
+
+              local PATCH_DYLIB PATCH_PLIST
+              PATCH_DYLIB="$(find "$STAGING_DIR" -name 'uYouEnhanced.dylib' -print -quit)"
+              PATCH_PLIST="$(find "$STAGING_DIR" -name 'uYouEnhanced.plist' -print -quit)"
+              if [ -z "$PATCH_DYLIB" ] || [ -z "$PATCH_PLIST" ]; then
+                echo "::error::uYouEnhanced dylib or filter plist missing from staging ($ARCH)"
+                exit 1
+              fi
+              cp "$PATCH_DYLIB" "$PATCH_PLIST" "$DYNLIB_DIR/"
+
+              # Carry over only resources needed by the compatibility patch surface
+              # (MediaKit FFmpeg bundle/frameworks). Avoid copying full uYouEnhanced
+              # UI bundles/localizations, which makes the compat deb unnecessarily large.
+              local STAGE_PREFIX="$STAGING_DIR"
+              if [ -d "$STAGING_DIR/var/jb/Library" ]; then
+                STAGE_PREFIX="$STAGING_DIR/var/jb"
+              fi
+
+              if [ -d "$STAGE_PREFIX/Library/Frameworks" ]; then
+                mkdir -p "$WORKDIR/Library/Frameworks"
+                cp -R "$STAGE_PREFIX/Library/Frameworks/." "$WORKDIR/Library/Frameworks/"
+              fi
+              # Keep uYou's own Application Support bundle from the base deb; add
+              # uYouMedia.bundle only if the patch build staged it.
+              if [ -d "$STAGE_PREFIX/Library/Application Support/uYouMedia.bundle" ]; then
+                mkdir -p "$WORKDIR/Library/Application Support"
+                cp -R "$STAGE_PREFIX/Library/Application Support/uYouMedia.bundle" "$WORKDIR/Library/Application Support/"
+              fi
+
+              if [ "$ARCH" = "iphoneos-arm64" ]; then
+                mkdir -p "$WORKDIR/var/jb"
+                mv "$WORKDIR/Library" "$WORKDIR/var/jb/Library"
+                sed -i.bak \
+                  -e 's/^Architecture: iphoneos-arm$/Architecture: iphoneos-arm64/' \
+                  -e 's|file:////Library/|file:////var/jb/Library/|g' \
+                  "$WORKDIR/DEBIAN/control"
+                rm -f "$WORKDIR/DEBIAN/control.bak"
+              fi
+
+              "$THEOS/bin/dm.pl" -b "$WORKDIR" "packages/$OUT_DEB"
+              rm -rf "$WORKDIR"
+            }
+
+            mkdir -p packages
+            build_compat_deb "staging-rootful" "iphoneos-arm" "uYou_3.0.6-unofficial_iphoneos-arm.deb"
+            build_compat_deb ".theos/_" "iphoneos-arm64" "uYou_3.0.6-unofficial_iphoneos-arm64.deb"
+
+            rm -f "$BUILT_DEB_ARM" "$BUILT_DEB_ARM64"
+            echo "deb_variant=compatibility" > deb_info.txt
+            echo "deb_file=packages/uYou_3.0.6-unofficial_iphoneos-arm.deb" >> deb_info.txt
+          fi
+
+          # Output deb info for subsequent steps
+          echo "deb_variant=$VARIANT" >> $GITHUB_OUTPUT
+          cat deb_info.txt >> $GITHUB_OUTPUT
+
+      - name: Upload Artifact
+        if: ${{ inputs.upload_artifact }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: uYouEnhanced_${{ env.YT_VERSION }}_${{ inputs.variant }}
+          path: main/packages/*.deb
+          if-no-files-found: error
+
+      - name: Create Release
+        if: ${{ inputs.create_release }}
+        id: create_release
+        uses: softprops/action-gh-release@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: v${{ env.YT_VERSION }}-3.0.6-${{ github.run_number }}-${{ inputs.variant }}
+          name: v${{ env.YT_VERSION }}-3.0.6-${{ github.run_number }}-${{ inputs.variant }}
+          body: "Variant: ${{ inputs.variant }} | YouTube: ${{ env.YT_VERSION }}"
+          files: main/packages/*.deb
+          draft: true

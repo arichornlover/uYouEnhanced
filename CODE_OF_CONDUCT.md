@@ -1,4 +1,4 @@
-# Code of Conduct for This Repository
+﻿# Code of Conduct for This Repository
 
 This project follows GitHub's community standards. Be respectful, constructive, and report issues with clear reproduction details.
 
