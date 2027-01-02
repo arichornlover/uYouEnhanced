@@ -329,9 +329,11 @@ BOOL UYTStringLooksLikeDownloadSheet(NSString *text);
 @property (readonly, nonatomic) YTQTMButton *connectionsInboxButton;
 @property (strong, nonatomic) YTQTMButton *sponsorBlockButton;
 @property (strong, nonatomic) YTQTMButton *settingsButton;
+@property (nonatomic, readwrite, assign) CGFloat leadingPadding;
+@property (nonatomic, readwrite, assign) CGFloat tailingPadding; // Legitimate typo
 - (void)setDynamicButtons:(NSArray *)buttons;
-- (void)setLeadingPadding:(CGFloat)arg1;
 - (void)settingsAction;
+- (void)uyt_scheduleGonerinoNavLayout;
 @end
 
 @interface MLHAMQueuePlayer : NSObject
