@@ -1952,9 +1952,11 @@ static void UYTBootGuardMarkLaunchCompleted(void) {
 }
 
 // Enable the floating tab bar for users still on the old bar.
+// Respect the uYouEnhanced toggle both ways: OFF => force old pivot bar (A/B off),
+// ON => force floaty pivot bar (A/B on). This prevents forcing floaty bar on users
+// who never enabled the option and lets us observe upstream removal of old bar code.
 - (BOOL)mainAppCoreClientIosEnablePositionedFloatyBars {
-    if (IS_ENABLED(kFloatyPivotBar)) return YES;
-    return %orig;
+    return IS_ENABLED(kFloatyPivotBar);
 }
 
 %end
@@ -1963,7 +1965,7 @@ static void UYTBootGuardMarkLaunchCompleted(void) {
 // Only older YouTube versions have a separate A/B flag for hiding tab labels.
 static BOOL (*UYEOriginalHideFloatyLabels)(id, SEL);
 static BOOL UYEHideFloatyLabels(id config, SEL selector) {
-    return IS_ENABLED(kFloatyPivotBar) || UYEOriginalHideFloatyLabels(config, selector);
+    return IS_ENABLED(kFloatyPivotBar);
 }
 
 %group gMisc1c

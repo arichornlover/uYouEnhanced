@@ -215,6 +215,22 @@ static BOOL UYEHasActiveSearchQuery(YTSearchableSettingsViewController *searchab
     return UYESearchText(searchableVC).length > 0;
 }
 
+static BOOL UYEDeviceHasHomeIndicator(void) {
+    if (@available(iOS 11.0, *)) {
+        for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
+            if (![scene isKindOfClass:[UIWindowScene class]]) continue;
+            UIWindowScene *ws = (UIWindowScene *)scene;
+            for (UIWindow *window in ws.windows) {
+                if (window.safeAreaInsets.bottom > 20.0f) return YES;
+            }
+        }
+        UIWindow *keyWindow = nil;
+        @try { keyWindow = UIApplication.sharedApplication.keyWindow; } @catch (__unused NSException *e) { keyWindow = nil; }
+        if (keyWindow && keyWindow.safeAreaInsets.bottom > 20.0f) return YES;
+    }
+    return NO;
+}
+
 static NSArray *UYEFlattenedSearchSections(NSArray *sections);
 
 // Re-store the categorized menu as the display layout (or its flat form as the
@@ -1151,7 +1167,9 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
     group = [page addGroup:LOC(@"SETTINGS_OTHER_CONTROLS")];
     SWITCH(LOC(@"STICK_NAVIGATION_BAR"), LOC(@"STICK_NAVIGATION_BAR_DESC"), kStickNavigationBar);
     SWITCH2(LOC(@"HIDE_MESSAGES_BUTTON"), LOC(@"HIDE_MESSAGES_BUTTON_DESC"), kHideMessagesButton);
-    SWITCH2(LOC(@"AUTO_HIDE_HOME_INDICATOR"), LOC(@"AUTO_HIDE_HOME_INDICATOR_DESC"), kAutoHideHomeBar);
+    if (UYEDeviceHasHomeIndicator()) {
+        SWITCH2(LOC(@"AUTO_HIDE_HOME_INDICATOR"), LOC(@"AUTO_HIDE_HOME_INDICATOR_DESC"), kAutoHideHomeBar);
+    }
     SWITCH(LOC(@"DISABLE_HINTS"), LOC(@"DISABLE_HINTS_DESC"), kDisableHints);
 
     page = [UYESettingsPage pageWithTitle:LOC(@"SETTINGS_APPEARANCE") subtitle:LOC(@"SETTINGS_APPEARANCE_DESC") icon:YT_BRIGHTNESS];

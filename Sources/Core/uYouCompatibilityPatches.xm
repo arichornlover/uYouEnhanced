@@ -2113,6 +2113,15 @@ static BOOL UYTIsiPadDevice(void) {
     return isPad;
 }
 
+static inline BOOL UYTSpeedControlsEnabledPref(void) {
+    // uYou "Playback Speed Controls" key (matches SettingsKeys.h / uYou settings).
+    @try {
+        if ([[NSUserDefaults standardUserDefaults] objectForKey:@"speedControls"] == nil) return YES; // default-on
+        return [[NSUserDefaults standardUserDefaults] boolForKey:@"speedControls"];
+    } @catch (__unused NSException *e) {}
+    return YES;
+}
+
 static float UYTCurrentRateForOverlay(id overlay) {
     @try {
         id delegate = [overlay respondsToSelector:@selector(delegate)] ? ((id (*)(id, SEL))objc_msgSend)(overlay, @selector(delegate)) : nil;
@@ -2168,22 +2177,32 @@ static void UYTStepIPadSpeed(id overlay, UIButton *btn, BOOL increase) {
         if (d < 0) d = -d;
         if (d < best) { best = d; idx = i; }
     }
-    int next = increase ? MIN(count - 1, idx + 1) : MAX(0, idx - 1);
+    int next;
+    if (increase) {
+        // Wrap so users can always get back to 1x/original speeds (no dead-end at max).
+        next = (idx + 1) % count;
+    } else {
+        next = idx - 1;
+        if (next < 0) next = count - 1;
+    }
     float rate = steps[next];
     UYTApplyRateFromOverlay(overlay, rate);
     UYTUpdateIPadSpeedButtonTitle(btn, rate);
 }
 
-%hook YTMainAppControlsOverlayView
-- (void)layoutSubviews {
-    %orig;
-    if (!UYTIsiPadDevice()) return;
+static void UYTSyncIPadSpeedButton(id self) {
+    UIButton *btn = objc_getAssociatedObject(self, kUYTIPadSpeedButtonKey);
+    if (!UYTIsiPadDevice()) {
+        if (btn) btn.hidden = YES;
+        return;
+    }
 
     // Hide original uYou speed controls on iPad to avoid the known fullscreen crash (#487).
     @try {
-        for (UIView *sub in [self.subviews copy]) {
+        for (UIView *sub in [((UIView *)self).subviews copy]) {
             if (![sub isKindOfClass:[UIControl class]]) continue;
             UIControl *ctrl = (UIControl *)sub;
+            if (ctrl == btn) continue;
             NSArray<NSString *> *actions = [ctrl actionsForTarget:self forControlEvent:UIControlEventTouchUpInside] ?: @[];
             BOOL isUYouSpeed = NO;
             for (NSString *a in actions) {
@@ -2202,8 +2221,12 @@ static void UYTStepIPadSpeed(id overlay, UIButton *btn, BOOL increase) {
         }
     } @catch (__unused NSException *e) {}
 
-    // Add a simple safe replacement button above play/pause.
-    UIButton *btn = objc_getAssociatedObject(self, kUYTIPadSpeedButtonKey);
+    // Respect uYou "Playback Speed Controls" setting.
+    if (!UYTSpeedControlsEnabledPref()) {
+        if (btn) { btn.hidden = YES; btn.userInteractionEnabled = NO; }
+        return;
+    }
+
     if (!btn) {
         btn = [UIButton buttonWithType:UIButtonTypeSystem];
         btn.tag = 4871;
@@ -2217,19 +2240,45 @@ static void UYTStepIPadSpeed(id overlay, UIButton *btn, BOOL increase) {
         UILongPressGestureRecognizer *lp = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(uyt_ipadSpeedLongPressed:)];
         [btn addGestureRecognizer:lp];
         objc_setAssociatedObject(self, kUYTIPadSpeedButtonKey, btn, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-        [self addSubview:btn];
+        [(UIView *)self addSubview:btn];
     }
 
     UYTUpdateIPadSpeedButtonTitle(btn, UYTCurrentRateForOverlay(self));
-    if (btn.superview != self) [self addSubview:btn];
+    if (btn.superview != self) [(UIView *)self addSubview:btn];
 
-    // Position above center play/pause area.
-    CGSize s = self.bounds.size;
-    CGFloat w = 52.0;
-    CGFloat h = 28.0;
-    btn.frame = CGRectMake((s.width - w) / 2.0, (s.height / 2.0) - 72.0, w, h);
-    btn.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin | UIViewAutoresizingFlexibleRightMargin | UIViewAutoresizingFlexibleTopMargin | UIViewAutoresizingFlexibleBottomMargin;
-    [self bringSubviewToFront:btn];
+    // Only show while player controls overlay is visible (play/pause screen),
+    // not persistently over the video.
+    BOOL overlayVisible = YES;
+    @try {
+        if ([self respondsToSelector:@selector(isOverlayVisible)]) {
+            overlayVisible = ((BOOL (*)(id, SEL))objc_msgSend)(self, @selector(isOverlayVisible));
+        } else if ([self respondsToSelector:@selector(overlayVisible)]) {
+            overlayVisible = ((BOOL (*)(id, SEL))objc_msgSend)(self, @selector(overlayVisible));
+        }
+    } @catch (__unused NSException *e) { overlayVisible = YES; }
+    btn.hidden = !overlayVisible;
+    btn.userInteractionEnabled = overlayVisible;
+
+    if (!btn.hidden) {
+        // Position above center play/pause area.
+        CGSize s = ((UIView *)self).bounds.size;
+        CGFloat w = 52.0;
+        CGFloat h = 28.0;
+        btn.frame = CGRectMake((s.width - w) / 2.0, (s.height / 2.0) - 72.0, w, h);
+        btn.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin | UIViewAutoresizingFlexibleRightMargin | UIViewAutoresizingFlexibleTopMargin | UIViewAutoresizingFlexibleBottomMargin;
+        [(UIView *)self bringSubviewToFront:btn];
+    }
+}
+
+%hook YTMainAppControlsOverlayView
+- (void)layoutSubviews {
+    %orig;
+    UYTSyncIPadSpeedButton(self);
+}
+
+- (void)setOverlayVisible:(BOOL)visible {
+    %orig;
+    UYTSyncIPadSpeedButton(self);
 }
 
 %new
@@ -2242,21 +2291,40 @@ static void UYTStepIPadSpeed(id overlay, UIButton *btn, BOOL increase) {
     if (gr.state != UIGestureRecognizerStateBegan) return;
     @try {
         UIButton *btn = (UIButton *)gr.view;
-        UYTStepIPadSpeed(self, btn, NO);
+        // Long press resets to normal 1x (quick way back to original speed).
+        UYTApplyRateFromOverlay(self, 1.0f);
+        UYTUpdateIPadSpeedButtonTitle(btn, 1.0f);
     } @catch (__unused NSException *e) {}
 }
 
 // Prevent the original uYou iPad crash path even if triggered by other code.
+// On iPad, ignore uYou's original broken handlers (crash on fullscreen). Only our
+// safe replacement acts when "Playback Speed Controls" is enabled.
 - (void)didPressDecreasePlaybackRate {
-    if (UYTIsiPadDevice()) { @try { UIButton *btn = objc_getAssociatedObject(self, kUYTIPadSpeedButtonKey); UYTStepIPadSpeed(self, btn, NO); } @catch (__unused NSException *e) {} return; }
+    if (UYTIsiPadDevice()) { 
+        if (UYTSpeedControlsEnabledPref()) {
+            @try { UIButton *btn = objc_getAssociatedObject(self, kUYTIPadSpeedButtonKey); UYTStepIPadSpeed(self, btn, NO); } @catch (__unused NSException *e) {}
+        }
+        return;
+    }
     %orig;
 }
 - (void)didPressResetPlaybackRate {
-    if (UYTIsiPadDevice()) { @try { UYTApplyRateFromOverlay(self, 1.0f); UIButton *btn = objc_getAssociatedObject(self, kUYTIPadSpeedButtonKey); UYTUpdateIPadSpeedButtonTitle(btn, 1.0f); } @catch (__unused NSException *e) {} return; }
+    if (UYTIsiPadDevice()) { 
+        if (UYTSpeedControlsEnabledPref()) {
+            @try { UYTApplyRateFromOverlay(self, 1.0f); UIButton *btn = objc_getAssociatedObject(self, kUYTIPadSpeedButtonKey); UYTUpdateIPadSpeedButtonTitle(btn, 1.0f); } @catch (__unused NSException *e) {}
+        }
+        return;
+    }
     %orig;
 }
 - (void)didPressIncreasePlaybackRate {
-    if (UYTIsiPadDevice()) { @try { UIButton *btn = objc_getAssociatedObject(self, kUYTIPadSpeedButtonKey); UYTStepIPadSpeed(self, btn, YES); } @catch (__unused NSException *e) {} return; }
+    if (UYTIsiPadDevice()) { 
+        if (UYTSpeedControlsEnabledPref()) {
+            @try { UIButton *btn = objc_getAssociatedObject(self, kUYTIPadSpeedButtonKey); UYTStepIPadSpeed(self, btn, YES); } @catch (__unused NSException *e) {}
+        }
+        return;
+    }
     %orig;
 }
 %end
