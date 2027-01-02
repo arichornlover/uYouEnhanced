@@ -1157,10 +1157,22 @@ NSString *cacheDescription = [NSString stringWithFormat:@"%@", GetCacheSize()];
     group = [page addGroup:LOC(@"SETTINGS_BOTTOM_BAR")];
     // The Floaty Pivot Bar does not exist on older YouTube builds, where the
     // flags below are missing and the switch would silently do nothing.
+    // YouTube 21.51.1+ removed the old pivot bar code, so the floaty bar is
+    // always used and this toggle is no longer meaningful there.
     Class coldConfigClass = objc_getClass("YTColdConfig");
     BOOL floatyPivotSupported = NSClassFromString(@"YTFloatingPivotBarView") != Nil ||
         (coldConfigClass && [coldConfigClass instancesRespondToSelector:NSSelectorFromString(@"mainAppCoreClientIosEnablePositionedFloatyBars")]);
-    if (floatyPivotSupported) {
+    NSString *ytVersion = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleShortVersionString"] ?: @"";
+    Class ytVersionUtilsClass = objc_getClass("YTVersionUtils");
+    if (ytVersionUtilsClass && [ytVersionUtilsClass respondsToSelector:@selector(appVersion)]) {
+        @try {
+            NSString *resolved = [ytVersionUtilsClass performSelector:@selector(appVersion)];
+            if ([resolved isKindOfClass:[NSString class]] && resolved.length) ytVersion = resolved;
+        } @catch (__unused NSException *e) {}
+    }
+    BOOL floatyPivotOnly = ytVersion.length > 0 &&
+        [ytVersion compare:@"21.51.1" options:NSNumericSearch] != NSOrderedAscending;
+    if (floatyPivotSupported && !floatyPivotOnly) {
         SWITCH2(LOC(@"FLOATY_PIVOT_BAR"), LOC(@"FLOATY_PIVOT_BAR_DESC"), kFloatyPivotBar);
     }
     SWITCH2(LOC(@"HIDE_HOME_TAB"), LOC(@"RESTART_REQUIRED"), kHideHomeTab);
