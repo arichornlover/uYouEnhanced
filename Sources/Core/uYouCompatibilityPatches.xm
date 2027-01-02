@@ -2345,10 +2345,37 @@ static void UYTApplyRateFromOverlay(id overlay, float rate) {
     } @catch (__unused NSException *e) {}
 }
 
+static void UYTResizeIPadSpeedButton(UIButton *btn) {
+    if (![btn isKindOfClass:[UIButton class]] || !btn.superview) return;
+    CGSize s = btn.superview.bounds.size;
+    CGFloat w = 52.0;
+    @try {
+        NSString *title = [btn titleForState:UIControlStateNormal] ?: @"";
+        UIFont *font = btn.titleLabel.font ?: [UIFont boldSystemFontOfSize:13];
+        w = MAX(52.0, [title sizeWithAttributes:@{NSFontAttributeName: font}].width + 20.0);
+    } @catch (__unused NSException *e) {}
+    w = MIN(w, MAX(44.0, s.width - 16.0));
+    btn.frame = CGRectMake((s.width - w) / 2.0, (s.height / 2.0) - 72.0, w, 28.0);
+    btn.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin | UIViewAutoresizingFlexibleRightMargin | UIViewAutoresizingFlexibleTopMargin | UIViewAutoresizingFlexibleBottomMargin;
+}
+
 static void UYTUpdateIPadSpeedButtonTitle(UIButton *btn, float rate) {
     if (!btn) return;
-    NSString *title = (rate > 0.99f && rate < 1.01f) ? @"1x" : [NSString stringWithFormat:@"%.2gx", rate];
+    NSString *title;
+    if (rate > 0.99f && rate < 1.01f) {
+        title = @"1x";
+    } else {
+        // Trim trailing zeros ("0.50x" -> "0.5x") while keeping two-decimal
+        // steps like 0.25x/0.75x exact.
+        NSString *number = [NSString stringWithFormat:@"%.2f", rate];
+        while ([number hasSuffix:@"0"]) number = [number substringToIndex:number.length - 1];
+        if ([number hasSuffix:@"."]) number = [number substringToIndex:number.length - 1];
+        title = [number stringByAppendingString:@"x"];
+    }
     [btn setTitle:title forState:UIControlStateNormal];
+    // Resize immediately so cycling to a longer label never shows "..." even
+    // before the next layoutSubviews pass.
+    UYTResizeIPadSpeedButton(btn);
 }
 
 static void UYTStepIPadSpeed(id overlay, UIButton *btn, BOOL increase) {
@@ -2428,10 +2455,14 @@ static void UYTSyncIPadSpeedButton(id self) {
         btn = [UIButton buttonWithType:UIButtonTypeSystem];
         btn.tag = 4871;
         btn.titleLabel.font = [UIFont boldSystemFontOfSize:13];
+        btn.titleLabel.textAlignment = NSTextAlignmentCenter;
+        btn.titleLabel.lineBreakMode = NSLineBreakByClipping;
+        btn.titleLabel.adjustsFontSizeToFitWidth = YES;
+        btn.titleLabel.minimumScaleFactor = 0.85;
         [btn setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
         btn.backgroundColor = [[UIColor blackColor] colorWithAlphaComponent:0.35];
         btn.layer.cornerRadius = 14;
-        btn.contentEdgeInsets = UIEdgeInsetsMake(4, 10, 4, 10);
+        btn.contentEdgeInsets = UIEdgeInsetsMake(4, 8, 4, 8);
         btn.accessibilityLabel = @"Playback speed";
         [btn addTarget:self action:@selector(uyt_ipadSpeedTapped:) forControlEvents:UIControlEventTouchUpInside];
         UILongPressGestureRecognizer *lp = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(uyt_ipadSpeedLongPressed:)];
@@ -2457,12 +2488,8 @@ static void UYTSyncIPadSpeedButton(id self) {
     btn.userInteractionEnabled = overlayVisible;
 
     if (!btn.hidden) {
-        // Position above center play/pause area.
-        CGSize s = ((UIView *)self).bounds.size;
-        CGFloat w = 52.0;
-        CGFloat h = 28.0;
-        btn.frame = CGRectMake((s.width - w) / 2.0, (s.height / 2.0) - 72.0, w, h);
-        btn.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin | UIViewAutoresizingFlexibleRightMargin | UIViewAutoresizingFlexibleTopMargin | UIViewAutoresizingFlexibleBottomMargin;
+        // Position above center play/pause area, sized to the label.
+        UYTResizeIPadSpeedButton(btn);
         [(UIView *)self bringSubviewToFront:btn];
     }
 }
